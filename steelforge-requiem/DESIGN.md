@@ -157,4 +157,46 @@ Use the existing `ob` branch of `buildMap` at battle size; obstacle count `n = r
 - Red garrisons: Easy none; Normal capital; Hard capital + back row. AI attitude: Easy cautious, Normal standard, Hard attacks at worse odds. Player start identical on all levels (one army at Ironhold).
 
 ## Balance (config)
-_(to be filled by the balance designer)_
+**Manager merge note — terrain names:** balance uses `plains/desert/hills/forest/urban/marsh/mountain`; level terrains map as `field→plains`, `field·forest→forest`, `town→urban`, `base→urban`, `cany→hills`, `cany·choke (Eagle Gap)→mountain`, `dune→desert`, `dune·river (Dry Ford)→marsh`. Start economy: each side owns 4 regions (cap 300 + 70 + 110 + 70 = 550 income) vs 274 upkeep → about +276/turn.
+
+```js
+var TW_CFG={
+ gfx:{extreme:{parts:1.8,dprCap:3,dprCapMb:2,dprMin:1,smL:7,smB:9,cones:28,nightLights:32,fxLights:20,lightsMax:110,
+  glowScale:.6,lmScale:.6,refl:24,shadow:.45,shadowOff:1.25,bloom:.75,contrast:1.12,saturate:1.2,vignette:.2}},
+ skins:{nato3:{cost:6500,rare:1},berez:{cost:9000,rare:2},hint:{cost:11500,rare:2},m90:{cost:14500,rare:2},mcam:{cost:19000,rare:2},
+  graff:{cost:42000,rare:3},ftiger:{cost:55000,rare:3},royal:{cost:72000,rare:3},chrome:{cost:98000,rare:3},aurora:{cost:160000,rare:4}},
+ camp:{
+  diff:{easy:{pTreas:2400,aiTreas:1200,aiInc:.8,aiUpk:1,pLvl:5,aiLvl:3,arAi:.9,crMul:.75},
+        normal:{pTreas:1800,aiTreas:1800,aiInc:1,aiUpk:1,pLvl:5,aiLvl:5,arAi:1,crMul:1},
+        hard:{pTreas:1500,aiTreas:2600,aiInc:1.3,aiUpk:.85,pLvl:5,aiLvl:6,arAi:1.1,crMul:1.4}},
+  startArmy:{p:['tank','tank','mech','inf','inf'],ai:{easy:['tank','mech','inf','inf'],normal:['tank','tank','mech','inf','inf'],hard:['tank','tank','mech','inf','inf','arty']}},
+  inc:{1:70,2:110,3:170},capInc:130,
+  co:{tank:{cost:600,upk:70},mech:{cost:480,upk:50},inf:{cost:240,upk:22},arty:{cost:650,upk:55}},
+  maxStr:100,wipeAt:8,gen:{cost:500,upk:40},armyCap:7,armiesMax:3,recruitPerTurn:1,recruitPerTurnCap:2,
+  mp:2,mpCost:{plains:1,desert:1,forest:1,hills:1,urban:1,marsh:2,mountain:2},
+  repl:{rate:20,capRate:30,costK:.006,notIfFought:1},bankrupt:{strLoss:8},
+  cap:{endsMove:1,battleEndsMove:1,occT:2,occMul:.5,loot:{1:100,2:180,3:300},retreat:1},
+  ai:{easy:{atk:1.5,firstAtk:5,guardDist:1,flee:.7,reserve:400,replAt:60},normal:{atk:1.2,firstAtk:3,guardDist:2,flee:.6,reserve:250,replAt:70},
+      hard:{atk:1.05,firstAtk:2,guardDist:2,flee:.5,reserve:150,replAt:80},guardRatio:.8,mix:{tank:4,mech:3,inf:2,arty:1.5},newArmyAt:2},
+  ar:{w:{tank:1.6,mech:1.25,inf:.7,arty:1},gen:.6,
+   terr:{tank:{plains:1.1,desert:1.1,hills:.95,forest:.85,urban:.8,marsh:.8,mountain:.75},mech:{plains:1.05,forest:1.05,urban:1.1},
+         inf:{plains:.9,desert:.85,hills:1.1,forest:1.3,urban:1.4,marsh:1.2,mountain:1.3},arty:{plains:1.05,hills:1.15,forest:.9,urban:.9,mountain:.9}},
+   def:1.1,terrDef:{plains:1,desert:1,marsh:1.1,forest:1.12,hills:1.2,urban:1.25,mountain:1.3},capDef:1.15,rnd:.15,
+   winLoss:.32,winLossMin:.04,winLossMax:.4,loseLoss:.45,loseLossK:.35,loseLossMax:.85,jit:.25,artyShare:.5,decisive:.33,withdrawLoss:.1}},
+ bat:{time:720,warn:60,deploy:{atk:700,def:850,frac:.16,margin:220},
+  units:{tank:{veh:4,cls:['mbt','heavy','medium','medium']},mech:{veh:3,cls:['ifv'],vehShare:.6,inf:12,squad:4,at:3},inf:{inf:16,squad:4,at:4},
+         arty:{veh:0,shells:8,minShells:3,cd:70,first:20,r:260,defeatLoss:20},gen:{veh:1,cls:'mbt',lvlAdd:1,hpMul:1.4}},
+  maxVehSide:30,maxVeh:60,maxInfSide:48,form:{lineGap:90,colGap:110,rowGap:95,infGap:28},winHold:4,
+  morale:{max:100,start:80,startStrK:20,waver:60,rout:25,rally:40,regroup:50,lossPerStr:.8,killShock:6,hitNoDmg:.6,
+   dir:{front:1,flank:1.5,rear:2.2},frontDeg:55,rearDeg:125,artyMul:1.3,genR:520,genLossMul:.65,genRegen:1.5,
+   genDeath:25,genDeathRegenMul:.5,genDeathEnemy:10,routNb:12,routNbR:450,routNbSec:.4,enemyRout:5,enemyRoutR:600,
+   calmT:4,regen:1.2,regenCap:85,rallyCalmT:6,rallyCalmTGen:3,rallyRegen:3,rallyEnemyR:500,regroupT:4,maxRouts:2,
+   fleeSpd:1.15,fleeEdge:150,fledStrLoss:10,waverRof:.85,waverSpread:1.2},
+  rew:{win:15000,perCo:7000,loseMul:.3,arMul:.15,box:'r',boxBig:'e',boxBigAt:4,campWin:300000,campBox:'l',campLose:0}}
+};
+```
+- Extreme ≈ 30–50% above high; smallest steps on the costliest items (dpr 2.5→3, glow buffer .5→.6); `dprMin:1` (no forced supersampling on 1× screens).
+- Skin prices: camo 6.5k–19k, stylish 42k–98k, aurora 160k (most expensive, above rainA 150k).
+- Auto-resolve favours defenders and terrain choice; 3:1 ratio destroys the losing army.
+- Morale: a full tank company wavers after ~1 tank lost, routs after ~3 from the front or ~2 from the rear; general aura ≈ one extra tank; general death (−25) tips wavering units into routing. Rally hysteresis 25/40/50; 3rd rout shatters.
+- Rewards: fought win ≈ 64k (normal); auto-resolve 15% (no farming); campaign win 300k + legendary box.
