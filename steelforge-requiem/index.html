@@ -3540,7 +3540,7 @@ var FRC={len:26000,hw:3200,shore:3000,cliff:6600,cb:85,rampW:320,objU:[4400,7700
 /* กำลังเสริมฝ่ายบุกตามขนาดสนาม: tk = เริ่มต้น · bon = ได้เพิ่มต่อจุดที่ยึด */
 var FRS={16:{n:'Small Battle',veh:6,inf:10,tk:300,bon:70,cr:70000,box:'l'},32:{n:'Medium Battle',veh:10,inf:22,tk:380,bon:85,cr:100000,box:'l'},
  64:{n:'Large Battle',veh:16,inf:48,tk:460,bon:105,cr:140000,box:'l'},128:{n:'Massive Battle',veh:26,inf:102,tk:550,bon:125,cr:190000,box:'l'}};
-var frSel={team:'atk',size:32,lvl:4,tod:'dyn'};
+var frSel={team:'atk',size:128,lvl:4,tod:'dyn'};
 var FR={on:false,crafts:[],ramps:[],obj:[],trench:[]};
 FR.W={t:'r',terrain:1,ns:1,water:1,x:0,y:0,w:0,h:0};FR.C={t:'r',terrain:1,ns:1,cliff:1,x:0,y:0,w:0,h:0};
 function frX(u){return FR.atk===0?-AX+u:AX-u;}
@@ -3833,6 +3833,8 @@ function frTkLose(side){if(FL.prep||G.over||side!==FR.atk)return;FR.tk=Math.max(
 function frLand(){FL.prep=false;FR.prepT=0;FL.phaseT=0;FR.landT=G.t;var us=teamSide(0)===FR.atk;
  frAlert('ยกพลขึ้นบก!',SPEC.on?'ประตูเรือเปิด — การบุกเริ่มแล้ว':us?'ประตูเรือเปิด — ลงหาด แล้วหาทางลาดขึ้นสันเขา B':'ศัตรูขึ้นฝั่งแล้ว — ยันแนวสันเขา B ไว้!','#ffc46a');SFX.horn();SFX.radio('air');
  if(FL.ev)flAirStrike(FR.atk,frZ(1));}
+/* ฝ่ายบุกเหลือรถถังกี่คัน (รวมคันที่ยังอยู่บนเรือยกพล) — ไม่นับทหารราบ */
+function frAtkTanks(){var n=0;for(var i=0;i<tanks.length;i++){var t=tanks[i];if(!t.dead&&!t.dummy&&teamSide(t.team)===FR.atk)n++;}return n;}
 function frAlive(sd){var n=0,i;for(i=0;i<tanks.length;i++)if(!tanks[i].dead&&teamSide(tanks[i].team)===sd)n++;for(i=0;i<inf.length;i++)if(!inf[i].dead&&teamSide(inf[i].team)===sd)n++;
  for(i=0;i<FR.crafts.length;i++){var c=FR.crafts[i];if(teamSide(c.team)===sd)n+=c.pax.length;}
  for(i=0;i<tanks.length;i++){var t=tanks[i];if(!t.dead&&t.pax&&teamSide(t.team)===sd)n+=t.pax.length;}return n;}
@@ -3849,7 +3851,7 @@ function frTick(dt){var i,us=teamSide(0)===FR.atk;if(FR.tkFl>0)FR.tkFl-=dt;if(FR
   else{t.oob=0;t.oobMax=FLR.oob;}}
  if(FL.ev){FL.ev.charge[FR.atk]=FL.prep?0:1;FL.ev.charge[FR.def]=0;}
  if(FR.hq&&!FR.hq.inv&&!FR.hq.dead&&FR.hq.hp<FR.hq.mhp*.5&&!FR.hqW){FR.hqW=1;frAlert('HQ CRITICAL','กองบัญชาการเสียหายเกินครึ่ง','#ff6a4a');}
- FR.elT=(FR.elT||0)-dt;if(FR.elT<=0&&!FL.prep&&FR.tk<=0&&!G.over){FR.elT=1;if(frAlive(FR.atk)===0){frAlert('ATTACKERS ELIMINATED','ฝ่ายบุกถูกกวาดล้าง','#ff6a4a');flEnd(!us,null);}}
+ FR.elT=(FR.elT||0)-dt;if(FR.elT<=0&&!FL.prep&&FR.tk<=0&&!G.over){FR.elT=.5;if(frAtkTanks()===0){frAlert('ATTACKERS ELIMINATED','ฝ่ายบุกหมดกำลังเสริมและไม่เหลือรถถัง','#ff6a4a');flEnd(!us,null);}}
  /* เรือรบยิงสนับสนุน (บรรยากาศ): แฟลชปากกระบอก + เสียงไกล */
  frAtmo(dt,G.t);frPerfTick(dt);}
 function frUnstick(dt){FR.usT=(FR.usT||0)-dt;if(FR.usT>0)return;FR.usT=2;
@@ -3903,7 +3905,7 @@ function frGoal(e){var g=frGoalPt(e),df=teamSide(e.team)===FR.def;return{x:g.x,y
 
 /* ── เริ่มแมตช์ ── */
 function frFree(x,y){for(var r=0;r<600;r+=40)for(var a=0;a<6.28;a+=r?40/r:7){var px=x+Math.cos(a)*r,py=clamp(y+Math.sin(a)*r,-AY+150,AY-150);if(!blocked(px,py)&&!blocked(px+30,py)&&!blocked(px-30,py))return{x:px,y:py};}return{x:x,y:y};}
-function startFrontier(){var S=FRS[frSel.size]||FRS[32],i;
+function startFrontier(){frSel.size=128;var S=FRS[128],i;
  FR.on=true;FR.atk=frSel.team==='def'?1:0;FR.def=1-FR.atk;FR.size=FRS[frSel.size]?frSel.size:32;FR.crafts=[];FR.next=1;FR.prog=0;FR.cst='';FR.prepT=FRC.prep;FR.time=FRC.limit;
  FR.tk0=S.tk;FR.tk=S.tk;FR.bonus=S.bon;FR.tkMax=S.tk*2;FR.infQ=S.inf;FR.tk0W=0;FR.lowW=0;FR.hqW=0;FR.t2W=0;FR.tkLost=0;FR.elT=1;FR.infT=8;FR.contT=-99;FR.caT=-99;FR.tkPop=null;FR.tkFl=0;FR.hudL=-1;FR.invT=-9;FR.lq=[];FR.lqI=0;FR.lwT=8;FR.rwT=0;FR.ow=null;FR.fob=null;FR.thr=[];FR.thT=0;NAV.on=false;
  FLZ=5;ZL=FRC.len/5;G.map='coast';G.teamSize=S.veh;G.lvl=frSel.lvl;G.sub='fr'+FR.size;
@@ -3963,7 +3965,7 @@ function drawFrontierSel(){refreshAll();var h='';
  [['atk','⚔️ ฝ่ายบุก (ATTACKERS)','ยกพลจากเรือ · ยึด A→E · ทำลาย HQ · กำลังเสริมจำกัด'],['def','🛡️ ฝ่ายป้องกัน (DEFENDERS)','ตั้งรับบนสันเขา B · ได้เปรียบที่สูง · ยันจนหมดเวลา']].forEach(function(a){
   h+='<div class="card'+(frSel.team===a[0]?' sel':'')+'" onclick="frSel.team=\''+a[0]+'\';SFX.ui(1);drawFrontierSel()"><div class="nm">'+a[1]+'</div><div class="st">'+a[2]+'</div></div>';});
  $('frTeam').innerHTML=h;h='';
- [16,32,64,128].forEach(function(n){var f=FRS[n];h+='<div class="card'+(frSel.size===n?' sel':'')+'" onclick="frSel.size='+n+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+f.n+'</div><div class="st">'+n+' v '+n+'<br>รถ '+f.veh+' คัน + ทหาร '+f.inf+' นาย ต่อฝ่าย<br>กำลังเสริมฝ่ายบุก '+fmt(f.tk)+' (+'+f.bon+'/จุด)<br><span class="tag">💰 '+fmt(f.cr)+'</span>'+(n>=64?'<span class="tag" style="border-color:#a04030;color:#e09080">แนะนำกราฟิกต่ำ</span>':'')+'</div></div>';});
+ [128].forEach(function(n){var f=FRS[n];h+='<div class="card'+(frSel.size===n?' sel':'')+'" onclick="frSel.size='+n+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+f.n+'</div><div class="st">'+n+' v '+n+'<br>รถ '+f.veh+' คัน + ทหาร '+f.inf+' นาย ต่อฝ่าย<br>กำลังเสริมฝ่ายบุก '+fmt(f.tk)+' (+'+f.bon+'/จุด)<br><span class="tag">💰 '+fmt(f.cr)+'</span>'+gfxHint('drawFrontierSel')+'</div></div>';});
  $('frSize').innerHTML=h;h='';
  [[2,'🟢 ง่าย'],[4,'🟡 ปานกลาง'],[6,'🟠 ยาก'],[9,'🔴 โหด']].forEach(function(a){h+='<div class="card'+(frSel.lvl===a[0]?' sel':'')+'" onclick="frSel.lvl='+a[0]+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+a[1]+'</div><div class="st">×'+(1+a[0]*.14).toFixed(2)+'</div></div>';});
  $('frLvl').innerHTML=h;h='';
@@ -6191,7 +6193,7 @@ function closeBigMap(){$('bigmap').classList.remove('on');}
 
 /* ═══════ MODE DATA ═══════ */
 var duelSel={map:'field',foe:'m1'},btSel={key:'cap1',mode:'cap',size:1,map:'field',lvl:3};
-var flSel={size:12,lvl:4,tod:'rand'};
+var flSel={size:32,lvl:4,tod:'rand'};
 var FOES={
  l1:{n:'หน่วยลาดตระเวน',cls:'light',lvl:1,cnt:1,d:'รถเบา 1 คัน',box:'c',cr:4000},
  m1:{n:'รถถังกลางประจำการ',cls:'medium',lvl:2,cnt:1,d:'รถกลาง 1 คัน',box:'c',cr:6000},
@@ -6243,12 +6245,14 @@ function drawInf(){refreshAll();
  $('iMaps').innerHTML=h;
  $('iRec').innerHTML='<div class="st" style="font-size:12.5px"><b style="color:#f0b429">เวฟสูงสุด '+
   SV.stat.best+'</b><br>ทุก 3 เวฟได้กล่องสุ่ม · บอสทุกเวฟที่ 5</div>';}
+/* โหมดใหญ่: มือถือแค่ "แนะนำ" กราฟิกต่ำสุด (กดเปลี่ยนเองได้ ไม่บังคับ) */
+function gfxHint(fn){if(PLAT!=='mb'||GFX.q==='ulow')return '';return '<span class="tag" style="border-color:#a04030;color:#e09080;cursor:pointer" onclick="event.stopPropagation();setGfx(\'ulow\');'+fn+'()">📱 มือถือ: แนะนำ ⚡ ต่ำสุด (แตะเพื่อเปลี่ยน)</span>';}
 function drawFrontSel(){refreshAll();
- var h='';for(var k in FSIZE){var f=FSIZE[k];
+ var h='';for(var k in FSIZE){var f=FSIZE[k];if(f.size!==32)continue;
   h+='<div class="card'+(flSel.size===f.size?' sel':'')+'" onclick="flSel.size='+f.size+';SFX.ui(1);drawFrontSel()">'+
    '<div class="nm">'+f.n+'</div><div class="st">รวม '+(f.size*2)+' คันในสนาม<br>'+
    '<span class="tag">💰 '+fmt(f.cr)+'</span>'+
-   (f.size>=24?'<span class="tag" style="border-color:#a04030;color:#e09080">แนะนำกราฟิกต่ำ</span>':'')+
+   gfxHint('drawFrontSel')+
    '</div></div>';}
  $('fSize').innerHTML=h;h='';
  [[2,'🟢 ง่าย'],[4,'🟡 ปานกลาง'],[6,'🟠 ยาก'],[9,'🔴 โหด']].forEach(function(a){
@@ -6331,7 +6335,7 @@ function startBattle(){FL.on=false;FR.on=false;
 function startInf(){FL.on=false;FR.on=false;G.map=duelSel.map;commonStart('inf');
  G.wave=0;G.waveState='inter';G.inter=2.5;
  $('hInfo').textContent='Infinity — เตรียมพร้อม';addLog('โหมด Infinity เริ่ม!','b');}
-function startFrontline(){
+function startFrontline(){flSel.size=32;
  FR.on=false;FLZ=7;ZL=2600;RS.arty.cd=75;
  G.map='nord';G.teamSize=flSel.size;G.lvl=flSel.lvl;G.sub='fl'+flSel.size;
  flInit();commonStart('fl');
