@@ -555,7 +555,7 @@ body.mbl.specused:not(.spec) #specBack{display:flex;align-items:center}
 </div>
 <aside class="mSide"><div class="lo" id="loFR"></div>  <details class="card rules"><summary>📜 กติกา FRONTIER</summary><div class="st">
    <b style="color:#f0b429">■ เปิดเกม</b><br>คัตซีนกองเรือ → <b>เตรียม 45 วิ</b>: ฝ่ายบุกอยู่ในเรือยกพลที่กำลังแล่นเข้าหาด · ฝ่ายป้องกันเกิดที่สันเขา B<br>ครบเวลา ประตูเรือเปิด รถถังและทหารลงหาด<br><br>
-   <b style="color:#f0b429">■ ฝ่ายบุก</b><br>มี <b>กำลังเสริม</b> จำกัด (ตาย 1 = หัก 1) · ยึดเป้าหมายได้ +100<br>ยึดตามลำดับ B → C → D → แนวรอบ E · ยึดแนวรอบ E แล้ว HQ จึงเสียหายได้ · ทำลาย HQ = ชนะ<br>สันเขา B ชันมาก ขึ้นได้เฉพาะ <b>ทางลาด 3 เส้น</b> · ยิงจากล่างขึ้นบนมีโอกาสโดนขอบผา<br><br>
+   <b style="color:#f0b429">■ ฝ่ายบุก</b><br>มี <b>กำลังเสริม</b> จำกัด (ตาย 1 = หัก 1) · ยึดเป้าหมายได้ +70–125 (ตามขนาดสนาม)<br>ยึดตามลำดับ B → C → D → แนวรอบ E · ยึดแนวรอบ E แล้ว HQ จึงเสียหายได้ · ทำลาย HQ = ชนะ<br>สันเขา B ชันมาก ขึ้นได้เฉพาะ <b>ทางลาด 3 เส้น</b> · ยิงจากล่างขึ้นบนมีโอกาสโดนขอบผา<br><br>
    <b style="color:#f0b429">■ ฝ่ายป้องกัน</b><br>ได้เปรียบที่สูง · บังเกอร์ปืนคุมทางลาด/แนวป้องกัน<br>เสียเป้าหมายแล้วต้องถอยไปแนวถัดไป (มีเวลาถอย)<br>ชนะเมื่อ <b>หมดเวลา 20 นาที</b> หรือฝ่ายบุกหมดกำลังเสริมและถูกกวาดล้าง<br><br>
    <b style="color:#f0b429">■ ยึดจุด</b><br>อยู่ในวงยึดโดยไม่มีฝ่ายป้องกัน (รวมบังเกอร์) · คนมากยึดเร็วขึ้น · มีฝ่ายป้องกันอยู่ = ชิงกัน (หยุด)</div></details>
   <div style="margin-top:12px"><button class="btn grn" onclick="startFrontier()">🌊 เข้าสู่สมรภูมิ</button><button class="btn" style="margin-top:6px" onclick="specStart('startFrontier')">👁️ ดู AI สู้กันเอง</button></div></aside></div>
@@ -3537,9 +3537,9 @@ function buildNord(){
    ═══════════════════════════════════════════════════════════ */
 var FRC={len:26000,hw:3200,shore:3000,cliff:6600,cb:85,rampW:320,objU:[4400,7700,13300,18400,22700],hqU:24800,prep:45,limit:20*60,
  capR:[0,780,690,720,760],capT:38,capMax:6,OBN:['หาดยกพลขึ้นบก','แนวสันเขาชายฝั่ง','แนวป้องกันส่วนหน้า','ฐานที่มั่นทางทหาร','แนวรอบกองบัญชาการ'],LET:['A','B','C','D','E']};
-var FR_TK0=500,FR_BON=100;
-var FRS={16:{n:'Small Battle',veh:6,inf:10,tk:500,cr:70000,box:'l'},32:{n:'Medium Battle',veh:10,inf:22,tk:500,cr:100000,box:'l'},
- 64:{n:'Large Battle',veh:16,inf:48,tk:500,cr:140000,box:'l'},128:{n:'Massive Battle',veh:26,inf:102,tk:500,cr:190000,box:'l'}};
+/* กำลังเสริมฝ่ายบุกตามขนาดสนาม: tk = เริ่มต้น · bon = ได้เพิ่มต่อจุดที่ยึด */
+var FRS={16:{n:'Small Battle',veh:6,inf:10,tk:300,bon:70,cr:70000,box:'l'},32:{n:'Medium Battle',veh:10,inf:22,tk:380,bon:85,cr:100000,box:'l'},
+ 64:{n:'Large Battle',veh:16,inf:48,tk:460,bon:105,cr:140000,box:'l'},128:{n:'Massive Battle',veh:26,inf:102,tk:550,bon:125,cr:190000,box:'l'}};
 var frSel={team:'atk',size:32,lvl:4,tod:'dyn'};
 var FR={on:false,crafts:[],ramps:[],obj:[],trench:[]};
 FR.W={t:'r',terrain:1,ns:1,water:1,x:0,y:0,w:0,h:0};FR.C={t:'r',terrain:1,ns:1,cliff:1,x:0,y:0,w:0,h:0};
@@ -3905,7 +3905,7 @@ function frGoal(e){var g=frGoalPt(e),df=teamSide(e.team)===FR.def;return{x:g.x,y
 function frFree(x,y){for(var r=0;r<600;r+=40)for(var a=0;a<6.28;a+=r?40/r:7){var px=x+Math.cos(a)*r,py=clamp(y+Math.sin(a)*r,-AY+150,AY-150);if(!blocked(px,py)&&!blocked(px+30,py)&&!blocked(px-30,py))return{x:px,y:py};}return{x:x,y:y};}
 function startFrontier(){var S=FRS[frSel.size]||FRS[32],i;
  FR.on=true;FR.atk=frSel.team==='def'?1:0;FR.def=1-FR.atk;FR.size=FRS[frSel.size]?frSel.size:32;FR.crafts=[];FR.next=1;FR.prog=0;FR.cst='';FR.prepT=FRC.prep;FR.time=FRC.limit;
- FR.tk0=FR_TK0;FR.tk=FR_TK0;FR.bonus=FR_BON;FR.tkMax=FR_TK0*2;FR.infQ=S.inf;FR.tk0W=0;FR.lowW=0;FR.hqW=0;FR.t2W=0;FR.tkLost=0;FR.elT=1;FR.infT=8;FR.contT=-99;FR.caT=-99;FR.tkPop=null;FR.tkFl=0;FR.hudL=-1;FR.invT=-9;FR.lq=[];FR.lqI=0;FR.lwT=8;FR.rwT=0;FR.ow=null;FR.fob=null;FR.thr=[];FR.thT=0;NAV.on=false;
+ FR.tk0=S.tk;FR.tk=S.tk;FR.bonus=S.bon;FR.tkMax=S.tk*2;FR.infQ=S.inf;FR.tk0W=0;FR.lowW=0;FR.hqW=0;FR.t2W=0;FR.tkLost=0;FR.elT=1;FR.infT=8;FR.contT=-99;FR.caT=-99;FR.tkPop=null;FR.tkFl=0;FR.hudL=-1;FR.invT=-9;FR.lq=[];FR.lqI=0;FR.lwT=8;FR.rwT=0;FR.ow=null;FR.fob=null;FR.thr=[];FR.thT=0;NAV.on=false;
  FLZ=5;ZL=FRC.len/5;G.map='coast';G.teamSize=S.veh;G.lvl=frSel.lvl;G.sub='fr'+FR.size;
  FL.on=true;flEvStop();FL.own=[];FL.prog=[];FL.capT=[];for(i=0;i<FLZ;i++){FL.own.push(FR.def);FL.prog.push(0);FL.capT.push(0);}FL.own[frZ(0)]=FR.atk;
  FL.hq=[0,0];FL.spawnQ=[];FL.artyT=[10,13];FL.intel=[0,0];FL.pRespawn=0;FL.col=[false,false];FL.tk=null;FL.sq=null;
@@ -3963,7 +3963,7 @@ function drawFrontierSel(){refreshAll();var h='';
  [['atk','⚔️ ฝ่ายบุก (ATTACKERS)','ยกพลจากเรือ · ยึด A→E · ทำลาย HQ · กำลังเสริมจำกัด'],['def','🛡️ ฝ่ายป้องกัน (DEFENDERS)','ตั้งรับบนสันเขา B · ได้เปรียบที่สูง · ยันจนหมดเวลา']].forEach(function(a){
   h+='<div class="card'+(frSel.team===a[0]?' sel':'')+'" onclick="frSel.team=\''+a[0]+'\';SFX.ui(1);drawFrontierSel()"><div class="nm">'+a[1]+'</div><div class="st">'+a[2]+'</div></div>';});
  $('frTeam').innerHTML=h;h='';
- [16,32,64,128].forEach(function(n){var f=FRS[n];h+='<div class="card'+(frSel.size===n?' sel':'')+'" onclick="frSel.size='+n+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+f.n+'</div><div class="st">'+n+' v '+n+'<br>รถ '+f.veh+' คัน + ทหาร '+f.inf+' นาย ต่อฝ่าย<br>กำลังเสริมฝ่ายบุก '+fmt(FR_TK0)+' (+'+FR_BON+'/จุด)<br><span class="tag">💰 '+fmt(f.cr)+'</span>'+(n>=64?'<span class="tag" style="border-color:#a04030;color:#e09080">แนะนำกราฟิกต่ำ</span>':'')+'</div></div>';});
+ [16,32,64,128].forEach(function(n){var f=FRS[n];h+='<div class="card'+(frSel.size===n?' sel':'')+'" onclick="frSel.size='+n+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+f.n+'</div><div class="st">'+n+' v '+n+'<br>รถ '+f.veh+' คัน + ทหาร '+f.inf+' นาย ต่อฝ่าย<br>กำลังเสริมฝ่ายบุก '+fmt(f.tk)+' (+'+f.bon+'/จุด)<br><span class="tag">💰 '+fmt(f.cr)+'</span>'+(n>=64?'<span class="tag" style="border-color:#a04030;color:#e09080">แนะนำกราฟิกต่ำ</span>':'')+'</div></div>';});
  $('frSize').innerHTML=h;h='';
  [[2,'🟢 ง่าย'],[4,'🟡 ปานกลาง'],[6,'🟠 ยาก'],[9,'🔴 โหด']].forEach(function(a){h+='<div class="card'+(frSel.lvl===a[0]?' sel':'')+'" onclick="frSel.lvl='+a[0]+';SFX.ui(1);drawFrontierSel()"><div class="nm">'+a[1]+'</div><div class="st">×'+(1+a[0]*.14).toFixed(2)+'</div></div>';});
  $('frLvl').innerHTML=h;h='';
@@ -5764,11 +5764,33 @@ function flock(e){
            หาที่กำบัง · ถอยไปซ่อม · หมู่ (Frontline)
    ═══════════════════════════════════════════════════════════ */
 /* ── นำทาง: เซนเซอร์ข้างหน้า 3 ระยะ × 3 แนว ── */
-function aiProbe(e,a){var c=Math.cos(a),s=Math.sin(a),px=-s*24,py=c*24;
- for(var d=40;d<=125;d+=42){var x=e.x+c*d,y=e.y+s*d;
-  if(Math.abs(x)>AX-50||Math.abs(y)>AY-50)return false;
-  if(blocked(x,y)||blocked(x+px,y+py)||blocked(x-px,y-py)||(e.mNear&&frMineBlock(e,x,y)))return false;}
+/* เส้นตรวจทางแบบต่อเนื่อง (ไม่ใช่จุดห่าง 42px) — กำแพง/รั้ว/กระสอบทรายบาง 12–30px จะไม่หลุดสายตา AI อีก */
+var PSn=0;
+function segBlk(x1,y1,x2,y2){var st=++PSn,c0=OG.cell,a=Math.floor((Math.min(x1,x2)-OG.x0)/c0),b=Math.floor((Math.max(x1,x2)-OG.x0)/c0),
+ c=Math.floor((Math.min(y1,y2)-OG.y0)/c0),d=Math.floor((Math.max(y1,y2)-OG.y0)/c0),dx=x2-x1,dy=y2-y1,gx,gy,i,o,L;
+ function rect(cx2,cy2,hw,hh){var t0=0,t1=1,p,q,k,r;var P=[-dx,dx,-dy,dy],Q=[x1-(cx2-hw),(cx2+hw)-x1,y1-(cy2-hh),(cy2+hh)-y1];
+  for(k=0;k<4;k++){p=P[k];q=Q[k];if(p===0){if(q<0)return false;}else{r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}}return true;}
+ for(gx=a;gx<=b;gx++)for(gy=c;gy<=d;gy++){L=OG.m[gx+','+gy];if(!L)continue;
+  for(i=0;i<L.length;i++){o=L[i];if(o._ps===st)continue;o._ps=st;
+   if(o.t==='c'){var ll=dx*dx+dy*dy||1,tt=clamp(((o.x-x1)*dx+(o.y-y1)*dy)/ll,0,1),qx=x1+dx*tt-o.x,qy=y1+dy*tt-o.y;if(qx*qx+qy*qy<o.r*o.r)return true;}
+   else if(rect(o.x,o.y,o.w/2,o.h/2))return true;}}
+ for(i=0;i<structs.length;i++){o=structs[i];if(o.dead||!o.solid)continue;if(rect(o.x,o.y,o.w/2,o.h/2))return true;}
+ return false;}
+function aiProbe(e,a){var c=Math.cos(a),s=Math.sin(a),px=-s*24,py=c*24,x1=e.x+c*30,y1=e.y+s*30,x2=e.x+c*125,y2=e.y+s*125;
+ if(Math.abs(x2)>AX-50||Math.abs(y2)>AY-50)return false;
+ if(segBlk(x1,y1,x2,y2)||segBlk(x1+px,y1+py,x2+px,y2+py)||segBlk(x1-px,y1-py,x2-px,y2-py))return false;
+ if(FR.on||e.mNear)for(var d=40;d<=125;d+=42){var x=e.x+c*d,y=e.y+s*d;
+  if((FR.on&&(frTerrain(x,y)||frTerrain(x+px,y+py)||frTerrain(x-px,y-py)))||(e.mNear&&frMineBlock(e,x,y)))return false;}
  return true;}
+/* ติดซ้ำ ≥2 ครั้งใน 10 วิ → หาจุดอ้อมมุมสิ่งกีดขวางข้างหน้า แล้วขับไปจุดนั้นก่อน (สูงสุด 5 วิ) */
+function aiDetour(e,ang){var o=null,k,d,gx=e.x+Math.cos(ang)*520,gy=e.y+Math.sin(ang)*520,m=64,C=[],best=null,bs=1e9;
+ for(k=0;k<2&&!o;k++){var aa=k?e.a:ang;for(d=20;d<=150;d+=10){var b=blocked(e.x+Math.cos(aa)*d,e.y+Math.sin(aa)*d);if(b&&(b.t==='c'||(b.w&&b.h))){o=b;break;}}}
+ if(o){if(o.t==='c'){var pa=ang+Math.PI/2;C.push([o.x+Math.cos(pa)*(o.r+m),o.y+Math.sin(pa)*(o.r+m)],[o.x-Math.cos(pa)*(o.r+m),o.y-Math.sin(pa)*(o.r+m)]);}
+  else{var hw=o.w/2+m,hh=o.h/2+m;C.push([o.x-hw,o.y-hh],[o.x+hw,o.y-hh],[o.x-hw,o.y+hh],[o.x+hw,o.y+hh]);}}
+ var sd=e.navSd||1;for(k=0;k<2;k++){var pa2=ang+(k?-1:1)*sd*Math.PI/2;C.push([e.x+Math.cos(pa2)*190,e.y+Math.sin(pa2)*190]);}
+ for(k=0;k<C.length;k++){var q=C[k];if(Math.abs(q[0])>AX-80||Math.abs(q[1])>AY-80||blocked(q[0],q[1]))continue;
+  var sc=hyp(q[0]-e.x,q[1]-e.y)+hyp(gx-q[0],gy-q[1])+(segBlk(e.x,e.y,q[0],q[1])?400:0);if(sc<bs){bs=sc;best=q;}}
+ e.det=best?{x:best[0],y:best[1],t:G.t+5}:null;}
 var NAVO=[0,.35,.35,.7,.7,1.05,1.05,1.45,1.45,1.9,1.9,2.4,2.4];
 function avoidDir(e,ang){var sd=e.navSd||1;
  for(var i=0;i<NAVO.length;i++){var o=i===0?0:(i%2?NAVO[i]*sd:-NAVO[i]*sd);
@@ -5776,6 +5798,7 @@ function avoidDir(e,ang){var sd=e.navSd||1;
  return ang+Math.PI*.7*sd;}
 function steerTo(e,ang,thr,dt){
  if(e.unT>0){e.unT-=dt;e.thr=-.85;e.steer=e.unS;if(e.noMove){e.thr=0;e.steer=0;}return;}
+ if(e.det){if(G.t>e.det.t||hyp(e.det.x-e.x,e.det.y-e.y)<55)e.det=null;else if(thr>.05){ang=Math.atan2(e.det.y-e.y,e.det.x-e.x);thr=Math.max(thr,.8);}}
  if(FL.on&&e.team!==0&&FL.rt!==undefined){var sd=teamSide(e.team),rl=flRole(sd);
   if(rl!=='atk'){var okf=rl==='prep'?zoneOwnOK:zoneHoldOK,exb=rl==='prep'?ownEdgeX(sd):holdEdgeX(sd);if(!okf(sd,e.x)){ang=Math.atan2(-e.y*.15,exb+(sd===0?-280:280)-e.x);thr=Math.max(thr,.95);}
    else if(thr>.05&&!okf(sd,e.x+Math.cos(ang)*160)){ang=Math.sin(ang)>=0?Math.PI/2:-Math.PI/2;thr=Math.min(thr,.45);}}}
@@ -5784,7 +5807,8 @@ function steerTo(e,ang,thr,dt){
  var da=angD(e.a,a2);e.steer=clamp(da*2.6,-1,1);
  e.thr=thr>.05?(Math.abs(da)>2.2?-.6:thr*(Math.abs(da)>1.1?.45:1)):thr;
  if(Math.abs(e.thr)>.35&&Math.abs(e.spd)<e.st.sp*.1&&!e.noMove){e.stuckT=(e.stuckT||0)+dt;
-  if(e.stuckT>1.2){e.stuckT=0;e.unT=rnd(.6,1.1);e.unS=Math.random()<.5?-1:1;e.navSd=-(e.navSd||1);e.navT=0;}}
+  if(e.stuckT>1.2){e.stuckT=0;e.stkN=G.t-(e.stkL||-99)<10?(e.stkN||0)+1:1;e.stkL=G.t;
+   e.unT=rnd(.6,1.1)*(e.stkN>1?1.3:1);e.unS=Math.random()<.5?-1:1;if(e.stkN===1)e.navSd=-(e.navSd||1);e.navT=0;if(e.stkN>=2)aiDetour(e,ang);}}
  else e.stuckT=0;
  if(e.noMove){e.thr=0;e.steer=0;}}
 /* ── ประเมินว่ายิงตรงไหนของเป้าแล้วเจาะได้ดีที่สุด (ใช้ระบบเกราะจริง) ── */
@@ -6299,7 +6323,7 @@ function startBattle(){FL.on=false;FR.on=false;
   {x:-AX*.34,y:-AY*.34,r:210,n:'A (เหนือ)',own:-1,p:0},
   {x:AX*.34,y:AY*.34,r:210,n:'C (ใต้)',own:-1,p:0}];
  var pool=['light','medium','medium','heavy','mbt','ifv'];
- for(var i=0;i<bm.size-1;i++){var st=foeStat(Math.max(1,G.lvl-1),pick(pool),false);
+ for(var i=0;i<bm.size-1;i++){var st=foeStat(G.lvl,pick(pool),false);
   tanks.push(mkTank(-AX*.76+rnd(-260,180),rnd(-AY*.42,AY*.42),st,2,{a:0,skin:'winter'}));}
  for(var i=0;i<bm.size;i++){var st=foeStat(G.lvl,pick(pool),false);
   tanks.push(mkTank(AX*.76+rnd(-180,260),rnd(-AY*.42,AY*.42),st,1,{a:Math.PI,skin:st.skinKey}));}
@@ -6363,8 +6387,8 @@ function updCaps(dt){
     if(c.p>=100&&c.own!==(dir>0?0:1)){c.own=dir>0?0:1;SFX.cap();
      addLog((dir>0?'🚩 ยึด':'⚠️ เสีย')+'จุด '+c.n,dir>0?'g':'r');if(dir>0)SV.stat.caps++;}}
    else{c.p=clamp(c.p-spd,0,100);if(c.p<=0)c.own=-1;}}
-  if(c.own===0)G.score[0]+=dt*13;
-  if(c.own===1)G.score[1]+=dt*13;
+  if(c.own===0)G.score[0]+=dt*5;
+  if(c.own===1)G.score[1]+=dt*5;
   msg+='<span style="color:'+(c.own===0?'#8fd44a':c.own===1?'#e05a3c':'#93a181')+'">'+
    c.n.split(' ')[0]+' '+(c.own===-1?Math.round(c.p)+'%':'✔')+'</span> ';}
  $('scTxt').innerHTML='<b style="color:#8fd44a">'+Math.floor(G.score[0])+'</b> — '+
