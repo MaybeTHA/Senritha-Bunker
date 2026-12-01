@@ -109,7 +109,52 @@ Test hooks: `TWDBG.state/move/recruit/endTurn/autoResolve/fight/deploy/order/set
 - **Assets:** all procedural vector (2 faction emblems, capital icon, army token, 5 company icons, 4 cursors, 4 morale icons, coin).
 
 ## Levels
-_(to be filled by the level designer)_
+Existing `MAPS` keys used: `field, town, cany, base, dune` (not `nord`/`coast`: tied to their modes and very large).
+
+### Campaign map (1000×640; Blue west, Red east; Red mirrors Blue across x=500, nudged 5–15 px in y)
+| id | Name | Thai | x,y | terrain | neighbours | start | cap | val |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Ironhold | ป้อมเหล็ก | 90,320 | base | 1,2,3 | P | ✓ | 3 |
+| 1 | Pinewood | ป่าสน | 215,165 | field·forest | 0,2,4 | P | | 1 |
+| 2 | Millbrook | บ้านโรงสี | 240,330 | town | 0,1,3,5 | P | | 2 |
+| 3 | Saltpan | ทุ่งเกลือ | 210,490 | dune | 0,2,6 | P | | 1 |
+| 4 | Wolf Pass | ช่องหมาป่า | 370,130 | cany | 1,5,14 | N | | 1 |
+| 5 | Greenmoor | ทุ่งเขียว | 375,315 | field | 2,4,6,15 | N | | 2 |
+| 6 | Sunwell Depot | คลังบ่อตะวัน | 365,500 | base | 3,5,16 | N | | 2 |
+| 7 | Blackspire | ยอดดำ | 910,320 | base | 8,9,10 | E | ✓ | 3 |
+| 8 | Darkwood | ป่าดำ | 785,175 | field·forest | 7,9,11 | E | | 1 |
+| 9 | Ashgate | ประตูเถ้า | 760,310 | town | 7,8,10,12 | E | | 2 |
+| 10 | Dustvale | หุบฝุ่น | 790,480 | dune | 7,9,13 | E | | 1 |
+| 11 | Raven Pass | ช่องกา | 630,140 | cany | 8,12,14 | N | | 1 |
+| 12 | Harrow Fields | ทุ่งไถ | 625,325 | field | 9,11,13,15 | N | | 2 |
+| 13 | Mirage Depot | คลังภาพลวง | 635,510 | base | 10,12,16 | N | | 2 |
+| 14 | Eagle Gap | ช่องอินทรี | 500,95 | cany·choke | 4,11,15 | N | | 1 |
+| 15 | Crossroads | สี่แยกกลาง | 500,320 | town | 5,12,14,16 | N | | 3 |
+| 16 | Dry Ford | ท่าข้ามแล้ง | 500,545 | dune·river | 6,13,15 | N | | 1 |
+
+- **Three routes (6 moves capital → capital):** north 0-1-4-14-11-8-7 (canyon passes); centre 0-2-5-15-12-9-7 (fields/towns); south 0-3-6-16-13-10-7 (desert, depots reward the long way).
+- Chokepoints Eagle Gap and Dry Ford; Crossroads (val 3) is the only lateral link at the front = contested centre.
+- Start 4/4/9: each side holds capital + back row; front row and centre neutral/empty → land grab turns 1–2, first clash ~turn 3. Adjacency symmetric, connected, planar; 0–6 mirror 7–13.
+
+### Battle fields
+Use the existing `ob` branch of `buildMap` at battle size; obstacle count `n = round(MAPS[t].den × AX·AY / size² × dm)`; set `G.map=t` (THEMES/`gxBake` keep working); battle sizes in `TW_CFG.fields`; no new `MAPS` keys (the battle picker lists every key except nord/coast). Replace the `sp` spawn-clear with clearing both deployment rectangles (+80 px) and keep a 200 px exit lane.
+- **Deployment:** attacker x [-.94, -.62]·AX, y ±.8·AY; defender x [.58, .94]·AX, y ±.85·AY (gap ≥ 2400 px > max radar 1600 → no contact before Begin). Flip x if the attacker comes from the east.
+- **Flanking:** centre features within |y| < .4·AY, flank lanes at |y| > .55·AY → going round a wing beats a frontal push.
+
+| terrain | AX×AY | dm | features | flank routes |
+|---|---|---|---|---|
+| field | 2400×1500 | .9 | rocks; hedgerows (thin rects, 3 gaps) at y=±.45·AY | open wings; a hedgerow screens one wing |
+| field·forest | same | .6 | + bush clusters (`BU` pattern from `buildNord`): 4–6 on one flank, 2 on the other | hidden forest flank (bushes cut sight beyond 420) |
+| town | 2000×1400 | 1.3 | building blocks; `roads{y:0,w:150}` kill avenue; centre plaza cleared r 300 | back alleys at y≈±.6·AY |
+| cany | 2400×1500 | 1 | two long ridges at y=±.35·AY, gaps at x=±.3·AX (Eagle Gap: ridges ±.2·AY, one gap each) | outer valleys → through gaps into enemy flank/rear |
+| base | 2200×1500 | 1 | container rows; defender wall with 3 gates (centre, ±.6·AY); capitals get a 2nd wall ring (obstacles only) | side gates |
+| dune | 2800×1600 | .7 | sparse rocks; 3 diagonal dune ridges | long sight lines; fast flanks at \|y\| > .6·AY |
+| dune·river | same | .5 | dry riverbed: rock banks at x=±220 full height, crossings at y=0 and ±.6·AY | outer crossings only |
+
+### Difficulty (structure; numbers in `TW_CFG.diff`)
+- Red armies: Easy 1 (capital); Normal 1 + capital guard; Hard 2 + guard (2nd army at region 9/8/10 by seed).
+- Companies per army: Easy < player, Normal = player, Hard = player + 1. Mix: Easy mostly infantry/mech, no artillery; Normal mirrors player; Hard + tank company + artillery battery.
+- Red garrisons: Easy none; Normal capital; Hard capital + back row. AI attitude: Easy cautious, Normal standard, Hard attacks at worse odds. Player start identical on all levels (one army at Ironhold).
 
 ## Balance (config)
 _(to be filled by the balance designer)_
