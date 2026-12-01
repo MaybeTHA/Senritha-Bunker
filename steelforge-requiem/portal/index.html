@@ -1033,8 +1033,8 @@ var TW_CFG={
   mp:2,mpCost:{plains:1,desert:1,forest:1,hills:1,urban:1,marsh:2,mountain:2},
   repl:{rate:20,capRate:30,costK:.006,notIfFought:1},bankrupt:{strLoss:8},
   cap:{endsMove:1,battleEndsMove:1,occT:2,occMul:.5,loot:{1:100,2:180,3:300},retreat:1},
-  ai:{easy:{atk:1.5,firstAtk:5,guardDist:1,flee:.7,reserve:400,replAt:60,capW:4},normal:{atk:1.2,firstAtk:3,guardDist:2,flee:.6,reserve:250,replAt:70,capW:0},
-      hard:{atk:1.05,firstAtk:6,guardDist:2,flee:.5,reserve:150,replAt:80,capW:0},  /* atk = กำลังรวมต้องมากกว่าฝ่ายตั้งรับกี่เท่าจึงบุก · capW = น้ำหนักเมืองหลวงเราในทิศเดินทัพ (0 = ขยายดินแดนใกล้สุด) */guardRatio:.8,mix:{tank:4,mech:3,inf:2,arty:1.5},mixEasy:{tank:1,mech:3,inf:4,arty:0},newArmyAt:2,rich:1500,minGo:3},  /* rich = เงินเหลือเกินสำรองเท่านี้ → เสริมกำลัง/ตั้งทัพใหม่ทันที · minGo = ทัพเล็กกว่านี้รอเกณฑ์ไม่ออกรบ */
+  ai:{easy:{atk:1.5,firstAtk:5,guardDist:1,flee:.7,reserve:400,replAt:60,capW:4,homeMin:3,guardCos:3},normal:{atk:1.2,firstAtk:3,guardDist:2,flee:.6,reserve:250,replAt:70,capW:0,homeMin:4,guardCos:7},
+      hard:{atk:1.05,firstAtk:6,guardDist:2,flee:.5,reserve:150,replAt:80,capW:0,homeMin:4,guardCos:7},  /* atk = กำลังรวมต้องมากกว่าฝ่ายตั้งรับกี่เท่าจึงบุก · capW = น้ำหนักเมืองหลวงเราในทิศเดินทัพ (0 = ขยายดินแดนใกล้สุด) · homeMin = กำลังตั้งรับขั้นต่ำที่เมืองหลวง AI (ทหารรักษาการณ์+ทัพ) ก่อนปล่อยทัพสุดท้ายออก · guardCos = ทัพเฝ้าเติมไม่เกินนี้ (เมื่อมีทัพอื่น) */guardRatio:.8,mix:{tank:4,mech:3,inf:2,arty:1.5},mixEasy:{tank:1,mech:3,inf:4,arty:0},newArmyAt:2,rich:1500,minGo:3},  /* rich = เงินเหลือเกินสำรองเท่านี้ → เสริมกำลัง/ตั้งทัพใหม่ทันที · minGo = ทัพเล็กกว่านี้รอเกณฑ์ไม่ออกรบ */
   /* แผนที่ยุทธการ 1000×640 (DESIGN.md › Levels): t = ภูมิประเทศระดับด่าน (→ terr = ภูมิประเทศสมดุล) · nb = เพื่อนบ้าน (สมมาตร) · o = เจ้าของตอนเริ่ม · v = มูลค่า */
   map:{w:1000,h:640,pad:12,regions:[
    {n:'Ironhold',th:'ป้อมเหล็ก',x:90,y:320,t:'base',nb:[1,2,3],o:'p',cap:1,v:3},{n:'Pinewood',th:'ป่าสน',x:215,y:165,t:'field.forest',nb:[0,2,4],o:'p',v:1},
@@ -9968,7 +9968,11 @@ function twValid(){var C=SV.camp,K=TW_CFG.camp,n=twNR(),ids={},mx=0,i,a;if(C===n
    a.companies=cos(a.companies);if(!a.companies.length){C.armies.splice(i,1);continue;}if(a.companies.length>K.armyCap)a.companies.length=K.armyCap;
    ids[a.id]=1;mx=Math.max(mx,a.id);if(typeof a.general!=='string')a.general=TW_GEN[a.faction][0];a.mp=clamp(Math.floor(num(a.mp,0)),0,K.mp);a.fought=num(a.fought,0);a.rep=num(a.rep,0);}
   C.nid=Math.max(Math.floor(num(C.nid,1)),mx+1);
-  if(C.pending!==null&&!twBOk(C.pending))C.pending=null;C.queue=Array.isArray(C.queue)?C.queue.filter(twBOk):[];
+  C.queue=Array.isArray(C.queue)?C.queue.filter(twBOk):[];
+  if(C.pending!==null){var b=C.pending,ok=twBOk(b);  /* ศึกค้าง: ตัดทัพที่ไม่มีแล้ว · คำนวณฝ่ายตั้งรับใหม่ · ฝ่ายใดว่าง → ทิ้ง (ไม่เปิดหน้าต่างรบที่ฝ่ายหนึ่งว่าง) */
+   if(ok){var A=twSide(b,'att').armies.filter(function(x){return x.companies.length;}),g2=C.regions[b.region];b.att.armies=A.map(function(x){return x.id;});if(A.length&&A.every(function(x){return x.region!==b.from;}))b.from=A[0].region;
+    b.def.armies=twAt(b.region,b.def.f).map(function(x){return x.id;});b.def.garr=g2.owner===b.def.f&&g2.garrison.length>0;ok=A.length>0&&(b.def.armies.length>0||b.def.garr);}
+   if(!ok){C.pending=null;if(C.result===null)C.pending=twNextPending();}}
   if(C.result!=='win'&&C.result!=='lose')C.result=null;if(C.rew!==null&&typeof C.rew!=='object')C.rew=null;
   if(!Array.isArray(C.log))C.log=[];C.log=C.log.filter(function(e){return e&&typeof e==='object';});if(!C.rec||typeof C.rec!=='object')C.rec={};
   if(C.last!==null&&(typeof C.last!=='object'||!C.last.sum||!C.last.sum.att||!C.last.sum.def))C.last=null;}
@@ -10036,11 +10040,12 @@ function twAiTurn(){var C=SV.camp,K=TW_CFG.camp,rng=twRng(twHash(C.seed,C.turn,9
  twAiMerge();twAiRepl();
  plan={claim:{},guard:twAiGuard()};twAiStrike(plan);  /* 1) บุกประสาน: รวมทุกทัพที่ติดเป้าหมาย */
  plan.fd=twAiFocus();twAiMine().forEach(function(a){if(!C.result&&twA(a.id)&&a.mp>0)twAiArmy(a,plan);});  /* 2) ยึดที่ว่าง/รวมพลเข้าหาเป้าหลัก */
- if(!C.result){twAiMerge();twAiRecruit(rng);twAiRepl();}}  /* 3) ใช้เงินที่เหลือ */
+ if(!C.result){twAiRecruit(rng,plan);twAiRepl();}}  /* 3) ใช้เงินที่เหลือ (ไม่รวมทัพหลังวางแผนบุก — ทัพที่เข้าคิวรบต้องอยู่ครบ) */
 /* รวมทัพที่อยู่ดินแดนเดียวกันเมื่อรวมแล้วไม่เกินขนาดกองทัพ (ประหยัดค่าแม่ทัพ เปิดช่องตั้งทัพใหม่) */
 function twAiMerge(){var C=SV.camp,K=TW_CFG.camp;twAiMine().forEach(function(a){if(!twA(a.id))return;twAt(a.region,'e').forEach(function(b){
  if(b===a||b.id<a.id||!twA(b.id)||a.companies.length+b.companies.length>K.armyCap)return;a.companies=a.companies.concat(b.companies);a.mp=Math.min(a.mp,b.mp);a.fought=Math.max(a.fought,b.fought);
- C.armies.splice(C.armies.indexOf(b),1);delete TWV.pos[b.id];});});}
+ C.armies.splice(C.armies.indexOf(b),1);delete TWV.pos[b.id];
+ (C.pending?[C.pending]:[]).concat(C.queue).forEach(function(q){var L=q.att.armies;if(L.indexOf(b.id)<0)return;L.splice(L.indexOf(b.id),1);if(L.indexOf(a.id)<0)L.push(a.id);});});});}  /* ศึกที่ค้างอยู่ → ย้ายไปทัพที่รวมแล้ว */
 /* เสริมกำลังพล: เมื่อกำลังเฉลี่ยต่ำกว่า replAt หรือเมื่อเงินเหลือเกินสำรอง + rich */
 function twAiRepl(){var C=SV.camp,AI=TW_CFG.camp.ai,D=AI[C.diff];twAiMine().forEach(function(a){if(twReplWhy(a))return;var q=twReplQ(a),left=C.treasury.e-q.cost-D.reserve;
  if(left>=0&&(twAvg(a)<D.replAt||left>=AI.rich))twReplenish(a.id);});}
@@ -10049,8 +10054,10 @@ function twAiRepl(){var C=SV.camp,AI=TW_CFG.camp.ai,D=AI[C.diff];twAiMine().forE
 function twAiStrike(plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),n=0,x,best,bs,b,A,r,R,s;if(C.turn<D.firstAtk)return;
  while(n++<6&&!C.result){best=null;bs=-1e9;
   for(x=0;x<twNR();x++){if(C.regions[x].owner==='e'||plan.claim[x]||!twDefended(x,'e'))continue;
-   A=twAiMine().filter(function(a){return a.mp>=twMpCost(x)&&a.companies.length&&twAdj(a.region,x)&&(a.id!==plan.guard||(a.region===cap&&twAdj(cap,x)));});if(!A.length)continue;
+   A=twAiMine().filter(function(a){return a.mp>=twMpCost(x)&&a.companies.length&&twAdj(a.region,x)&&(a.id!==plan.guard||(a.region===cap&&twAdj(cap,x)));});
    A.sort(function(p,q){return q.companies.length-p.companies.length||p.id-q.id;});
+   var ex={};A.forEach(function(a){ex[a.id]=1;});for(var j=A.length-1;j>=0&&!twAiCovered(ex);j--)if(A[j].region===cap){delete ex[A[j].id];A.splice(j,1);}  /* เหลือทัพเฝ้าเมืองหลวงพอ */
+   if(!A.length||!twAiCovered(ex))continue;
    b={region:x,from:A[0].region,att:{f:'e',armies:A.map(function(a){return a.id;})},def:{f:'p',armies:twAt(x,'p').map(function(a){return a.id;}),garr:C.regions[x].owner==='p'&&C.regions[x].garrison.length>0}};
    r=twSidePow(b,'att')/Math.max(.01,twSidePow(b,'def'));if(r<D.atk)continue;R=twR(x);s=r*10+R.v*20+(R.cap?1000:0)+(twAt(x,'p').length?50:0);if(s>bs){bs=s;best=b;}}
   if(!best)break;plan.claim[best.region]=1;best.att.armies.forEach(function(id){twA(id).mp=0;});C.queue.push(best);}}
@@ -10058,16 +10065,24 @@ function twAiStrike(plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf
 function twAiFocus(){var C=SV.camp,W=TW_CFG.camp.ai[C.diff].capW||0,best=-1,bs=-1e9,x,R,dp,s;if(!W)return twAiGoal();for(x=0;x<twNR();x++){if(C.regions[x].owner==='e')continue;R=twR(x);
  dp=twDefended(x,'e')?twSidePow({region:x,from:x,att:{f:'e',armies:[]},def:{f:'p',armies:twAt(x,'p').map(function(a){return a.id;}),garr:C.regions[x].owner==='p'&&C.regions[x].garrison.length>0}},'def'):0;
  s=(R.v+(R.cap?W:0)+(C.regions[x].owner==='p'?1:0))/(1+dp);if(s>bs){bs=s;best=x;}}return best>=0?twDist(best):twAiGoal();}
-function twAiGuard(){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),d,thr=0,home,gid=0,gd=1e9;if(cap<0||C.regions[cap].owner!=='e')return 0;d=twDist(cap);
- C.armies.forEach(function(a){if(a.faction==='p'&&d[a.region]<=D.guardDist)thr=Math.max(thr,twPow(a.companies,1,twTerr(cap)));});if(!thr)return 0;
- home=twPow(C.regions[cap].garrison,0,twTerr(cap))*twDefK(cap)*twDf().arAi;if(home>=K.ai.guardRatio*thr)return 0;
- C.armies.forEach(function(a){if(a.faction==='e'&&d[a.region]<gd){gd=d[a.region];gid=a.id;}});return gid;}
+/* กำลังตั้งรับที่เมืองหลวงศัตรู (ทหารรักษาการณ์ + ทัพที่อยู่ที่นั่น ยกเว้น excl) · covered = ≥ homeMin ของระดับความยาก */
+function twAiHomePow(excl){var C=SV.camp,cap=twCapOf('e'),t=twTerr(cap),p=twPow(C.regions[cap].garrison,0,t);twAt(cap,'e').forEach(function(a){if(!excl||!excl[a.id])p+=twPow(a.companies,1,t);});return p*twDefK(cap)*twDf().arAi;}
+function twAiCovered(excl){var C=SV.camp,cap=twCapOf('e');return cap<0||C.regions[cap].owner!=='e'||twAiHomePow(excl)>=TW_CFG.camp.ai[C.diff].homeMin;}
+/* ทัพเฝ้าเมืองหลวง: มีภัยใกล้ → ทัพที่ใกล้สุด · ทหารรักษาการณ์ต่ำกว่า homeMin → ทัพเล็กสุดที่พอ (ภายใน 2 ช่อง) แทนทัพหลัก, ไม่มีก็ทัพที่ใกล้สุด */
+function twAiGuard(){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),d,thr=0,gid=0,gd=1e9,t,pw,best=0,bp=1e9;if(cap<0||C.regions[cap].owner!=='e')return 0;d=twDist(cap);t=twTerr(cap);
+ C.armies.forEach(function(a){if(a.faction==='p'&&d[a.region]<=D.guardDist)thr=Math.max(thr,twPow(a.companies,1,t));});
+ C.armies.forEach(function(a){if(a.faction==='e'&&d[a.region]<gd){gd=d[a.region];gid=a.id;}});
+ if(thr&&twPow(C.regions[cap].garrison,0,t)*twDefK(cap)*twDf().arAi<K.ai.guardRatio*thr)return gid;
+ if(twPow(C.regions[cap].garrison,0,t)*twDefK(cap)*twDf().arAi>=D.homeMin)return 0;
+ pw=function(a){return twPow(C.regions[cap].garrison.concat(a.companies),1,t)*twDefK(cap)*twDf().arAi;};
+ twAiMine().forEach(function(a){var p=pw(a);if(p>=D.homeMin&&d[a.region]<=2&&p<bp){bp=p;best=a.id;}});return best||gid;}
 function twAiStep(a,d){var C=SV.camp,best=-1,bd=d[a.region];twR(a.region).nb.forEach(function(x){if(C.regions[x].owner!=='e'||twAt(x,'p').length||twMpCost(x)>a.mp)return;if(d[x]<bd){bd=d[x];best=x;}});return best;}
 function twAiGoal(){var C=SV.camp,n=twNR(),d=[],q=[],i,c;for(i=0;i<n;i++){d.push(1e9);if(C.regions[i].owner!=='e'){d[i]=0;q.push(i);}}
  while(q.length){c=q.shift();twR(c).nb.forEach(function(x){if(d[x]>d[c]+1){d[x]=d[c]+1;q.push(x);}});}return d;}
 function twAiArmy(a,plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),n=0,st,dc;
  if(plan.guard===a.id){dc=twDist(cap);while(a.mp>0&&a.region!==cap&&n++<4){st=twAiStep(a,dc);if(st<0)break;twMove(a.id,st,1);}return;}
- while(a.mp>0&&n++<4&&!C.result&&twA(a.id)){var here=a.region,best=-1,bs=-1e9,thr=0,my=twPow(a.companies,1,twTerr(here))*twDf().arAi*twDefK(here);
+ while(a.mp>0&&n++<4&&!C.result&&twA(a.id)){var here=a.region,best=-1,bs=-1e9,thr=0,my=twPow(a.companies,1,twTerr(here))*twDf().arAi*twDefK(here),ex={};ex[a.id]=1;
+  if(here===cap&&!twAiCovered(ex))break;  /* ห้ามทิ้งเมืองหลวงว่าง — รอทัพเฝ้ามาถึงก่อน */
   twR(here).nb.forEach(function(x){twAt(x,'p').forEach(function(p){thr=Math.max(thr,twPow(p.companies,1,twTerr(here)));});});
   if(thr>0&&here!==cap&&my/thr<D.flee){dc=twDist(cap);st=twAiStep(a,dc);if(st>=0){twMove(a.id,st,1);continue;}break;}  /* เสียเปรียบหนัก → ถอยเข้าหาเมืองหลวง */
   if(a.companies.length<K.ai.minGo)break;  /* ทัพเล็กรอเกณฑ์ให้ครบก่อน */
@@ -10075,14 +10090,15 @@ function twAiArmy(a,plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf
    var R=twR(x),s=100+R.v*20+(R.cap?1000:0)-plan.fd[x];if(s>bs){bs=s;best=x;}});
   if(best>=0){twMove(a.id,best,1);continue;}  /* ยึดดินแดนว่าง = จบการเดิน */
   st=twAiStep(a,plan.fd);if(st<0)break;twMove(a.id,st,1);}}
-function twAiRecruit(rng){var C=SV.camp,K=TW_CFG.camp,AI=K.ai,D=AI[C.diff],mix=C.diff==='easy'?AI.mixEasy:AI.mix,cap=twCapOf('e'),t,g,mine,dc,site,sd;
+function twAiRecruit(rng,plan){var C=SV.camp,K=TW_CFG.camp,AI=K.ai,D=AI[C.diff],mix=C.diff==='easy'?AI.mixEasy:AI.mix,cap=twCapOf('e'),t,g,mine,dc,site,sd,gd=plan&&plan.guard;
+ var full=function(a){return a.id===gd&&twAiMine().length>1?Math.min(K.armyCap,D.guardCos):K.armyCap;};
  var pick=function(){var tot=0,k,u;for(k in mix)tot+=mix[k];u=rng()*tot;for(k in mix){u-=mix[k];if(mix[k]>0&&u<0)return k;}return 'inf';};
  /* 1) เติมทัพในดินแดนตัวเอง (ทัพเล็กก่อน) */
  twAiMine().sort(function(x,y){return x.companies.length-y.companies.length||x.id-y.id;}).forEach(function(a){g=0;
-  while(g++<3&&a.companies.length<K.armyCap&&C.regions[a.region].owner==='e'&&(C.rec[a.region]||0)<twRecLim(a.region)){t=pick();if(C.treasury.e-K.co[t].cost<D.reserve)break;if(!twRecruit(a.region,t,'e',a.id))break;}});
+  while(g++<3&&a.companies.length<full(a)&&C.regions[a.region].owner==='e'&&(C.rec[a.region]||0)<twRecLim(a.region)){t=pick();if(C.treasury.e-K.co[t].cost<D.reserve)break;if(!twRecruit(a.region,t,'e',a.id))break;}});
  /* 2) ตั้งทัพใหม่ (ถึงจำนวนสูงสุด): ไม่มีทัพเหลือ · ทุกทัพเต็ม · หรือเงินเหลือเกินสำรอง + rich — ที่ดินแดนว่างใกล้เมืองหลวงที่สุด (ไม่ติดทัพเรา ยกเว้นเมืองหลวง) */
  for(g=0;g<K.armiesMax;g++){mine=twAiMine();if(cap<0||C.regions[cap].owner!=='e'||mine.length>=K.armiesMax)break;
-  if(mine.length&&!mine.every(function(a){return a.companies.length>=K.armyCap;})&&C.treasury.e-D.reserve<AI.rich)break;
+  if(mine.length&&!mine.every(function(a){return a.companies.length>=full(a);})&&C.treasury.e-D.reserve<AI.rich)break;
   dc=twDist(cap);site=-1;sd=1e9;C.regions.forEach(function(x,i){if(x.owner!=='e'||twAt(i).length||(C.rec[i]||0)>=twRecLim(i)||(i!==cap&&twR(i).nb.some(function(m){return twAt(m,'p').length>0;})))return;if(dc[i]<sd){sd=dc[i];site=i;}});
   t=pick();if(site<0||C.treasury.e-K.co[t].cost-K.gen.cost*AI.newArmyAt<D.reserve||!twRecruit(site,t,'e'))break;}}
 /* ── สถานะสำหรับทดสอบ (สำเนาลึก) ── */
