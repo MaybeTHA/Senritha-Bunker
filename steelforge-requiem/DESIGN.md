@@ -71,7 +71,42 @@ Test hooks: `TWDBG.state/move/recruit/endTurn/autoResolve/fight/deploy/order/set
 20. Full loop (campaign → battle → map → endTurn) plus start/quit of every old mode: zero page errors.
 
 ## Art / UI
-_(to be filled by the art/UI designer)_
+
+### 1. Extreme preset = all of `high` + (M = must-have)
+| Effect | Look | Canvas 2D trick | Cost |
+|---|---|---|---|
+| **M** Full res | Crisp edges | `GFX.dpr` = devicePixelRatio, cap 3 | High fill |
+| **M** Bloom | Soft halo on muzzle, fire, explosions, lamps (day + night) | ¼-res buffer of bright sources (reuse NightGlow sources), `filter:blur(8px)` (fallback down/up scale ×2), composite `lighter` α.5 | Med |
+| **M** Soft sun shadows | Tanks/buildings cast soft shadows (long at dawn/dusk, short at noon; at night short shadows from headlights) | ½-res buffer: black silhouettes offset along sun vector, blur 4px, `multiply` α.35 | Med |
+| **M** Grade + vignette | Day warm #ffe6c0 α.10, dusk #ff9a5a α.16, night #2f4f9a α.20; corners to black α.45 | full-screen `soft-light` fill + cached radial gradient | Low |
+| **M** Contact AO | Dark pool under hulls, rocks, walls | radial ellipse 1.3× footprint, #000 α.45→0 | Low |
+| Hull specular | Sun glint + rim light on turret edge | clipped linear gradient, white α.18, `screen` | Low |
+| Dense FX | ~2× particles, spinning debris, embers 1.5 s, thicker smoke | larger parts/smL/smB | Med-high |
+| Heat haze / dust | Shimmer over fires/engines, drifting motes | 4px strips shifted ±1.5px on a sine; 60 dots α.08 | Low |
+| Water | Caustics, shore foam, sky sheen | 2 scrolling patterns `lighter` α.10, foam band, gradient sheen | Low |
+
+### 2. Skins (procedural, seeded 128px repeating tile)
+| Skin | base / dk / lt | Pattern | Anim | Tier |
+|---|---|---|---|---|
+| NATO 3-tone | #3f4a2c / #1e1f1c / #5a6440 | 7–9 hard blobs 30–55px, 8–10 jittered vertices: brown #4e3b2a 35%, black 25% | – | 1 |
+| MultiCam | #8b7d5b / #4f4a33 / #b3a47c | ~40 soft vertical smears 6–18px α.6: #6b6b45, #5b4632, #c2b58e; 20 twig specks #3a3524 | – | 2 |
+| M90 splinter | #7a8a5c / #2a3424 / #9aa874 | 14–18 shards 8–40px, edges at 0/±30/±60°: #4c5a3a, #2a3424, #121410 | – | 2 |
+| Hinterhalt | #c2a66a / #5b4a2e / #d9c48f | 5 large patches #6e3b26, #4f5a2e; 3px dots on jittered 10px grid (light on patches, dark on base) | – | 3 |
+| Berezka | #b8bca4 / #4e5a3a / #d8dbc8 | ~150 leaf ovals 4×7px ±20° in 3 horizontal bands: #4e5a3a, #6b5a3c | – | 2 |
+| Chrome mirror | #9aa3ad / #3b4048 / #f2f6fa | sky→ground reflection #e8eef5→#8a95a0, hard horizon, #2a2f36 below, one white diagonal streak | streak fixed to world (slides as hull turns); `shine` | 3 |
+| Aurora | #0d1a2a / #050b14 / #1f3c5a | 3 sine curtain ribbons #3dffb0, #36c7ff, #b06bff `lighter` α.5 + stars | drift 0.3 Hz, hue ±25° | 4 |
+| Graffiti | #2b2b30 / #141418 / #4a4a52 | 4–6 bubble blobs 18–30px #ff3fa4 #2de2e6 #b6ff3b #ffd23f, white 1.5px outline, drips, spray dots, 2 squiggle tags | – | 3 |
+| Flame tiger | #1a1412 / #0a0807 / #3a2a22 | 5–7 wavy tapering stripes from the front, 6–14px, gradient #ffd23f→#ff7a2a→#c2261a | optional ember flicker α±.1 | 3 |
+| Royal parade | #12245a / #0a1433 / #2d4a9a | faint diamonds #1a3170; 2px gold #d4af37 trim; turret crest (14px shield + crown, #ffe08a) with laurel | gold `shine` | 4 |
+
+### 3. CONQUEST UI (1280×720)
+- **Campaign `#scCamp`:** war table — parchment (#d8c9a3, ink #3a2e20) on brushed steel (#1b1f23) with rivets. 48px top bar (turn, season, treasury Teko 28px #ffb347, ±income); army list left 220px; map 760px; region panel right 300px (owner, terrain, income, garrison, recruit cards); End Turn ember button bottom-right (Enter).
+- **Regions:** owner fill α.45 — player #3f86c8, enemy #c8402e, neutral #8a7f66; 2px ink border; 3px glowing faction border; terrain hatching α.25. Capital: gold ring + battlement star 22px.
+- **Army token:** 30px brass disc in faction colour, tank silhouette, strength badge, move pips; selected = pulsing #f0b429 ring; reachable = dashed gold outline + arrow.
+- **Turn banner:** full-width slide-in 1.2 s, Teko 48px, blue YOUR TURN / crimson ENEMY TURN. **Battle prompt:** two army columns, tug-of-war strength bar, Fight / Auto-resolve / Withdraw.
+- **Battle:** drag box #f0b429 1px, fill α.08; ground rings + company banner. Company cards bottom 104×64 (hotkeys 1–9): icon, name, strength pips, 4px morale bar, border = morale colour. Morale: steady #5fbf4a · wavering #f0b429 (2 Hz flicker) · routing #e0402e (white flag, flashing) · rallying #4fa0e0 (pulsing up arrow). Cursors: move green chevron, attack #ff6a4a crosshair, hold shield; RMB-drag = facing arc + ghost formation α.35; order markers fade 1.5 s.
+- **Deployment:** own zone rgba(79,160,224,.14) dashed; enemy rgba(200,64,46,.12); red X outside zone; big BEGIN. **Pause:** desaturate (grey α.6 `saturation`), corner brackets, strip "TACTICAL PAUSE — orders open".
+- **Assets:** all procedural vector (2 faction emblems, capital icon, army token, 5 company icons, 4 cursors, 4 morale icons, coin).
 
 ## Levels
 _(to be filled by the level designer)_
