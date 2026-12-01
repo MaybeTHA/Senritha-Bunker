@@ -13,7 +13,7 @@ Build your tank, then take it into some of the biggest battles in a browser.
 - **FRONTLINE (32 vs 32):** a long Scandinavian front with turret lines, radio stations and fuel depots. Capture zones, swap between attack and defense, and break the enemy army.
 - **Capture / Deathmatch, Duel and Infinity waves** for shorter sessions.
 - **Real armor model:** shells hit actual plates; angle your armor, aim for weak spots, watch for ricochets and overmatch. Modules and crew can be knocked out, and fires spread to the ammo rack.
-- **Tank Workshop:** light tanks, mediums, heavies, MBTs and IFVs. Choose gun, ammo, armor, engine, active protection, crew training and skins.
+- **Tank Workshop:** light tanks, mediums, heavies, MBTs and IFVs. Choose gun, ammo, armor, engine, active protection, crew training and skins, including realistic camouflage and showpiece finishes like chrome and animated aurora.
 - **Combined arms:** infantry, attack helicopters, close air support, artillery and illumination flares at night.
 - **Light tanks as scouts:** spot enemies for your whole team and call in your own air strike.
 - Day, night and dynamic weather, with headlights, tracers and burning wrecks lighting up the dark.
@@ -47,7 +47,7 @@ tank, war, military, strategy, shooter, battle, army, multiplayer-scale, 2.5D, t
 
 ## Tips for the reviewer
 - No external requests: fonts are embedded, the portal build has no online features.
-- Graphics presets from Super Low to High; FRONTIER 128 vs 128 is the heaviest mode.
+- Graphics presets from Super Low to Extreme (optional auto-adjust, off by default); FRONTIER 128 vs 128 is the heaviest mode.
 - The game pauses and mutes when the tab is hidden or the game loses focus.
 
 ## Notice
