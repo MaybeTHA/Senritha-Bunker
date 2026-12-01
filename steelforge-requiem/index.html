@@ -1025,7 +1025,7 @@ var TW_CFG={
  camp:{
   diff:{easy:{pTreas:2400,aiTreas:1200,aiInc:.8,aiUpk:1,pLvl:5,aiLvl:3,arAi:.9,crMul:.75,armies:1,garr:0},
         normal:{pTreas:1800,aiTreas:1800,aiInc:1,aiUpk:1,pLvl:5,aiLvl:5,arAi:1,crMul:1,armies:1,garr:1},
-        hard:{pTreas:1500,aiTreas:2600,aiInc:1.3,aiUpk:.85,pLvl:5,aiLvl:6,arAi:1.1,crMul:1.4,armies:2,garr:2}},  /* armies = กองทัพศัตรูตอนเริ่ม · garr: 0 ไม่มี 1 เมืองหลวง 2 เมืองหลวง+แนวหลัง · crMul = ตัวคูณรางวัลชนะยุทธการ */
+        hard:{pTreas:1500,aiTreas:2600,aiInc:1.2,aiUpk:.85,pLvl:5,aiLvl:6,arAi:.95,crMul:1.4,armies:2,garr:2}},  /* armies = กองทัพศัตรูตอนเริ่ม · garr: 0 ไม่มี 1 เมืองหลวง 2 เมืองหลวง+แนวหลัง · crMul = ตัวคูณรางวัลชนะยุทธการ · hard arAi/aiInc ปรับจากบอททดสอบ (ชนะ ~2–4/10) */
   startArmy:{p:['tank','tank','mech','inf','inf'],ai:{easy:['tank','mech','inf','inf'],normal:['tank','tank','mech','inf','inf'],hard:['tank','tank','mech','inf','inf','arty']}},
   inc:{1:70,2:110,3:170},capInc:130,
   co:{tank:{cost:600,upk:70},mech:{cost:480,upk:50},inf:{cost:240,upk:22},arty:{cost:650,upk:55}},
@@ -1033,8 +1033,8 @@ var TW_CFG={
   mp:2,mpCost:{plains:1,desert:1,forest:1,hills:1,urban:1,marsh:2,mountain:2},
   repl:{rate:20,capRate:30,costK:.006,notIfFought:1},bankrupt:{strLoss:8},
   cap:{endsMove:1,battleEndsMove:1,occT:2,occMul:.5,loot:{1:100,2:180,3:300},retreat:1},
-  ai:{easy:{atk:1.5,firstAtk:5,guardDist:1,flee:.7,reserve:400,replAt:60},normal:{atk:1.2,firstAtk:3,guardDist:2,flee:.6,reserve:250,replAt:70},
-      hard:{atk:1.05,firstAtk:2,guardDist:2,flee:.5,reserve:150,replAt:80},guardRatio:.8,mix:{tank:4,mech:3,inf:2,arty:1.5},mixEasy:{tank:1,mech:3,inf:4,arty:0},newArmyAt:2},
+  ai:{easy:{atk:1.5,firstAtk:5,guardDist:1,flee:.7,reserve:400,replAt:60,capW:4},normal:{atk:1.2,firstAtk:3,guardDist:2,flee:.6,reserve:250,replAt:70,capW:0},
+      hard:{atk:1.05,firstAtk:6,guardDist:2,flee:.5,reserve:150,replAt:80,capW:0},  /* atk = กำลังรวมต้องมากกว่าฝ่ายตั้งรับกี่เท่าจึงบุก · capW = น้ำหนักเมืองหลวงเราในทิศเดินทัพ (0 = ขยายดินแดนใกล้สุด) */guardRatio:.8,mix:{tank:4,mech:3,inf:2,arty:1.5},mixEasy:{tank:1,mech:3,inf:4,arty:0},newArmyAt:2,rich:1500,minGo:3},  /* rich = เงินเหลือเกินสำรองเท่านี้ → เสริมกำลัง/ตั้งทัพใหม่ทันที · minGo = ทัพเล็กกว่านี้รอเกณฑ์ไม่ออกรบ */
   /* แผนที่ยุทธการ 1000×640 (DESIGN.md › Levels): t = ภูมิประเทศระดับด่าน (→ terr = ภูมิประเทศสมดุล) · nb = เพื่อนบ้าน (สมมาตร) · o = เจ้าของตอนเริ่ม · v = มูลค่า */
   map:{w:1000,h:640,pad:12,regions:[
    {n:'Ironhold',th:'ป้อมเหล็ก',x:90,y:320,t:'base',nb:[1,2,3],o:'p',cap:1,v:3},{n:'Pinewood',th:'ป่าสน',x:215,y:165,t:'field.forest',nb:[0,2,4],o:'p',v:1},
@@ -1049,7 +1049,7 @@ var TW_CFG={
    {n:'Dry Ford',th:'ท่าข้ามแล้ง',x:500,y:545,t:'dune.river',nb:[6,13,15],o:'n',v:1}],
    terr:{field:'plains','field.forest':'forest',town:'urban',base:'urban',cany:'hills','cany.choke':'mountain',dune:'desert','dune.river':'marsh'},
    back:{p:[1,2,3],e:[8,9,10]},hard2:[9,8,10]},
-  garr:{p:['inf','inf'],cap:['inf','inf','mech'],back:['inf']},  /* ทหารรักษาการณ์ (ไม่เดิน ไม่มีค่าบำรุง ฟื้นกำลังพล repl.rate/เทิร์น): p = เมืองหลวงเรา (ทุกระดับ) · cap/back = ศัตรูตาม diff.garr */
+  garr:{p:['inf','inf','mech'],cap:['inf','inf','mech'],back:['inf']},  /* ทหารรักษาการณ์ (ไม่เดิน ไม่มีค่าบำรุง ฟื้นกำลังพล repl.rate/เทิร์น): p = เมืองหลวงเรา (ทุกระดับ) · cap/back = ศัตรูตาม diff.garr */
   ui:{tok:15,ban:1.2,logMax:40,tween:7},  /* tok = รัศมีเหรียญกองทัพ (px) · ban = ป้ายเปลี่ยนตา (วินาที) · tween = ความเร็วเลื่อนเหรียญ */
   ar:{w:{tank:1.6,mech:1.25,inf:.7,arty:1},gen:.6,
    terr:{tank:{plains:1.1,desert:1.1,hills:.95,forest:.85,urban:.8,marsh:.8,mountain:.75},mech:{plains:1.05,forest:1.05,urban:1.1},
@@ -9895,8 +9895,9 @@ function twEcon(f){var C=SV.camp,K=TW_CFG.camp,net=twIncome(f)-twUpkeep(f);C.tre
 /* ── กำลังรบ (auto-resolve) ── */
 function twPow(cos,gens,terr){var A=TW_CFG.camp.ar,M=TW_CFG.camp.maxStr,p=gens*A.gen;cos.forEach(function(c){var tm=A.terr[c.type],k=tm&&tm[terr]!==undefined?tm[terr]:1;p+=A.w[c.type]*k*c.str/M;});return p;}
 function twDefK(r){var A=TW_CFG.camp.ar;return A.def*(A.terrDef[twTerr(r)]||1)*(twR(r).cap?A.capDef:1);}
-function twSide(b,k){var S=b[k],at=k==='att'?b.from:b.region,cos=[],gens=0,arm=[],g=SV.camp.regions[b.region];
- S.armies.forEach(function(id){var a=twA(id);if(a&&a.region===at&&a.faction===S.f){gens++;arm.push(a);cos=cos.concat(a.companies);}});
+function twSide(b,k){var S=b[k],cos=[],gens=0,arm=[],g=SV.camp.regions[b.region];  /* ฝ่ายบุก = กองทัพที่อยู่ b.from หรือดินแดนอื่นที่ติดเป้าหมาย (บุกประสานหลายทัพ) */
+ S.armies.forEach(function(id){var a=twA(id);if(!a||a.faction!==S.f||arm.indexOf(a)>=0)return;
+  if(k==='att'?(a.region===b.from||(a.region!==b.region&&twAdj(a.region,b.region))):a.region===b.region){gens++;arm.push(a);cos=cos.concat(a.companies);}});
  if(S.garr&&g.owner===S.f)cos=cos.concat(g.garrison);return{f:S.f,cos:cos,gens:gens,armies:arm};}
 function twSidePow(b,k){var s=twSide(b,k),p=twPow(s.cos,s.gens,twTerr(b.region));if(k==='def')p*=twDefK(b.region);if(s.f==='e')p*=twDf().arAi;return p;}
 function twDefended(r,f){var g=SV.camp.regions[r],o=twFoe(f);return twAt(r,o).length>0||(g.owner===o&&g.garrison.length>0);}
@@ -9921,11 +9922,12 @@ function twApply(b,out){var C=SV.camp,K=TW_CFG.camp,RW=TW_CFG.bat.rew,S={att:twS
  if(lk==='def'){  /* ฝ่ายตั้งรับแพ้: ถอยไปดินแดนตัวเองที่ติดกัน (ไม่มีทาง/ถูกบดขยี้ = ถูกทำลาย) · ทหารรักษาการณ์แตก · ผู้บุกเข้ายึด */
   S.def.armies.forEach(function(a){var to=out.dec||!a.companies.length||!K.cap.retreat?-1:twRetreatTo(a,b.region,b.from);if(to<0)twKill(a);else{a.region=to;twLog({k:'ret',f:a.faction,r:to});}});
   if(g.owner===S.def.f)g.garrison=[];
-  var at=S.att.armies[0];if(at&&at.companies.length){at.region=b.region;twCapture(b.region,at.faction);}else if(at)twKill(at);}
+  S.att.armies.forEach(function(a){if(!a.companies.length)twKill(a);});var at=S.att.armies.filter(function(a){return twA(a.id);});
+  if(at.length){at.forEach(function(a){a.region=b.region;});twCapture(b.region,b.att.f);}}
  else{S.att.armies.forEach(function(a){if(out.dec||!a.companies.length)twKill(a);});S.def.armies.forEach(function(a){if(!a.companies.length)twKill(a);});}
  ['att','def'].forEach(function(k){var q=twCount(S,b,k);sum[k].co1=q.n;sum[k].str1=q.s;});out.sum=sum;
  var pk=S.att.f==='p'?'att':'def',ek=pk==='att'?'def':'att',won=out.win===pk;
- if(out.rew===undefined)out.rew=Math.round((RW.win+RW.perCo*sum[ek].co0)*RW.arMul*(won?1:RW.loseMul));  /* Phase 2: ทุกการรบคิดแบบ auto-resolve (15%) */
+ if(out.rew===undefined)out.rew=won?Math.round((RW.win+RW.perCo*sum[ek].co0)*RW.arMul):0;  /* Phase 2: ทุกการรบคิดแบบ auto-resolve (15%) · แพ้/ถอนทัพ = 0 (กันฟาร์มเงิน) */
  SV.cr+=out.rew;twLog({k:'bat',f:'p',r:b.region,w:won?1:0});return out;}
 function twRetreatTo(a,from,avoid){var C=SV.camp,f=a.faction,cap=twCapOf(f),d=cap>=0&&C.regions[cap].owner===f?twDist(cap):null,best=-1,bd=1e9;
  twR(from).nb.forEach(function(n){if(n===avoid||C.regions[n].owner!==f||twAt(n,twFoe(f)).length)return;var v=d?d[n]:0;if(v<bd){bd=v;best=n;}});return best;}
@@ -9950,10 +9952,29 @@ function twNewCamp(seed,diff){var K=TW_CFG.camp,M=K.map,C,D,rng,i;diff=K.diff[di
  twMkArmy('p',twCapOf('p'),K.startArmy.p);twMkArmy('e',twCapOf('e'),K.startArmy.ai[diff]);
  for(i=1;i<D.armies;i++)twMkArmy('e',M.hard2[Math.floor(rng()*M.hard2.length)],K.startArmy.ai[diff]);
  twLog({k:'new'});save();return C;}
-function twValid(){var C=SV.camp;if(!C)return;if(C.v!==1||!Array.isArray(C.regions)||C.regions.length!==twNR()||!Array.isArray(C.armies)||!C.treasury||!TW_CFG.camp.diff[C.diff]){SV.camp=null;return;}
- if(!Array.isArray(C.queue))C.queue=[];if(!Array.isArray(C.log))C.log=[];if(!C.rec)C.rec={};}
+function twBOk(b){var ok=function(S,F){return S&&typeof S==='object'&&S.f===F&&Array.isArray(S.armies)&&S.armies.every(function(x){return typeof x==='number';});};
+ return !!(b&&typeof b==='object'&&b.region>=0&&b.region<twNR()&&b.from>=0&&b.from<twNR()&&b.att&&b.def&&(b.att.f==='p'||b.att.f==='e')&&ok(b.att,b.att.f)&&ok(b.def,twFoe(b.att.f)));}
+/* ตรวจ/ซ่อมเซฟยุทธการแบบลึก (เรียกทุกจุดเข้า): ค่าเสีย → เติมค่าเริ่มต้น/ตัดทิ้ง · โครงหลักเสีย → ทิ้งยุทธการ (ไม่โยน error) */
+function twValid(){var C=SV.camp,K=TW_CFG.camp,n=twNR(),ids={},mx=0,i,a;if(C===null||C===undefined)return;
+ try{if(typeof C!=='object'||C.v!==1||!Array.isArray(C.regions)||C.regions.length!==n||!K.diff[C.diff])throw 0;
+  var fin=function(v){return typeof v==='number'&&isFinite(v);},num=function(v,d){return fin(v)?v:d;},
+   cos=function(L){if(!Array.isArray(L))return[];for(var j=L.length-1;j>=0;j--){var c=L[j];if(!c||typeof c!=='object'||!K.co[c.type]||!fin(c.str)||c.str<=0)L.splice(j,1);else if(c.str>K.maxStr)c.str=K.maxStr;}return L;};
+  C.seed=num(C.seed,1)>>>0;C.turn=Math.max(1,Math.floor(num(C.turn,1)));C.nb=Math.max(0,Math.floor(num(C.nb,0)));
+  if(!C.treasury||typeof C.treasury!=='object')C.treasury={};C.treasury.p=Math.max(0,num(C.treasury.p,0));C.treasury.e=Math.max(0,num(C.treasury.e,0));
+  for(i=0;i<n;i++){var g=C.regions[i];if(!g||typeof g!=='object')g=C.regions[i]={owner:'n'};if(['p','e','n'].indexOf(g.owner)<0)g.owner='n';g.garrison=cos(g.garrison);g.occ=Math.max(0,Math.floor(num(g.occ,0)));}
+  if(!Array.isArray(C.armies))C.armies=[];
+  for(i=C.armies.length-1;i>=0;i--){a=C.armies[i];
+   if(!a||typeof a!=='object'||(a.faction!=='p'&&a.faction!=='e')||!fin(a.id)||ids[a.id]||!(a.region>=0&&a.region<n&&a.region%1===0)){C.armies.splice(i,1);continue;}
+   a.companies=cos(a.companies);if(!a.companies.length){C.armies.splice(i,1);continue;}if(a.companies.length>K.armyCap)a.companies.length=K.armyCap;
+   ids[a.id]=1;mx=Math.max(mx,a.id);if(typeof a.general!=='string')a.general=TW_GEN[a.faction][0];a.mp=clamp(Math.floor(num(a.mp,0)),0,K.mp);a.fought=num(a.fought,0);a.rep=num(a.rep,0);}
+  C.nid=Math.max(Math.floor(num(C.nid,1)),mx+1);
+  if(C.pending!==null&&!twBOk(C.pending))C.pending=null;C.queue=Array.isArray(C.queue)?C.queue.filter(twBOk):[];
+  if(C.result!=='win'&&C.result!=='lose')C.result=null;if(C.rew!==null&&typeof C.rew!=='object')C.rew=null;
+  if(!Array.isArray(C.log))C.log=[];C.log=C.log.filter(function(e){return e&&typeof e==='object';});if(!C.rec||typeof C.rec!=='object')C.rec={};
+  if(C.last!==null&&(typeof C.last!=='object'||!C.last.sum||!C.last.sum.att||!C.last.sum.def))C.last=null;}
+ catch(e){SV.camp=null;}}
 /* ── คำสั่ง: เดินทัพ · เกณฑ์ · เสริมกำลัง · ถอนทัพ · รบ ── */
-function twMove(id,r,ai){var C=SV.camp,K=TW_CFG.camp,a=twA(id),cost;TWV.err='';
+function twMove(id,r,ai){if(!ai)twValid();var C=SV.camp,K=TW_CFG.camp,a=twA(id),cost;TWV.err='';
  if(!C||C.result)return twErr('nocamp');if(!a)return twErr('noarmy');
  if(!ai&&a.faction!=='p')return twErr('notyours');if(!ai&&C.pending)return twErr('pending');
  if(typeof r!=='number'||r<0||r>=twNR()||!twAdj(a.region,r))return twErr('notadj');
@@ -9962,7 +9983,7 @@ function twMove(id,r,ai){var C=SV.camp,K=TW_CFG.camp,a=twA(id),cost;TWV.err='';
  a.mp-=cost;a.region=r;
  if(C.regions[r].owner!==a.faction){twCapture(r,a.faction);if(K.cap.endsMove)a.mp=0;}
  if(!ai)save();return true;}
-function twRecruit(r,type,f,aid){var C=SV.camp,K=TW_CFG.camp,co=K.co[type],here,a=null,cost;f=f||'p';TWV.err='';
+function twRecruit(r,type,f,aid){if(f!=='e')twValid();var C=SV.camp,K=TW_CFG.camp,co=K.co[type],here,a=null,cost;f=f||'p';TWV.err='';
  if(!C||C.result)return twErr('nocamp');if(f==='p'&&C.pending)return twErr('pending');if(!co)return twErr('type');
  if(typeof r!=='number'||!C.regions[r]||C.regions[r].owner!==f)return twErr('notown');
  if((C.rec[r]||0)>=twRecLim(r))return twErr('limit');
@@ -9977,43 +9998,66 @@ function twReplQ(a){var K=TW_CFG.camp,R=K.repl,rate=twR(a.region).cap?R.capRate:
  a.companies.forEach(function(c){var g=Math.max(0,Math.min(rate,K.maxStr-c.str));gain+=g;cost+=g*K.co[c.type].cost*R.costK;});return{cost:Math.ceil(cost),gain:gain,rate:rate};}
 function twReplWhy(a){var C=SV.camp;if(!C||C.result)return 'nocamp';if(!a)return 'noarmy';if(a.faction==='p'&&C.pending)return 'pending';if(C.regions[a.region].owner!==a.faction)return 'notown';
  if(TW_CFG.camp.repl.notIfFought&&a.fought===C.turn)return 'fought';if(a.rep===C.turn)return 'done';var q=twReplQ(a);if(q.gain<=0)return 'fullstr';if(C.treasury[a.faction]<q.cost)return 'funds';return '';}
-function twReplenish(id){var C=SV.camp,K=TW_CFG.camp,a=twA(id),e=twReplWhy(a),q;TWV.err='';if(e)return twErr(e);
+function twReplenish(id){twValid();var C=SV.camp,K=TW_CFG.camp,a=twA(id),e=twReplWhy(a),q;TWV.err='';if(e)return twErr(e);
  q=twReplQ(a);C.treasury[a.faction]-=q.cost;a.companies.forEach(function(c){c.str=Math.min(K.maxStr,c.str+q.rate);});a.rep=C.turn;
  if(a.faction==='p'){twLog({k:'repl',f:'p',r:a.region});save();}return true;}
 function twCanWithdraw(b){if(!b)return false;if(b.att.f==='p')return true;var S=twSide(b,'def');
  return S.armies.length>0&&S.armies.every(function(a){return twRetreatTo(a,b.region,b.from)>=0;});}
 /* ถอนทัพ: เราบุก = ยกเลิกการโจมตี (จบการเดิน) · เราตั้งรับ = ถอยไปดินแดนข้างเคียง เสียกำลังพลเล็กน้อย — ทหารรักษาการณ์ (ถ้ามี) สู้ต่อเอง */
-function twWithdraw(){var C=SV.camp,K=TW_CFG.camp,b=C&&C.pending,a;TWV.err='';if(!b||C.result||!twCanWithdraw(b))return twErr('nowd');
+function twWithdraw(){twValid();var C=SV.camp,K=TW_CFG.camp,b=C&&C.pending,a;TWV.err='';if(!b||C.result||!twCanWithdraw(b))return twErr('nowd');
  if(b.att.f==='p'){a=twA(b.att.armies[0]);if(a)a.mp=0;twLog({k:'wd',f:'p',r:b.region});}
  else{twSide(b,'def').armies.forEach(function(x){var to=twRetreatTo(x,b.region,b.from);x.companies.forEach(function(c){c.str-=Math.round(c.str*K.ar.withdrawLoss);});
    x.companies=x.companies.filter(function(c){return c.str>=K.wipeAt;});x.region=to;twLog({k:'ret',f:x.faction,r:to});if(!x.companies.length)twKill(x);});
   b.def.armies=[];var g=C.regions[b.region];
   if(b.def.garr&&g.owner===b.def.f&&g.garrison.length){var o=twAR(b);o.mode='auto';twApply(b,o);C.last={region:b.region,att:b.att.f,win:o.win,sum:o.sum,rew:o.rew,mode:'auto'};}
-  else{a=twA(b.att.armies[0]);if(a&&a.region===b.from){a.region=b.region;a.mp=0;twCapture(b.region,a.faction);}}}
+  else{var at=twSide(b,'att').armies;if(at.length){at.forEach(function(x){x.region=b.region;x.mp=0;});twCapture(b.region,b.att.f);}}}
  C.pending=null;if(!C.result)C.pending=twNextPending();save();return true;}
-function twResolve(mode,b){var C=SV.camp,out;b=b||(C&&C.pending);if(!C||!b||C.result)return null;
+function twResolve(mode,b){twValid();var C=SV.camp,out;b=b||(C&&C.pending);if(!C||!b||C.result)return null;
  out=twAR(b);out.mode=mode||'auto';twApply(b,out);
  C.last={region:b.region,att:b.att.f,win:out.win,sum:out.sum,rew:out.rew,mode:out.mode};
  if(C.pending===b)C.pending=null;if(!C.result&&!C.pending)C.pending=twNextPending();save();return out;}
 /* ═ ปุ่ม "สู้เอง" — Phase 3 แทนที่ฟังก์ชันนี้ด้วยการรบเรียลไทม์ (deploy → สั่งการ → finish → twApply) · Phase 2: = auto-resolve ═ */
 function twFight(b){return twResolve('fight',b);}
 /* การรบที่ AI ประกาศไว้ตอนตาศัตรู → เปิดทีละศึกตอนต้นตาเรา (ตรวจใหม่: ถ้าไม่มีใครป้องกันแล้ว ศัตรูเข้ายึดเลย) */
-function twNextPending(){var C=SV.camp,b,a,g,f;while(C.queue.length&&!C.result){b=C.queue.shift();a=twA(b.att.armies[0]);if(!a||a.region!==b.from||!a.companies.length)continue;
+function twNextPending(){var C=SV.camp,b,g,f,A;while(C.queue.length&&!C.result){b=C.queue.shift();if(!twBOk(b))continue;
+ A=twSide(b,'att').armies.filter(function(a){return a.companies.length;});if(!A.length)continue;b.att.armies=A.map(function(a){return a.id;});b.from=A[0].region;
  f=b.def.f;g=C.regions[b.region];b.def.armies=twAt(b.region,f).map(function(x){return x.id;});b.def.garr=g.owner===f&&g.garrison.length>0;
- if(b.def.armies.length||b.def.garr)return b;if(g.owner!==a.faction){a.region=b.region;twCapture(b.region,a.faction);}}return null;}
+ if(b.def.armies.length||b.def.garr)return b;if(g.owner!==b.att.f){A.forEach(function(a){a.region=b.region;});twCapture(b.region,b.att.f);}}return null;}
 /* ── จบเทิร์น: เศรษฐกิจเรา → ตาศัตรู (AI ทำงานแบบ synchronous) → เทิร์นใหม่ ── */
-function twEndTurn(){var C=SV.camp,K=TW_CFG.camp,n=0;TWV.err='';if(!C||C.result)return twErr('nocamp');
+function twEndTurn(){twValid();var C=SV.camp,K=TW_CFG.camp,n=0;TWV.err='';if(!C||C.result)return twErr('nocamp');
  while(C.pending&&!C.result&&n++<30)twResolve('auto');  /* ศึกค้าง → คำนวณผลอัตโนมัติ */
  if(!C.result){twEcon('p');twAiTurn();}
  if(!C.result){C.turn++;C.rec={};C.armies.forEach(function(a){if(a.faction==='p')a.mp=K.mp;});C.pending=twNextPending();}
  save();return true;}
 /* ── AI ศัตรู: รักษาเมืองหลวง · ตีเพื่อนบ้านที่อ่อนกว่า · ยึดดินแดนว่าง · หนีเมื่อเสียเปรียบ · เกณฑ์/เสริมกำลัง ── */
-function twAiTurn(){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],rng=twRng(twHash(C.seed,C.turn,99)),mine=function(){return C.armies.filter(function(a){return a.faction==='e';});},plan;
- C.rec={};twEcon('e');mine().forEach(function(a){a.mp=K.mp;});
- mine().forEach(function(a){if(twReplWhy(a))return;var q=twReplQ(a);if(twAvg(a)<D.replAt&&C.treasury.e-q.cost>=D.reserve)twReplenish(a.id);});
- plan={claim:{},guard:twAiGuard()};
- mine().sort(function(x,y){return x.id-y.id;}).forEach(function(a){if(!C.result&&twA(a.id))twAiArmy(a,plan);});
- if(!C.result)twAiRecruit(rng);}
+function twAiMine(){return SV.camp.armies.filter(function(a){return a.faction==='e';}).sort(function(x,y){return x.id-y.id;});}
+function twAiTurn(){var C=SV.camp,K=TW_CFG.camp,rng=twRng(twHash(C.seed,C.turn,99)),plan;
+ C.rec={};twEcon('e');twAiMine().forEach(function(a){a.mp=K.mp;});
+ twAiMerge();twAiRepl();
+ plan={claim:{},guard:twAiGuard()};twAiStrike(plan);  /* 1) บุกประสาน: รวมทุกทัพที่ติดเป้าหมาย */
+ plan.fd=twAiFocus();twAiMine().forEach(function(a){if(!C.result&&twA(a.id)&&a.mp>0)twAiArmy(a,plan);});  /* 2) ยึดที่ว่าง/รวมพลเข้าหาเป้าหลัก */
+ if(!C.result){twAiMerge();twAiRecruit(rng);twAiRepl();}}  /* 3) ใช้เงินที่เหลือ */
+/* รวมทัพที่อยู่ดินแดนเดียวกันเมื่อรวมแล้วไม่เกินขนาดกองทัพ (ประหยัดค่าแม่ทัพ เปิดช่องตั้งทัพใหม่) */
+function twAiMerge(){var C=SV.camp,K=TW_CFG.camp;twAiMine().forEach(function(a){if(!twA(a.id))return;twAt(a.region,'e').forEach(function(b){
+ if(b===a||b.id<a.id||!twA(b.id)||a.companies.length+b.companies.length>K.armyCap)return;a.companies=a.companies.concat(b.companies);a.mp=Math.min(a.mp,b.mp);a.fought=Math.max(a.fought,b.fought);
+ C.armies.splice(C.armies.indexOf(b),1);delete TWV.pos[b.id];});});}
+/* เสริมกำลังพล: เมื่อกำลังเฉลี่ยต่ำกว่า replAt หรือเมื่อเงินเหลือเกินสำรอง + rich */
+function twAiRepl(){var C=SV.camp,AI=TW_CFG.camp.ai,D=AI[C.diff];twAiMine().forEach(function(a){if(twReplWhy(a))return;var q=twReplQ(a),left=C.treasury.e-q.cost-D.reserve;
+ if(left>=0&&(twAvg(a)<D.replAt||left>=AI.rich))twReplenish(a.id);});}
+/* บุกประสาน: ทุกเป้า (ดินแดนที่มีทัพ/ทหารรักษาการณ์ของเรา) → รวมทัพศัตรูทุกทัพที่ติดเป้าและมีแต้มเดินพอ → บุกเมื่อกำลังรวม ≥ atk × กำลังตั้งรับ (รวมโบนัสภูมิประเทศ/เมืองหลวง/ทหารรักษาการณ์)
+   ทัพเฝ้าเมืองหลวงร่วมได้เฉพาะเป้าที่ติดเมืองหลวง (ออกตีตอบโต้) */
+function twAiStrike(plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),n=0,x,best,bs,b,A,r,R,s;if(C.turn<D.firstAtk)return;
+ while(n++<6&&!C.result){best=null;bs=-1e9;
+  for(x=0;x<twNR();x++){if(C.regions[x].owner==='e'||plan.claim[x]||!twDefended(x,'e'))continue;
+   A=twAiMine().filter(function(a){return a.mp>=twMpCost(x)&&a.companies.length&&twAdj(a.region,x)&&(a.id!==plan.guard||(a.region===cap&&twAdj(cap,x)));});if(!A.length)continue;
+   A.sort(function(p,q){return q.companies.length-p.companies.length||p.id-q.id;});
+   b={region:x,from:A[0].region,att:{f:'e',armies:A.map(function(a){return a.id;})},def:{f:'p',armies:twAt(x,'p').map(function(a){return a.id;}),garr:C.regions[x].owner==='p'&&C.regions[x].garrison.length>0}};
+   r=twSidePow(b,'att')/Math.max(.01,twSidePow(b,'def'));if(r<D.atk)continue;R=twR(x);s=r*10+R.v*20+(R.cap?1000:0)+(twAt(x,'p').length?50:0);if(s>bs){bs=s;best=b;}}
+  if(!best)break;plan.claim[best.region]=1;best.att.armies.forEach(function(id){twA(id).mp=0;});C.queue.push(best);}}
+/* ทิศเดินทัพ: capW=0 → ขยายไปดินแดนที่ไม่ใช่ของตัวเองที่ใกล้สุด · capW>0 → รวมพลเข้าหาเป้าที่คุ้มสุดเทียบกำลังตั้งรับ (เมืองหลวงเรามีน้ำหนัก capW) */
+function twAiFocus(){var C=SV.camp,W=TW_CFG.camp.ai[C.diff].capW||0,best=-1,bs=-1e9,x,R,dp,s;if(!W)return twAiGoal();for(x=0;x<twNR();x++){if(C.regions[x].owner==='e')continue;R=twR(x);
+ dp=twDefended(x,'e')?twSidePow({region:x,from:x,att:{f:'e',armies:[]},def:{f:'p',armies:twAt(x,'p').map(function(a){return a.id;}),garr:C.regions[x].owner==='p'&&C.regions[x].garrison.length>0}},'def'):0;
+ s=(R.v+(R.cap?W:0)+(C.regions[x].owner==='p'?1:0))/(1+dp);if(s>bs){bs=s;best=x;}}return best>=0?twDist(best):twAiGoal();}
 function twAiGuard(){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf('e'),d,thr=0,home,gid=0,gd=1e9;if(cap<0||C.regions[cap].owner!=='e')return 0;d=twDist(cap);
  C.armies.forEach(function(a){if(a.faction==='p'&&d[a.region]<=D.guardDist)thr=Math.max(thr,twPow(a.companies,1,twTerr(cap)));});if(!thr)return 0;
  home=twPow(C.regions[cap].garrison,0,twTerr(cap))*twDefK(cap)*twDf().arAi;if(home>=K.ai.guardRatio*thr)return 0;
@@ -10026,23 +10070,23 @@ function twAiArmy(a,plan){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],cap=twCapOf
  while(a.mp>0&&n++<4&&!C.result&&twA(a.id)){var here=a.region,best=-1,bs=-1e9,thr=0,my=twPow(a.companies,1,twTerr(here))*twDf().arAi*twDefK(here);
   twR(here).nb.forEach(function(x){twAt(x,'p').forEach(function(p){thr=Math.max(thr,twPow(p.companies,1,twTerr(here)));});});
   if(thr>0&&here!==cap&&my/thr<D.flee){dc=twDist(cap);st=twAiStep(a,dc);if(st>=0){twMove(a.id,st,1);continue;}break;}  /* เสียเปรียบหนัก → ถอยเข้าหาเมืองหลวง */
-  twR(here).nb.forEach(function(x){if(C.regions[x].owner==='e'||plan.claim[x]||twMpCost(x)>a.mp)return;var R=twR(x),s,b,r;
-   if(twDefended(x,'e')){if(C.turn<D.firstAtk)return;b=twMkBattle(a,x);r=twSidePow(b,'att')/Math.max(.01,twSidePow(b,'def'));if(r<D.atk)return;s=200+R.v*20+(R.cap?1000:0)+r*10;}
-   else{if(C.regions[x].owner==='p'&&C.turn<D.firstAtk)return;s=100+R.v*20+(R.cap?1000:0);}
-   if(s>bs){bs=s;best=x;}});
-  if(best>=0){plan.claim[best]=1;twMove(a.id,best,1);continue;}  /* ตี = เข้าคิวรอเรารับศึก · ยึด = จบการเดิน */
-  st=twAiStep(a,twAiGoal());if(st<0)break;twMove(a.id,st,1);}}
-function twAiRecruit(rng){var C=SV.camp,K=TW_CFG.camp,D=K.ai[C.diff],mix=C.diff==='easy'?K.ai.mixEasy:K.ai.mix,cap=twCapOf('e'),mine,t;
+  if(a.companies.length<K.ai.minGo)break;  /* ทัพเล็กรอเกณฑ์ให้ครบก่อน */
+  twR(here).nb.forEach(function(x){if(C.regions[x].owner==='e'||plan.claim[x]||twMpCost(x)>a.mp||twDefended(x,'e'))return;if(C.regions[x].owner==='p'&&C.turn<D.firstAtk)return;
+   var R=twR(x),s=100+R.v*20+(R.cap?1000:0)-plan.fd[x];if(s>bs){bs=s;best=x;}});
+  if(best>=0){twMove(a.id,best,1);continue;}  /* ยึดดินแดนว่าง = จบการเดิน */
+  st=twAiStep(a,plan.fd);if(st<0)break;twMove(a.id,st,1);}}
+function twAiRecruit(rng){var C=SV.camp,K=TW_CFG.camp,AI=K.ai,D=AI[C.diff],mix=C.diff==='easy'?AI.mixEasy:AI.mix,cap=twCapOf('e'),t,g,mine,dc,site,sd;
  var pick=function(){var tot=0,k,u;for(k in mix)tot+=mix[k];u=rng()*tot;for(k in mix){u-=mix[k];if(mix[k]>0&&u<0)return k;}return 'inf';};
- mine=C.armies.filter(function(a){return a.faction==='e';});
- /* ตั้งกองทัพใหม่ เมื่อไม่มีทัพเหลือ หรือทุกทัพเต็ม และเงินเกินสำรองอีก newArmyAt × ค่าแม่ทัพ — ที่ดินแดนว่างของเราที่ใกล้เมืองหลวงที่สุด (ไม่ติดทัพศัตรู ยกเว้นเมืองหลวง) */
- if(cap>=0&&C.regions[cap].owner==='e'&&mine.length<K.armiesMax&&(!mine.length||mine.every(function(a){return a.companies.length>=K.armyCap;}))){
-  var dc=twDist(cap),site=-1,sd=1e9;C.regions.forEach(function(g,i){if(g.owner!=='e'||twAt(i).length||(i!==cap&&twR(i).nb.some(function(n){return twAt(n,'p').length>0;})))return;if(dc[i]<sd){sd=dc[i];site=i;}});
-  t=pick();if(site>=0&&C.treasury.e-K.co[t].cost-K.gen.cost*K.ai.newArmyAt>=D.reserve)twRecruit(site,t,'e');}
- C.armies.filter(function(a){return a.faction==='e';}).sort(function(x,y){return x.companies.length-y.companies.length||x.id-y.id;}).forEach(function(a){var g=0;
-  while(g++<3&&a.companies.length<K.armyCap&&C.regions[a.region].owner==='e'&&(C.rec[a.region]||0)<twRecLim(a.region)){t=pick();if(C.treasury.e-K.co[t].cost<D.reserve)break;if(!twRecruit(a.region,t,'e',a.id))break;}});}
+ /* 1) เติมทัพในดินแดนตัวเอง (ทัพเล็กก่อน) */
+ twAiMine().sort(function(x,y){return x.companies.length-y.companies.length||x.id-y.id;}).forEach(function(a){g=0;
+  while(g++<3&&a.companies.length<K.armyCap&&C.regions[a.region].owner==='e'&&(C.rec[a.region]||0)<twRecLim(a.region)){t=pick();if(C.treasury.e-K.co[t].cost<D.reserve)break;if(!twRecruit(a.region,t,'e',a.id))break;}});
+ /* 2) ตั้งทัพใหม่ (ถึงจำนวนสูงสุด): ไม่มีทัพเหลือ · ทุกทัพเต็ม · หรือเงินเหลือเกินสำรอง + rich — ที่ดินแดนว่างใกล้เมืองหลวงที่สุด (ไม่ติดทัพเรา ยกเว้นเมืองหลวง) */
+ for(g=0;g<K.armiesMax;g++){mine=twAiMine();if(cap<0||C.regions[cap].owner!=='e'||mine.length>=K.armiesMax)break;
+  if(mine.length&&!mine.every(function(a){return a.companies.length>=K.armyCap;})&&C.treasury.e-D.reserve<AI.rich)break;
+  dc=twDist(cap);site=-1;sd=1e9;C.regions.forEach(function(x,i){if(x.owner!=='e'||twAt(i).length||(C.rec[i]||0)>=twRecLim(i)||(i!==cap&&twR(i).nb.some(function(m){return twAt(m,'p').length>0;})))return;if(dc[i]<sd){sd=dc[i];site=i;}});
+  t=pick();if(site<0||C.treasury.e-K.co[t].cost-K.gen.cost*AI.newArmyAt<D.reserve||!twRecruit(site,t,'e'))break;}}
 /* ── สถานะสำหรับทดสอบ (สำเนาลึก) ── */
-function twState(){var C=SV.camp;if(!C)return null;
+function twState(){twValid();var C=SV.camp;if(!C)return null;
  return JSON.parse(JSON.stringify({turn:C.turn,seed:C.seed,diff:C.diff,
   regions:C.regions.map(function(g,i){var R=twR(i);return{id:i,name:R.n,owner:g.owner,garrison:g.garrison,occ:g.occ,capital:!!R.cap,val:R.v,terrain:R.t,terr:twTerr(i),nb:R.nb,x:R.x,y:R.y,income:twRegInc(i),mpCost:twMpCost(i)};}),
   armies:C.armies,treasury:C.treasury,income:{p:twIncome('p'),e:twIncome('e')},upkeep:{p:twUpkeep('p'),e:twUpkeep('e')},
@@ -10089,7 +10133,7 @@ function twSb(v){var c=v>=70?'#7fc85a':v>=40?'#f0b429':'#e0603c';return '<i clas
 function twCoRow(c){return '<div class="twCo">'+twIco(c.type)+'<span>'+twCoName(c.type)+'</span>'+twSb(c.str)+'<em>'+Math.round(c.str)+'</em></div>';}
 /* ── เปิดหน้า / เรนเดอร์ DOM ── */
 function twOpen(){twValid();twInitDom();twGeo();TWV.ov='intro';TWV.ovKey='';if(SV.camp)TWV.diff=SV.camp.diff;twUi();if(!TWV.raf)TWV.raf=requestAnimationFrame(twLoop);}
-function twUi(){if(!$('scCamp'))return;twTop();twLeft();twPanel();twBar();twOverlay();var C=SV.camp,e=$('twEnd');if(e)e.disabled=!C||!!C.pending||!!C.result||!!TWV.busy||!!TWV.ov;}
+function twUi(){if(!$('scCamp'))return;twValid();twTop();twLeft();twPanel();twBar();twOverlay();var C=SV.camp,e=$('twEnd');if(e)e.disabled=!C||!!C.pending||!!C.result||!!TWV.busy||!!TWV.ov;}
 function twTop(){var C=SV.camp,el=$('twStat'),net;if(!el)return;if(!C){el.innerHTML='';return;}net=twIncome('p')-twUpkeep('p');
  el.innerHTML='<span class="twTurn">'+'เทิร์น'+' '+C.turn+'</span><span class="twSea">'+twSeason(C.turn)+'</span><span class="twGold" title="'+esc(tr('คลังเงิน'))+'">'+twCoin(22)+fmt(C.treasury.p)+
   '<small class="'+(net>=0?'up':'dn')+'">'+(net>=0?'+':'')+fmt(net)+' '+'ต่อเทิร์น'+'</small></span><span class="twDf">'+twDiffName(C.diff)+'</span>';}
@@ -10161,7 +10205,7 @@ function twResHtml(L){if(!L)return '';var ps=L.att==='p'?'att':'def',es=ps==='at
   return '<tr class="'+s.f+'"><td>'+twEmb(s.f,16)+' '+twOwnName(s.f)+'</td><td>'+s.co0+' → <b>'+s.co1+'</b></td><td>'+Math.round(s.str0)+' → <b>'+Math.round(s.str1)+'</b></td></tr>';};
  return '<div class="twBox twRes"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(L.region))+'</p>'+
   '<table class="twTab"><tr><th></th><th>'+'กองร้อย'+'</th><th>'+'กำลังพล'+'</th></tr>'+row(ps)+row(es)+'</table>'+
-  '<p class="twRew">💰 +'+fmt(L.rew||0)+' '+'เครดิต'+'</p><button class="btn pri" onclick="twResClose()">'+'ดำเนินการต่อ'+' ⏎</button></div>';}
+  (L.rew>0?'<p class="twRew">💰 +'+fmt(L.rew)+' '+'เครดิต'+'</p>':'')+'<button class="btn pri" onclick="twResClose()">'+'ดำเนินการต่อ'+' ⏎</button></div>';}
 function twEndHtml(){var C=SV.camp,w=C.result==='win',R=C.rew||{cr:0,box:null};
  return '<div class="twBox twEndB"><div class="twBig '+(w?'win':'lose')+'">'+(w?'🏆 '+'ชัยชนะในยุทธการ':'☠ '+'ยุทธการล้มเหลว')+'</div><p class="twLead">'+(w?'เมืองหลวงศัตรูแตกแล้ว ดินแดนทั้งหมดเป็นของเรา':'เมืองหลวงของเราแตกแล้ว')+' · '+'เทิร์น'+' '+C.turn+'</p>'+
   '<p class="twRew">💰 +'+fmt(R.cr)+' '+'เครดิต'+(R.box?' · 🎁 '+'กล่องตำนาน':'')+'</p>'+
@@ -10295,7 +10339,7 @@ function twToken(g,a,x,y,t,sel){var U=TW_CFG.camp.ui,R=U.tok,col=TW_ART.camp.own
  g.fillStyle='#fff';g.font='700 '+Math.round(R*.62)+'px Kanit, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(a.companies.length),R*.78,-R*.7);
  if(a.faction==='p')for(i=0;i<TW_CFG.camp.mp;i++){g.beginPath();g.arc((i-(TW_CFG.camp.mp-1)/2)*8,R+7,2.8,0,7);g.fillStyle=i<a.mp?'#f0b429':'#2a2f35';g.fill();g.strokeStyle='#1b1f23';g.lineWidth=1;g.stroke();}
  g.restore();}
-function twDraw(t,dt){var cv=TWV.cv,g=TWV.cx,C=SV.camp,A=TW_ART.camp,U=TW_CFG.camp.ui,d,key,i,sa,k;if(!cv||!g)return;
+function twDraw(t,dt){twValid();var cv=TWV.cv,g=TWV.cx,C=SV.camp,A=TW_ART.camp,U=TW_CFG.camp.ui,d,key,i,sa,k;if(!cv||!g)return;
  twFit();d=TWV.dpr;key=cv.width+'x'+cv.height+':'+I18N.lang+':'+(C?C.regions.map(function(x){return x.owner+x.occ;}).join(''):'-');
  if(key!==TWV.bgKey||!TWV.bg){TWV.bgKey=key;twBgDraw();}
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(TWV.bg,0,0);g.setTransform(d,0,0,d,0,0);if(!C)return;
@@ -10335,8 +10379,8 @@ if(!BUILD.portal||/[?&]dev=1/.test(location.search)){(function(){var D=window.TW
  D.replenish=function(id){var ok=!!twReplenish(id);U();return ok;};
  D.why=function(){return TWV.err;};
  D.open=function(){show('scCamp');if(SV.camp){TWV.ov='';U();}return !!SV.camp;};
- D.setTreasury=function(f,n){if(!SV.camp)return null;SV.camp.treasury[f]=+n;save();U();return twState();};
- D.place=function(id,r){var a=twA(id);if(!a||!(r>=0&&r<twNR()))return false;a.region=r;if(SV.camp.regions[r].owner!==a.faction)twCapture(r,a.faction);save();U();return true;};})();}
+ D.setTreasury=function(f,n){twValid();if(!SV.camp)return null;SV.camp.treasury[f]=+n;save();U();return twState();};
+ D.place=function(id,r){twValid();var a=twA(id);if(!a||!(r>=0&&r<twNR()))return false;a.region=r;if(SV.camp.regions[r].owner!==a.faction)twCapture(r,a.faction);save();U();return true;};})();}
 function loop(now){if(!G.run)return;
  var mpl=(NET.mode==='host'&&NET.conns.length>0)||NET.mode==='client';
  if(G.pmenu&&!$('modal').classList.contains('on'))G.pmenu=false;
