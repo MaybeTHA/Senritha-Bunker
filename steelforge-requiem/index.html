@@ -67,6 +67,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .kcap.wait{border-color:#f0b429;background:#463714;animation:bl .6s infinite}
 @keyframes bl{50%{opacity:.45}}
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:6;font-size:11px}
+#hud>*{zoom:var(--hz,1)}
 #hud.on{display:block}
 .hb{position:absolute;background:#0c100acc;border:1px solid #37432d;border-radius:8px;padding:6px 8px;backdrop-filter:blur(3px)}
 #hTop{top:6px;left:50%;transform:translateX(-50%);text-align:center;min-width:200px}
@@ -703,6 +704,8 @@ body.mbl.specused:not(.spec) #specBack{display:flex;align-items:center}
   <div class="grid g4"><div class="card" id="s_ulow" onclick="setGfx('ulow')"><div class="nm">⚡ ต่ำสุด</div></div><div class="card" id="s_low" onclick="setGfx('low')"><div class="nm">🟢 ต่ำ</div></div>
     <div class="card" id="s_med" onclick="setGfx('med')"><div class="nm">🟡 กลาง</div></div>
     <div class="card" id="s_high" onclick="setGfx('high')"><div class="nm">🔴 สูง</div></div></div>
+  <h2>ขนาด HUD</h2>
+  <div class="grid g4" id="hudSet"></div>
   <h2>มือถือ</h2><div class="grid g3" id="mobSet"></div>
   <h2>ปุ่มควบคุม (คอมพิวเตอร์)</h2>
   <div class="card" style="cursor:default" id="keyList"></div>
@@ -1801,6 +1804,10 @@ function giveTest(){SV.cr+=600000;SV.tp+=40;SV.tpMax+=40;SV.cp+=50;SV.rp+=40;
 
 /* ═══════ GFX ═══════ */
 var GFX={q:'med',lo:0,ul:0,parts:1,shadow:1,glow:0,anim:1,grid:1,dpr:1.5,trail:1,smoke:1,smL:4,smB:4};
+/* ขนาดแผง HUD (ตัวอักษร/แถบ/มินิแมป) — ไม่กระทบภาพในสนาม */
+var HUDZ=[[.85,'เล็ก'],[1,'ปกติ'],[1.2,'ใหญ่'],[1.4,'ใหญ่มาก']];
+function setHud(z){z=+z||1;SV.hudZ=z;try{document.documentElement.style.setProperty('--hz',z);}catch(e){}var el=$('hudSet');
+ if(el)el.innerHTML=HUDZ.map(function(a){return '<div class="card'+(Math.abs(a[0]-z)<.01?' sel':'')+'" onclick="SFX.ui(true);setHud('+a[0]+');save()"><div class="nm">'+a[1]+'</div><div class="st">×'+a[0]+'</div></div>';}).join('');}
 function setGfx(q){SFX.ui(true);if(['ulow','low','med','high'].indexOf(q)<0)q='med';SV.gfx=q;GFX.q=q;GFX.lo=(q==='low'||q==='ulow')?1:0;GFX.ul=q==='ulow'?1:0;
  if(q==='ulow'){GFX.parts=.1;GFX.shadow=0;GFX.glow=0;GFX.anim=0;GFX.grid=0;GFX.dpr=Math.min(devicePixelRatio||1,.75);GFX.trail=0;GFX.smoke=0;}
  GFX.smL={ulow:1,low:2,med:3,high:5}[q];GFX.smB={ulow:1.2,low:2,med:3.5,high:6}[q];
@@ -8011,7 +8018,7 @@ function drawZoneRules(w,h){if(!FL.on||FL.rt===undefined||!P||SPEC.on||CINE.k)re
   if(tx>-ZL/2&&tx<w+ZL/2){cx.strokeStyle='rgba(255,180,60,'+(.35+Math.sin(G.t*4)*.2)+')';cx.lineWidth=3;cx.strokeRect(tx-ZL/2+8,-30,ZL-16,h+60);}
   var ex=clamp(tx,40,w-40);cx.fillStyle='#ffb347';cx.font='700 13px Kanit, Tahoma';cx.textAlign='center';
   cx.fillText((tx<40?'◀ ':tx>w-40?'':'')+'⚔️ บุก Zone '+(tz+1)+(tx>w-40?' ▶':''),ex,ty-70);cx.textAlign='left';}}
-function drawPrepCount(w,h){if(!FL.prep||FL.rt===undefined||FL.phaseT>10||CINE.k)return;var sec=Math.max(1,Math.ceil(FL.phaseT)),f=FL.phaseT-Math.floor(FL.phaseT),mb=PLAT==='mb';
+function drawPrepCount(w,h){if(!FL.prep||FL.rt===undefined||FL.phaseT>10||CINE.k||(P&&P.dead&&!SPEC.on))return;var sec=Math.max(1,Math.ceil(FL.phaseT)),f=FL.phaseT-Math.floor(FL.phaseT),mb=PLAT==='mb';
  cx.save();cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='rgba(0,0,0,.72)';
  cx.font='700 '+(mb?13:17)+'px Kanit, Tahoma';cx.fillStyle='#ffcf7a';var lbP=FR.on?(teamSide(0)===FR.atk?'ประตูเรือเปิดใน':'ศัตรูขึ้นฝั่งใน'):'TOTAL OFFENSIVE ใน';cx.strokeText(lbP,w/2,h*.26);cx.fillText(lbP,w/2,h*.26);
  cx.font='800 '+(mb?50:78)+'px Kanit, Tahoma';cx.globalAlpha=.4+.6*f;cx.fillStyle=sec<=3?'#ff7a3c':'#f0c43a';
@@ -8069,7 +8076,7 @@ function specTick(dt){var f=SPEC.fol;
  if(!SPEC.auto&&!need)return;
  var L=specList(),best=null,bs=-1,cur=f&&!f.dead?specInterest(f):-1;
  for(var i=0;i<L.length;i++){var sc=specInterest(L[i]);if(sc>bs){bs=sc;best=L[i];}}
- if(best&&best!==f&&(need||(SPEC.hold<=0&&bs>cur*1.35+1.2)))specFollow(best,false);}
+ if(best&&best!==f&&(need||((SPEC.hold<=0||cur<.6)&&bs>cur*1.35+1.2)))specFollow(best,false);}
 function specCam(dt){var f=SPEC.fol;if(f){var lk=f.dead?0:110,tx=f.x+Math.cos(f.ta)*lk-innerWidth/2,ty=f.y+Math.sin(f.ta)*lk*.6-innerHeight/2;
   cam.x=lerp(cam.x,tx,1-Math.pow(.004,dt));cam.y=lerp(cam.y,ty,1-Math.pow(.004,dt));}
  P.x=cam.x+innerWidth/2;P.y=cam.y+innerHeight/2;}
@@ -9181,17 +9188,20 @@ function renderMini(){
  var W=132,H=132;
  mx.clearRect(0,0,W,H);mx.fillStyle='#0c100a';mx.fillRect(0,0,W,H);
  mx.strokeStyle='#37432d';mx.lineWidth=1;mx.strokeRect(.5,.5,W-1,H-1);
- var sc=Math.min((W-8)/(AX*2),(H-8)/(AY*2));
- function mp(o){return[W/2+o.x*sc,H/2+o.y*sc];}
+ var sc=Math.min((W-8)/(AX*2),(H-8)/(AY*2)),ox=0,oy=0;
+ /* แผนที่กว้าง (Frontline/Frontier): มินิแมปแสดงเฉพาะรอบตัว ซูม ~2.5–3.5 เท่า (แผนที่ใหญ่ M ยังเห็นทั้งหมด) */
+ if(FL.on){var Zm=FR.on?3.4:2.4;sc*=Zm;var hw=(W/2)/sc,hh=(H/2)/sc,ccx=cam.x+innerWidth/2,ccy=cam.y+innerHeight/2;
+  ox=AX>hw?clamp(ccx,-AX+hw,AX-hw):0;oy=AY>hh?clamp(ccy,-AY+hh,AY-hh):0;}
+ function mp(o){return[W/2+(o.x-ox)*sc,H/2+(o.y-oy)*sc];}
  if(FL.on){
   for(var z=0;z<FLZ;z++){
-   var x0=W/2+(-AX+z*ZL)*sc,zw=ZL*sc;
+   var x0=W/2+(-AX+z*ZL-ox)*sc,zw=ZL*sc;
    var o=FL.own[z];
    mx.fillStyle=o===0?'rgba(120,190,70,.30)':o===1?'rgba(220,80,60,.30)':'rgba(200,190,120,.12)';
-   mx.fillRect(x0,H/2-AY*sc,zw,AY*2*sc);}
+   mx.fillRect(x0,H/2+(-AY-oy)*sc,zw,AY*2*sc);}
   mx.strokeStyle='#6a6252';mx.lineWidth=1.5;
-  mx.beginPath();mx.moveTo(W/2-AX*sc,H/2);mx.lineTo(W/2+AX*sc,H/2);mx.stroke();
-  if(FR.on)frMapOv(mx,W,H,sc,mp,false);
+  mx.beginPath();mx.moveTo(W/2+(-AX-ox)*sc,H/2-oy*sc);mx.lineTo(W/2+(AX-ox)*sc,H/2-oy*sc);mx.stroke();
+  if(FR.on)frMapOv(mx,W-2*ox*sc,H-2*oy*sc,sc,mp,false);
  }else{mx.fillStyle='#2b3226';
   for(var i=0;i<obst.length;i+=2){var q=mp(obst[i]);
    var sz=obst[i].t==='c'?Math.max(1,obst[i].r*sc):Math.max(1,obst[i].w*sc);
@@ -9415,7 +9425,7 @@ setInterval(function(){
  if(GFX.anim&&document.querySelectorAll('.skinP').length)paintSkinPreviews();},90);
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
- try{setGfx(SV.gfx);setPlat(SV.plat);}finally{SFX.ui=u;}})();
+ try{setGfx(SV.gfx);setPlat(SV.plat);setHud(SV.hudZ||1);}finally{SFX.ui=u;}})();
 </script>
 </body>
 </html>
