@@ -10855,7 +10855,7 @@ function twbUi(force){if(!TWB.on)return;var now=performance.now();if(!force&&now
     '<em class="twbMb"><u style="width:'+(c.type==='arty'?100:Math.round(clamp(c.mor/M.max,0,1)*100))+'%;background:'+sc+'"></u></em></div>';});bar.innerHTML=h;}}
 function twbResShow(){var el=$('twbRes'),o=TWB.res;if(!el||!o)return;var won=o.win===TWB.pk,L=TWB.cos.filter(function(c){return c.k===TWB.pk;}),E=TWB.cos.filter(function(c){return c.k===TWB.ek&&c.type!=='arty';}),
  eb=E.filter(function(c){return twbOut(c)||twbRun(c);}).length,why={rout:won?'กองทัพศัตรูแตกพ่ายทั้งหมด':'กองทัพของเราแตกพ่าย',time:'หมดเวลา ฝ่ายตั้งรับชนะ',quit:''}[o.why]||'';
- var h='<div class="twBox twbRB"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(TWB.b.region))+' · '+why+' · ⏱ '+mmss(TWB.t)+'</p>'+
+ var h='<div class="twBox twbRB"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(TWB.b.region))+(why?' · '+why:'')+' · ⏱ '+mmss(TWB.t)+'</p>'+
   '<table class="twTab"><tr><th></th><th>'+'กำลังพล'+'</th><th>'+'สถานะ'+'</th></tr>';
  L.forEach(function(c){h+='<tr class="p"><td>'+twIco(c.type)+' '+twbCoN(c)+'</td><td>'+Math.round(c.str0)+' → <b>'+c.fin+'</b></td><td style="color:'+twbStC(c.state)+'">'+(c.type==='arty'?'—':twbStN(c.state))+'</td></tr>';});
  h+='<tr class="e"><td>'+twEmb('e',16)+' '+'ศัตรู'+'</td><td>'+E.length+' '+'กองร้อย'+'</td><td>'+'แตกหรือถูกทำลาย'+' '+eb+'</td></tr></table>'+
