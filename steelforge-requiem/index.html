@@ -618,7 +618,7 @@ body.twb:not(.twbd):not(.twbend) #twbBar{display:flex;position:absolute;bottom:8
 body.twb.twbdep #twbDep{display:flex;flex-direction:column;align-items:center;gap:6px;position:absolute;bottom:86px;left:50%;transform:translateX(-50%);width:max-content;pointer-events:auto}
 #twbGo{font-family:"Teko","Kanit",sans-serif;font-size:34px;letter-spacing:6px;padding:4px 44px 0;line-height:1.2}
 #twbDepH{background:#0c100acc;border:1px solid #37432d;border-radius:8px;padding:4px 10px;font-size:12px;color:#cfe0f4}
-body.twb:not(.twbd):not(.twbend) #twbHelp{display:block;bottom:84px;right:6px;font-size:10.5px;color:#a9b795;max-width:290px;line-height:1.65}
+body.twb:not(.twbd):not(.twbend) #twbHelp{display:block;bottom:84px;right:6px;font-size:10.5px;color:#a9b795;max-width:340px;line-height:1.65}
 #twbHelp kbd{display:inline-block;min-width:14px;padding:0 4px;border:1px solid #55663f;border-radius:4px;background:#1f2618;color:#ffd97a;font:700 10px Kanit,Tahoma;text-align:center}
 body.twb.twbd #twbBackB{display:block;top:62px;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;color:#ffcf7a;font-weight:700}
 body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8,9,10,.6);pointer-events:auto;padding:14px;overflow:auto;z-index:8}
@@ -1101,7 +1101,7 @@ var TW_CFG={
   rew:{win:15000,perCo:7000,loseMul:.3,arMul:.15,box:'r',boxBig:'e',boxBigAt:4,campWin:300000,campBox:'l',campLose:0},
   /* Phase 3 — สนามรบตามภูมิประเทศ (key = ภูมิประเทศระดับด่านของดินแดน): map = MAPS key ที่ใช้ธีม/สิ่งกีดขวาง · ax×ay = ครึ่งขนาด · dm = ตัวคูณความหนาแน่น · ที่เหลือ = ลักษณะเด่น */
   fields:{field:{map:'field',ax:2400,ay:1500,dm:.9,hedge:.45},'field.forest':{map:'field',ax:2400,ay:1500,dm:.6,hedge:.45,bush:[5,2]},
-   town:{map:'town',ax:2000,ay:1400,dm:1.3,road:1,plaza:300},cany:{map:'cany',ax:2400,ay:1500,dm:1,ridge:.35},'cany.choke':{map:'cany',ax:2400,ay:1500,dm:1,ridge:.2,choke:1},
+   town:{map:'town',ax:2000,ay:1400,dm:1.3,road:1,plaza:300,blocks:280},cany:{map:'cany',ax:2400,ay:1500,dm:1,ridge:.35},'cany.choke':{map:'cany',ax:2400,ay:1500,dm:1,ridge:.2,choke:1},
    base:{map:'base',ax:2200,ay:1500,dm:1,wall:1},dune:{map:'dune',ax:2800,ay:1600,dm:.7,dunes:1},'dune.river':{map:'dune',ax:2800,ay:1600,dm:.5,river:1}},
   zone:{att:[.62,.94,.8],def:[.58,.94,.85],pad:80,lane:200},  /* เขตวางกำลัง [x ใน, x นอก, ±y] × AX/AY (กลับด้านถ้าผู้บุกมาจากตะวันออก) · pad = เคลียร์สิ่งกีดขวางรอบเขต · lane = ทางออกขอบแผนที่ */
   tod:['day','day','dusk','night','storm'],cam:{pan:1100,edge:14},
@@ -7925,7 +7925,7 @@ function drawWorld(w,h,time){var L=[],i,o,s,x,y;
  var nOn=0;for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.gone)continue;x=t.x-cam.x;y=t.y-cam.y;
   if(x<-140||x>w+140||y<-160||y>h+140)continue;L.push({k:t.y+8,t:3,o:t});nOn++;}
  /* รายละเอียดรถปรับตามจำนวนบนจอ: คันไกลจากกลางจอวาดแบบเรียบเมื่อรถเยอะ (กราฟิกสูง = เต็มทุกคันเหมือนเดิม) */
- var lodR=GFX.ul?(nOn>4?240:450):GFX.lo?(nOn>6?300:1000):(nOn>8?420:1000);if(AP.lv>=1)lodR=Math.min(lodR,AP.lv>=2?220:340);
+ var lodR=GFX.ul?(nOn>4?240:450):GFX.lo?(nOn>6?300:1000):(nOn>8?420:1000);if(AP.lv>=1)lodR=Math.min(lodR,AP.lv>=2?220:340);if(TWB.on&&!TWB.drive)lodR=Math.min(lodR,nOn>14?240:nOn>8?330:lodR);  /* มุมแม่ทัพ: รถบนจอเยอะ → คันห่างกลางจอวาดแบบเรียบเร็วขึ้น */
  for(i=0;i<inf.length;i++){var sq=inf[i];x=sq.x-cam.x;y=sq.y-cam.y;if(x<-40||x>w+40||y<-40||y>h+40)continue;L.push({k:sq.y+2,t:4,o:sq});}
  L.sort(function(a,b){return a.k-b.k;});
  var px=P&&!P.dead?P.x:1e9,py=P&&!P.dead?P.y:1e9;
@@ -10468,7 +10468,7 @@ function twbAiD(){var A=TW_CFG.bat.ai;return A[SV.camp&&SV.camp.diff]||A.normal;
 function twbField(){var F=TWB.F,m=MAPS[F.map],ty=m.ob,Z=TW_CFG.bat.zone,n,i,j,k,x,y,sg=TWB.sides.def.sgn;
  AX=F.ax;AY=F.ay;obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
  n=Math.round(m.den*AX*AY/(m.size*m.size)*F.dm);
- function X(f){return rnd(-AX*f,AX*f);}function Y(f){return rnd(-AY*f,AY*f);}
+ function X(f){return rnd(-AX*f,AX*f)*.62;}function Y(f){return rnd(-AY*f,AY*f);}  /* สิ่งกีดขวางสุ่มเฉพาะเขตกลาง (เขตวางกำลังถูกเคลียร์อยู่แล้ว) */
  function R(x,y,r){obst.push({t:'c',x:x,y:y,r:r*SCL,col:'#333a2a',col2:'#4a5438',blockShot:1});}
  function B(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w*SCL,h:h*SCL,col:c1||'#2c3128',col2:c2||'#454b3c',blockShot:1});}
  function W(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w,h:h,col:c1||'#2c3128',col2:c2||'#454b3c',blockShot:1});}
@@ -10484,6 +10484,7 @@ function twbField(){var F=TWB.F,m=MAPS[F.map],ty=m.ob,Z=TW_CFG.bat.zone,n,i,j,k,
  /* ลักษณะเด่นของแต่ละภูมิประเทศ */
  if(F.hedge){[-1,1].forEach(function(s){hRow(s*F.hedge*AY,-AX*.55,AX*.55,170,18,[-.3*AX,0,.3*AX],230,'#2f3a22','#4a5a34');});}
  if(F.bush){var fs=Math.random()<.5?-1:1;[[fs,F.bush[0]],[-fs,F.bush[1]]].forEach(function(q){for(i=0;i<q[1];i++){var bx=rnd(-AX*.5,AX*.5),by=q[0]*rnd(.5,.85)*AY,nb=ri(5,8);for(j=0;j<nb;j++)BU(bx+rnd(-130,130),clamp(by+rnd(-100,100),-AY+60,AY-60),rnd(46,78));}});}
+ if(F.blocks){[.21,.37,.79].forEach(function(fy){[-1,1].forEach(function(sy){for(x=-.5*AX;x<=.5*AX;x+=F.blocks){if(Math.random()<.3)continue;W(x+rnd(-30,30),sy*fy*AY+rnd(-20,20),rnd(150,210),rnd(110,160),'#2a2c26','#4b4e42');}});});}
  if(F.road){roads.push({y:0,w:150});obst=obst.filter(function(o){return Math.abs(o.y)>110+(o.h||o.r*2||0)/2&&hyp(o.x,o.y)>F.plaza&&Math.abs(Math.abs(o.y)-.6*AY)>70;});}
  if(F.ridge){[-1,1].forEach(function(s){var gx=F.choke?[0]:[-.3*AX,.3*AX];hRow(s*F.ridge*AY,-AX*.86,AX*.86,240,70,gx,260,'#39301f','#584a30');});}
  if(F.wall){vRow(sg*.48*AX,-AY*.97,AY*.97,220,30,[0,-.6*AY,.6*AY],240,'#3a3f42','#5d6468');if(TWB.cap)vRow(sg*.3*AX,-AY*.97,AY*.97,220,30,[-.3*AX,.3*AX].map(function(q){return q*AY/AX;}),260,'#3a3f42','#5d6468');}
@@ -10762,13 +10763,14 @@ function twbPtrDown(e){if(!TWB.on||TWB.drive||!G.run||TWB.phase==='end'||G.pmenu
   if(TWB.phase==='deploy'&&co&&co.k===TWB.pk){if(TWB.sel.indexOf(co.id)<0)twbSelect([co.id],e.shiftKey);TWB.drag={k:'dep',co:co,x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
   else TWB.drag={k:'box',co:co,add:e.shiftKey,x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
  else if(e.button===2)TWB.drag={k:'rmb',x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
-function twbPtrMove(e){if(!TWB.on)return;mouse.x=e.clientX;mouse.y=e.clientY;TWB.mIn=1;var D=TWB.drag;if(D){D.x1=e.clientX;D.y1=e.clientY;return;}
+function twbPtrMove(e){if(!TWB.on)return;var D=TWB.drag;if(D&&D.k==='box'&&PLAT==='mb'&&!TWB.drive){cam.x-=e.clientX-D.x1;cam.y-=e.clientY-D.y1;twbCamClamp();}mouse.x=e.clientX;mouse.y=e.clientY;TWB.mIn=1;if(D){D.x1=e.clientX;D.y1=e.clientY;return;}
  if(TWB.drive||e.target!==cv)return;var co=twbHitCo(e.clientX+cam.x,e.clientY+cam.y),s=TWB.sel.length,c=TWB_CUR;
  cv.style.cursor=co&&co.k!==TWB.pk&&s&&TWB.phase==='fight'?c.atk:co&&co.k===TWB.pk?'pointer':s?c.mv:'default';}
 function twbPtrUp(e){var D=TWB.drag;if(!TWB.on||!D)return;TWB.drag=null;var mvd=hyp(D.x1-D.x0,D.y1-D.y0),wx0=D.x0+cam.x,wy0=D.y0+cam.y,wx1=D.x1+cam.x,wy1=D.y1+cam.y;
  if(D.k==='dep'){if(mvd>6){var L=twbSelCos().filter(function(c){return c.type!=='arty';}),dx=wx1-wx0,dy=wy1-wy0,bad=0;
    L.forEach(function(c){if(!twbInZone(TWB.pk,c.x+dx,c.y+dy))bad=1;});if(bad){TWB.xm={x:wx1,y:wy1,t:performance.now()};SFX.ui(false);toast('วางได้เฉพาะในเขตของเรา');return;}
    L.forEach(function(c){twbDeploy(c,c.x+dx,c.y+dy);});SFX.ui(true);}return;}
+ if(D.k==='box'&&PLAT==='mb'){if(mvd<10){if(D.co&&D.co.k===TWB.pk)twbSelect([D.co.id],true);else if(TWB.sel.length)twbCmdAt(wx0,wy0);}return;}  /* มือถือ (ยังไม่จูน): แตะเลือก · แตะพื้น/ศัตรู = สั่ง · ลาก = เลื่อนกล้อง */
  if(D.k==='box'){if(mvd<6){if(D.co&&D.co.k===TWB.pk)twbSelect([D.co.id],D.add);else if(!D.add)twbSelect([],false);return;}
   var x0=Math.min(wx0,wx1),x1=Math.max(wx0,wx1),y0=Math.min(wy0,wy1),y1=Math.max(wy0,wy1),ids=[];
   TWB.cos.forEach(function(c){if(c.k===TWB.pk&&c.type!=='arty'&&!twbOut(c)&&c.n>0&&c.x>=x0&&c.x<=x1&&c.y>=y0&&c.y<=y1)ids.push(c.id);});twbSelect(ids,D.add);return;}
@@ -10795,7 +10797,8 @@ addEventListener('keyup',function(e){if(!TWB.on)return;delete TWB.keys[(e.key||'
 (function(){var m=$('mini');if(m)m.addEventListener('pointerdown',function(e){if(!TWB.on||TWB.drive)return;var r=m.getBoundingClientRect(),W=132,H=132,px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height,
  sc=Math.min((W-8)/(AX*2),(H-8)/(AY*2));cam.x=(px-W/2)/sc-innerWidth/2;cam.y=(py-H/2)/sc-innerHeight/2;twbCamClamp();e.stopPropagation();});})();
 /* ── วาดบนสนาม ── */
-function twbDrawGround(w,h){var i;
+function twbDrawGround(w,h){if((curTod().dark||0)<=.3)twbZR(w,h);}  /* กลางวัน: ใต้รถ · มืด: วาดทับหลังแสง (twbDrawTop) ไม่งั้นมองไม่เห็น */
+function twbZR(w,h){
  if(TWB.phase==='deploy')['att','def'].forEach(function(k){var z=twbZone(k),own=k===TWB.pk,x=z.x0-cam.x,y=z.y0-cam.y,W=z.x1-z.x0,H=z.y1-z.y0;
   cx.fillStyle=own?'rgba(79,160,224,.14)':'rgba(200,64,46,.12)';cx.fillRect(x,y,W,H);cx.setLineDash([14,10]);cx.lineWidth=2;cx.strokeStyle=own?'rgba(79,160,224,.85)':'rgba(200,64,46,.7)';cx.strokeRect(x,y,W,H);cx.setLineDash([]);});
  TWB.cos.forEach(function(co){if(co.type==='arty'||co.n<=0)return;var sel=TWB.sel.indexOf(co.id)>=0,own=co.k===TWB.pk;
@@ -10812,6 +10815,7 @@ function twbFlag(x,y,co,idx,tm){var own=co.k===TWB.pk,sc=twbStC(co.state),M=TW_C
  cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-1,y+4,28,5);cx.fillStyle=sc;cx.fillRect(x,y+5,26*clamp(co.mor/M.max,0,1),3);
  if(co.state==='rallying'){var p=.5+.5*Math.sin(tm*6);cx.globalAlpha=.5+.5*p;cx.fillStyle='#4fa0e0';cx.beginPath();cx.moveTo(x+34,y-16-p*3);cx.lineTo(x+41,y-7-p*3);cx.lineTo(x+27,y-7-p*3);cx.closePath();cx.fill();cx.fillRect(x+32,y-7-p*3,4,7);cx.globalAlpha=1;}}
 function twbDrawTop(w,h){var now=performance.now(),tm=now/1000,i,L=TWB.cos.filter(function(c){return c.k===TWB.pk;});
+ if((curTod().dark||0)>.3)twbZR(w,h);
  TWB.cos.forEach(function(co){if(co.type==='arty'||co.n<=0)return;var x=co.x-cam.x,y=co.y-cam.y-twbBanY(co);if(x<-60||x>w+60||y<-60||y>h+60)return;twbFlag(x,y,co,L.indexOf(co)+1,tm);});
  /* เส้นคำสั่งของกองร้อยที่เลือก */
  twbSelCos().forEach(function(co){if(co.type==='arty'||co.n<=0)return;var T=co.ord.type==='attack'?twbCo(co.ord.target):null;if(!co.mv&&!T)return;
@@ -10821,7 +10825,7 @@ function twbDrawTop(w,h){var now=performance.now(),tm=now/1000,i,L=TWB.cos.filte
   else if(m.k==='hold'){cx.strokeStyle='#7fc8ff';cx.beginPath();cx.moveTo(x-12,y-14);cx.lineTo(x+12,y-14);cx.lineTo(x+12,y);cx.quadraticCurveTo(x+12,y+10,x,y+16);cx.quadraticCurveTo(x-12,y+10,x-12,y);cx.closePath();cx.stroke();}
   else{cx.strokeStyle='#5fd04a';cx.beginPath();cx.moveTo(x-14,y-10);cx.lineTo(x-4,y);cx.lineTo(x-14,y+10);cx.moveTo(x-2,y-10);cx.lineTo(x+8,y);cx.lineTo(x-2,y+10);cx.stroke();}cx.globalAlpha=1;}
  /* ลากกรอบเลือก / ลากขวากำหนดทิศ (ขบวนผี α.35) */
- var D=TWB.drag;if(D&&D.k==='box'&&hyp(D.x1-D.x0,D.y1-D.y0)>6){cx.fillStyle='rgba(240,180,41,.08)';cx.fillRect(Math.min(D.x0,D.x1),Math.min(D.y0,D.y1),Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));cx.strokeStyle='#f0b429';cx.lineWidth=1;cx.strokeRect(Math.min(D.x0,D.x1)+.5,Math.min(D.y0,D.y1)+.5,Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));}
+ var D=TWB.drag;if(D&&D.k==='box'&&PLAT!=='mb'&&hyp(D.x1-D.x0,D.y1-D.y0)>6){cx.fillStyle='rgba(240,180,41,.08)';cx.fillRect(Math.min(D.x0,D.x1),Math.min(D.y0,D.y1),Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));cx.strokeStyle='#f0b429';cx.lineWidth=1;cx.strokeRect(Math.min(D.x0,D.x1)+.5,Math.min(D.y0,D.y1)+.5,Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));}
  if(D&&D.k==='rmb'&&hyp(D.x1-D.x0,D.y1-D.y0)>30){var ang=Math.atan2(D.y1-D.y0,D.x1-D.x0),SL=twbSelCos().filter(function(c){return c.type!=='arty'&&c.n>0;});
   cx.globalAlpha=.35;cx.fillStyle='#9fe08a';twbSpread(SL,D.x0+cam.x,D.y0+cam.y,ang).forEach(function(q){var s=twbSlots(q.co,q.x,q.y,ang);s.v.forEach(function(p){cx.beginPath();cx.ellipse(p.x-cam.x,p.y-cam.y,22,22*VK,0,0,6.2832);cx.fill();});s.i.forEach(function(p){cx.fillRect(p.x-cam.x-3,p.y-cam.y-3,6,6);});});
   cx.globalAlpha=.9;cx.strokeStyle='#5fd04a';cx.lineWidth=2.4;cx.beginPath();cx.arc(D.x0,D.y0,60,ang-.6,ang+.6);cx.stroke();cx.beginPath();cx.moveTo(D.x0,D.y0);cx.lineTo(D.x1,D.y1);cx.stroke();
