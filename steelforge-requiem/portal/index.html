@@ -167,12 +167,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cmpBrL h2{margin:2px 0 8px;color:#2c2416}.cmpTxt{font-family:'Courier New',monospace;font-size:13px;line-height:1.65}.cmpBrR{max-height:62vh;overflow:auto}
 #cmpVeh .card{margin-bottom:8px;text-align:left}.cmpPv{width:100%;height:auto;background:#1a1d16;border-radius:6px;display:block;margin-bottom:5px}
 #mbox.cmpWide{max-width:min(960px,96vw);width:96vw}@media (max-width:720px){.cmpBr{grid-template-columns:1fr}}
-#cmpObj{position:fixed;left:12px;top:228px;z-index:29;min-width:220px;max-width:min(300px,40vw);display:none;pointer-events:none;background:#1a1710e8;border:1px solid #8a7a50;border-radius:8px;padding:6px 12px;color:#e8e2cc;font-size:12.5px;line-height:1.5}
+#cmpObj{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:29;min-width:280px;max-width:min(480px,92vw);display:none;pointer-events:none;background:#1a1710e8;border:1px solid #8a7a50;border-radius:8px;padding:6px 12px;color:#e8e2cc;font-size:12.5px;line-height:1.5}
 #cmpObj .cH{color:#c9b98f;font:700 10px 'Courier New',monospace;letter-spacing:1.5px}#cmpObj .cT{font:600 15px Kanit,sans-serif;color:#f0e2b4}#cmpObj .cG{color:#c8c0a8}#cmpObj .cG.ok{color:#a8d07a}
 .cHeat{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:11px;color:#b8ae90}.cHeat i{display:block;height:6px;border-radius:3px;max-width:150px;transition:width .2s}
-#cmpRad{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:29;display:none;gap:10px;align-items:center;width:min(560px,88vw);background:#141810ee;border:1px solid #5a6a48;border-radius:9px;padding:8px 12px;color:#e8e6dd;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#cmpRad{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:29;display:none;gap:12px;align-items:center;width:min(640px,88vw);font-size:15px;background:#141810ee;border:1px solid #5a6a48;border-radius:9px;padding:8px 12px;color:#e8e6dd;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 #cmpRad.on{opacity:1}.rP{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font:700 12px Kanit,sans-serif;background:#0c0e0a}
-.rN{font-size:11px;font-weight:700}.rT{line-height:1.5}body.mbl #cmpRad{top:44px;width:min(440px,60vw);font-size:11px;padding:5px 9px}body.mbl #cmpRad .rP{width:30px;height:30px}body.mbl #cmpObj{left:auto;right:8px;top:112px;max-width:34vw;font-size:11px;padding:4px 10px}body.mbl #cmpObj .cT{font-size:13px}
+.rN{font-size:11px;font-weight:700}.rT{line-height:1.5}body.mbl #cmpRad{bottom:52px;width:min(460px,52vw);font-size:11.5px;padding:5px 9px}body.mbl #cmpRad .rP{width:30px;height:30px}body.mbl #cmpObj{top:44px;font-size:11px;padding:4px 10px}body.mbl #cmpObj .cT{font-size:13px}
 #cmpLB{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}#cmpLB .lbT,#cmpLB .lbB{position:absolute;left:0;right:0;height:12vh;background:#000}#cmpLB .lbT{top:0}
 #cmpLB .lbB{bottom:0;display:flex;align-items:center;justify-content:center}#cmpSub{display:flex;gap:12px;align-items:center;max-width:min(880px,92vw);color:#f0ead8;font-size:16px;transition:opacity .3s}
 #cmpSub .sT{line-height:1.5}#cmpSub .sT.arch{font-family:'Courier New',monospace;color:#e6d29a}#cmpLB .lbB{pointer-events:auto;cursor:pointer;flex-direction:column;gap:4px}#cmpLB .lbH{font-size:10.5px;color:#7d7766;font-family:'Courier New',monospace}#cmpSkip{position:absolute;right:14px;top:calc(12vh + 10px);pointer-events:auto;width:auto}
@@ -6570,15 +6570,15 @@ function updTurrets(dt){
   var aim=Math.atan2(best.y-s.y,best.x-s.x);
   s.ta+=clamp(angD(s.ta,aim),-1.5*dt,1.5*dt);
   if(Math.abs(angD(s.ta,aim))<.05&&s.cd<=0){
-   s.cd=s.gcd||3.4;
+   if(s.cmp==='mg'){s.bn=(s.bn||0)+1;s.cd=s.bn%5?.11:(s.gcd||1.4);}else s.cd=s.gcd||3.4;
    var own={team:s.team===0?2:1,x:s.x,y:s.y,dead:false,isTurret:1,
     b:{atgm:'aNone'},st:{cls:'heavy'}};
    var a=s.ta+rnd(-.012,.012);
    shots.push({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,a:a,
     vx:Math.cos(a)*(s.gv||17),vy:Math.sin(a)*(s.gv||17),dmg:s.gdmg||240,pen:s.gpen||230,ammo:'ap',
     own:own,kind:0,life:170,col:s.team===1?'#ff7a52':'#ffd08a',r:s.gcal&&s.gcal<20?1.6:3.4,dist:0,cal:s.gcal||105});
-   SFX.at(s.x,s.y).cannon(1.0,P?hyp(s.x-P.x,s.y-P.y):0);
-   muzzle({x:s.x,y:s.y},a,42,10,'#ffcf6a');}}}
+   if(s.cmp==='mg'){if(s.bn%2)SFX.at(s.x,s.y).mg(8,P?hyp(s.x-P.x,s.y-P.y):0);muzzle({x:s.x,y:s.y},a,14,3,'#ffdc9a');}
+   else{SFX.at(s.x,s.y).cannon(s.cmp==='gun'?.7:1.0,P?hyp(s.x-P.x,s.y-P.y):0);muzzle({x:s.x,y:s.y},a,s.cmp==='gun'?30:42,s.cmp==='gun'?8:10,'#ffcf6a');}}}}
 
 /* ═══════ MOVE ═══════ */
 function moveTank(t,dt){
@@ -7379,7 +7379,7 @@ function drawTank(t,time,lod){
  cx.save();cx.translate(t.x-cam.x,t.y-cam.y-dz);if(t.cloakT>0)cx.globalAlpha=(t.team===0||SPEC.on)?.38:.1;else if(t.adpT>0)cx.globalAlpha=(t.team===0||SPEC.on)?.6:.42;drawTankBody(cx,t,time,false,lod);if(t.dmk&&!lod&&!t.dead)drawTankMarks(t);cx.restore();
  if(t.ifT>0&&!t.dead){cx.save();cx.strokeStyle='rgba(130,205,255,'+(.25+.15*Math.sin(time*9))+')';cx.lineWidth=1.4;cx.beginPath();cx.ellipse(t.x-cam.x,t.y-cam.y-8,150,150*.62,0,0,6.2832);cx.stroke();cx.restore();}
  if(dz>0)drawChute(t.x-cam.x,t.y-cam.y-dz);
- if(t.dead)return;
+ if(t.dead||t.cmpShow)return;
  var hr=clamp(t.hp/t.mhp,0,1),M=mdl(t.b),bx=t.x-cam.x,by=t.y-cam.y-(M.L+15)-tankTopZ(t)*VK*.6;
  cx.fillStyle='#00000090';cx.fillRect(bx-26,by,52,6);
  cx.fillStyle=t.team===0?'#8fd44a':(t.team===2?'#4fa0e0':'#e05a3c');
@@ -11465,7 +11465,7 @@ function histMdl(ch,gn,b){var d=ch.dim;return{L:d[0],W:d[1],TR:d[2],tox:0,fam:'h
  trkW:TRKS[b.trk]?TRKS[b.trk].wid:6.5,trkC:'#2a2820',wheels:5};}
 /* วาดรถยุคประวัติศาสตร์ด้วยเรนเดอร์ 3 มิติ (r3) เดิมของเกม */
 function drawHist(g,t,time,isPrev,lod){var b=t.b,ch=CHASSIS[b.ch],M=mdl(b),L=M.L,W=M.W,H=ch.ht||30,a=t.a,ta=t.ta,K=VK;
- var base=t.hitFlash>0?'#e0b060':t.dead?'#2c2a26':(t.team===1?ch.colE:ch.col),dk=hexMix(base,'#000000',.35),lt=hexMix(base,'#ffffff',.12),
+ var base=t.hitFlash>0?'#e0b060':t.dead?'#2c2a26':(t.team===1||t.redLook?ch.colE:ch.col),dk=hexMix(base,'#000000',.35),lt=hexMix(base,'#ffffff',.12),
   ir='#3b3a34',wd='#5a4630',o={sh:.55},od={sh:.5,ln:'rgba(10,10,8,.7)'};
  if(!isPrev){g.save();g.globalAlpha=.22;g.fillStyle='#000';g.translate(H*.25,H*.32);g.rotate(a);g.fillRect(-L,-W,L*2,W*2);g.restore();}
  var rel=angD(a,ta),side=Math.sin(rel)>=0?1:-1;
@@ -11514,15 +11514,15 @@ function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g
 var CMP={on:false,M:null,id:'',veh:'',i:0,S:null,c:null,rq:[],rcur:null,rT:0,cut:null,zones:[],lights:[],files:[],fail:'',over:false,tod:'day',cp:0,heat:0,stall:0,res:null};
 var CMP_ERA={ww1:{f:'sepia(.62) saturate(.72) contrast(1.07) brightness(.96)',grain:.09,n:['มหาสงคราม','The Great War']}};
 var CMP_P={  /* ตัวละคร: ชื่อ · สี · อักษรย่อ */
- arch:{n:['ผู้เก็บบันทึก','The Archivist'],c:'#c9b98f',i:'✒',v:{f:420,ty:'triangle',cps:21,j:.04,d:.05,v:.045,ev:2}},
- thomas:{n:['จ่า Thomas Kade','Sgt. Thomas Kade'],c:'#d6b25e',i:'TK',v:{f:185,ty:'square',cps:25,j:.07,d:.055,v:.035,ev:2}},
- ward:{n:['พลทหาร Alfie Ward','Pvt. Alfie Ward'],c:'#9fc27a',i:'AW',v:{f:290,ty:'square',cps:36,j:.2,d:.04,v:.03,ev:2}},
- vane:{n:['Ezra Vane','Ezra Vane'],c:'#b0a4c8',i:'EV',v:{f:330,ty:'sine',cps:17,j:.025,d:.08,v:.06,ev:2}},
- wren:{n:['นายพล Aldous Wren','Gen. Aldous Wren'],c:'#8fb0d8',i:'AW',v:{f:140,ty:'sawtooth',cps:20,j:.02,d:.07,v:.028,ev:2}},
- sev:{n:['นายพล Pyotr Severin','Gen. Pyotr Severin'],c:'#d88f7a',i:'PS',v:{f:165,ty:'sawtooth',cps:19,j:.06,d:.07,v:.028,ev:2}},
- hq:{n:['กองบัญชาการ AES','AES Command'],c:'#8fb0d8',i:'HQ',v:{f:240,ty:'square',cps:30,j:.05,d:.032,v:.03,ev:2}},
- mate:{n:['รถพวกเรา','Friendly tank'],c:'#9fc27a',i:'◆',v:{f:260,ty:'square',cps:30,j:.1,d:.04,v:.03,ev:2}},
- rcnk:{n:['วิทยุ RCNK (ดักฟัง)','RCNK radio (intercept)'],c:'#d88f7a',i:'☎',v:{f:210,ty:'sawtooth',cps:34,j:.22,d:.035,v:.028,ev:2}}};
+ arch:{n:['ผู้เก็บบันทึก','The Archivist'],c:'#c9b98f',i:'✒',v:{f:420,ty:'triangle',cps:21,j:.04,d:.05,v:0.103,ev:2}},
+ thomas:{n:['จ่า Thomas Kade','Sgt. Thomas Kade'],c:'#d6b25e',i:'TK',v:{f:185,ty:'square',cps:25,j:.07,d:.055,v:0.081,ev:2}},
+ ward:{n:['พลทหาร Alfie Ward','Pvt. Alfie Ward'],c:'#9fc27a',i:'AW',v:{f:290,ty:'square',cps:36,j:.2,d:.04,v:0.069,ev:2}},
+ vane:{n:['Ezra Vane','Ezra Vane'],c:'#b0a4c8',i:'EV',v:{f:330,ty:'sine',cps:17,j:.025,d:.08,v:0.138,ev:2}},
+ wren:{n:['นายพล Aldous Wren','Gen. Aldous Wren'],c:'#8fb0d8',i:'AW',v:{f:140,ty:'sawtooth',cps:20,j:.02,d:.07,v:0.064,ev:2}},
+ sev:{n:['นายพล Pyotr Severin','Gen. Pyotr Severin'],c:'#d88f7a',i:'PS',v:{f:165,ty:'sawtooth',cps:19,j:.06,d:.07,v:0.064,ev:2}},
+ hq:{n:['กองบัญชาการ AES','AES Command'],c:'#8fb0d8',i:'HQ',v:{f:240,ty:'square',cps:30,j:.05,d:.032,v:0.069,ev:2}},
+ mate:{n:['รถพวกเรา','Friendly tank'],c:'#9fc27a',i:'◆',v:{f:260,ty:'square',cps:30,j:.1,d:.04,v:0.069,ev:2}},
+ rcnk:{n:['วิทยุ RCNK (ดักฟัง)','RCNK radio (intercept)'],c:'#d88f7a',i:'☎',v:{f:210,ty:'sawtooth',cps:34,j:.22,d:.035,v:0.064,ev:2}}};
 var CMP_CH=[
  {n:['บทนำ · นัดแรก','Prologue · The First Shot'],y:'1916',era:'ww1',m:['p0']},
  {n:['บทที่ 1 · โคลนและเหล็ก','Chapter 1 · Mud and Iron'],y:'1918',era:'ww1',m:['m11','m12']},
@@ -11697,6 +11697,7 @@ function cmpCraters(n,x0,x1,y0,y1,big){var C=GX.cache[G.map];if(!C)return;for(va
 function cmpSandbags(x,y,len,a){cmpProp('sand',x,y,{a:a,l:len});}
 function cmpRuin(x,y,w,h){var c1='#4a3c2e',c2='#6a5640',t=26;cmpBox(x,y-h/2,w*rnd(.5,.9),t,c1,c2);cmpBox(x-w/2,y,t,h*rnd(.55,1),c1,c2);if(Math.random()<.6)cmpBox(x+w/2,y+h*.15,t,h*.6,c1,c2);
  for(var i=0;i<6;i++)cmpRock(x+rnd(-w*.5,w*.5),y+rnd(-h*.5,h*.5),rnd(10,18));cmpProp('rubble',x,y,{l:w});}
+function cmpShow(ch,x,y,team){var t=cmpTank(ch,x,y,Math.PI/2,2);t.redLook=team===1;t.tut='dummy';t.cmpShow=1;t.hp=t.mhp=1e9;return t;}
 function cmpWreck(ch,x,y,a,team){var t=cmpTank(ch,x,y,a,team||1);t.hp=0;t.dead=true;t.wreck=1;t.tut='dummy';return t;}
 function cmpTrees(n,x0,x1,y0,y1,rr){for(var i=0;i<n;i++)bushes.push({x:rnd(x0,x1),y:rnd(y0,y1),r:rr||rnd(26,44),s:rnd(0,9)});}
 function cmpPostBake(key){var th=THEMES[key]||THEMES.field,ob=MAPS[key]?MAPS[key].ob:'rock',i;
@@ -11715,6 +11716,9 @@ function cmpDrawProps(w,h){var L=CMP.props,i;for(i=0;i<L.length;i++){var p=L[i],
  else if(p.k==='rail'){cx.strokeStyle='#3a3630';cx.lineWidth=4;for(var u=-p.l/2;u<p.l/2;u+=22){cx.beginPath();cx.moveTo(x+u,y-12);cx.lineTo(x+u,y+12);cx.stroke();}cx.strokeStyle='#8a8478';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-p.l/2,y-8);cx.lineTo(x+p.l/2,y-8);cx.moveTo(x-p.l/2,y+8);cx.lineTo(x+p.l/2,y+8);cx.stroke();}
  else if(p.k==='rubble'){cx.fillStyle='rgba(90,72,52,.55)';for(var k=0;k<14;k++){var a2=k*1.7+p.a,d=(k*13%p.l)*.5;cx.fillRect(x+Math.cos(a2)*d-4,y+Math.sin(a2)*d-3,8+k%4*2,5+k%3*2);}}
  else if(p.k==='puddle'){cx.fillStyle='rgba(30,40,50,.45)';cx.beginPath();cx.ellipse(x,y,26*p.s,14*p.s,p.a,0,6.283);cx.fill();cx.strokeStyle='rgba(200,210,220,.12)';cx.lineWidth=1;cx.stroke();}
+ else if(p.k==='crane'){cx.strokeStyle='#5a5a52';cx.lineWidth=6;cx.beginPath();cx.moveTo(x,y-p.l*.45);cx.lineTo(x,y+p.l*.45);cx.stroke();cx.fillStyle='#7a6a40';cx.fillRect(x-14,y-22+Math.sin(G.t*.6+x)*40,28,16);cx.strokeStyle='#2a2a26';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y-14+Math.sin(G.t*.6+x)*40);cx.lineTo(x,y+30+Math.sin(G.t*.6+x)*40);cx.stroke();}
+ else if(p.k==='bench'){cx.fillStyle='#4a3a28';cx.fillRect(x-40,y-12,80,24);cx.fillStyle='#8a8478';cx.fillRect(x-30,y-6,14,8);cx.fillRect(x+6,y-4,20,6);}
+ else if(p.k==='lamp'){var gl=cx.createRadialGradient(x,y,2,x,y,160);gl.addColorStop(0,'rgba(255,200,120,.22)');gl.addColorStop(1,'rgba(255,200,120,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,160,0,6.283);cx.fill();}
  else if(p.k==='crate'){cx.fillStyle='#5a4630';cx.fillRect(x-9,y-9,18,18);cx.strokeStyle='#3a2c1c';cx.lineWidth=1.5;cx.strokeRect(x-9,y-9,18,18);cx.beginPath();cx.moveTo(x-9,y-9);cx.lineTo(x+9,y+9);cx.stroke();}
  else if(p.k==='shells'){cx.fillStyle='#a08a50';for(var k=0;k<8;k++)cx.fillRect(x+(k%4)*6-12,y+Math.floor(k/4)*9-6,4,8);}}}
 function cmpAmbTick(dt){var M=CMP.M;if(!M||!M.amb||CMP.over)return;CMP.ambT=(CMP.ambT||2)-dt;if(CMP.ambT>0)return;CMP.ambT=rnd(M.amb[0],M.amb[1]);
@@ -11724,7 +11728,7 @@ function cmpStormTick(dt){if(CMP.tod!=='storm')return;CMP.thT=(CMP.thT||rnd(8,16
 function cmpZone(k,x,y,w,h){var z={k:k,x:x,y:y,w:w,h:h};CMP.zones.push(z);return z;}
 function cmpTank(ch,x,y,a,team,c){var st=histStat(ch),t=mkTank(x,y,st,team,{a:a||0});t.ta=t.a;for(var k in t.ammo)t.ammo[k]=0;t.ammo.ap=st.ammoCap;tanks.push(t);if(c)c.sp.push(t);return t;}
 function cmpNest(x,y,kind,c){var g=kind==='gun',s={k:'turret',cmp:kind,team:1,x:x,y:y,w:g?58:46,h:g?58:46,hp:g?420:240,mhp:g?420:240,solid:1,ar:g?14:10,dead:false,ta:Math.PI,cd:rnd(.5,2.5),
-  n:g?TL('ปืนใหญ่สนาม','Field gun'):TL('รังปืนกล','MG nest'),gdmg:g?170:24,gpen:g?46:11,gcd:g?5.5:1.15,grng:g?1150:880,gcal:g?77:8,gv:g?15:22};structs.push(s);if(c)c.sp.push(s);return s;}
+  n:g?TL('ปืนใหญ่สนาม','Field gun'):TL('รังปืนกล','MG nest'),gdmg:g?170:9,gpen:g?46:11,gcd:g?5.5:1.6,grng:g?1150:880,gcal:g?77:8,gv:g?15:22};structs.push(s);if(c)c.sp.push(s);return s;}
 function cmpBox(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w,h:h,col:c1||'#3a3328',col2:c2||'#5a4e3a',blockShot:1});}
 function cmpRock(x,y,r){obst.push({t:'c',x:x,y:y,r:r,col:'#3a3428',col2:'#544a38',blockShot:1});}
 function cmpAlive(L){return L.filter(function(t){return !t.dead;}).length;}
@@ -11733,8 +11737,16 @@ function cmpWP(c,x,y,r){c.wp={x:x,y:y,r:r||130};return cmpAt(x,y,r||130);}
 function cmpDrawWP(w,h){var c=CMP.c;if(!c||!c.wp||CMP.cut)return;var x=c.wp.x-cam.x,y=c.wp.y-cam.y,r=c.wp.r,t=G.t;
  if(x<-r||x>w+r||y<-r||y>h+r){var a=Math.atan2(y-h/2,x-w/2),ex=clamp(w/2+Math.cos(a)*w,40,w-40),ey=clamp(h/2+Math.sin(a)*h,70,h-60);cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#e6d29a';cx.beginPath();cx.moveTo(16,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.closePath();cx.fill();cx.restore();return;}
  cx.strokeStyle='#e6d29a';cx.lineWidth=3;cx.setLineDash([10,8]);cx.globalAlpha=.55+.3*Math.sin(t*4);cx.beginPath();cx.arc(x,y,r,0,6.283);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;}
-function cmpDrawTargets(w,h){var c=CMP.c;if(!c||!c.tg||CMP.cut)return;c.tg.forEach(function(o){if(o.dead)return;var x=o.x-cam.x,y=o.y-cam.y;if(x<-60||x>w+60||y<-60||y>h+60)return;cx.strokeStyle='#ff8a5a';cx.lineWidth=2;cx.globalAlpha=.6+.3*Math.sin(G.t*5);cx.beginPath();cx.arc(x,y,(o.w||60)*.75,0,6.283);cx.stroke();cx.globalAlpha=1;});}
-function cmpDraw(w,h){cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
+function cmpDrawTargets(w,h){var c=CMP.c;if(!c||!c.tg||CMP.cut)return;var pl=.6+.35*Math.sin(G.t*5);c.tg.forEach(function(o){if(o.dead)return;var x=o.x-cam.x,y=o.y-cam.y,r=Math.max(34,(o.w||60)*.8);
+ if(x<-r||x>w+r||y<-r||y>h+r){var a=Math.atan2(y-h/2,x-w/2),ex=clamp(w/2+Math.cos(a)*w,36,w-36),ey=clamp(h/2+Math.sin(a)*h,110,h-130);cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#ff8a5a';cx.globalAlpha=pl;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-8,-9);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.restore();cx.globalAlpha=1;return;}
+ cx.strokeStyle='#ff8a5a';cx.lineWidth=2.5;cx.globalAlpha=pl;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.stroke();
+ for(var k=0;k<4;k++){var b=k*1.5708+.785;cx.beginPath();cx.moveTo(x+Math.cos(b)*(r+4),y+Math.sin(b)*(r+4));cx.lineTo(x+Math.cos(b)*(r+14),y+Math.sin(b)*(r+14));cx.stroke();}
+ cx.globalAlpha=1;cx.font='700 12px Kanit,Tahoma,sans-serif';cx.textAlign='center';cx.fillStyle='#ffb48a';cx.fillText(o.n||(o.st&&o.st.name)||'',x,y-r-8);cx.textAlign='left';});}
+function cmpDrawRoof(w,h){var R=CMP.M&&CMP.M.roof;if(!R)return;var inn=P&&P.x>R[0]&&P.x<R[1]&&P.y>R[2]&&P.y<R[3];CMP.roofA=lerp(CMP.roofA==null?1:CMP.roofA,inn||CMP.cut?.0:1,.08);if(CMP.roofA<.02)return;
+ var x0=R[0]-cam.x,y0=R[2]-cam.y-28,W=R[1]-R[0],H=R[3]-R[2];if(x0>w||y0>h||x0+W<0||y0+H<0)return;cx.save();cx.globalAlpha=CMP.roofA;cx.fillStyle='#34373a';cx.fillRect(x0,y0,W,H);
+ cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=2;for(var u=8;u<W;u+=18){cx.beginPath();cx.moveTo(x0+u,y0);cx.lineTo(x0+u,y0+H);cx.stroke();}cx.fillStyle='rgba(255,255,255,.05)';cx.fillRect(x0,y0+H*.48,W,H*.04);
+ cx.fillStyle='rgba(220,200,150,.55)';cx.font='700 120px Teko,sans-serif';cx.textAlign='center';cx.fillText('SFW',x0+W/2,y0+H/2+42);cx.textAlign='left';cx.strokeStyle='#1c1e20';cx.lineWidth=4;cx.strokeRect(x0,y0,W,H);cx.restore();}
+function cmpDraw(w,h){cmpDrawRoof(w,h);cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
 function cmpHit(t,sh,r){if(t===P&&r&&r.dmg>0&&CMP.M&&CMP.M.dmgIn&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*(1-CMP.M.dmgIn));if(t.boss==='tsar'&&sh===P&&r&&r.type!=='ric'){var da=Math.abs(angD(t.a+Math.PI,Math.atan2(sh.y-t.y,sh.x-t.x)));if(da<.95){t.hp-=r.dmg*2.2;pop(t.x,t.y-60,TL('⚙ ล้อหลัง!','⚙ Rear wheel!'),'#ffd27a',15);}}}
 function cmpDrawStruct(s,x,y,hr){if(s.cmp==='gen'){cx.fillStyle=s.dead?'#221e18':'#3c3a30';cx.fillRect(x-s.w/2,y-s.h/2,s.w,s.h);if(!s.dead){cx.fillStyle='#ffd25a';cx.font='700 22px sans-serif';cx.textAlign='center';cx.fillText('⚡',x,y+8);cx.textAlign='left';cx.fillStyle='#e05a3c';cx.fillRect(x-30,y-s.h/2-10,60*hr,4);}return;}var g=s.cmp==='gun';if(s.dead){cx.fillStyle='#221e18';cx.beginPath();cx.arc(x,y,g?26:20,0,6.283);cx.fill();return;}
  cx.fillStyle='#5a4c34';for(var i=0;i<10;i++){var a=i/10*6.283;cx.beginPath();cx.ellipse(x+Math.cos(a)*(g?24:18),y+Math.sin(a)*(g?24:18)-4,7,5,a,0,6.283);cx.fill();}
@@ -11840,15 +11852,17 @@ m11:{id:'m11',dmgIn:.7,amb:[2.5,6],
   {o:['รักษาตำแหน่งที่แนวที่ 3','Hold at the third line'],
    init:function(S,c){c.h=0;cmpRadio('hq','Kade คำสั่งใหม่: หยุดที่แนวที่สาม ห้ามรุกต่อ · ลงนาม... ANVIL','Kade, new orders: halt at the third line. Do not advance further. Signed... Anvil.');
     cmpRadio('thomas','ANVIL? ใครคือ ANVIL?','Anvil? Who the hell is Anvil?');cmpRadio('ward','ไม่เคยได้ยินชื่อหน่วยนี้เลยจ่า','Never heard of that unit, Sarge.');},
-   tick:function(S,c,dt){if(cmpAt(980,0,320))c.h+=dt;return c.h>=20;},goal:function(S,c){return [[TL('อยู่ในวงเส้นประ','Stay inside the dashed circle')+' '+Math.min(20,Math.floor(c.h))+'/20s',c.h>=20]];},
+   tick:function(S,c,dt){c.wp={x:980,y:0,r:320};if(cmpAt(980,0,320))c.h+=dt;return c.h>=20;},goal:function(S,c){return [[TL('อยู่ในวงเส้นประ','Stay inside the dashed circle')+' '+Math.min(20,Math.floor(c.h))+'/20s',c.h>=20]];},
    init2:0,cpAt:[980,0,0]}],
  outro:[{t:['หน่วยรถถังทั้งหมด หยุดปฏิบัติการ กำลังมีการเจรจาสงบศึก','All tank units, stand down. An armistice is being negotiated.'],sp:'hq'},
   {t:['เราฝ่าแนวพวกมันได้แล้ว อีกไม่กี่วันก็ถึงเมืองหลวงพวกมัน','We broke them. We could\'ve been in their capital by Sunday.'],sp:'thomas'},
   {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
   {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
-m12:{id:'m12',dmgIn:.6,
+m12:{id:'m12',dmgIn:.6,roof:[900,1900,-500,500],
  dress:function(){cmpTrees(26,-2500,-1050,-1500,1500,rnd(34,52));for(var i=0;i<10;i++)cmpProp('puddle',rnd(-600,2100),rnd(-1200,1200));
+  cmpProp('rail',1380,-250,{l:900});cmpProp('rail',1380,250,{l:900});cmpProp('crane',1250,0,{l:900});cmpProp('crane',1600,0,{l:900});
+  for(var i=0;i<6;i++){cmpProp('bench',1000+i*150,-430);cmpProp('bench',1000+i*150,430);}cmpProp('lamp',1150,0);cmpProp('lamp',1500,0);cmpProp('lamp',1800,0);
   cmpProp('rail',650,-1120,{l:2600,a:0});cmpProp('rail',650,1120,{l:2600,a:0});for(var i=0;i<22;i++)cmpProp('crate',rnd(-500,850),rnd(-1150,1150));
   [[-200,-1000],[700,1000],[-300,900],[1650,-700]].forEach(function(c){cmpBox(c[0],c[1],70,70,'#2a2420','#3e342c');cmpBox(c[0]+80,c[1],50,50,'#2a2420','#3e342c');});
   for(var i=0;i<12;i++)cmpRock(rnd(-400,800),rnd(-1100,1100),rnd(18,30));cmpCraters(14,-2500,-800,-1500,1500);},n:['โรงหลอมเหล็ก','The Steel Works'],place:['โรงงาน SteelForge Works','SteelForge Works'],year:'1918',era:'ww1',tod:'storm',theme:'field',veh:['FT'],rew:9000,start:[-2000,0,0],
@@ -11857,12 +11871,15 @@ m12:{id:'m12',dmgIn:.6,
  after:['คืนนั้นไม่เคยถูกบันทึกในประวัติศาสตร์ทางการของทั้งสองฝ่าย วันรุ่งขึ้น สนธิสัญญาสงบศึกได้ขีดเส้นชายแดนใหม่ ชื่อของมันคือ <b>"Forge Line"</b>','That night appears in neither side\'s official history. The next morning, the armistice drew a new border. It was called <b>the Forge Line</b>.'],
  field:function(){AX=2600;AY=1600;
   cmpBox(750,-1300,2900,40);cmpBox(750,1300,2900,40);cmpBox(2200,0,40,2600);cmpBox(-700,-730,40,1140);cmpBox(-700,730,40,1140);
-  cmpBox(1400,-500,1000,36,'#2e3236','#464c50');cmpBox(1400,500,1000,36,'#2e3236','#464c50');cmpBox(1900,0,36,1000,'#2e3236','#464c50');cmpBox(900,-310,36,380,'#2e3236','#464c50');cmpBox(900,310,36,380,'#2e3236','#464c50');
+  cmpBox(1400,-500,1000,36,'#2e3236','#464c50');cmpBox(1400,500,1000,36,'#2e3236','#464c50');cmpBox(1900,0,36,1000,'#2e3236','#464c50');cmpBox(900,-310,36,380,'#2e3236','#464c50');cmpBox(900,310,36,380,'#2e3236','#464c50');cmpBox(900,0,30,240,'#5a4630','#7a6040');CMP.door=obst[obst.length-1];
   [[100,-950,160,90],[400,850,220,70],[-100,500,80,200],[600,-150,120,120],[1500,-950,260,80],[1500,950,260,80]].forEach(function(b){cmpBox(b[0],b[1],b[2],b[3],'#33363a','#4c5156');});
   for(var i=0;i<30;i++)cmpRock(rnd(-2450,-900),rnd(-1450,1450),rnd(26,60));
   for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
  setup:function(S){var L=CMP.lights;function LT(x,y,a0,sw,sp,r){L.push({x:x,y:y,a0:a0,a:a0,sw:sw,sp:sp,ph:rnd(0,6),r:r||560,fov:.32,see:false,off:false});}
   LT(-760,-520,Math.PI*.92,.75,.55);LT(-760,520,Math.PI*1.08,.75,.62);LT(150,-300,Math.PI*.8,.9,.5,520);LT(300,700,Math.PI*1.15,.8,.58,520);LT(-300,-1200,Math.PI*.5,.7,.45,520);
+  S.show=[cmpShow('MK4',1350,-250,2),cmpShow('BAST',1350,250,1),cmpShow('MK4',1640,-250,2),cmpShow('BAST',1640,250,1)];
+  S.vane=cmpFig(0,1560,-40,Math.PI);S.sev=cmpFig(1,1800,40,Math.PI);S.wren=cmpFig(0,1500,60,Math.PI);S.g1=cmpFig(0,1460,-70,0);S.g2=cmpFig(0,1460,140,0);
+  [[1150,-380],[1300,380],[1500,-380],[1720,380],[1820,-150]].forEach(function(q){cmpFig(1,q[0],q[1],rnd(0,6.28));});
   S.gen={k:'cx',cmp:'gen',team:1,x:250,y:-860,w:90,h:70,hp:320,mhp:320,solid:1,ar:6,dead:false,n:TL('เครื่องปั่นไฟ','Generator')};structs.push(S.gen);},
  intro:[{cam:[-2000,0],t:['คืนก่อนการสงบศึก · ฝนตกหนัก · โรงงาน SteelForge Works ยังเปิดไฟทำงานทั้งคืน','The night before the armistice. Heavy rain. SteelForge Works still running its lights all night.'],sp:'arch',d:5},
   {cam:[-700,0],t:['ไฟส่องบนหอ อยู่ในที่มืดไว้นะจ่า ถ้าโดนไฟจับ ทั้งโรงงานจะรู้ตัว','Lights on the towers. Stay in the dark, Sarge. If a beam catches us, the whole works will know.'],sp:'ward',d:5},
@@ -11873,21 +11890,21 @@ m12:{id:'m12',dmgIn:.6,
   {o:['ทำลายเครื่องปั่นไฟ เพื่อดับไฟทั้งโรงงาน','Destroy the generator to kill the lights'],
    init:function(S,c){c.det=0;c.tg=[S.gen];cmpRadio('ward','เครื่องปั่นไฟอยู่ทางเหนือ ยิงมันทีเดียว ไฟจะดับหมด','The generator\'s to the north. One shot and every light goes dark.');},
    tick:function(S,c,dt){if(S.gen.dead)return true;var r=cmpDet(c,dt);if(r)return r;},goal:function(S,c){return [[TL('ถูกมองเห็น','Detection')+' '+Math.round(c.det*100)+'%',false]];},
-   end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');}},
+   end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');var i=obst.indexOf(CMP.door);if(i>=0){obst.splice(i,1);gridBuild();}pop(900,-150,TL('ประตูโรงงานเปิดแล้ว','Hall doors unlocked'),'#e6d29a',15);
+    cmpRadio('ward','ไฟดับ ประตูโรงใหญ่ปลดล็อกแล้วจ่า!','Power\'s out. The big hall doors just unlocked, Sarge!');}},
   {o:['จัดการทหารยามรถหุ้มเกราะ','Deal with the armored-car guards'],
    init:function(S,c){c.tg=cmpHunt([cmpTank('PUTL',1700,-950,Math.PI,1,c),cmpTank('PUTL',1700,950,Math.PI,1,c)]);cmpRadio('rcnk','ไฟดับ! มีคนบุกรุก! รถยามไปที่ลานกลาง!','Lights are down! Intruders! Guard cars to the yard!');},
    tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=2-cmpAlive(c.tg);return [[TL('รถยาม','Guard cars')+' ('+n+'/2)',n>=2]];},cp:1,cpAt:[300,0,0]},
   {o:['เข้าไปในโรงประกอบรถ','Enter the assembly hall'],radio:[['ward','ประตูโรงใหญ่อยู่ทางตะวันออก','The big hall door is to the east.']],
    tick:function(S,c){return cmpWP(c,1120,0,130);},goal:function(){return [];}}],
- outro:[{act:function(S){CMP.files.push('f_diary');var a=cmpFrz(cmpTank('MK4',1450,-260,Math.PI/2,0));a.team=2;cmpFrz(cmpTank('BAST',1450,250,Math.PI/2,1));
-   S.vane=cmpFig(0,1620,0,Math.PI);S.g1=cmpFig(0,1240,-70,0);S.g2=cmpFig(0,1240,70,0);S.wren=cmpFig(0,1180,0,0);P.x=1050;P.y=0;P.a=0;P.thr=0;P.spd=0;},cam:[1400,0],t:['นั่นของเรา... และนั่นของพวกมัน สายการผลิตเดียวกัน หมุดย้ำเหมือนกัน','Those are ours... and those are theirs. Same line. Same rivets.'],sp:'thomas',d:5},
-  {act:function(){pop(1450,-300,'SFW','#e8d8a8',18);pop(1450,210,'SFW','#e8d8a8',18);},t:['จ่า... ดูแผ่นเกราะสิ ตราประทับเดียวกันทั้งสองคัน "SFW"','Sarge... the plates. They\'ve both got the same stamp. "SFW".'],sp:'ward',d:4.5},
+ outro:[{act:function(S){CMP.files.push('f_diary');P.x=1080;P.y=0;P.a=0;P.thr=0;P.spd=0;},cam:[1400,0],t:['นั่นของเรา... และนั่นของพวกมัน สายการผลิตเดียวกัน หมุดย้ำเหมือนกัน','Those are ours... and those are theirs. Same line. Same rivets.'],sp:'thomas',d:5},
+  {act:function(){pop(1350,-300,'SFW','#e8d8a8',18);pop(1350,210,'SFW','#e8d8a8',18);pop(1640,-300,'SFW','#e8d8a8',18);pop(1640,210,'SFW','#e8d8a8',18);},t:['จ่า... ดูแผ่นเกราะสิ ตราประทับเดียวกันทั้งสองคัน "SFW"','Sarge... the plates. They\'ve both got the same stamp. "SFW".'],sp:'ward',d:4.5},
   {cam:[1600,0],t:['SteelForge Works จ่า เราไม่เลือกข้าง การเลือกข้างไม่ดีต่อธุรกิจ','SteelForge Works, Sergeant. We don\'t take sides. Sides are bad for business.'],sp:'vane',d:5},
-  {cam:[1300,0],t:['คุณ Vane ธุรกิจของคุณจบแล้ว','Mr. Vane. Your business is concluded.'],sp:'wren',d:3},
+  {cam:[1500,0],act:function(S){S.wren.a=-Math.PI/2;},t:['คุณ Vane ธุรกิจของคุณจบแล้ว','Mr. Vane. Your business is concluded.'],sp:'wren',d:3},
   {act:function(S){muzzle({x:S.g1.x,y:S.g1.y},0,20,6,'#ffd08a');muzzle({x:S.g2.x,y:S.g2.y},0,20,6,'#ffd08a');SFX.at(1300,0).cannon(.3,200);S.vane.hp=0;infKill(S.vane,null);},noSkipAct:0,t:['นายพล Wren?! ท่านเพิ่ง—','General Wren?! You just—'],sp:'thomas',d:3},
-  {act:function(S){S.sev=cmpFig(1,1780,0,Math.PI);},cam:[1700,0],t:['นายพล กลุ่มบริษัทจบสิ้นแล้วหรือ','General. Is the Consortium finished?'],sp:'sev',d:3.5},
+  {cam:[1700,0],t:['นายพล กลุ่มบริษัทจบสิ้นแล้วหรือ','General. Is the Consortium finished?'],sp:'sev',d:3.5},
   {t:['ไม่ Pyotr มันแค่ได้เจ้าของใหม่','No, Pyotr. It has new owners.'],sp:'wren',d:3.5},
-  {cam:[1150,0],t:['คุณไม่ได้เห็นอะไรทั้งนั้น จ่า สงครามจบแล้ว','You saw nothing, Sergeant. The war is over.'],sp:'wren',d:4},
+  {cam:[1300,0],t:['คุณไม่ได้เห็นอะไรทั้งนั้น จ่า สงครามจบแล้ว','You saw nothing, Sergeant. The war is over.'],sp:'wren',d:4},
   {t:['...และมันจะไม่มีวันจบ','...and it will never end.'],sp:'wren',d:3.5},
   {t:['Thomas Kade กลับบ้านในเดือนพฤศจิกายน 1918 เขาเขียนบันทึกไว้เล่มหนึ่ง และไม่เคยเผยแพร่มัน','Thomas Kade went home in November 1918. He kept a diary. He never published it.'],sp:'arch',d:5}]}};
 function cmpDet(c,dt){var s=CMP.lights.some(function(l){return l.see;});c.det=clamp(c.det+(s?dt*1.15:-dt*.4),0,1);if(s&&!c.dw){c.dw=1;SFX.ui(false);}if(!s)c.dw=0;
