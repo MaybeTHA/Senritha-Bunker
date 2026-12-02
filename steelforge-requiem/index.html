@@ -665,7 +665,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
   <div class="hb twbE" id="twbTop"></div>
   <div class="twbE" id="twbBar"></div>
   <div class="twbE" id="twbDep"><button class="btn dan" id="twbGo" onclick="twbBegin()">⚔ เริ่มรบ</button><div id="twbDepH">ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ (Enter)</div></div>
-  <div class="hb twbE" id="twbHelp"><kbd>WASD</kbd> เลื่อนกล้อง · <kbd>คลิกซ้าย</kbd> เลือก/ลากกรอบ · <kbd>คลิกขวา</kbd> เดิน/โจมตี · <kbd>ลากขวา</kbd> กำหนดทิศหน้า<br><kbd>H</kbd> ตั้งรับ · <kbd>F</kbd> หน้ากระดาน/แถวตอน · <kbd>Space</kbd> หยุดชั่วคราว · <kbd>G</kbd> ขับรถ · <kbd>1</kbd>–<kbd>9</kbd> เลือกกองร้อย</div>
+  <div class="hb twbE" id="twbHelp"><kbd>WASD</kbd> เลื่อนกล้อง · <kbd>LMB</kbd> เลือกหรือลากกรอบเลือก<br><kbd>RMB</kbd> เดินทัพหรือโจมตี · <kbd>RMB ↗</kbd> ลากเพื่อกำหนดทิศหน้า<br><kbd>H</kbd> ตั้งรับอยู่กับที่ · <kbd>F</kbd> สลับหน้ากระดานกับแถวตอน · <kbd>Space</kbd> หยุดเกมเพื่อวางแผน<br><kbd>G</kbd> เข้าไปขับรถคันหนึ่ง · <kbd>Tab</kbd> กลับไปสั่งการ · <kbd>1</kbd>–<kbd>9</kbd> เลือกกองร้อย</div>
   <div class="hb twbE" id="twbBackB" onclick="twbBack()">🎖 Tab — กลับไปสั่งการ</div>
   <div class="twbE" id="twbRes"></div>
   <div id="hLog"></div>
@@ -2153,6 +2153,19 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ป้อมเหล็ก':'Ironhold','ป่าสน':'Pinewood','บ้านโรงสี':'Millbrook','ทุ่งเกลือ':'Saltpan','ช่องหมาป่า':'Wolf Pass','ทุ่งเขียว':'Greenmoor','คลังบ่อตะวัน':'Sunwell Depot',
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
+/* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
+Object.assign(I18N.dict,{'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
+ 'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
+ 'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
+ 'มั่นคง':'Steady','หวั่นไหว':'Wavering','แตกพ่าย':'Routing','ตั้งหลักใหม่':'Rallying','แตกกระเจิง':'Shattered','หนีออกจากสนาม':'Fled','ถูกทำลายสิ้น':'Wiped out',
+ 'หนีออกจากสนามรบแล้ว':'has fled the field','ถูกทำลายทั้งกองร้อย':'was wiped out','กำลังรวมพล':'is rallying','กลับเข้าแนวรบ':'rejoins the line','เริ่มหวั่นไหว':'is wavering',
+ 'แตกกระเจิง ไม่กลับมาอีก':'shattered, it will not return','แตกพ่ายแล้ว':'is routing','เสียชีวิต':'killed','นายพลของเราเสียชีวิต':'Our general is dead','นายพลศัตรูเสียชีวิต':'Enemy general killed',
+ 'ปืนใหญ่ยิงถล่ม':'Artillery barrage','เหลือเวลา':'Time left','กองร้อยที่เลือกรับคำสั่งไม่ได้':'The selected companies cannot take orders','วางได้เฉพาะในเขตของเรา':'Deploy only inside our zone',
+ 'เลือกกองร้อยที่มีรถของเราก่อน':'Select one of our companies with vehicles first','หลังเริ่มรบ':'after the battle begins','เริ่มการรบ':'Battle begins','หยุดชั่วคราวทางยุทธวิธี':'TACTICAL PAUSE',
+ 'สั่งการได้':'orders open','วางกำลังพล':'Deployment','จบการรบ':'Battle over','กำลังสู้รบ':'Fighting','ยิงอีก':'next salvo','พร้อมยิง':'Ready to fire','แถวตอน':'column',
+ 'กองทัพศัตรูแตกพ่ายทั้งหมด':'The enemy army broke','กองทัพของเราแตกพ่าย':'Our army broke','หมดเวลา ฝ่ายตั้งรับชนะ':'Time is up, the defenders hold','สถานะ':'State',
+ 'แตกหรือถูกทำลาย':'broken or destroyed','กลับแผนที่ยุทธการ':'Back to the campaign map','เริ่มการรบไม่ได้':'Cannot start the battle',
+ 'บัญชาการรบเรียลไทม์ด้วยตัวเอง':'command the real-time battle yourself'});
 function trSeg(g){var D=I18N.dict,v=D[g];if(v!==undefined)return v;
  var out=[],i=0,n=g.length,raw='';
  while(i<n){if(g[i]===' '){if(raw){out.push(raw);raw='';}i++;continue;}var L=Math.min(48,n-i),hit=0;for(;L>0;L--){if(D[g.substr(i,L)]!==undefined){hit=L;break;}}
@@ -10446,7 +10459,7 @@ function twbFightOk(co){return !twbOut(co)&&!twbRun(co)&&co.type!=='arty'&&co.n>
 function twbVT(co){return co.tk.filter(function(t){return !t.dead;});}
 function twbVI(co){return co.sq.filter(function(s){return !s.dead;});}
 function twbCoN(co){return co.type==='gen'?'นายพล':twCoName(co.type);}
-function twbStN(s){return{steady:'มั่นคง',wavering:'หวั่นไหว',routing:'แตกพ่าย',rallying:'รวมพล',shattered:'แตกกระเจิง',fled:'หนีออกจากสนาม',dead:'ถูกทำลายสิ้น'}[s]||s;}
+function twbStN(s){return{steady:'มั่นคง',wavering:'หวั่นไหว',routing:'แตกพ่าย',rallying:'ตั้งหลักใหม่',shattered:'แตกกระเจิง',fled:'หนีออกจากสนาม',dead:'ถูกทำลายสิ้น'}[s]||s;}
 function twbStC(s){return{steady:'#5fbf4a',wavering:'#f0b429',routing:'#e0402e',rallying:'#4fa0e0',shattered:'#9a5a52',fled:'#6b6f73',dead:'#4a4d50'}[s]||'#888';}
 function twbZone(k){var Z=TW_CFG.bat.zone[k],s=TWB.sides[k].sgn,a=s*Z[0]*AX,b=s*Z[1]*AX;return{x0:Math.min(a,b),x1:Math.max(a,b),y0:-Z[2]*AY,y1:Z[2]*AY};}
 function twbInZone(k,x,y){var z=twbZone(k);return x>=z.x0&&x<=z.x1&&y>=z.y0&&y<=z.y1;}
@@ -10545,7 +10558,7 @@ function twbPlace(co,x,y,face){if(co.type==='arty')return;co.ax=co.x=x;co.ay=co.
  twbVI(co).forEach(function(s){var q=co.sl.i[s.twI],p=twbFree(q.x,q.y,14);s.x=p.x;s.y=p.y;s.a=face;s.gx=s.x;s.gy=s.y;});twbCentroid(co);}
 function twbCentroid(co){if(co.type==='arty'){co.n=co.shells;return;}var x=0,y=0,n=0,fl=0;
  co.tk.forEach(function(t){if(t.fled)fl++;if(t.dead)return;x+=t.x;y+=t.y;n++;});co.sq.forEach(function(s){if(s.fled)fl++;if(s.dead)return;x+=s.x;y+=s.y;n++;});
- co.n=n;if(n){co.x=x/n;co.y=y/n;}else if(!twbOut(co)){co.state=fl?'fled':'dead';co.mv=false;if(TWB.phase==='fight')addLog((co.k===TWB.pk?'🟦 ':'🟥 ')+twbCoN(co)+' '+(fl?'หนีออกจากสนาม':'ถูกทำลายสิ้น'),co.k===TWB.pk?'r':'g');}}
+ co.n=n;if(n){co.x=x/n;co.y=y/n;}else if(!twbOut(co)){co.state=fl?'fled':'dead';co.mv=false;if(TWB.phase==='fight')addLog((co.k===TWB.pk?'🟦 ':'🟥 ')+twbCoN(co)+' '+(fl?'หนีออกจากสนามรบแล้ว':'ถูกทำลายทั้งกองร้อย'),co.k===TWB.pk?'r':'g');}}
 function twbStr(co){if(co.type==='arty')return co.str0;var v=0,w=0;co.tk.forEach(function(t){v+=t.dead&&!t.fled?0:Math.max(0,t.hp);});co.sq.forEach(function(s){w+=s.dead&&!s.fled?0:Math.max(0,s.hp);});
  return co.str0*((co.hp0V?co.wV*v/co.hp0V:0)+(co.hp0I?co.wI*w/co.hp0I:0));}
 /* ── ขวัญกำลังใจ ── */
@@ -10569,7 +10582,7 @@ function twbSet(co,st){if(co.state===st)return;var was=co.state;co.state=st;co.s
  else if(st==='wavering'&&mine&&was==='steady')addLog('🟦 '+twbCoN(co)+' '+'เริ่มหวั่นไหว','');}
 function twbRout(co){var M=TW_CFG.bat.morale,mine=co.k===TWB.pk;co.routs++;co.mv=false;co.ord={type:'hold'};co.calm=0;
  twbSet(co,co.routs>M.maxRouts?'shattered':'routing');
- addLog((mine?'🟦 ':'🟥 ')+twbCoN(co)+' '+(co.state==='shattered'?'แตกกระเจิง ไม่กลับมาอีก':'แตกพ่าย')+'!',mine?'r':'g');if(mine)SFX.radio('bad');
+ addLog((mine?'🟦 ':'🟥 ')+twbCoN(co)+' '+(co.state==='shattered'?'แตกกระเจิง ไม่กลับมาอีก':'แตกพ่ายแล้ว')+'!',mine?'r':'g');if(mine)SFX.radio('bad');
  TWB.cos.forEach(function(o){if(o===co||o.n<=0||twbOut(o)||o.type==='arty')return;var d=hyp(o.x-co.x,o.y-co.y);
   if(o.k===co.k&&d<M.routNbR)twbMorAdd(o,-M.routNb);else if(o.k!==co.k&&d<M.enemyRoutR)twbMorAdd(o,M.enemyRout);});}
 function twbMor(co,dt){if(co.type==='arty'||twbOut(co)||co.n<=0)return;var M=TW_CFG.bat.morale,sd=TWB.sides[co.k],gn=twbGenNear(co),rm=(gn?M.genRegen:1)*(sd.gd?M.genDeathRegenMul:1),st=co.state,pr;
@@ -10743,7 +10756,7 @@ function twbCmdAt(x,y,ang){var L=twbSelCos();if(!L.length)return;var T=twbHitCo(
  else{var cx0=0,cy0=0,m=0;L.forEach(function(c){if(c.type!=='arty'&&c.n>0){cx0+=c.x;cy0+=c.y;m++;}});var a2=isFinite(ang)?ang:m?Math.atan2(y-cy0/m,x-cx0/m):0;
   L.filter(function(c){return c.type==='arty';}).forEach(function(c){if(twbOrder(c,{type:'move',x:x,y:y}))ok++;});
   twbSpread(L.filter(function(c){return c.type!=='arty';}),x,y,a2).forEach(function(q){if(twbOrder(q.co,{type:'move',x:q.x,y:q.y,angle:a2}))ok++;});}
- SFX.ui(ok>0);if(!ok)toast('กองร้อยที่เลือกรับคำสั่งไม่ได้ (แตกพ่าย/รวมพล)');twbUi(1);}
+ SFX.ui(ok>0);if(!ok)toast('กองร้อยที่เลือกรับคำสั่งไม่ได้ (แตกพ่าย/ตั้งหลักใหม่)');twbUi(1);}
 function twbPtrDown(e){if(!TWB.on||TWB.drive||!G.run||TWB.phase==='end'||G.pmenu)return;var wx=e.clientX+cam.x,wy=e.clientY+cam.y,co;TWB.mIn=1;mouse.x=e.clientX;mouse.y=e.clientY;
  if(e.button===0){co=twbHitCo(wx,wy);
   if(TWB.phase==='deploy'&&co&&co.k===TWB.pk){if(TWB.sel.indexOf(co.id)<0)twbSelect([co.id],e.shiftKey);TWB.drag={k:'dep',co:co,x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
@@ -10823,7 +10836,7 @@ function twbDrawTop(w,h){var now=performance.now(),tm=now/1000,i,L=TWB.cos.filte
 /* ── HUD (DOM) ── */
 function twbUi(force){if(!TWB.on)return;var now=performance.now();if(!force&&now-TWB.uiT<250)return;TWB.uiT=now;var K=TW_CFG.bat,M=K.morale,s={att:[0,0],def:[0,0]},top=$('twbTop'),bar=$('twbBar'),h,key;
  TWB.cos.forEach(function(c){if(c.type==='arty')return;s[c.k][0]+=c.str;s[c.k][1]+=c.str0;});var pp=Math.round(s[TWB.pk][0]/Math.max(1,s[TWB.pk][1])*100),ep=Math.round(s[TWB.ek][0]/Math.max(1,s[TWB.ek][1])*100);
- if(top){h='<b>⚔ '+'การรบที่'+' '+esc(twName(TWB.b.region))+'</b> <span class="twbPh">'+(TWB.phase==='deploy'?'วางกำลังพล':TWB.phase==='end'?'จบการรบ':TWB.paused?'หยุดชั่วคราว':'กำลังรบ')+'</span>'+
+ if(top){h='<b>⚔ '+'การรบที่'+' '+esc(twName(TWB.b.region))+'</b> <span class="twbPh">'+(TWB.phase==='deploy'?'วางกำลังพล':TWB.phase==='end'?'จบการรบ':TWB.paused?'หยุดชั่วคราว':'กำลังสู้รบ')+'</span>'+
   (TWB.phase==='fight'?' <span class="twbT">⏱ '+mmss(K.time-TWB.t)+'</span>':'')+'<div class="twbSS"><i class="p">'+'ฝ่ายเรา'+' '+pp+'%</i><u><em style="width:'+clamp(pp/(pp+ep||1)*100,0,100)+'%"></em></u><i class="e">'+ep+'% '+'ศัตรู'+'</i></div>';
   if(top._h!==h){top.innerHTML=h;top._h=h;}}
  if(!bar)return;var L=TWB.cos.filter(function(c){return c.k===TWB.pk;});
@@ -10839,7 +10852,7 @@ function twbResShow(){var el=$('twbRes'),o=TWB.res;if(!el||!o)return;var won=o.w
  var h='<div class="twBox twbRB"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(TWB.b.region))+' · '+why+' · ⏱ '+mmss(TWB.t)+'</p>'+
   '<table class="twTab"><tr><th></th><th>'+'กำลังพล'+'</th><th>'+'สถานะ'+'</th></tr>';
  L.forEach(function(c){h+='<tr class="p"><td>'+twIco(c.type)+' '+twbCoN(c)+'</td><td>'+Math.round(c.str0)+' → <b>'+c.fin+'</b></td><td style="color:'+twbStC(c.state)+'">'+(c.type==='arty'?'—':twbStN(c.state))+'</td></tr>';});
- h+='<tr class="e"><td>'+twEmb('e',16)+' '+'ศัตรู'+'</td><td>'+E.length+' '+'กองร้อย'+'</td><td>'+'แตก/ถูกทำลาย'+' '+eb+'</td></tr></table>'+
+ h+='<tr class="e"><td>'+twEmb('e',16)+' '+'ศัตรู'+'</td><td>'+E.length+' '+'กองร้อย'+'</td><td>'+'แตกหรือถูกทำลาย'+' '+eb+'</td></tr></table>'+
   (o.rew>0?'<p class="twRew">💰 +'+fmt(o.rew)+' '+'เครดิต'+(o.box?' · 🎁 '+BOXDEF[o.box].n:'')+'</p>':'')+'<button class="btn pri" onclick="twbLeave()">'+'กลับแผนที่ยุทธการ'+' ⏎</button></div>';
  el.innerHTML=h;}
 
@@ -10874,9 +10887,9 @@ if(!BUILD.portal||/[?&]dev=1/.test(location.search)){(function(){var D=window.TW
  D.order=function(id,o){return !!twbOrder(B(id),o||{});};
  D.select=function(ids){if(!TWB.on)return [];twbSelect(ids||[],false);return TWB.sel.slice();};
  D.setMorale=function(id,v){var c=B(id);if(!c||!TWB.on)return null;c.mor=clamp(+v,0,TW_CFG.bat.morale.max);c.calm=0;twbSnap(c);return c.state;};
- D.hit=function(id,dmg,ang){var c=B(id),M=TW_CFG.bat.morale,t,dm,ph;if(!c||!TWB.on||c.n<=0||c.type==='arty')return null;ang=+ang||0;t=c.tk.filter(function(q){return !q.dead;})[0]||c.sq.filter(function(q){return !q.dead;})[0];if(!t)return null;
+ D.hit=function(id,dmg,ang){var c=B(id),t,dm;if(!c||!TWB.on||c.n<=0||c.type==='arty')return null;ang=+ang||0;t=c.tk.filter(function(q){return !q.dead;})[0]||c.sq.filter(function(q){return !q.dead;})[0];if(!t)return null;
   dm=twbDirMul(c,c.x+Math.cos(ang)*400,c.y+Math.sin(ang)*400);t.twDm=Math.max(t.twDm||0,dm);t.hp-=+dmg||0;if(t.hp<=0){if(t.inf)infKill(t,null);else killTank(t);}
-  ph=TWB.phase;twbCentroid(c);twbAcc(c);twbSnap(c);return{morale:+c.mor.toFixed(2),state:c.state,dir:dm};};
+  twbCentroid(c);twbAcc(c);twbGenCheck();twbSnap(c);return{morale:+c.mor.toFixed(2),state:c.state,dir:dm};};
  D.pause=function(on){return !!twbPause(on);};
  D.take=function(id){return !!twbTake(B(id));};
  D.back=function(){return !!twbBack();};
