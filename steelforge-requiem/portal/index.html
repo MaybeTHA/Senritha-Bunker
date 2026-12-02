@@ -154,6 +154,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .kcap{min-width:74px;text-align:center;background:#2a3421;border:1px solid #55663f;border-radius:6px;padding:5px 8px;font-size:12px;color:#ffd97a;cursor:pointer;font-weight:700}
 .kcap.wait{border-color:#f0b429;background:#463714;animation:bl .6s infinite}
 @keyframes bl{50%{opacity:.45}}
+#tipBox{position:fixed;right:12px;bottom:92px;z-index:30;width:min(340px,80vw);display:flex;gap:9px;align-items:flex-start;background:#131a10ee;border:1px solid #6a8a4a;border-left:4px solid #f0b429;
+ border-radius:9px;padding:8px 26px 8px 10px;color:#e8e6dd;font-size:12px;line-height:1.55;box-shadow:0 4px 18px #000b;opacity:0;transform:translateX(30px);transition:.25s;pointer-events:none}
+#tipBox.on{opacity:1;transform:none}#tipBox .tpI{font-size:24px;line-height:1}#tipBox .tpT{font-weight:700;color:#ffd97a;font-size:13px}
+#tipBox .tpX{position:absolute;right:4px;top:3px;background:none;border:0;color:#9aa889;font-size:13px;cursor:pointer;pointer-events:auto}
+body.mbl #tipBox{bottom:auto;top:52px;right:8px;width:min(300px,60vw);font-size:11px}
 #tutBox{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;width:min(580px,94vw);display:none;pointer-events:none;
  background:#131a10f0;border:1px solid #f0b429;border-radius:10px;padding:9px 13px;color:#e8e6dd;font-size:13px;line-height:1.6;box-shadow:0 6px 24px #000c}
 #tutBox .tH{display:flex;justify-content:space-between;color:#f0b429;font-size:11px;letter-spacing:.5px}
@@ -952,6 +957,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <div class="card" id="s_high" onclick="setGfx('high')"><div class="nm">🔴 สูง</div></div>
     <div class="card" id="s_ext" onclick="setGfx('extreme')"><div class="nm">💎 สุดขีด</div></div></div>
   <div class="grid g2" id="agfxSet" style="margin-top:6px"></div>
+  <div class="grid g2" id="tipSet" style="margin-top:6px"></div>
   <h2>ขนาด HUD</h2>
   <div class="grid g4" id="hudSet"></div>
   <h2>มือถือ</h2><div class="grid g3" id="mobSet"></div>
@@ -2348,7 +2354,7 @@ function show(id){if(typeof tutGate==='function'&&tutGate(id))return;SFX.ui(true
  if(id==='scMenu')drawMenu();
  if(id==='scCamp')twOpen();
  if(id==='scHelp'&&$('tutHB'))$('tutHB').innerHTML=tutHelpBtns();
- if(id==='scSet'){drawKeys();drawMobSet();drawAutoGfx();}
+ if(id==='scSet'){drawKeys();drawMobSet();drawAutoGfx();drawTipSet();}
  document.body.classList.remove('inb');if(typeof tutIntro==='function')tutIntro(id);}
 function resStr(){return '<span>💰 '+fmt(SV.cr)+'</span><span>🔧 จูน '+(SV.tpMax-tuneUsed())+'/'+SV.tpMax+
  '</span><span>🎖️ '+SV.cp+'</span><span>🔬 '+SV.rp+'</span><span>🎁 '+
@@ -6842,7 +6848,7 @@ function nearEngines(){var L=[],px=P&&!P.dead?P.x:cam.x+innerWidth/2,py=P&&!P.de
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t===P||t.dead||t.gone)continue;var d=hyp(t.x-px,t.y-py);if(d>1100)continue;
   L.push({x:t.x,y:t.y,d:d,sp:Math.abs(t.spd)/Math.max(t.st.sp,.1)*.8+Math.abs(t.thr||0)*.3,k:1.25-Math.min((t.st.W||30)/80,.6)});}
  L.sort(function(a,b){return a.d-b.d;});return L.slice(0,3);}
-function commonStart(mode){try{PORTAL.start();}catch(e){}if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
+function commonStart(mode){try{PORTAL.start();}catch(e){}tipReset();if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
  SFX.init();SFX.resume();if(typeof HUMS!=='undefined')HUMS.forEach(function(h){h.tank=null;h.acts=[];h.out=[];h.ctx={wSel:0,aSel:'ap',lock:null,scanning:false,scan:0,pRespawn:0,bUsed:{}};h.spawned=0;h.deaths=0;h.kills=0;});
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
@@ -6927,7 +6933,7 @@ function pauseMenu(){if(!G.run||G.over)return quitBattle();var mpl=(NET.mode==='
   '<div class="grid" style="gap:8px"><button class="btn grn" onclick="pmResume()">▶ เล่นต่อ</button><button class="btn dan" onclick="pmQuit()">🚪 ออกไปเมนูหลัก</button></div>');}
 function pmResume(){G.pmenu=false;closeModal();SFX.ui(false);}
 function pmQuit(){G.pmenu=false;closeModal();quitBattle();}
-function quitBattle(){if(TUT.on)tutOff();var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
+function quitBattle(){if(TUT.on)tutOff();tipHide();var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
  $('hud').classList.remove('on');$('mob').classList.remove('on');
  $('hScore').classList.remove('on');$('hResp').classList.remove('on');
  closeBigMap();closeModal();show(tw?'scCamp':'scMenu');if(tw)twbToCamp(TWB.ov);}
@@ -7071,6 +7077,7 @@ function update(dt){
   flSpawnQueue(dt);flCapture(dt);flArty(dt);updTurrets(dt);flHUD();flEvents(dt);supTick(dt);flRolesTick(dt);infUpdate(dt);cineTick(dt/(CINE.slow||1));}
  if(TWB.on){navTick(dt);infUpdate(dt);twbTick(dt);}
  if(TUT.on)tutTick(dt);
+ tipTick(dt);
  /* ── รถทุกคัน ── */
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
   var lod=false;if(t.team!==0&&!(lod&&(t.lodF=!t.lodF))){var adt=lod?dt*2:dt;updSpot(t,adt);cmdPre(t);ai(t,adt);if(FL.on||TWB.on)infVehAI(t,adt);cmdPost(t,adt);if(TWB.on)twbPost(t,adt);}
@@ -7162,7 +7169,7 @@ function update(dt){
     if((s.own.team===0||s.own.team===2)&&(t.team===0||t.team===2))continue;
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
-    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);
+    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on)tipHit(t,s.own,r);
     if((s.own===P||t===P)&&s.kind!==1||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
@@ -11298,6 +11305,48 @@ function tutCardEnd(){var cb=$('tutNo');if(!cb||cb.checked){SV.tut.m[TUT.ik]=1;s
  wrap('twbStart',function(r){if(r)tutIntroKey('twb');});wrap('specStart',function(){if(SPEC.on)tutIntroKey('spec');});})();
 function tutHelpBtns(){var L=[['duel','🎯 Duel'],['battle','⚔️ Capture / DM'],['fl','🌲 Frontline'],['fr','🌊 Frontier'],['inf','♾️ Infinity'],['coop','🤝 Co-op'],['camp','👑 Conquest'],['twb','🚩 Conquest battle'],['spec','👁️ Spectator']];
  return L.map(function(a){return '<button class="btn sm" style="width:auto" onclick="tutIntroKey(\''+a[0]+'\',1)">'+a[1]+'</button>';}).join('');}
+
+/* ═══════ คำแนะนำระหว่างเล่น (ขึ้นครั้งเดียวต่อเรื่อง) ═══════ */
+var TIP={q:[],cur:null,t:0,pt:0,gt:0};
+function tipDefs(id){var mb=tutMb(),K=function(a,m){return mb?m:tutK(a);};
+ var D={
+ ric:['💠',['กระสุนแฉลบ!','Ricochet!'],['ยิงโดนเกราะเฉียงเกินไป ลองยิงจากมุมที่ตรงขึ้น หรือย้ายไปยิงด้านข้าง/หลัง','You hit armor at too steep an angle. Shoot from a squarer angle, or move to the side or rear.']],
+ nopen:['🛑',['ไม่เจาะ','No penetration'],['ดูสีเป้าเล็งก่อนยิง: แดง = ไม่เจาะ · อ้อมไปด้านข้าง เล็งจุดอ่อน ⚡ หรือ'+(mb?'แตะช่องกระสุน':'กด '+tutK('ammo'))+'สลับกระสุน','Check the reticle colour first: red = no pen. Flank, aim for the ⚡ weak spot, or '+(mb?'tap the ammo slot':'press '+tutK('ammo'))+' to switch ammo.']],
+ hitme:['⚠️',['ถูกเจาะ!','You were penetrated!'],['หันเกราะหน้าเข้าหาศัตรูและเอียงเล็กน้อย ดูแผงความเสียหายมุมซ้ายบนว่าอะไรพัง','Keep your front armor toward the threat, slightly angled. The damage panel (top left) shows what broke.']],
+ bounce:['🛡️',['เกราะรับไว้ได้','Your armor held'],['กระสุนศัตรูแฉลบหรือไม่เจาะ หันเกราะแบบนี้ต่อไป','The enemy shell bounced or failed to penetrate. Keep angling like that.']],
+ module:['🔧',['โมดูลเสียหาย','Module damaged'],['เหลือง = เสียหาย ซ่อมเองช้า ๆ · แดง = พัง รอซ่อม · พลประจำตำแหน่งตาย ลูกเรือคนอื่นสลับมาแทน','Yellow = damaged, repairs slowly · red = broken, repairing · if a crewman dies another takes his place.']],
+ fire:['🔥',['ไฟไหม้!',"You're on fire!"],[(mb?'แตะปุ่ม ดับไฟ':'กด '+tutK('ext'))+' ทันที ไฟกิน HP โมดูล และลูกเรือ · ถังดับเพลิงมีจำกัด','Press '+(mb?'Extinguish':tutK('ext'))+' now: fire eats HP, modules and crew. Extinguishers are limited.']],
+ lowhp:['❤️',['HP ต่ำ','Low HP'],['ถอยไปหลังที่กำบัง '+(mb?'ใช้ควัน':'กด '+tutK('smoke')+' ปล่อยควัน')+' · ใน Frontline ซ่อมได้ที่ปั๊มหรือรอบ HQ','Pull back behind cover and '+(mb?'use smoke':'drop smoke ('+tutK('smoke')+')')+'. In Frontline, repair at the pump or around HQ.']],
+ light:['🔭',['รถเบา = หน่วยสอดแนม','Light tank = scout'],['ศัตรูที่คุณเห็นถูกบอกตำแหน่งให้ทั้งทีม · '+(mb?'ปุ่ม CAS':tutK('cas'))+' เรียกเครื่องบินโจมตีจุดที่เล็ง · อย่าปะทะตรง ๆ กับรถหนัก','Enemies you see are marked for the whole team. '+(mb?'CAS button':tutK('cas'))+' calls an air strike on your aim. Avoid head-on fights with heavies.']],
+ lock:['🎯',['ล็อกเป้า','Target lock'],[(mb?'ปุ่ม ล็อก':tutK('lock'))+' ล็อกศัตรูใกล้ที่สุด ป้อมปืนหันตามเอง ช่วยมากเวลาขับหลบไปด้วย','The '+(mb?'Lock button':tutK('lock'))+' locks the nearest enemy and the turret tracks it, handy while you drive.']],
+ dead:['💀',['ถูกทำลาย','Destroyed'],['ใช้แผนที่ ('+(mb?'ปุ่มแผนที่':tutK('map'))+') ดูว่าศัตรูอยู่ไหน และอย่าออกไปที่โล่งคนเดียว · ไปอยู่กับกลุ่มพวกเรา','Check the map ('+(mb?'map button':tutK('map'))+') for enemy positions and avoid open ground alone; stay with your team.']],
+ twbwav:['😟',['กองร้อยหวั่นไหว','A company is wavering'],['ขวัญลดเมื่อเสียหาย ถูกตีข้าง/หลัง หรือเห็นพวกเดียวกันแตก · ให้แม่ทัพอยู่ใกล้ ๆ และถอยกองร้อยที่บอบช้ำออกจากแนวหน้า','Morale drops from losses, flank or rear hits and nearby routs. Keep the general close and pull battered companies back.']],
+ twbrout:['🏃',['กองร้อยแตกพ่าย','A company is routing'],['กองร้อยที่แตกพ่ายจะหนีและไม่ฟังคำสั่ง ถ้าไม่ถูกไล่ล่าอาจตั้งหลักกลับมาได้ · ป้องกันปีกข้างไว้','Routing companies flee and ignore orders; if they are not chased they may rally. Guard your flanks.']],
+ twbflank:['↪️',['ตีปีกศัตรู','Hit their flank'],['ตีด้านข้างหรือด้านหลังทำให้ขวัญศัตรูลดมากกว่าตีหน้า 1.5–2.2 เท่า ส่งรถถังอ้อมไปตี','Flank and rear hits break enemy morale 1.5–2.2× faster than frontal ones. Send tanks around the side.']]};
+ return D[id];}
+function tipShow(id){if(!SV.tut||!SV.tut.tips||SV.tut.tip[id]||TUT.on||SPEC.on||!SV.tut.core)return;if(TIP.cur===id||TIP.q.indexOf(id)>=0)return;TIP.q.push(id);}
+function tipTick(dt){if(!G.run||G.over){if(TIP.cur)tipHide();return;}
+ if(TIP.cur){TIP.t-=dt;if(TIP.t<=0)tipHide();}
+ else if(TIP.q.length&&(TIP.gap=(TIP.gap||0)-dt)<=0){var id=TIP.q.shift(),d=tipDefs(id);if(!d)return;TIP.cur=id;TIP.t=8;SV.tut.tip[id]=1;save();
+  var b=$('tipBox');if(!b){b=document.createElement('div');b.id='tipBox';document.body.appendChild(b);}
+  b.innerHTML='<div class="tpI">'+d[0]+'</div><div><div class="tpT">'+TL(d[1][0],d[1][1])+'</div><div class="tpD">'+TL(d[2][0],d[2][1])+'</div></div><button class="tpX" onclick="tipHide()">✕</button>';b.classList.add('on');SFX.ui(true);}
+ if(!P||P.dead||TUT.on||SPEC.on)return;
+ if((TIP.pt+=dt)<.4)return;TIP.pt=0;TIP.gt+=.4;
+ if(P.fire>0)tipShow('fire');
+ if(P.hp<P.mhp*.3)tipShow('lowhp');
+ if(P.st.cls==='light'&&TIP.gt>12)tipShow('light');
+ if(TIP.gt>45&&!G.lock&&!TWB.on)tipShow('lock');
+ if(TWB.on&&TWB.cos)TWB.cos.forEach(function(c){if(c.k!==TWB.pk||c.n<=0)return;if(c.state==='wavering')tipShow('twbwav');if(c.state==='routing')tipShow('twbrout');});
+ if(TWB.on&&TWB.phase==='fight'&&TWB.t>25)tipShow('twbflank');}
+function tipHide(){TIP.cur=null;TIP.gap=4;var b=$('tipBox');if(b)b.classList.remove('on');}
+function tipHit(t,sh,r){if(!SV.tut||!SV.tut.tips)return;
+ if(sh===P&&t.team!==P.team){if(r.type==='ric')tipShow('ric');else if(r.type==='nopen')tipShow('nopen');}
+ if(t===P){if(r.type==='pen'||r.type==='spall'){tipShow('hitme');if(r.mods&&r.mods.length)tipShow('module');}else if(r.type==='ric'||r.type==='nopen')tipShow('bounce');}}
+function tipReset(){TIP.q=[];TIP.gt=0;tipHide();TIP.gap=6;}
+function setTips(on){SV.tut.tips=on?1:0;save();SFX.ui(!!on);drawTipSet();}
+function drawTipSet(){var el=$('tipSet');if(!el)return;var on=!!SV.tut.tips;
+ el.innerHTML='<div class="card'+(on?' sel':'')+'" onclick="setTips('+(on?0:1)+')"><div class="nm">'+TL('💡 คำแนะนำระหว่างเล่น','💡 In-game tips')+(on?' ✔':'')+'</div><div class="st"><b>'+(on?TL('เปิดอยู่','On'):TL('ปิดอยู่','Off'))+'</b> · '+TL('ขึ้นครั้งเดียวต่อเรื่อง','each tip shows once')+'</div></div>'+
+  '<div class="card" onclick="SV.tut.tip={};save();toast(TL(\'รีเซ็ตคำแนะนำแล้ว\',\'Tips reset\'))"><div class="nm">'+TL('↺ แสดงคำแนะนำอีกครั้ง','↺ Show tips again')+'</div><div class="st">'+TL('ล้างรายการที่เคยเห็น','clear the seen list')+'</div></div>';}
 
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
