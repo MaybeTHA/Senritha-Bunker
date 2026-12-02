@@ -800,7 +800,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
     <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-a</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-b</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -11476,7 +11476,7 @@ function drawHist(g,t,time,isPrev,lod){var b=t.b,ch=CHASSIS[b.ch],M=mdl(b),L=M.L
  function gun(px,py,pz,len,bw,ang,col){var c=Math.cos(ang-a),s=Math.sin(ang-a),x1=px+c*len,y1=py+s*len,nx=-s*bw,ny=c*bw;
   r3solid([[px+nx,py+ny],[x1+nx,y1+ny],[x1-nx,y1-ny],[px-nx,py-ny]],pz-bw,[[px+nx,py+ny,pz+bw],[x1+nx,y1+ny,pz+bw],[x1-nx,y1-ny,pz+bw],[px-nx,py-ny,pz+bw]],col||'#26261f',od);}
  function disk(x,y0,y1,R,zc,col,n){n=n||7;for(var i=0;i<n;i++){var u0=-R+2*R*i/n,u1=-R+2*R*(i+1)/n,um=(u0+u1)/2,h=Math.sqrt(Math.max(0,R*R-um*um));r3box(x+u0,x+u1,y0,y1,zc-h,zc+h,col,od);}}
- r3begin(a,K,null,false);var sty=ch.sty,i;
+ var cam=(t.hitFlash>0||t.dead||GFX.lo||!g.createPattern)?null:camPat(g,b.ch);if(cam){o.cam=1;}r3begin(a,K,cam,!lod&&!GFX.lo&&typeof Path2D!=='undefined');var sty=ch.sty,i;
  if(sty==='mk4'){for(var sd=-1;sd<=1;sd+=2){var y0=sd*W*.36,y1=sd*W*.62,yl=Math.min(y0,y1),yh=Math.max(y0,y1);
    r3pr([[L*.78,yl],[L*.78,yh],[-L*.82,yh],[-L*.82,yl]],0,H*.46,dk,o,-L*.2,-L*.12,0);
    r3pr([[L*.98,yl],[L*.98,yh],[-L*.94,yh],[-L*.94,yl]],H*.46,H*.9,base,o,L*.34,L*.1,0);
@@ -11517,13 +11517,13 @@ Object.assign(HGUNS,{
  d25:{n:'122 mm D-25T',type:'cannon',cal:122,dmg:370,pen:150,rel:10.5,dsp:.03,v:780,w:4,cost:0,cls:['hist'],d:''}});
 Object.assign(CHASSIS,{
  TIGER:{n:'Tiger I',cls:'hist',role:'heavy',sty:'tiger',hist:1,hp:1500,w:57,crew:5,ammo:92,ar:{hf:102,hs:82,hr:80,tf:120,ts:82,tr:82},
-   sp:.62,tv:.62,prof:1.25,cost:0,dim:[42,24,17],ht:40,turret:1,gunFix:'k88',col:'#a99a62',colE:'#a99a62',
+   sp:.62,tv:.62,prof:1.25,cost:0,dim:[42,23.2,17],ht:40,turret:1,gunFix:'k88',col:'#a99a62',colE:'#a99a62',
    d:['รถถังหนักปืน 8.8 ซม. แม่นและเจาะลึกจากระยะไกล เกราะหน้าแทบไม่มีอะไรเจาะได้ แต่หนัก ช้า และป้อมหมุนช้า','Heavy tank with the 8.8 cm gun: accurate and deadly at long range, front armor almost impenetrable. Heavy, slow, slow turret.']},
  PZ4:{n:'Panzer IV Ausf. H',cls:'hist',role:'medium',sty:'pz4',hist:1,hp:920,w:25,crew:5,ammo:87,ar:{hf:80,hs:30,hr:20,tf:50,ts:30,tr:30},
-   sp:.82,tv:.85,prof:1,cost:0,dim:[39,19.5,14],ht:35,turret:1,gunFix:'k75',col:'#a99a62',colE:'#a99a62',
+   sp:.82,tv:.85,prof:1,cost:0,dim:[39.5,19.6,13.5],ht:35,turret:1,gunFix:'k75',col:'#a99a62',colE:'#a99a62',
    d:['ม้างานของกองทัพ ปืน 75 มม. ลำกล้องยาว คล่องตัว มีแผ่นเกราะกันจรวดข้างรถ แต่เกราะข้างบาง','The workhorse: long 75 mm gun, nimble, side skirts against rifles, but thin sides.']},
  T34:{n:'T-34/76',cls:'hist',role:'medium',sty:'t34',hist:1,hp:950,w:27,crew:4,ammo:77,ar:{hf:78,hs:52,hr:45,tf:60,ts:52,tr:52},
-   sp:1.0,tv:.92,prof:.95,cost:0,dim:[39,20,14],ht:31,turret:1,gunFix:'f34',col:'#55603a',colE:'#55603a',
+   sp:1.0,tv:.92,prof:.95,cost:0,dim:[39.5,20,15],ht:31,turret:1,gunFix:'f34',col:'#55603a',colE:'#55603a',
    d:['เกราะลาดเอียงทุกด้าน เร็วและลุยโคลนเก่ง ปืน 76 มม. เจาะ Tiger ได้แค่ด้านข้างระยะใกล้','Sloped armor all round, fast and good in mud. Its 76 mm only hurts a Tiger from the side, up close.']},
  T3485:{n:'T-34-85',cls:'hist',role:'medium',sty:'t3485',hist:1,hp:1050,w:32,crew:5,ammo:56,ar:{hf:80,hs:55,hr:45,tf:90,ts:75,tr:52},
    sp:.95,tv:.9,prof:1,cost:0,dim:[40,20,17],ht:33,turret:1,gunFix:'z53',col:'#55603a',colE:'#55603a',
@@ -11532,81 +11532,132 @@ Object.assign(CHASSIS,{
    sp:.6,tv:.6,prof:1.2,cost:0,dim:[45,22,17],ht:36,turret:1,gunFix:'z5',col:'#55603a',colE:'#55603a',
    d:['ป้อมเหล็กเคลื่อนที่ เกราะหนามากสำหรับยุค ทนแต่ช้าและเกียร์แข็ง','A moving steel fort: very thick armor for its day, tough but slow and clumsy.']},
  IS2:{n:'IS-2',cls:'hist',role:'heavy',sty:'is2',hist:1,hp:1500,w:46,crew:4,ammo:28,ar:{hf:120,hs:90,hr:60,tf:110,ts:90,tr:90},
-   sp:.68,tv:.65,prof:1.1,cost:0,dim:[45,20.5,18],ht:36,turret:1,gunFix:'d25',col:'#55603a',colE:'#55603a',
+   sp:.68,tv:.65,prof:1.1,cost:0,dim:[45,20.4,19],ht:36,turret:1,gunFix:'d25',col:'#55603a',colE:'#55603a',
    d:['ปืน 122 มม. ยิงนัดเดียวพังป้อมได้ บรรจุช้ามาก กระสุนน้อย','The 122 mm gun shatters a turret in one hit. Very slow to reload, few shells.']}});
-/* ตัวช่วยวาด: ล้อ (จานตั้ง) · สายพานแบบมีล้อ · ส่วนประกอบป้อมในกรอบป้อม */
-function wwWheels(xs,r,zc,y0,y1,col,hub){for(var i=0;i<xs.length;i++){var x=xs[i],n=5;for(var k=0;k<n;k++){var u0=-r+2*r*k/n,u1=-r+2*r*(k+1)/n,um=(u0+u1)/2,h=Math.sqrt(Math.max(0,r*r-um*um));r3box(x+u0,x+u1,y0,y1,zc-h,zc+h,col,{sh:.5,ln:'rgba(10,10,8,.55)',lw:.5});}
- if(hub){var yh=Math.abs(y1)>Math.abs(y0)?y1:y0,yo=yh+(yh>0?.6:-.6);r3box(x-r*.32,x+r*.32,Math.min(yh,yo),Math.max(yh,yo),zc-r*.32,zc+r*.32,hub,{sh:.6,ns:1});}}}
-function wwTrack(L0,L1,y0,y1,zb,zt,col,K){var o={sh:.45,ln:'rgba(8,8,6,.6)',lw:.5};r3box(L0+K,L1-K,y0,y1,zb,zb+2.2,col,o);r3box(L0,L1,y0,y1,zt-2.2,zt,col,o,K*.5,K*.5,0);}
-function wwT(ox,oy,ta){var c=Math.cos(ta),s=Math.sin(ta);return [ox*c+oy*s,-ox*s+oy*c];}  /* ตำแหน่งในโลก → กรอบป้อม */
-function drawWW2(g,t,ch,L,W,H,base,a,ta,lod){var dk=hexMix(base,'#000000',.38),dd=hexMix(base,'#000000',.55),lt=hexMix(base,'#ffffff',.14),tr='#2b2a25',rb='#3a3a34',o={sh:.55},od={sh:.5,ln:'rgba(10,10,8,.7)'},sty=ch.sty,i;
- var nearY=Math.cos(a)>=0?1:-1;
- function side(fn){fn(nearY);}
- r3begin(a,VK,null,false);
- /* ─── ตัวถังและช่วงล่าง ─── */
- if(sty==='tiger'){side(function(s){var y0=s*W*.56,y1=s*W*.97;wwTrack(-L*.86,L*.86,Math.min(y0,y1),Math.max(y0,y1),0,H*.36,tr,L*.08);
-   if(!lod){var xs=[];for(i=0;i<8;i++)xs.push(-L*.66+i*L*.18);wwWheels(xs,H*.17,H*.18,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),rb,'#2a2a24');wwWheels([L*.8],H*.12,H*.22,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),dd);wwWheels([-L*.82],H*.1,H*.24,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),dd);}});
-  r3box(-L*.84,L*.9,-W*.56,W*.56,H*.08,H*.4,dk,o,L*.06,0,0);
-  r3box(-L*.82,L*.84,-W*.99,W*.99,H*.36,H*.64,base,o);
-  r3box(L*.84,L*.97,-W*.62,W*.62,H*.16,H*.52,base,o,L*.08,0,0);
-  if(!lod){r3box(L*.82,L*.86,-W*.62,-W*.38,H*.52,H*.6,dd,od);r3cyl(L*.85,W*.42,2.6,H*.48,H*.56,dd,od,6);
-   r3box(-L*.82,-L*.28,-W*.7,W*.7,H*.64,H*.67,lt,o);r3lines([-L*.78,-W*.55,H*.672,-L*.34,-W*.55,H*.672,-L*.78,-W*.3,H*.672,-L*.34,-W*.3,H*.672,-L*.78,W*.3,H*.672,-L*.34,W*.3,H*.672,-L*.78,W*.55,H*.672,-L*.34,W*.55,H*.672],'rgba(20,18,12,.55)',1.4);
-   r3cyl(-L*.88,-W*.42,2.2,H*.42,H*.86,'#2c2722',od,6);r3cyl(-L*.88,W*.42,2.2,H*.42,H*.86,'#2c2722',od,6);
-   r3lines([L*.6,-W*.96,H*.6,-L*.6,-W*.96,H*.6,L*.6,W*.96,H*.6,-L*.6,W*.96,H*.6],'rgba(30,26,18,.6)',1.2);}}
- else if(sty==='pz4'){side(function(s){var y0=s*W*.6,y1=s*W*.98;wwTrack(-L*.88,L*.88,Math.min(y0,y1),Math.max(y0,y1),0,H*.34,tr,L*.07);
-   if(!lod){var xs=[];for(i=0;i<8;i++)xs.push(-L*.56+i*L*.15);wwWheels(xs,H*.1,H*.1,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),rb,'#2a2a24');wwWheels([L*.8],H*.1,H*.22,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),dd);}
-   var ys=s*W*1.04,ys2=s*W*1.1;r3box(-L*.7,L*.56,Math.min(ys,ys2),Math.max(ys,ys2),H*.18,H*.5,hexMix(base,'#000000',.12),od);});
-  r3box(-L*.9,L*.82,-W*.6,W*.6,H*.1,H*.56,base,o,L*.1,0,0);r3box(-L*.9,L*.82,-W*1.0,W*1.0,H*.5,H*.53,dk,od);
-  r3box(L*.36,L*.62,-W*.6,W*.6,H*.56,H*.6,dk,od);r3box(L*.62,L*.66,-W*.58,-W*.18,H*.46,H*.56,dd,od);
-  if(!lod){r3box(-L*.88,-L*.3,-W*.5,W*.5,H*.56,H*.59,lt,o);r3cyl(-L*.95,W*.3,2,H*.2,H*.42,'#2c2722',od,6);r3box(L*.8,L*.92,-W*.82,-W*.6,H*.4,H*.48,dd,od);}}
- else if(sty==='t34'||sty==='t3485'){side(function(s){var y0=s*W*.62,y1=s*W*.99;wwTrack(-L*.9,L*.9,Math.min(y0,y1),Math.max(y0,y1),0,H*.34,tr,L*.1);
-   if(!lod){var xs=[];for(i=0;i<5;i++)xs.push(-L*.7+i*L*.33);wwWheels(xs,H*.2,H*.19,Math.min(s*W*.92,s*W*.99),Math.max(s*W*.92,s*W*.99),rb,'#2a2a24');wwWheels([-L*.86],H*.13,H*.2,Math.min(s*W*.92,s*W*.99),Math.max(s*W*.92,s*W*.99),dd);}});
-  r3box(-L*.92,L*.92,-W*.62,W*.62,H*.06,H*.34,dk,o,L*.12,L*.1,0);
-  r3pr([[L*.95,-W],[L*.95,W],[-L*.95,W],[-L*.95,-W]],H*.32,H*.7,base,o,L*.42,L*.14,W*.2);
-  if(!lod){r3box(L*.5,L*.62,-W*.5,-W*.3,H*.5,H*.56,dd,od);r3cyl(L*.56,W*.38,2.4,H*.48,H*.55,dd,od,6);
-   r3cyl(-L*.82,-W*.62,3,H*.4,H*.56,lt,o,7);r3cyl(-L*.82,W*.62,3,H*.4,H*.56,lt,o,7);r3box(-L*.76,-L*.45,-W*.4,W*.4,H*.7,H*.72,dd,od);
-   r3lines([-L*.95,-W*.3,H*.5,-L*.98,-W*.3,H*.62,-L*.95,W*.3,H*.5,-L*.98,W*.3,H*.62],'#22201a',2.2);}}
- else if(sty==='kv1'){side(function(s){var y0=s*W*.64,y1=s*W*.98;wwTrack(-L*.92,L*.92,Math.min(y0,y1),Math.max(y0,y1),0,H*.34,tr,L*.07);
-   if(!lod){var xs=[];for(i=0;i<6;i++)xs.push(-L*.7+i*L*.27);wwWheels(xs,H*.13,H*.13,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),rb,'#2a2a24');wwWheels([L*.86],H*.12,H*.22,Math.min(s*W*.9,s*W*.98),Math.max(s*W*.9,s*W*.98),dd);
-    wwWheels([-L*.4,0,L*.4],H*.05,H*.3,Math.min(s*W*.9,s*W*.95),Math.max(s*W*.9,s*W*.95),dd);}});
-  r3box(-L*.9,L*.84,-W*.64,W*.64,H*.1,H*.6,base,o,L*.14,L*.04,0);r3box(-L*.92,L*.9,-W*1.0,W*1.0,H*.42,H*.45,dk,od);
-  if(!lod){r3box(L*.66,L*.74,-W*.4,-W*.18,H*.52,H*.58,dd,od);r3box(-L*.88,-L*.36,-W*.5,W*.5,H*.6,H*.63,lt,o);r3box(-L*.5,-L*.2,-W*.98,-W*.72,H*.45,H*.56,dd,od);}}
- else if(sty==='is2'){side(function(s){var y0=s*W*.6,y1=s*W*.99;wwTrack(-L*.9,L*.9,Math.min(y0,y1),Math.max(y0,y1),0,H*.34,tr,L*.08);
-   if(!lod){var xs=[];for(i=0;i<6;i++)xs.push(-L*.68+i*L*.27);wwWheels(xs,H*.15,H*.15,Math.min(s*W*.9,s*W*.99),Math.max(s*W*.9,s*W*.99),rb,'#2a2a24');wwWheels([-L*.86],H*.12,H*.2,Math.min(s*W*.9,s*W*.99),Math.max(s*W*.9,s*W*.99),dd);
-    wwWheels([-L*.35,0,L*.35],H*.05,H*.31,Math.min(s*W*.9,s*W*.95),Math.max(s*W*.9,s*W*.95),dd);}});
-  r3box(-L*.9,L*.9,-W*.6,W*.6,H*.08,H*.36,dk,o,L*.1,0,0);
-  r3pr([[L*.96,-W*.98],[L*.96,W*.98],[-L*.92,W*.98],[-L*.92,-W*.98]],H*.32,H*.62,base,o,L*.3,L*.06,W*.12);
-  if(!lod){r3cyl(-L*.72,-W*.86,3.2,H*.4,H*.58,lt,o,7);r3cyl(-L*.72,W*.86,3.2,H*.4,H*.58,lt,o,7);r3box(-L*.86,-L*.4,-W*.45,W*.45,H*.62,H*.645,dd,od);}}
- r3flush(g);
- /* ─── ป้อม (กรอบป้อม หมุนตาม ta) ─── */
- var TR=ch.dim[2],tox={tiger:L*.02,pz4:L*.06,t34:L*.22,t3485:L*.08,kv1:L*.08,is2:L*.0}[sty]||0,c=wwT(Math.cos(a)*tox,Math.sin(a)*tox,ta),X=c[0],Y=c[1],R=TR;
- r3begin(ta,VK,null,false);
- function P(pts){return pts.map(function(p){return [p[0]+X,p[1]+Y];});}
- function B(x0,x1,y0,y1,z0,z1,col,oo,df,dr,ds){r3box(x0+X,x1+X,y0+Y,y1+Y,z0,z1,col,oo||o,df,dr,ds);}
- function C(x,y,r,z0,z1,col,n){r3cyl(x+X,y+Y,r,z0,z1,col,od,n||8);}
- function GUN(x0,len,bw,z,col,brk){B(x0,x0+len,-bw,bw,z-bw,z+bw,col||'#3a3a32',od);if(brk)B(x0+len-brk[0],x0+len+1,-brk[1],brk[1],z-brk[1],z+brk[1],'#2e2e28',od);}
- var ring=function(n,rx,ry,fx){var p=[[fx,-ry*.98]];for(var k=0;k<n;k++){var q=-Math.PI*.5-k/(n-1)*Math.PI;p.push([Math.cos(q)*rx,Math.sin(q)*ry]);}p.push([fx,ry*.98]);return p;};
- if(sty==='tiger'){var zb=H*.64,zt=H*.92;r3pr(P(ring(9,R*1.05,R*.98,R*.82)),zb,zt,base,o,R*.04,R*.04,R*.06);
-  B(R*.8,R*1.1,-R*.6,R*.6,zb+H*.03,zt-H*.03,dk);GUN(R*1.1,L*1.42,1.9,zb+(zt-zb)*.5,'#3d3c34',[5,3.2]);
-  if(!lod){C(-R*.45,-R*.52,R*.26,zt,zt+H*.09,lt);C(-R*.45,-R*.52,R*.3,zt+H*.09,zt+H*.1,dk);C(R*.05,R*.5,R*.2,zt,zt+H*.03,dk,6);
-   for(var k=0;k<3;k++){var yy=-R*.98-1.5;B(R*.15-k*R*.22,R*.3-k*R*.22,yy-1.5,yy,zb+H*.04,zb+H*.12,dd);}C(-R*1.05,0,R*.14,zb+H*.02,zb+H*.14,dd,6);}}
- else if(sty==='pz4'){var zb=H*.58,zt=H*.84;r3pr(P([[R*.95,-R*.62],[R*.95,R*.62],[-R*.85,R*.82],[-R*.85,-R*.82]]),zb,zt,base,o,R*.06,R*.02,R*.18);
-  B(R*.9,R*1.05,-R*.36,R*.36,zb+H*.04,zt-H*.06,dk);GUN(R*1.05,L*1.2,1.4,zb+(zt-zb)*.48,'#3d3c34',[3.2,2.2]);
-  if(!lod){var sk=hexMix(base,'#000000',.12);B(-R*1.12,R*.5,-R*1.16,-R*1.1,zb-H*.02,zt-H*.04,sk,od);B(-R*1.12,R*.5,R*1.1,R*1.16,zb-H*.02,zt-H*.04,sk,od);B(-R*1.16,-R*1.1,-R*1.12,R*1.12,zb-H*.02,zt-H*.04,sk,od);
-   C(-R*.62,0,R*.24,zt,zt+H*.08,lt);C(R*.25,-R*.42,R*.13,zt,zt+H*.02,dk,6);}}
- else if(sty==='t34'){var zb=H*.68,zt=H*.94;r3pr(P([[R*.92,-R*.6],[R*.92,R*.6],[R*.3,R*.9],[-R*1.0,R*.82],[-R*1.0,-R*.82],[R*.3,-R*.9]]),zb,zt,base,o,R*.1,R*.12,R*.22);
-  B(R*.86,R*1.02,-R*.34,R*.34,zb+H*.04,zt-H*.05,dk);GUN(R*1.02,L*.95,1.45,zb+(zt-zb)*.5,'#2f3426');
-  if(!lod){C(-R*.35,-R*.32,R*.2,zt,zt+H*.03,dk,7);C(-R*.35,R*.32,R*.2,zt,zt+H*.03,dk,7);B(-R*.55,-R*.2,-R*.1,R*.1,zt,zt+H*.02,dd);}}
- else if(sty==='t3485'){var zb=H*.66,zt=H*.95;r3pr(P(ring(9,R*1.15,R*.92,R*.86)),zb,zt,base,o,R*.06,R*.08,R*.14);
-  B(R*.82,R*1.06,-R*.42,R*.42,zb+H*.04,zt-H*.05,dk);GUN(R*1.06,L*1.3,1.6,zb+(zt-zb)*.5,'#2f3426');
-  if(!lod){C(-R*.5,-R*.45,R*.24,zt,zt+H*.1,lt);C(-R*.5,R*.38,R*.16,zt,zt+H*.03,dk,6);C(-R*.95,R*.5,R*.06,zt,zt+H*.03,dd,4);}}
- else if(sty==='kv1'){var zb=H*.6,zt=H*.92;r3pr(P([[R*.95,-R*.78],[R*.95,R*.78],[-R*.9,R*.95],[-R*1.08,R*.6],[-R*1.08,-R*.6],[-R*.9,-R*.95]]),zb,zt,base,o,R*.1,R*.04,R*.04);
-  B(R*.9,R*1.06,-R*.38,R*.38,zb+H*.05,zt-H*.06,dk);GUN(R*1.06,L*.98,1.5,zb+(zt-zb)*.5,'#2f3426');
-  if(!lod){C(-R*.3,0,R*.3,zt,zt+H*.025,dk,8);C(R*.3,R*.55,R*.08,zt,zt+H*.06,dd,5);}}
- else if(sty==='is2'){var zb=H*.6,zt=H*.92;r3pr(P(ring(11,R*1.2,R*.95,R*.92)),zb,zt,base,o,R*.12,R*.1,R*.22);
-  B(R*.88,R*1.12,-R*.5,R*.5,zb+H*.05,zt-H*.06,dk);GUN(R*1.12,L*1.62,2.3,zb+(zt-zb)*.52,'#2f3426',[8,4]);
-  if(!lod){C(-R*.45,-R*.48,R*.26,zt,zt+H*.1,lt);C(-R*.35,R*.45,R*.18,zt,zt+H*.03,dk,6);B(-R*.4,-R*.3,R*.4,R*.5,zt+H*.03,zt+H*.14,dd);B(-R*.35,-R*.35+12,R*.43,R*.47,zt+H*.12,zt+H*.14,'#22221c');}}
- r3flush(g);}
+/* ═══════ รถถัง WWII รุ่นปรับปรุง: ลายพราง+รอยต่อแผ่นเกราะ · สายพานเคลื่อนจริง · ดาดฟ้า/ป้อมรายละเอียดตามแบบพิมพ์เขียว ═══════ */
+Object.assign(MBTX,{MK4:{pal:['#6e6644','#5a5236','#7c7350'],cam:'solid'},WHIP:{pal:['#6e6644','#5c5438','#7a7150'],cam:'solid'},FT:{pal:['#76704a','#4f5a36','#8a6c44'],cam:'blot'},
+ BAST:{pal:['#5e6556','#6e5a3e','#4c5848'],cam:'blot'},PUTL:{pal:['#5a6152','#4e5548','#666d5c'],cam:'solid'},TSAR:{pal:['#4f5848','#454e40','#5c6552'],cam:'solid'},
+ TIGER:{pal:['#b4a46c','#5f6b3b','#7b5638'],cam:'blot',gun:'k88'},PZ4:{pal:['#b2a26a','#626e3e','#7a5638'],cam:'blot',gun:'k75'},
+ T34:{pal:['#4e5933','#45502c','#5a663b'],cam:'solid',gun:'f34'},T3485:{pal:['#4c5732','#434e2b','#58643a'],cam:'solid',gun:'z53'},
+ KV1:{pal:['#4b5631','#424c2a','#576339'],cam:'solid',gun:'z5'},IS2:{pal:['#4d5833','#444f2c','#5a663b'],cam:'solid',gun:'d25'}});
+/* ขนาดจริง (1 หน่วย ≈ 7.5 ซม.): L ครึ่งยาวตัวถัง · Wh ครึ่งกว้างระหว่างสายพาน · tw กว้างสายพาน · trH สูงสายพาน · hH สูงหลังคาตัวถัง · tuH สูงป้อม · R รัศมีป้อม · tox ตำแหน่งป้อม · gl ยาวปืนจากศูนย์ป้อม · bw ครึ่งกว้างลำกล้อง · wh จำนวนล้อ */
+var WW2D={TIGER:{L:42,Wh:13.6,tw:9.6,trH:12,hH:25,tuH:12,R:17,tox:1,gl:70,bw:1.45,wh:8,brk:'tiger'},
+ PZ4:{L:39.5,Wh:13.2,tw:5.6,trH:10,hH:23,tuH:10.5,R:13.5,tox:3,gl:49,bw:1.15,wh:8,brk:'pz4'},
+ T34:{L:39.5,Wh:13.2,tw:6.8,trH:11,hH:20.5,tuH:10.5,R:15,tox:11,gl:42,bw:1.25,wh:5,brk:''},
+ T3485:{L:40,Wh:13.2,tw:6.8,trH:11,hH:20.5,tuH:11.5,R:17,tox:4,gl:60,bw:1.35,wh:5,brk:''},
+ KV1:{L:45,Wh:12.8,tw:9.2,trH:12,hH:23,tuH:13,R:17,tox:3,gl:44,bw:1.3,wh:6,brk:''},
+ IS2:{L:45,Wh:11.8,tw:8.6,trH:12,hH:22,tuH:13,R:19,tox:0,gl:84,bw:1.9,wh:6,brk:'is2'}};
+function drawWW2(g,t,ch,L0,W0,H0,base,a,ta,lod){var key=t.b.ch,D=WW2D[key];if(!D)return;var L=D.L,Wh=D.Wh,tw=D.tw,Wt=Wh+tw,trH=D.trH,hH=D.hH,tuH=D.tuH,R=D.R,K=VK,i;
+ var flash=t.hitFlash>0,dead=t.dead,bc=flash?'#e0b060':dead?'#2c2a26':(MBTX[key]?MBTX[key].pal[0]:base),cam=(flash||dead||GFX.lo||!g.createPattern)?null:camPat(g,key),sm=!lod&&!GFX.lo&&typeof Path2D!=='undefined';
+ var lt=hexMix(bc,'#ffffff',.16),dk=hexMix(bc,'#000000',.38),dd=hexMix(bc,'#000000',.6),steel='#2e302a',o={cam:1},on={},od={sh:.5,ln:'rgba(10,10,8,.7)'};
+ var ca=Math.cos(a),yA=-(Wh+tw*.5),yB=Wh+tw*.5,farY=yA*ca<yB*ca?yA:yB,nearY=farY===yA?yB:yA,nearS=nearY<0?-1:1,off=t.trkOff||0,tdmg=!!(t.mod&&t.mod.trk>0);
+ var C={L:L,Wh:Wh,tw:tw,Wt:Wt,trH:trH,hH:hH,tuH:tuH,R:R,bc:bc,lt:lt,dk:dk,dd:dd,a:a,lod:lod,ns:nearS,o:o,od:od};
+ TPW=null;
+ trackPrism(g,a,farY,L,tw,trH,K,farY<0?-off:off,D.wh,'#3a3a30',tdmg,lod,'t1');
+ r3begin(a,K,cam,sm);WW2H[key].hull(C);r3flush(g);
+ trackPrism(g,a,nearY,L,tw,trH,K,nearY<0?-off:off,D.wh,'#3a3a30',tdmg,lod,'t1');
+ r3begin(a,K,cam,sm);WW2H[key].near(C,nearS);r3flush(g);
+ var tx=Math.cos(a)*D.tox,ty=Math.sin(a)*D.tox,zb=hH+tuH*.5,back=Math.sin(ta)<0;
+ function barrel(){g.save();g.translate(tx,ty-zb*K);g.rotate(ta);var x0=R*.95,bw=D.bw,gl=D.gl-x0;
+  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x0,-bw+zb*K*.0+bw*.9,gl,bw*2);
+  var gr=g.createLinearGradient(0,-bw,0,bw);gr.addColorStop(0,hexMix(bc,'#ffffff',.25));gr.addColorStop(.45,(t.mod&&t.mod.gun>0)?'#6f3728':hexMix(bc,'#000000',.3));gr.addColorStop(1,'#1c1d18');
+  g.fillStyle=gr;g.fillRect(x0,-bw,gl,bw*2);if(!lod){g.strokeStyle='#121410';g.lineWidth=.8;g.strokeRect(x0,-bw,gl,bw*2);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x0+2,-bw+.35,gl-4,bw*.3);}
+  var xe=x0+gl;if(D.brk==='tiger'){g.fillStyle='#34352e';g.fillRect(xe-6.5,-bw*1.9,6.8,bw*3.8);g.fillStyle='#111';g.fillRect(xe-4.2,-bw*1.9,1.2,bw*3.8);g.fillRect(xe-1.6,-bw*1.9,1,bw*3.8);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(xe-6.5,-bw*1.9,6.8,.6);}
+  else if(D.brk==='pz4'){g.fillStyle='#34352e';g.beginPath();g.ellipse(xe-2.6,0,3.2,bw*1.75,0,0,6.283);g.fill();g.fillStyle='#111';g.fillRect(xe-3,-bw*1.6,.9,bw*3.2);}
+  else if(D.brk==='is2'){g.fillStyle='#30352a';g.fillRect(xe-8.5,-bw*2,8.8,bw*4);g.fillStyle='#111';g.fillRect(xe-5.8,-bw*2,1.5,bw*4);g.fillRect(xe-2.4,-bw*2,1.3,bw*4);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(xe-8.5,-bw*2,8.8,.6);}
+  else{g.fillStyle='rgba(0,0,0,.35)';g.fillRect(xe-1.2,-bw,1.2,bw*2);}
+  g.restore();}
+ if(back)barrel();
+ g.save();g.translate(tx,ty);r3begin(ta,K,cam,sm);WW2H[key].tur(C);r3flush(g);g.restore();
+ if(!back)barrel();}
+/* ตัวช่วยตกแต่ง 2D บนหน้าบน (post) */
+function wwGrill(g,x,y,w,h,n,col){g.fillStyle=col||'rgba(12,12,9,.62)';g.fillRect(x,y,w,h);g.strokeStyle='rgba(170,160,130,.28)';g.lineWidth=.45;g.beginPath();for(var i=1;i<n;i++){var xx=x+w*i/n;g.moveTo(xx,y+.4);g.lineTo(xx,y+h-.4);}g.stroke();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.6;g.strokeRect(x,y,w,h);}
+function wwHatch(g,x,y,r,col){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.arc(x+.5,y+.6,r,0,6.283);g.fill();g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.5;g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(x-r*.25,y-r*.25,r*.45,0,6.283);g.fill();}
+function wwLine(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(pts[0],pts[1]);for(var i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.stroke();}
+var WW2H={
+ /* ── Tiger I ── ห้องรบกว้างคร่อมสายพาน หน้าตั้ง · ดาดฟ้าท้ายมีพัดลมกลม 2 + ตะแกรง 4 · ป้อมเกือกม้า โล่ปืนกว้าง โดมผบ.ซ้ายท้าย กล่องเก็บของท้ายป้อม */
+ TIGER:{hull:function(C){var L=C.L,Wh=C.Wh,Wt=C.Wt,trH=C.trH,hH=C.hH,bc=C.bc;
+   r3box(-L*.96,L*.88,-Wh,Wh,2,trH+2,C.dk,C.od,L*.04,0,0);
+   r3pr([[L,-Wh*.95],[L,Wh*.95],[L*.86,Wh*.95],[L*.86,-Wh*.95]],3,trH+2,bc,{cam:1},L*.08,0,0);
+   r3box(-L*.86,L*.86,-Wt,Wt,trH,hH,bc,{cam:1,post:function(g){if(C.lod)return;
+     wwGrill(g,-L*.45,-Wh*.86,L*.2,Wh*.5,7);wwGrill(g,-L*.45,Wh*.36,L*.2,Wh*.5,7);wwGrill(g,-L*.22,-Wh*.78,L*.1,Wh*.34,4);wwGrill(g,-L*.22,Wh*.44,L*.1,Wh*.34,4);
+     wwHatch(g,-L*.68,-Wh*.55,Wh*.3,'#2e2c24');wwHatch(g,-L*.68,Wh*.55,Wh*.3,'#2e2c24');g.fillStyle='rgba(0,0,0,.22)';g.fillRect(-L*.82,-Wh*.12,L*.32,Wh*.24);
+     wwHatch(g,L*.66,-Wh*.6,Wh*.24,C.dk);wwHatch(g,L*.66,Wh*.6,Wh*.24,C.dk);
+     wwLine(g,[L*.78,-Wt*.92,-L*.8,-Wt*.92],'rgba(30,26,18,.75)',.9);wwLine(g,[L*.78,Wt*.92,-L*.8,Wt*.92],'rgba(30,26,18,.75)',.9);
+     g.fillStyle='#4a3a26';g.fillRect(-L*.1,Wt*.8,L*.42,1.3);g.fillRect(L*.1,-Wt*.86,L*.3,1.2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-L*.86,-Wt,L*1.72,.6);g.fillRect(-L*.86,Wt-.6,L*1.72,.6);}});
+   if(!C.lod){r3box(L*.86,L*.9,-Wh*.75,-Wh*.4,hH-6,hH-2.5,C.dd,C.od);r3cyl(L*.88,Wh*.55,2.1,hH-6.5,hH-2.5,C.dd,C.od,7);
+    r3box(L*.84,L*.98,-Wt*.98,-Wt*.62,trH-1,trH+.6,C.dk,C.od);r3box(L*.84,L*.98,Wt*.62,Wt*.98,trH-1,trH+.6,C.dk,C.od);r3cyl(L*.8,-Wt*.72,1.6,hH,hH+2.2,'#c8c0a0',C.od,6);
+    r3cyl(-L*.92,-Wh*.55,1.9,trH+4,hH+8,'#2b2620',C.od,7);r3cyl(-L*.92,Wh*.55,1.9,trH+4,hH+8,'#2b2620',C.od,7);r3box(-L*.96,-L*.88,-Wh*.75,-Wh*.35,trH+3,trH+10,C.dd,C.od);r3box(-L*.96,-L*.88,Wh*.35,Wh*.75,trH+3,trH+10,C.dd,C.od);}},
+  near:function(C,s){},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc,P=[[R*.86,-R*.95]];for(var k=0;k<=12;k++){var q=-Math.PI*.5-k/12*Math.PI;P.push([Math.cos(q)*R*1.02-R*.06,Math.sin(q)*R*.98]);}P.push([R*.86,R*.95]);
+   r3pr(P,z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;wwHatch(g,R*.1,R*.48,R*.2,C.dk);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(R*.42,-R*.18,R*.16,R*.36);wwHatch(g,-R*.65,R*.1,R*.07,'#222');}},R*.02,R*.02,R*.03);
+   r3box(R*.82,R*1.12,-R*.62,R*.62,z+h*.12,z+h*.88,C.dk,{cam:1},R*.04,0,0);r3box(R*1.0,R*1.18,-R*.3,R*.3,z+h*.3,z+h*.7,C.dd,C.od);
+   if(!C.lod){r3cyl(-R*.42,-R*.56,R*.25,z+h,z+h+3.2,C.lt,C.od,9);r3cyl(-R*.42,-R*.56,R*.29,z+h+3.2,z+h+3.8,C.dk,C.od,9);
+    r3box(-R*1.32,-R*.98,-R*.62,R*.62,z+h*.22,z+h*.82,bc,{cam:1},0,R*.04,0);
+    [-1,1].forEach(function(s){r3cyl(R*.7,s*R*.96,1.1,z+h*.55,z+h*.9,C.dd,C.od,5);r3cyl(R*.55,s*R*1.0,1.1,z+h*.55,z+h*.9,C.dd,C.od,5);});
+    for(var k=0;k<4;k++){r3box(R*.5-k*R*.32,R*.62-k*R*.32,-R*1.05,-R*.98,z+h*.3,z+h*.62,'#3a3428',C.od);r3box(R*.5-k*R*.32,R*.62-k*R*.32,R*.98,R*1.05,z+h*.3,z+h*.62,'#3a3428',C.od);}}}},
+ /* ── Panzer IV H ── ห้องรบแคบกว่า หน้าตั้ง ไฟหน้า · แผ่นเกราะข้าง (Schürzen) · ป้อมทรงกล่องข้างลาด มีเกราะรอบป้อม โดมผบ.ท้าย */
+ PZ4:{hull:function(C){var L=C.L,Wh=C.Wh,Wt=C.Wt,trH=C.trH,hH=C.hH,bc=C.bc;
+   r3box(-L*.95,L*.86,-Wh,Wh,2,trH+3,C.dk,C.od,L*.03,0,0);r3pr([[L,-Wh*.95],[L,Wh*.95],[L*.82,Wh*.95],[L*.82,-Wh*.95]],3,trH+3,bc,{cam:1,post:function(g){if(C.lod)return;for(var k=0;k<6;k++){g.fillStyle='rgba(30,28,20,.6)';g.fillRect(L*.84,-Wh*.8+k*Wh*.28,L*.12,Wh*.2);}}},L*.1,0,0);
+   r3box(-L*.92,L*.82,-Wh,Wh,trH+2,hH,bc,{cam:1,post:function(g){if(C.lod)return;wwGrill(g,-L*.86,-Wh*.82,L*.24,Wh*.64,6);wwGrill(g,-L*.86,Wh*.18,L*.24,Wh*.64,6);wwHatch(g,-L*.45,-Wh*.55,Wh*.2,C.dk);wwHatch(g,-L*.45,Wh*.55,Wh*.2,C.dk);
+     g.fillStyle='rgba(0,0,0,.3)';g.fillRect(L*.5,-Wh*.8,L*.16,Wh*.5);g.fillRect(L*.5,Wh*.3,L*.16,Wh*.5);g.fillStyle='#4a3a26';g.fillRect(-L*.3,-Wh*.95,L*.5,1);}});
+   r3box(-L*.95,L*.98,-Wt,-Wh,trH-.5,trH+.6,C.dk,C.od);r3box(-L*.95,L*.98,Wh,Wt,trH-.5,trH+.6,C.dk,C.od);
+   if(!C.lod){r3box(L*.82,L*.86,-Wh*.7,-Wh*.35,hH-5,hH-2,C.dd,C.od);r3cyl(L*.84,Wh*.55,1.7,hH-5.5,hH-2,C.dd,C.od,7);r3cyl(L*.9,-Wt*.8,1.5,trH+.6,trH+3,'#c8c0a0',C.od,6);
+    r3box(-L*1.02,-L*.94,-Wh*.6,Wh*.2,trH+3,trH+7,'#2b2620',C.od);for(var k=0;k<3;k++)r3box(L*.88,L*.96,-Wh*.7+k*Wh*.5,-Wh*.36+k*Wh*.5,trH+3.2,trH+4.4,'#3a3830',C.od);}},
+  near:function(C,s){if(C.lod)return;var L=C.L,Wt=C.Wt,trH=C.trH,hH=C.hH,y0=s*(Wt+.8),y1=s*(Wt+1.6);for(var k=0;k<5;k++){var x0=-L*.72+k*L*.27;r3box(x0,x0+L*.26,Math.min(y0,y1),Math.max(y0,y1),trH*.55,hH-2,hexMix(C.bc,'#000000',.08),{cam:1});}
+   r3lines([-L*.74,y0,hH-1.5,L*.62,y0,hH-1.5],'rgba(40,38,30,.9)',1);},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc;
+   r3pr([[R*.95,-R*.55],[R*.95,R*.55],[R*.3,R*.82],[-R*.95,R*.82],[-R*.95,-R*.82],[R*.3,-R*.82]],z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;wwHatch(g,R*.2,R*.42,R*.14,C.dk);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-R*.2,-R*.62,R*.32,R*.18);}},R*.1,R*.04,R*.16);
+   r3box(R*.86,R*1.08,-R*.38,R*.38,z+h*.15,z+h*.8,C.dk,{cam:1},R*.04,0,0);
+   if(!C.lod){r3cyl(-R*.62,0,R*.26,z+h,z+h+3,C.lt,C.od,9);r3cyl(-R*.62,0,R*.3,z+h+3,z+h+3.5,C.dk,C.od,9);
+    var sk=hexMix(bc,'#000000',.1);r3box(-R*1.0,R*.55,-R*1.22,-R*1.14,z-1,z+h-1.5,sk,{cam:1});r3box(-R*1.0,R*.55,R*1.14,R*1.22,z-1,z+h-1.5,sk,{cam:1});r3box(-R*1.3,-R*1.22,-R*1.2,R*1.2,z-1,z+h-1.5,sk,{cam:1});
+    r3box(-R*1.24,-R*.96,-R*.55,R*.55,z+h*.2,z+h*.75,'#3c3a30',C.od);}}},
+ /* ── T-34/76 ── ตัวถังลาดทุกด้านคร่อมสายพาน glacis ยาว · ล้อคริสตี้ใหญ่ · ถังน้ำมันข้างท้าย · ป้อมหน้าแคบอยู่ค่อนหน้า ฝาใหญ่ท้ายป้อม */
+ T34:{hull:function(C){wwT34Hull(C);},near:function(C,s){wwT34Near(C,s);},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc;
+   r3pr([[R*1.0,-R*.48],[R*.62,-R*.86],[-R*.9,-R*.96],[-R*1.28,-R*.66],[-R*1.28,R*.66],[-R*.9,R*.96],[R*.62,R*.86],[R*1.0,R*.48]],z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;
+     g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-R*1.08,-R*.52,R*.7,R*1.04);g.fillStyle=C.dk;g.fillRect(-R*1.04,-R*.48,R*.62,R*.96);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.5;g.strokeRect(-R*1.04,-R*.48,R*.62,R*.96);
+     wwHatch(g,-R*.05,-R*.55,R*.1,'#222');wwHatch(g,-R*.05,R*.55,R*.1,'#222');}},R*.16,R*.1,R*.2);
+   r3box(R*.82,R*1.12,-R*.42,R*.42,z+h*.15,z+h*.8,C.dk,{cam:1},R*.06,0,0);}},
+ T3485:{hull:function(C){wwT34Hull(C);},near:function(C,s){wwT34Near(C,s);},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc,P=[[R*.96,-R*.62]];for(var k=0;k<=12;k++){var q=-Math.PI*.5-k/12*Math.PI;P.push([Math.cos(q)*R*1.32-R*.06,Math.sin(q)*R*.96]);}P.push([R*.96,R*.62]);
+   r3pr(P,z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;wwHatch(g,-R*.35,R*.45,R*.18,C.dk);wwHatch(g,-R*.9,-R*.2,R*.14,'#2a2a22');wwHatch(g,-R*.9,R*.2,R*.14,'#2a2a22');}},R*.12,R*.12,R*.16);
+   r3box(R*.82,R*1.12,-R*.5,R*.5,z+h*.12,z+h*.82,C.dk,{cam:1},R*.06,0,0);
+   if(!C.lod){r3cyl(-R*.42,-R*.48,R*.24,z+h,z+h+3,C.lt,C.od,9);r3cyl(-R*.42,-R*.48,R*.28,z+h+3,z+h+3.5,C.dk,C.od,9);for(var k=0;k<3;k++){r3box(R*.2-k*R*.4,R*.3-k*R*.4,-R*.98,-R*.92,z+h*.5,z+h*.56,'#2a2a22',C.od);r3box(R*.2-k*R*.4,R*.3-k*R*.4,R*.92,R*.98,z+h*.5,z+h*.56,'#2a2a22',C.od);}}}},
+ /* ── KV-1 ── ตัวถังกล่องข้างตั้ง บังโคลนกว้างเต็มคัน กล่องเก็บของบนบังโคลน · ป้อมกล่องเชื่อมใหญ่ หน้าลาด ปืนกลท้ายป้อม */
+ KV1:{hull:function(C){var L=C.L,Wh=C.Wh,Wt=C.Wt,trH=C.trH,hH=C.hH,bc=C.bc;
+   r3pr([[L,-Wh],[L,Wh],[-L*.94,Wh],[-L*.94,-Wh]],2,hH,bc,{cam:1,post:function(g){if(C.lod)return;wwGrill(g,-L*.86,-Wh*.82,L*.36,Wh*.6,9);wwGrill(g,-L*.86,Wh*.22,L*.36,Wh*.6,9);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-L*.4,-Wh*.75,L*.18,Wh*1.5);
+     wwHatch(g,L*.55,-Wh*.45,Wh*.18,C.dk);g.fillStyle='#3a3028';g.fillRect(L*.2,-Wh*.98,L*.55,1.1);g.fillRect(L*.2,Wh*.88,L*.55,1.1);}},L*.3,L*.06,0);
+   r3box(-L*.96,L*.94,-Wt,-Wh+.1,hH-3.2,hH-2.4,C.dk,C.od);r3box(-L*.96,L*.94,Wh-.1,Wt,hH-3.2,hH-2.4,C.dk,C.od);
+   if(!C.lod){[-1,1].forEach(function(s){var y0=s*(Wh+1),y1=s*(Wt-.6);r3box(-L*.6,-L*.18,Math.min(y0,y1),Math.max(y0,y1),hH-2.4,hH+1.8,'#3e4430',C.od);r3box(L*.1,L*.45,Math.min(y0,y1),Math.max(y0,y1),hH-2.4,hH+.8,'#3e4430',C.od);});
+    r3cyl(L*.82,-Wh*.55,1.6,hH-7,hH-4,C.dd,C.od,7);r3box(-L*1.0,-L*.94,-Wh*.5,-Wh*.2,trH+2,trH+6,'#2b2620',C.od);r3box(-L*1.0,-L*.94,Wh*.2,Wh*.5,trH+2,trH+6,'#2b2620',C.od);}},
+  near:function(C,s){},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc;
+   r3pr([[R*.98,-R*.7],[R*.98,R*.7],[R*.55,R*.98],[-R*.95,R*.98],[-R*1.22,R*.62],[-R*1.22,-R*.62],[-R*.95,-R*.98],[R*.55,-R*.98]],z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;wwHatch(g,-R*.25,0,R*.32,C.dk);wwHatch(g,R*.35,-R*.6,R*.08,'#222');wwHatch(g,R*.35,R*.6,R*.08,'#222');wwHatch(g,-R*.9,R*.55,R*.07,'#222');}},R*.14,R*.04,R*.05);
+   r3box(R*.9,R*1.14,-R*.4,R*.4,z+h*.15,z+h*.78,C.dk,{cam:1},R*.05,0,0);if(!C.lod)r3cyl(-R*1.26,R*.2,1.2,z+h*.4,z+h*.6,C.dd,C.od,5);}},
+ /* ── IS-2 ── glacis ตรงยาว (รุ่นปี 44) ข้างลาด · ถังน้ำมันข้างท้าย · ป้อมหล่อมนยาว โล่ปืนใหญ่ โดมผบ.ซ้าย ปืนกล DShK บนฝาพลบรรจุ */
+ IS2:{hull:function(C){var L=C.L,Wh=C.Wh,Wt=C.Wt,trH=C.trH,hH=C.hH,bc=C.bc;
+   r3box(-L*.95,L*.92,-Wh,Wh,2,trH+2,C.dk,C.od,L*.05,0,0);
+   r3pr([[L,-Wt*.88],[L,Wt*.88],[-L*.93,Wt*.88],[-L*.93,-Wt*.88]],trH,hH,bc,{cam:1,post:function(g){if(C.lod)return;wwGrill(g,-L*.86,-Wh*.75,L*.3,Wh*.55,9);wwGrill(g,-L*.86,Wh*.2,L*.3,Wh*.55,9);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-L*.48,-Wh*.6,L*.12,Wh*1.2);
+     wwHatch(g,L*.42,-Wh*.2,Wh*.22,C.dk);g.fillStyle='#3a3028';g.fillRect(-L*.2,-Wt*.84,L*.5,1);g.fillRect(-L*.2,Wt*.74,L*.5,1);}},L*.36,L*.06,Wt*.12);
+   if(!C.lod){[-1,1].forEach(function(s){r3cyl(-L*.72,s*Wt*.86,3,hH-5,hH-1,'#535e38',C.od,8);r3cyl(-L*.52,s*Wt*.86,3,hH-5,hH-1,'#535e38',C.od,8);});r3cyl(L*.9,Wh*.55,1.5,trH+3,trH+5,'#c8c0a0',C.od,6);}},
+  near:function(C,s){},
+  tur:function(C){var R=C.R,z=C.hH,h=C.tuH,bc=C.bc,P=[[R*.9,-R*.66]];for(var k=0;k<=14;k++){var q=-Math.PI*.5-k/14*Math.PI;P.push([Math.cos(q)*R*1.25-R*.04,Math.sin(q)*R*.98]);}P.push([R*.9,R*.66]);
+   r3pr(P,z,z+h,bc,{cam:1,post:function(g){if(C.lod)return;wwHatch(g,-R*.32,R*.48,R*.17,C.dk);wwHatch(g,-R*.95,0,R*.08,'#222');}},R*.18,R*.14,R*.24);
+   r3box(R*.8,R*1.16,-R*.52,R*.52,z+h*.1,z+h*.84,C.dk,{cam:1},R*.1,0,0);
+   if(!C.lod){r3cyl(-R*.4,-R*.5,R*.25,z+h,z+h+3.4,C.lt,C.od,9);r3cyl(-R*.4,-R*.5,R*.29,z+h+3.4,z+h+4,C.dk,C.od,9);
+    r3cyl(-R*.32,R*.48,.9,z+h,z+h+4.5,'#222',C.od,5);r3box(-R*.32,-R*.32+11,R*.45,R*.51,z+h+3.8,z+h+4.6,'#1e1e1a',C.od);r3cyl(-R*1.27,0,1.2,z+h*.4,z+h*.62,C.dd,C.od,5);}}}};
+/* ตัวถัง T-34 (ใช้ร่วม 76/85): ล่างระหว่างสายพาน + ตัวบนลาดทุกด้านคร่อมสายพาน */
+function wwT34Hull(C){var L=C.L,Wh=C.Wh,Wt=C.Wt,trH=C.trH,hH=C.hH,bc=C.bc;
+ r3box(-L*.94,L*.94,-Wh,Wh,2,trH+1,C.dk,C.od,L*.12,L*.08,0);
+ r3pr([[L,-Wt],[L,Wt],[-L*.96,Wt],[-L*.96,-Wt]],trH,hH,bc,{cam:1,post:function(g){if(C.lod)return;
+   wwGrill(g,-L*.82,-Wh*.6,L*.22,Wh*1.2,10);g.fillStyle='rgba(0,0,0,.32)';g.fillRect(-L*.55,-Wh*.95,L*.08,Wh*1.9);wwHatch(g,-L*.9,0,Wh*.28,C.dk);
+   g.fillStyle=C.dk;g.fillRect(L*.56,-Wh*.62,L*.2,Wh*.5);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.5;g.strokeRect(L*.56,-Wh*.62,L*.2,Wh*.5);
+   for(var k=0;k<4;k++){g.fillStyle='rgba(26,26,20,.7)';g.fillRect(-L*.3+k*L*.1,-Wt*.9,L*.07,Wt*.18);g.fillRect(-L*.3+k*L*.1,Wt*.72,L*.07,Wt*.18);}
+   g.fillStyle='#3a3028';g.fillRect(L*.1,-Wt*.62,L*.32,1);}},L*.42,L*.12,Wt*.22);
+ if(!C.lod){r3cyl(L*.78,Wh*.45,1.7,hH-6.5,hH-4,C.dd,C.od,7);[-1,1].forEach(function(s){r3cyl(-L*.66,s*Wt*.8,2.6,hH-7,hH-3.5,'#4c5634',C.od,8);r3cyl(-L*.48,s*Wt*.82,2.6,hH-7.5,hH-4,'#4c5634',C.od,8);});
+  r3cyl(-L*.99,-Wh*.4,1.3,trH+2,trH+4.5,'#2b2620',C.od,6);r3cyl(-L*.99,Wh*.4,1.3,trH+2,trH+4.5,'#2b2620',C.od,6);}}
+function wwT34Near(C,s){}
 
 /* ตัวอย่างรถสำหรับการ์ดเลือกรถ */
 function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);var M=histMdl(CHASSIS[ch],HGUNS[CHASSIS[ch].gunFix],histBuild(ch)),sc=Math.min(w/(M.L*3.1),h/(M.W*3.2+(CHASSIS[ch].ht||30)*1.3));
