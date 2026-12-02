@@ -9,6 +9,7 @@ Command a custom-built tank in massive 128 vs 128 battles: amphibious landings, 
 ## Description
 Build your tank, then take it into some of the biggest battles in a browser.
 
+- **CONQUEST:** a turn-based campaign map of 17 regions. Raise armies, manage income, then command whole companies in real-time battles won by breaking enemy morale, or jump into any tank yourself.
 - **FRONTIER (128 vs 128):** storm a fortified coast from landing craft, climb the ridge ramps and fight sector by sector to destroy the enemy HQ, or hold the line as the defenders.
 - **FRONTLINE (32 vs 32):** a long Scandinavian front with turret lines, radio stations and fuel depots. Capture zones, swap between attack and defense, and break the enemy army.
 - **Capture / Deathmatch, Duel and Infinity waves** for shorter sessions.
