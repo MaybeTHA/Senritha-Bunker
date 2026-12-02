@@ -596,6 +596,33 @@ body.mbl.specused:not(.spec) #specBack{display:flex;align-items:center}
 @media (max-width:1100px){#twBody{grid-template-columns:180px minmax(0,1fr) 262px}}
 @media (max-width:820px){#twBody{display:flex;flex-direction:column;overflow-y:auto}#twMid{flex:0 0 auto;order:-1}#twMapW{flex:0 0 auto;height:56vh}#twLeftC,#twRight{overflow:visible;border:0;flex:0 0 auto}
  #twPanel{overflow:visible}.twSea,.twDf,.twLogo{display:none}.twCols{grid-template-columns:1fr}.twVs{display:none}.twDiffs{grid-template-columns:1fr}}
+/* ═══ CONQUEST battle HUD (Phase 3) ═══ */
+.twbE{display:none}
+body.twb:not(.twbd) #hLeft,body.twb:not(.twbd) #hAmmo,body.twb:not(.twbd) #hScan,body.twb:not(.twbd) #hUse,body.twb:not(.twbd) #mob,body.twb:not(.twbd) #lws{display:none!important}
+body.twb #hTop,body.twb #hScore,body.twb #hSup,body.twb #supBar,body.twb #specBar,body.twb #specStat,body.twb #specFol,body.twb #specBack,body.twb #frBuild{display:none!important}
+body.twb #twbTop{display:block;top:6px;left:50%;transform:translateX(-50%);width:max-content;text-align:center;min-width:320px;font-size:12px;color:#e9e4cf}
+#twbTop b{font-family:"Teko","Kanit",sans-serif;font-size:19px;font-weight:600;letter-spacing:.5px;color:#ffcf7a}
+.twbPh{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:#2a3036;color:#cfd6dc;font-size:11px}.twbT{margin-left:6px;color:#ffb347;font-weight:700}
+.twbSS{display:flex;align-items:center;gap:6px;margin-top:3px}.twbSS u{flex:1;min-width:120px;height:6px;background:#c8402e;border-radius:3px;overflow:hidden}.twbSS em{display:block;height:100%;background:#3f86c8}
+.twbSS i{font-style:normal;font-size:11px;white-space:nowrap}.twbSS i.p{color:#9cc8f0}.twbSS i.e{color:#f0a898}
+body.twb:not(.twbd):not(.twbend) #twbBar{display:flex;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;gap:6px;pointer-events:auto;max-width:98vw;flex-wrap:wrap;justify-content:center}
+.twbC{position:relative;width:104px;height:64px;box-sizing:border-box;border:2px solid #5fbf4a;border-radius:7px;background:linear-gradient(170deg,#262b30,#15181b);padding:4px 5px 0 5px;cursor:pointer;color:#e9e4cf;overflow:hidden;display:grid;grid-template-columns:24px 1fr;grid-template-rows:17px 11px 15px;column-gap:3px;user-select:none}
+.twbC .twI{grid-row:1/3;margin-top:3px}.twbC b{font-size:11.5px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:9px}
+.twbPp{display:flex;gap:2px;align-items:center}.twbPp i{width:9px;height:5px;border-radius:1px;background:#3a3f45}.twbPp i.on{background:#e8c46a}
+.twbC small{grid-column:1/3;font-size:10px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.twbMb{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0a0b0c}.twbMb u{display:block;height:100%}
+.twbHk{position:absolute;top:2px;right:4px;font-size:10px;color:#8a9096;font-weight:700}
+.twbC.sel{box-shadow:0 0 0 2px #f0b429,0 0 14px rgba(240,180,41,.45);background:linear-gradient(170deg,#3a3320,#1b1a14)}.twbC.gen .twI{color:#ffd35a}
+.twbC.wav{animation:twbFl .5s steps(1) infinite}.twbC.rout{animation:twbFl .3s steps(1) infinite}.twbC.rally small{animation:twbPu 1s infinite}.twbC.gone{opacity:.4;filter:grayscale(1)}
+@keyframes twbFl{50%{border-color:transparent}}@keyframes twbPu{50%{opacity:.35}}
+body.twb.twbdep #twbDep{display:flex;flex-direction:column;align-items:center;gap:6px;position:absolute;bottom:86px;left:50%;transform:translateX(-50%);width:max-content;pointer-events:auto}
+#twbGo{font-family:"Teko","Kanit",sans-serif;font-size:34px;letter-spacing:6px;padding:4px 44px 0;line-height:1.2}
+#twbDepH{background:#0c100acc;border:1px solid #37432d;border-radius:8px;padding:4px 10px;font-size:12px;color:#cfe0f4}
+body.twb:not(.twbd):not(.twbend) #twbHelp{display:block;bottom:84px;right:6px;font-size:10.5px;color:#a9b795;max-width:340px;line-height:1.65}
+#twbHelp kbd{display:inline-block;min-width:14px;padding:0 4px;border:1px solid #55663f;border-radius:4px;background:#1f2618;color:#ffd97a;font:700 10px Kanit,Tahoma;text-align:center}
+body.twb.twbd #twbBackB{display:block;top:62px;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;color:#ffcf7a;font-weight:700}
+body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8,9,10,.6);pointer-events:auto;padding:14px;overflow:auto;z-index:8}
+.twbRB{max-width:560px}.twbRB .twI{vertical-align:middle;width:18px;height:14px}.twbRB .twEm{vertical-align:middle}
 </style>
 </head>
 <body>
@@ -635,6 +662,12 @@ body.mbl.specused:not(.spec) #specBack{display:flex;align-items:center}
   <div class="hb" id="specFol"></div>
   <div id="specBar"></div>
   <div class="hb" id="specBack" onclick="specResume()">👁️ กลับไปดู</div>
+  <div class="hb twbE" id="twbTop"></div>
+  <div class="twbE" id="twbBar"></div>
+  <div class="twbE" id="twbDep"><button class="btn dan" id="twbGo" onclick="twbBegin()">⚔ เริ่มรบ</button><div id="twbDepH">ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ (Enter)</div></div>
+  <div class="hb twbE" id="twbHelp"><kbd>WASD</kbd> เลื่อนกล้อง · <kbd>LMB</kbd> เลือกหรือลากกรอบเลือก<br><kbd>RMB</kbd> เดินทัพหรือโจมตี · <kbd>RMB ↗</kbd> ลากเพื่อกำหนดทิศหน้า<br><kbd>H</kbd> ตั้งรับอยู่กับที่ · <kbd>F</kbd> สลับหน้ากระดานกับแถวตอน · <kbd>Space</kbd> หยุดเกมเพื่อวางแผน<br><kbd>G</kbd> เข้าไปขับรถคันหนึ่ง · <kbd>Tab</kbd> กลับไปสั่งการ · <kbd>1</kbd>–<kbd>9</kbd> เลือกกองร้อย</div>
+  <div class="hb twbE" id="twbBackB" onclick="twbBack()">🎖 Tab — กลับไปสั่งการ</div>
+  <div class="twbE" id="twbRes"></div>
   <div id="hLog"></div>
   <div id="hAmmo">
     <div class="ab on" id="ab0" onclick="pickW(0)">ปืนหลัก<br><b id="n0">0</b></div>
@@ -1065,8 +1098,21 @@ var TW_CFG={
    genDeath:25,genDeathRegenMul:.5,genDeathEnemy:10,routNb:12,routNbR:450,routNbSec:.4,enemyRout:5,enemyRoutR:600,
    calmT:4,regen:1.2,regenCap:85,rallyCalmT:6,rallyCalmTGen:3,rallyRegen:3,rallyEnemyR:500,regroupT:4,maxRouts:2,
    fleeSpd:1.15,fleeEdge:150,fledStrLoss:10,waverRof:.85,waverSpread:1.2},
-  rew:{win:15000,perCo:7000,loseMul:.3,arMul:.15,box:'r',boxBig:'e',boxBigAt:4,campWin:300000,campBox:'l',campLose:0}}
+  rew:{win:15000,perCo:7000,loseMul:.3,arMul:.15,box:'r',boxBig:'e',boxBigAt:4,campWin:300000,campBox:'l',campLose:0},
+  /* Phase 3 — สนามรบตามภูมิประเทศ (key = ภูมิประเทศระดับด่านของดินแดน): map = MAPS key ที่ใช้ธีม/สิ่งกีดขวาง · ax×ay = ครึ่งขนาด · dm = ตัวคูณความหนาแน่น · ที่เหลือ = ลักษณะเด่น */
+  fields:{field:{map:'field',ax:2400,ay:1500,dm:.9,hedge:.45},'field.forest':{map:'field',ax:2400,ay:1500,dm:.6,hedge:.45,bush:[5,2]},
+   town:{map:'town',ax:2000,ay:1400,dm:1.3,road:1,plaza:300,blocks:280},cany:{map:'cany',ax:2400,ay:1500,dm:1,ridge:.35},'cany.choke':{map:'cany',ax:2400,ay:1500,dm:1,ridge:.2,choke:1},
+   base:{map:'base',ax:2200,ay:1500,dm:1,wall:1},dune:{map:'dune',ax:2800,ay:1600,dm:.7,dunes:1},'dune.river':{map:'dune',ax:2800,ay:1600,dm:.5,river:1}},
+  zone:{att:[.62,.94,.8],def:[.58,.94,.85],pad:80,lane:200},  /* เขตวางกำลัง [x ใน, x นอก, ±y] × AX/AY (กลับด้านถ้าผู้บุกมาจากตะวันออก) · pad = เคลียร์สิ่งกีดขวางรอบเขต · lane = ทางออกขอบแผนที่ */
+  tod:['day','day','dusk','night','storm'],cam:{pan:1100,edge:14},
+  co:{tick:.2,leash:380,arrive:130,slotTol:55,mvMax:90,killShockInf:1,genBack:450,engage:{tank:820,mech:650,inf:430,gen:820},stand:{tank:560,mech:430,inf:300,gen:700}},  /* leash = ระยะไล่ยิงห่างจุดยืน · engage = ระยะเริ่มปะทะของคำสั่งโจมตี · stand = ระยะหยุดหน้าเป้า */
+  artyFx:{boom:150,dmg:520,delay:2.2,gap:.35,retry:3},
+  ai:{easy:{think:4,flank:0,focus:.25,counterT:240,holdR:1100,waverHold:1,push:1.8},normal:{think:2.5,flank:1,focus:.6,counterT:150,holdR:1400,waverHold:1,push:1.5},
+      hard:{think:1.5,flank:2,focus:1,counterT:90,holdR:1700,waverHold:0,push:1.2},
+      k:{waverMor:45,waverNear:700,flEng:550,flWp:280,flAhead:250,lane:.68,focusR:2000,nearR:1500,defEng:1200,genEng:500,genMove:250}},  /* k = ระยะ/เกณฑ์ร่วมของ AI สั่งการ (px) */
+  lay:{span:.84,row2:170,front:60,genX:.865,genGap:420}}  /* จัดวางเริ่มต้นในเขต: span = สัดส่วนความกว้างแนว · row2 = แถวสองเมื่อเกิน 4 กองร้อย · genX = ตำแหน่งนายพล ×AX */  /* think = วินาทีต่อการตัดสินใจ · flank = จำนวนกองร้อยอ้อมปีก · focus = โอกาสรุมเป้าที่ขวัญต่ำสุด · counterT = ฝ่ายรับรอก่อนตีโต้ · push = อัตรากำลังที่ทำให้ตีโต้ทันที */
 };
+var TWB={on:false};  /* สถานะการรบ Phase 3 (twbStart สร้างใหม่ทุกครั้ง) */
 /* ค่าศิลป์ของพรีเซ็ต Extreme (DESIGN.md › Art/UI ตาราง 1): โทนสีตามช่วงเวลา · เบลอ · AO */
 var TW_ART={grade:{day:['#ffe6c0',.10],dusk:['#ff9a5a',.16],night:['#2f4f9a',.20]},bloomRes:.25,bloomBlur:8,shRes:.5,shBlur:4,aoK:1.3,aoA:.45,
  camp:{parch:'#d8c9a3',ink:'#3a2e20',own:{p:'#3f86c8',e:'#c8402e',n:'#8a7f66'}}};  /* สีแผนที่ยุทธการ (Art/UI §3) */
@@ -2109,6 +2155,19 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ป้อมเหล็ก':'Ironhold','ป่าสน':'Pinewood','บ้านโรงสี':'Millbrook','ทุ่งเกลือ':'Saltpan','ช่องหมาป่า':'Wolf Pass','ทุ่งเขียว':'Greenmoor','คลังบ่อตะวัน':'Sunwell Depot',
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
+/* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
+Object.assign(I18N.dict,{'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
+ 'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
+ 'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
+ 'มั่นคง':'Steady','หวั่นไหว':'Wavering','แตกพ่าย':'Routing','ตั้งหลักใหม่':'Rallying','แตกกระเจิง':'Shattered','หนีออกจากสนาม':'Fled','ถูกทำลายสิ้น':'Wiped out',
+ 'หนีออกจากสนามรบแล้ว':'has fled the field','ถูกทำลายทั้งกองร้อย':'was wiped out','กำลังรวมพล':'is rallying','กลับเข้าแนวรบ':'rejoins the line','เริ่มหวั่นไหว':'is wavering',
+ 'แตกกระเจิง ไม่กลับมาอีก':'shattered, it will not return','แตกพ่ายแล้ว':'is routing','เสียชีวิต':'killed','นายพลของเราเสียชีวิต':'Our general is dead','นายพลศัตรูเสียชีวิต':'Enemy general killed',
+ 'ปืนใหญ่ยิงถล่ม':'Artillery barrage','เหลือเวลา':'Time left','กองร้อยที่เลือกรับคำสั่งไม่ได้':'The selected companies cannot take orders','วางได้เฉพาะในเขตของเรา':'Deploy only inside our zone',
+ 'เลือกกองร้อยที่มีรถของเราก่อน':'Select one of our companies with vehicles first','หลังเริ่มรบ':'after the battle begins','เริ่มการรบ':'Battle begins','หยุดชั่วคราวทางยุทธวิธี':'TACTICAL PAUSE',
+ 'สั่งการได้':'orders open','วางกำลังพล':'Deployment','จบการรบ':'Battle over','กำลังสู้รบ':'Fighting','ยิงอีก':'next salvo','พร้อมยิง':'Ready to fire','แถวตอน':'column',
+ 'กองทัพศัตรูแตกพ่ายทั้งหมด':'The enemy army broke','กองทัพของเราแตกพ่าย':'Our army broke','หมดเวลา ฝ่ายตั้งรับชนะ':'Time is up, the defenders hold','สถานะ':'State',
+ 'แตกหรือถูกทำลาย':'broken or destroyed','กลับแผนที่ยุทธการ':'Back to the campaign map','เริ่มการรบไม่ได้':'Cannot start the battle',
+ 'บัญชาการรบเรียลไทม์ด้วยตัวเอง':'command the real-time battle yourself'});
 function trSeg(g){var D=I18N.dict,v=D[g];if(v!==undefined)return v;
  var out=[],i=0,n=g.length,raw='';
  while(i<n){if(g[i]===' '){if(raw){out.push(raw);raw='';}i++;continue;}var L=Math.min(48,n-i),hit=0;for(;L>0;L--){if(D[g.substr(i,L)]!==undefined){hit=L;break;}}
@@ -3911,6 +3970,7 @@ function losVision(a,b,thermal){
 /* ═══════ MAPS ═══════ */
 var SCL=1/2.3;
 function buildMap(key){
+ if(TWB.on&&TWB.F){twbField();gridBuild();gxBake(key);return;}
  var m=MAPS[key];AX=m.size;AY=m.sizeY||m.size;
  obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
  if(key==='nord'){buildNord();gridBuild();gxBake(key);return;}
@@ -5657,7 +5717,7 @@ function foeStat(lvl,cls,boss){
 function curDisp(t){var s=t.st,mv=Math.abs(t.spd)/Math.max(s.sp,.05),tn=Math.abs(t.steer||0)*(Math.abs(t.spd)>0.02?1:.6);
  var pen=(1-s.stab),moveP=mv*pen*3.4+tn*pen*1.9,aimF=1+(1-clamp(t.aim,0,1))*2.1;
  var d=s.disp*(1+moveP)*aimF;
- if(t.team===0)d/=runBuff.acc;
+ if(t.team===0)d/=runBuff.acc;if(t.twW)d*=t.twW;
  return d;}
 function updAim(t,dt){var s=t.st,mv=Math.abs(t.spd)/Math.max(s.sp,.05);
  var turn=Math.abs(angD(t.lastTa,t.ta));t.lastTa=t.ta;
@@ -6458,7 +6518,7 @@ function updTurrets(dt){
 function moveTank(t,dt){
  if(t.craft){if(t.rl>0)t.rl-=dt;return;}
  var s=t.st,isP=t.team===0;
- var spdM=(isP?runBuff.spd:1);
+ var spdM=(isP?runBuff.spd:1)*(t.twSp||1);
  if(t.mod.trk>0){t.thr=0;t.steer=0;}
  var brake=isP&&(RC&&RC.tank===t?!!RC.cmd.brk:(t===P&&!RC&&kdown('brake')&&PLAT==='pc'));
  if(t.dropT>0||t.towHold>0){t.thr=0;t.steer=0;}
@@ -6766,7 +6826,7 @@ function nearEngines(){var L=[],px=P&&!P.dead?P.x:cam.x+innerWidth/2,py=P&&!P.de
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t===P||t.dead||t.gone)continue;var d=hyp(t.x-px,t.y-py);if(d>1100)continue;
   L.push({x:t.x,y:t.y,d:d,sp:Math.abs(t.spd)/Math.max(t.st.sp,.1)*.8+Math.abs(t.thr||0)*.3,k:1.25-Math.min((t.st.W||30)/80,.6)});}
  L.sort(function(a,b){return a.d-b.d;});return L.slice(0,3);}
-function commonStart(mode){try{PORTAL.start();}catch(e){}
+function commonStart(mode){try{PORTAL.start();}catch(e){}if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
  SFX.init();SFX.resume();if(typeof HUMS!=='undefined')HUMS.forEach(function(h){h.tank=null;h.acts=[];h.out=[];h.ctx={wSel:0,aSel:'ap',lock:null,scanning:false,scan:0,pRespawn:0,bUsed:{}};h.spawned=0;h.deaths=0;h.kills=0;});
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
@@ -6851,10 +6911,10 @@ function pauseMenu(){if(!G.run||G.over)return quitBattle();var mpl=(NET.mode==='
   '<div class="grid" style="gap:8px"><button class="btn grn" onclick="pmResume()">▶ เล่นต่อ</button><button class="btn dan" onclick="pmQuit()">🚪 ออกไปเมนูหลัก</button></div>');}
 function pmResume(){G.pmenu=false;closeModal();SFX.ui(false);}
 function pmQuit(){G.pmenu=false;closeModal();quitBattle();}
-function quitBattle(){G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
+function quitBattle(){var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
  $('hud').classList.remove('on');$('mob').classList.remove('on');
  $('hScore').classList.remove('on');$('hResp').classList.remove('on');
- closeBigMap();closeModal();show('scMenu');}
+ closeBigMap();closeModal();show(tw?'scCamp':'scMenu');if(tw)twbToCamp(TWB.ov);}
 function updCaps(dt){
  var msg='';
  for(var i=0;i<G.caps.length;i++){var c=G.caps[i],f=0,e=0;
@@ -6923,12 +6983,13 @@ function camHud(dt){if(!(dt>=0))dt=0;
  /* ── กล้อง ── */
  if(cineCam(dt/(CINE.slow||1))){}
  else if(SPEC.on)specCam(dt);
+ else if(TWB.on&&!TWB.drive)twbCam(dt);
  else if(netCamT()){var CT=netCamT(),tx=CT.x-innerWidth/2,ty=CT.y-innerHeight/2;
   cam.x=lerp(cam.x,tx,1-Math.pow(.0015,dt));cam.y=lerp(cam.y,ty,1-Math.pow(.0015,dt));}
  if(G.shakeT>0){G.shakeT-=dt;G.shake*=.9;}else G.shake=0;
  if(G.fireGlow>0)G.fireGlow-=dt;
  /* ── HUD ── */
- if(P&&!SPEC.on){var hr=clamp(P.hp/P.mhp,0,1);
+ if(P&&!SPEC.on&&!P.dummy){var hr=clamp(P.hp/P.mhp,0,1);
   $('bHP').style.width=(hr*100)+'%';$('tHP').textContent=Math.round(hr*100)+'%';
   $('bRL').style.width=(P.rl>0?(1-P.rl/Math.max(P.st.rel,.1))*100:100)+'%';skillHUD();
   $('bAim').style.width=Math.round(clamp(P.aim,0,1)*100)+'%';
@@ -6992,9 +7053,10 @@ function update(dt){
  if(FL.on&&FR.on){frSpawnQueue(dt);frCapture(dt);flArty(dt);updTurrets(dt);frHUD();flEvents(dt);supTick(dt);frTick(dt);infUpdate(dt);cineTick(dt/(CINE.slow||1));}
  else if(FL.on){brainT-=dt;if(brainT<=0){brainT=0.6;strategicBrain();}
   flSpawnQueue(dt);flCapture(dt);flArty(dt);updTurrets(dt);flHUD();flEvents(dt);supTick(dt);flRolesTick(dt);infUpdate(dt);cineTick(dt/(CINE.slow||1));}
+ if(TWB.on){infUpdate(dt);twbTick(dt);}
  /* ── รถทุกคัน ── */
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
-  var lod=false;if(t.team!==0&&!(lod&&(t.lodF=!t.lodF))){var adt=lod?dt*2:dt;updSpot(t,adt);cmdPre(t);ai(t,adt);if(FL.on)infVehAI(t,adt);cmdPost(t,adt);}
+  var lod=false;if(t.team!==0&&!(lod&&(t.lodF=!t.lodF))){var adt=lod?dt*2:dt;updSpot(t,adt);cmdPre(t);ai(t,adt);if(FL.on||TWB.on)infVehAI(t,adt);cmdPost(t,adt);if(TWB.on)twbPost(t,adt);}
   var egd=t===P?(PLAT==='pc'?hyp(mouse.x+cam.x-P.x,mouse.y+cam.y-P.y):(P.asT&&!P.asT.dead?hyp(P.asT.x-P.x,P.asT.y-P.y):900)):(t.see&&t.seeT&&!t.seeT.dead?hyp(t.seeT.x-t.x,t.seeT.y-t.y):900);
   t.elev=lerp(t.elev||0,clamp((egd-520)/5000,-.07,.22),Math.min(1,dt*3));if(t.recoil>0)t.recoil=Math.max(0,t.recoil-dt*3.2);
   if(t.hum&&t.hum.remote&&NET.mode==='host'&&RC!==t.hum){var hh=t.hum;humIn(hh);try{if(P===t){moveTank(t,dt);if(t.hp<=0)killTank(t);}}finally{humOut(hh);}}else{moveTank(t,dt);if(t.hp<=0)killTank(t);}}
@@ -7010,7 +7072,7 @@ function update(dt){
  for(var i=arty.length-1;i>=0;i--){var a=arty[i];a.t-=dt;
   if(!a.wh&&a.t<1.0){a.wh=1;if(P&&hyp(a.x-P.x,a.y-P.y)<1600&&Math.random()<(a.sup?.8:.35))SFX.at(a.x,a.y).bombWhistle();}
   if(a.t<=0){
-   if(supPtOK(a.side,a.x,a.y)){if(FR.on)FR.bo=a.byP?'P':(a.side===0||a.side===1?'S'+a.side:null);explodeAt(a.x,a.y,a.r,a.dmg,1.5);FR.bo=null;}
+   if(supPtOK(a.side,a.x,a.y)){if(FR.on)FR.bo=a.byP?'P':(a.side===0||a.side===1?'S'+a.side:null);TWB.ex=a.tw?1:0;explodeAt(a.x,a.y,a.r,a.dmg,1.5);TWB.ex=0;FR.bo=null;}
    arty.splice(i,1);}}
  /* ── ควัน / APS ── */
  for(var i=smokes.length-1;i>=0;i--){var s=smokes[i];s.life-=dt;
@@ -7083,7 +7145,7 @@ function update(dt){
     if((s.own.team===0||s.own.team===2)&&(t.team===0||t.team===2))continue;
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
-    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);
+    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);
     if((s.own===P||t===P)&&s.kind!==1||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
@@ -7865,7 +7927,7 @@ function drawWorld(w,h,time){var L=[],i,o,s,x,y;
  var nOn=0;for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.gone)continue;x=t.x-cam.x;y=t.y-cam.y;
   if(x<-140||x>w+140||y<-160||y>h+140)continue;L.push({k:t.y+8,t:3,o:t});nOn++;}
  /* รายละเอียดรถปรับตามจำนวนบนจอ: คันไกลจากกลางจอวาดแบบเรียบเมื่อรถเยอะ (กราฟิกสูง = เต็มทุกคันเหมือนเดิม) */
- var lodR=GFX.ul?(nOn>4?240:450):GFX.lo?(nOn>6?300:1000):(nOn>8?420:1000);if(AP.lv>=1)lodR=Math.min(lodR,AP.lv>=2?220:340);
+ var lodR=GFX.ul?(nOn>4?240:450):GFX.lo?(nOn>6?300:1000):(nOn>8?420:1000);if(AP.lv>=1)lodR=Math.min(lodR,AP.lv>=2?220:340);if(TWB.on&&!TWB.drive)lodR=Math.min(lodR,nOn>14?240:nOn>8?330:lodR);  /* มุมแม่ทัพ: รถบนจอเยอะ → คันห่างกลางจอวาดแบบเรียบเร็วขึ้น */
  for(i=0;i<inf.length;i++){var sq=inf[i];x=sq.x-cam.x;y=sq.y-cam.y;if(x<-40||x>w+40||y<-40||y>h+40)continue;L.push({k:sq.y+2,t:4,o:sq});}
  L.sort(function(a,b){return a.k-b.k;});
  var px=P&&!P.dead?P.x:1e9,py=P&&!P.dead?P.y:1e9;
@@ -7890,7 +7952,7 @@ var TOD={day:{n:'☀️ กลางวัน',d:'แสงเต็ม มอ�
  dusk:{n:'🌇 เย็น',d:'ฟ้าส้ม เงายาว',dark:.36,col:'46,20,8',tint:'rgba(255,120,40,.12)'},
  night:{n:'🌙 กลางคืน',d:'มืด แสงจากไฟ/พลุ/ระเบิด',dark:.9,col:'5,12,34',tint:'rgba(40,70,150,.14)'},
  storm:{n:'⛈️ พายุ',d:'ฝน ฟ้าผ่า ทัศนวิสัยต่ำ',dark:.56,col:'8,12,18',tint:'rgba(90,110,130,.14)'}};
-function curTod(){if(FR.on&&FR.wxT)return FR.wxT;return FL.on&&FL.tod?TOD[FL.tod]:TOD.day;}
+function curTod(){if(TWB.on&&TWB.tod)return TOD[TWB.tod];if(FR.on&&FR.wxT)return FR.wxT;return FL.on&&FL.tod?TOD[FL.tod]:TOD.day;}
 function holeSpr(){if(GX.spr.hole)return GX.spr.hole;var c=mkC(128,128),g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);
  q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.45,'rgba(0,0,0,.72)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,128,128);return GX.spr.hole=c;}
 /* แผนที่แสง: ทาความมืดทั้งจอ แล้ว "เจาะรู" ตรงแหล่งแสง (ครึ่งความละเอียด = ถูก) */
@@ -8014,7 +8076,7 @@ function xGrade(){var G2=TW_ART.grade,dk=curTod().dark||0,gc=dk<.2?G2.day:dk<.5?
 function xGradeOff(){if(typeof GX!=='undefined')GX.xgK=null;var a=$('xgr'),v=$('xvg');if(a)a.style.display='none';if(v)v.style.display='none';}
 /* ฝน + ฟ้าผ่า + แฟลช + ใกล้ตายเป็นสีแดง (พิกัดจอ) */
 function drawWeatherFx(w,h,dt){var i;
- if(FL.on&&!FR.on&&FL.tod==='storm'){var n=Math.round(60+150*GFX.parts);GX.rain=GX.rain||[];
+ if(FL.on&&!FR.on&&FL.tod==='storm'||TWB.on&&TWB.tod==='storm'){var n=Math.round(60+150*GFX.parts);GX.rain=GX.rain||[];
   while(GX.rain.length<n)GX.rain.push({x:rnd(0,w),y:rnd(0,h),v:rnd(900,1300),l:rnd(14,26)});
   cx.strokeStyle='rgba(180,200,230,.35)';cx.lineWidth=1;cx.beginPath();
   for(i=0;i<GX.rain.length&&i<n;i++){var r=GX.rain[i];r.y+=r.v*dt;r.x+=r.v*.18*dt;if(r.y>h+20){r.y=-20;r.x=rnd(-60,w);}
@@ -8028,12 +8090,12 @@ function explodeAt(x,y,r,dmg,s,silent){
  burst(x,y,Math.round(30*(s||1.4)*GFX.parts),'#ff9040');burst(x,y,Math.round(14*GFX.parts),'#7a7268');
  if(P&&hyp(x-P.x,y-P.y)<650)addShake(clamp(12*(s||1.4)*(1-hyp(x-P.x,y-P.y)/650),2,16),.4);
  for(var j=0;j<tanks.length;j++){var t=tanks[j];if(t.dead||t.dropT>0||t.craft)continue;var d=hyp(t.x-x,t.y-y);if(d>=r)continue;
-  var f=1-d/r,arm=1-Math.min(.55,(t.st.ar.hs||40)/420);t.hp-=dmg*f*arm;t.hitFlash=.2;
+  var f=1-d/r,arm=1-Math.min(.55,(t.st.ar.hs||40)/420);t.hp-=dmg*f*arm;t.hitFlash=.2;if(TWB.on&&t.twc)t.twDm=Math.max(t.twDm||0,twbDirMul(t.twc,x,y)*(TWB.ex?TW_CFG.bat.morale.artyMul:1));
   if(t.mods){var md=Math.max(70,dmg*.2);dmgMod(t,pick(['trkL','trkR','opt','eng','rad']),md*f);if(dmg>=500&&f>.5)dmgMod(t,pick(['trkL','trkR','eng','gun']),md*.7*f);if(f>.5&&Math.random()<.5+Math.min(.3,dmg/2500)){dmgCrew(t,t.crew[ri(0,t.crew.length-1)],rnd(15,45)*f*(dmg>=500?1.5:1));}
    if(Math.random()<.1*f)ignite(t,'ระเบิด');applyFx(t);if(crewOut(t))crewKO(t);}
   if(t===P&&f>.3)pop(P.x,P.y-20,'โดนระเบิด!','#ff7050',13);
   if(t.hp<=0)killTank(t);}
- if(inf.length)infBlast(x,y,r,dmg);
+ if(inf.length){if(TWB.on)twbBlastDir(x,y,r);infBlast(x,y,r,dmg);}
  if(FR.on)frBlastFort(x,y,r,dmg);obBlast(x,y,r,dmg);}
 /* ── ผู้กำกับสนามรบ ── */
 function flEvInit(){FL.ev={t:rnd(30,45),air:[],bombs:[],flares:[],amsl:[],aflr:[],charge:[0,0],chT:[rnd(110,170),rnd(120,180)],uid:0};supInit();
@@ -8967,7 +9029,7 @@ function infNear(x,y,r,fn){var G2=INF.grid;if(!G2)return;var x0=Math.floor((x-r)
  for(var gx=x0;gx<=x1;gx++)for(var gy=y0;gy<=y1;gy++){var c=G2[gx+','+gy];if(c)for(var i=0;i<c.length;i++)fn(c[i]);}}
 function infKill(s,by){if(s.dead)return;if(FR.on&&FR.recs)frStInf(s,by);if(FL.on)tkLose(teamSide(s.team),1);s.dead=true;s.hp=0;s.deadT=0;s.tgt=null;s.aimT=0;s.burst=0;
  if(by&&by.st){by.ik=(by.ik||0)+1;}if(SPEC.st){SPEC.st.ik=SPEC.st.ik||[0,0];SPEC.st.ik[1-teamSide(s.team)]++;}}
-function infHurt(s,d,by){if(s.dead)return;s.hp-=d;s.flinch=.25;if(s.hp<=0)infKill(s,by);}
+function infHurt(s,d,by){if(s.dead)return;if(TWB.on&&s.twc&&by&&isFinite(by.x))s.twDm=Math.max(s.twDm||0,twbDirMul(s.twc,by.x,by.y));s.hp-=d;s.flinch=.25;if(s.hp<=0)infKill(s,by);}
 /* กระสุนผ่านตัวทหาร: เช็กเส้นทางของเฟรมที่แล้ว */
 function infShotPass(){if(!inf.length)return;for(var i=shots.length-1;i>=0;i--){var s=shots[i];if(!s.own)continue;var sd=teamSide(s.own.team);
  var x1=s.x,y1=s.y,x0=s.x-s.vx,y0=s.y-s.vy,mx=(x0+x1)/2,my=(y0+y1)/2,rr=hyp(s.vx,s.vy)/2+30,hit=null;
@@ -8993,6 +9055,7 @@ function infFindTarget(s,sd){var best=null,bs=1e9,i,o,d,C=INFC[s.cls],cand=[];
  cand.sort(function(a,b){return a[0]-b[0];});for(i=0;i<cand.length&&i<2;i++)if(losClear(s,cand[i][1]))return cand[i][1];
  return null;}
 function infGoal(s,sd,role){var dir=sd===0?1:-1,sp=((s.seed%9)-4),ly=((s.seed%13)-6)/6;
+ if(TWB.on&&s.twc){var tg0=twbInfGoal(s);if(tg0)return tg0;}
  if(s.lead&&s.lead===P&&!P.dead&&P.team===0){var bx=P.x-Math.cos(P.a)*130,by=P.y-Math.sin(P.a)*130;return{x:bx+sp*16,y:by+(((s.seed>>2)%7)-3)*18};}
  if(s.tgt&&!s.tgt.dead){var d=hyp(s.tgt.x-s.x,s.tgt.y-s.y),want=s.tgt.inf?380:500;
   if(d>want)return{x:s.x+(s.tgt.x-s.x)/d*80,y:s.y+(s.tgt.y-s.y)/d*80};return{x:s.x,y:s.y};}
@@ -9003,7 +9066,7 @@ function infGoal(s,sd,role){var dir=sd===0?1:-1,sp=((s.seed%9)-4),ly=((s.seed%13
 function infThink(s,sd,role){
  if(s.order==='board'){var t=s.boardT;if(!t||t.dead||!t.pax||t.pax.length>=paxCap(t)){s.order='';s.boardT=null;}
   else{s.gx=t.x;s.gy=t.y;s.tgt=null;if(hyp(t.x-s.x,t.y-s.y)<50)infBoard(s,t);return;}}
- s.tgt=infFindTarget(s,sd);
+ s.tgt=infFindTarget(s,sd);if(TWB.on&&s.twc&&twbRun(s.twc))s.tgt=null;
  var g=infGoal(s,sd,role);s.gx=g.x;s.gy=g.y;
  if(FR.on&&!(s.tgt&&!s.tgt.dead)&&!s.lead&&!(s.vehL&&!s.vehL.dead&&hyp(s.vehL.x-s.x,s.vehL.y-s.y)<1500)&&hyp(g.x-s.x,g.y-s.y)>250){var nw=navNext(s,g.x,g.y);if(nw){s.gx=nw.x;s.gy=nw.y;}}
  if(s.tgt)s.idleT=0;else s.idleT+=.35;
@@ -9024,11 +9087,11 @@ function infRocket(s,t){var d=hyp(t.x-s.x,t.y-s.y),tof=d/(9*60),lx=t.x+Math.cos(
  for(var i=0;i<6;i++)pAdd({t:'s',x:s.x-Math.cos(a)*14,y:s.y-Math.sin(a)*14,vx:-Math.cos(a+rnd(-.5,.5))*rnd(1,3),vy:-Math.sin(a+rnd(-.5,.5))*rnd(1,3),l:rnd(.8,1.4),ml:1.4,c:'#b8b4aa',r:rnd(4,8),g:1.6,a:.5,v:0});
  s.flash=.12;SFX.at(s.x,s.y).launch();if(t===P)triggerLWS(t,s.x,s.y,1);}
 /* ── อัปเดตทุกเฟรม ── */
-function infUpdate(dt){if(!FL.on)return;var i,s;
+function infUpdate(dt){if(!FL.on&&!TWB.on)return;var i,s;
  if(!INF.init){INF.init=1;for(i=0;i<tanks.length;i++)if(tanks[i].st.cls==='ifv')infFill(tanks[i]);
   for(var sd=0;sd<2;sd++){var sp=flSpawnPoint(sd===0?2:1),n=Math.min(6,infQuota()-infCount(sd));if(n>0)infFoot(sd===0?2:1,n,sp.x,sp.y);}}
  infGrid();infShotPass();
- INF.spT-=dt;if(!FR.on&&INF.spT<=0){INF.spT=16;for(var sd2=0;sd2<2;sd2++){var room=infQuota()-infCount(sd2);if(room>=3&&!(FL.col&&FL.col[sd2])){var p2=flSpawnPoint(sd2===0?2:1);infFoot(sd2===0?2:1,Math.min(4,room),p2.x,p2.y);supSpawnMark(sd2,p2.x,p2.y);}}}
+ INF.spT-=dt;if(!FR.on&&!TWB.on&&INF.spT<=0){INF.spT=16;for(var sd2=0;sd2<2;sd2++){var room=infQuota()-infCount(sd2);if(room>=3&&!(FL.col&&FL.col[sd2])){var p2=flSpawnPoint(sd2===0?2:1);infFoot(sd2===0?2:1,Math.min(4,room),p2.x,p2.y);supSpawnMark(sd2,p2.x,p2.y);}}}
  for(i=INF.fx.length-1;i>=0;i--){INF.fx[i].t-=dt;if(INF.fx[i].t<=0)INF.fx.splice(i,1);}
  for(i=INF.gren.length-1;i>=0;i--){var gq=INF.gren[i];gq.t+=dt;if(gq.t>=gq.T){explodeAt(gq.tx,gq.ty,70,120,.7);INF.gren.splice(i,1);}}
  for(i=inf.length-1;i>=0;i--){s=inf[i];if(s.dead){s.deadT+=dt;if(s.deadT>9)inf.splice(i,1);continue;}infStep(s,dt);}}
@@ -9045,7 +9108,7 @@ function infStep(s,dt){var sd=teamSide(s.team),role=flRole(sd),C=INFC[s.cls],i,t
  else{s.aimT=0;s.burst=0;}
  /* การเคลื่อนที่ */
  var dx=s.gx-s.x,dy=s.gy-s.y,dd=hyp(dx,dy);s.mv=0;
- if(!busy&&dd>14){s.kneel=Math.max(0,s.kneel-dt*3);var sp=C.spd*(s.flinch>0?.5:1)*(s.hp<40?.8:1)*(FR.on&&FR.wires.length&&frInWire(s)?.35:1)*dt,ang=Math.atan2(dy,dx),nx=s.x+Math.cos(ang)*sp,ny=s.y+Math.sin(ang)*sp;
+ if(!busy&&dd>14){s.kneel=Math.max(0,s.kneel-dt*3);var sp=C.spd*(s.twSp||1)*(s.flinch>0?.5:1)*(s.hp<40?.8:1)*(FR.on&&FR.wires.length&&frInWire(s)?.35:1)*dt,ang=Math.atan2(dy,dx),nx=s.x+Math.cos(ang)*sp,ny=s.y+Math.sin(ang)*sp;
   if(blocked(nx,ny)){for(var k=1;k<=2;k++){var a2=ang+(s.seed%2?1:-1)*k*.9;nx=s.x+Math.cos(a2)*sp;ny=s.y+Math.sin(a2)*sp;if(!blocked(nx,ny)){ang=a2;break;}}}
   if(!blocked(nx,ny)){s.x=nx;s.y=ny;s.mv=1;s.walk+=dt*11;if(!tg)s.a+=clamp(angD(s.a,ang),-6*dt,6*dt);}}
  /* หลบรถ / ถูกทับ */
@@ -9057,7 +9120,7 @@ function infStep(s,dt){var sd=teamSide(s.team),role=flRole(sd),C=INFC[s.cls],i,t
  if(role==='prep'&&!zoneOwnOK(sd,s.x)){var xb=ownEdgeX(sd);s.x=sd===0?Math.min(s.x,xb-20):Math.max(s.x,xb+20);}
  if(role==='def'&&!zoneHoldOK(sd,s.x)){s.oob+=dt;s.gx=holdEdgeX(sd)+(sd===0?-200:200);if(s.oob>((FR.on?50:FLR.grace)+4))infKill(s,null);}else s.oob=0;}
 /* ── รถกับทหาร: IFV ส่งลง/รับขึ้น · รถถังยิงทหาร ── */
-function infVehAI(e,dt){if(!FL.on)return;var cap=paxCap(e);
+function infVehAI(e,dt){if(!FL.on&&!TWB.on)return;var cap=TWB.on?0:paxCap(e);
  if(cap){e.paxCD=(e.paxCD||0)-dt;
   if(e.pax&&e.pax.length){var sd=teamSide(e.team),role=flRole(sd),en=e.see&&e.seeT&&!e.seeT.dead&&hyp(e.seeT.x-e.x,e.seeT.y-e.y)<1050,
     arrive=FR.on?frArrive(e,role):(role==='atk'?zoneOf(e.x)===clamp(zoneOf(ownEdgeX(sd)+(sd===0?5:-5)),0,FLZ-1):role==='def'&&Math.abs(e.x-ownEdgeX(sd))<650);
@@ -9639,11 +9702,11 @@ function render(){camSane();
   cx.save();cx.globalAlpha=k.l/k.ml*.18;cx.translate(k.x-cam.x,k.y-cam.y);cx.rotate(k.a);
   cx.fillStyle='#000';cx.fillRect(-4,-k.w-4,8,5);cx.fillRect(-4,k.w-1,8,5);cx.restore();}
  cx.globalAlpha=1;
- drawWrecks(w,h);drawDecor(w,h);GX.xsOn=0;if(GFX.x&&AP.lv<3)xGround(w,h);  /* ตัวคุมอัตโนมัติ: lv1 ลดงาน · lv2 ปิดบลูม · lv3 ปิดเงานุ่มด้วย */
+ drawWrecks(w,h);drawDecor(w,h);if(TWB.on)twbDrawGround(w,h);GX.xsOn=0;if(GFX.x&&AP.lv<3)xGround(w,h);  /* ตัวคุมอัตโนมัติ: lv1 ลดงาน · lv2 ปิดบลูม · lv3 ปิดเงานุ่มด้วย */
  /* โลก 2.5D: สิ่งกีดขวาง ต้นไม้ โครงสร้าง รถ — เรียงตามความลึก */
  if(FL.on)drawAirShadows(w,h);
  if(FR.on){frDrawCraft(w,h,time);frDrawFort(w,h);}
- drawWorld(w,h,time);if(FR.on){frDrawAtmo(w,h,time);frDrawGhost(w,h);}if(FL.on)drawInfFx(w,h);if(SPEC.on)drawSpecMark(w,h);drawSupRing();
+ drawWorld(w,h,time);if(FR.on){frDrawAtmo(w,h,time);frDrawGhost(w,h);}if(FL.on||TWB.on)drawInfFx(w,h);if(SPEC.on)drawSpecMark(w,h);drawSupRing();
  for(var i=0;i<trails.length;i++){var t2=trails[i];
   cx.globalAlpha=t2.l/t2.ml*.7;cx.fillStyle=t2.c;
   cx.fillRect(t2.x-cam.x-1.5,t2.y-cam.y-1.5-SHZ,3.2,3.2);}
@@ -9744,7 +9807,7 @@ function render(){camSane();
   cx.fillText(G.lwsHard?'⚠ ถูกล็อกเป้า!':'⚠ ถูกเลเซอร์ส่อง',w/2,h/2-96);
   cx.textAlign='left';cx.globalAlpha=1;
   cx.strokeStyle='rgba(255,60,40,'+(a*.26)+')';cx.lineWidth=10;cx.strokeRect(5,5,w-10,h-10);}
- drawCine(w,h);
+ drawCine(w,h);if(TWB.on)twbDrawTop(w,h);
  renderMini();}
 function renderMini(){
  var W=132,H=132;
@@ -9782,17 +9845,18 @@ function renderMini(){
  for(var i=0;i<smokes.length;i++){var q=mp(smokes[i]);
   mx.fillStyle='rgba(190,192,186,.35)';
   mx.beginPath();mx.arc(q[0],q[1],Math.max(1.2,smokes[i].r*sc),0,6.2832);mx.fill();}
- for(var i=0;i<inf.length;i++){var sq=inf[i];if(sq.dead)continue;var sv=SPEC.on||teamSide(sq.team)===0||(FL.on&&FL.intel[0]>0)||(P&&hyp(sq.x-P.x,sq.y-P.y)<900);if(!sv)continue;
+ for(var i=0;i<inf.length;i++){var sq=inf[i];if(sq.dead)continue;var sv=SPEC.on||TWB.on||teamSide(sq.team)===0||(FL.on&&FL.intel[0]>0)||(P&&hyp(sq.x-P.x,sq.y-P.y)<900);if(!sv)continue;
   var q=mp(sq);mx.fillStyle=teamSide(sq.team)===0?'#a8d0f4':'#f4a088';mx.fillRect(q[0]-.9,q[1]-.9,1.8,1.8);}
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
-  var vis=SPEC.on||(t.team!==1)||t.known||t.see||t.marked||(t.hkT>0&&t.hkS===0)||(FL.on&&FL.intel[0]>0);
+  var vis=SPEC.on||TWB.on||(t.team!==1)||t.known||t.see||t.marked||(t.hkT>0&&t.hkS===0)||(FL.on&&FL.intel[0]>0);
   if(!vis)continue;
   var q=mp(t);
   mx.fillStyle=t.team===0?'#8fd44a':t.team===2?'#4fa0e0':(t.marked?'#ff3030':'#e05a3c');
   var sz=t.team===0?5:3.4;mx.fillRect(q[0]-sz/2,q[1]-sz/2,sz,sz);}
  if(SPEC.on&&SPEC.fol&&!SPEC.fol.dead){var q=mp(SPEC.fol);mx.strokeStyle='#fff';mx.lineWidth=1.4;mx.beginPath();mx.arc(q[0],q[1],5.5,0,6.2832);mx.stroke();}
  if(P&&!P.dead){var q=mp(P);mx.strokeStyle='#8fd44a';mx.lineWidth=1.2;
-  mx.beginPath();mx.moveTo(q[0],q[1]);mx.lineTo(q[0]+Math.cos(P.ta)*10,q[1]+Math.sin(P.ta)*10);mx.stroke();}}
+  mx.beginPath();mx.moveTo(q[0],q[1]);mx.lineTo(q[0]+Math.cos(P.ta)*10,q[1]+Math.sin(P.ta)*10);mx.stroke();}
+ if(TWB.on){var c0=mp({x:cam.x,y:cam.y}),c1=mp({x:cam.x+innerWidth,y:cam.y+innerHeight});mx.strokeStyle='rgba(240,180,41,.85)';mx.lineWidth=1;mx.strokeRect(c0[0],c0[1],c1[0]-c0[0],c1[1]-c0[1]);}}
 function drawBigMap(){
  if(!bmx)return;
  var W=1100,H=380;
@@ -10022,7 +10086,7 @@ function twResolve(mode,b){twValid();var C=SV.camp,out;b=b||(C&&C.pending);if(!C
  C.last={region:b.region,att:b.att.f,win:out.win,sum:out.sum,rew:out.rew,mode:out.mode};
  if(C.pending===b)C.pending=null;if(!C.result&&!C.pending)C.pending=twNextPending();save();return out;}
 /* ═ ปุ่ม "สู้เอง" — Phase 3 แทนที่ฟังก์ชันนี้ด้วยการรบเรียลไทม์ (deploy → สั่งการ → finish → twApply) · Phase 2: = auto-resolve ═ */
-function twFight(b){return twResolve('fight',b);}
+function twFight(b){twValid();var C=SV.camp;b=b||(C&&C.pending);if(!C||!b||C.result)return false;return twbStart(b);}
 /* การรบที่ AI ประกาศไว้ตอนตาศัตรู → เปิดทีละศึกตอนต้นตาเรา (ตรวจใหม่: ถ้าไม่มีใครป้องกันแล้ว ศัตรูเข้ายึดเลย) */
 function twNextPending(){var C=SV.camp,b,g,f,A;while(C.queue.length&&!C.result){b=C.queue.shift();if(!twBOk(b))continue;
  A=twSide(b,'att').armies.filter(function(a){return a.companies.length;});if(!A.length)continue;b.att.armies=A.map(function(a){return a.id;});b.from=A[0].region;
@@ -10223,7 +10287,7 @@ function twBatHtml(b){var ps=b.att.f==='p'?'att':'def',es=ps==='att'?'def':'att'
   '<div class="twTug"><i style="width:'+sh+'%"></i><b style="left:'+sh+'%"></b></div><div class="twOdds">'+'โอกาสชนะ'+' ~'+twOdds(b,ps)+'%</div>'+
   '<div class="twBtns"><button class="btn dan" onclick="twFightClick()">⚔ '+'สู้เอง'+'</button><button class="btn pri" onclick="twAutoClick()">🎲 '+'คำนวณผลอัตโนมัติ'+'</button>'+
   '<button class="btn"'+(wd?'':' disabled')+' onclick="twWdClick()">🏳 '+'ถอนทัพ'+'</button></div>'+
-  '<p class="twMut">'+(ps==='att'?'ถอนทัพ = ยกเลิกการโจมตี กองทัพหยุดเดินเทิร์นนี้':wd?'ถอนทัพ = ถอยไปดินแดนข้างเคียง เสียกำลังพลเล็กน้อย':'ไม่มีทางถอย')+' · '+'การรบเรียลไทม์ยังไม่เปิด ปุ่มสู้เองจะคำนวณผลอัตโนมัติไปก่อน'+'</p></div>';}
+  '<p class="twMut">'+(ps==='att'?'ถอนทัพ = ยกเลิกการโจมตี กองทัพหยุดเดินเทิร์นนี้':wd?'ถอนทัพ = ถอยไปดินแดนข้างเคียง เสียกำลังพลเล็กน้อย':'ไม่มีทางถอย')+' · '+'สู้เอง = บัญชาการรบเรียลไทม์ด้วยตัวเอง'+'</p></div>';}
 function twResHtml(L){if(!L)return '';var ps=L.att==='p'?'att':'def',es=ps==='att'?'def':'att',won=L.win===ps,S=L.sum,row=function(k){var s=S[k];
   return '<tr class="'+s.f+'"><td>'+twEmb(s.f,16)+' '+twOwnName(s.f)+'</td><td>'+s.co0+' → <b>'+s.co1+'</b></td><td>'+Math.round(s.str0)+' → <b>'+Math.round(s.str1)+'</b></td></tr>';};
  return '<div class="twBox twRes"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(L.region))+'</p>'+
@@ -10246,7 +10310,7 @@ function twMoveClick(id,r){if(TWV.busy||TWV.ov)return;if(!twMove(id,r)){SFX.ui(f
 function twRecClick(r,t){if(TWV.busy||TWV.ov)return;var a=twRecruit(r,t,'p',TWV.sel.a);if(!a){SFX.ui(false);toast(twErrTxt(TWV.err));}else{SFX.ui(true);TWV.sel={a:a.id,r:r};}twUi();}
 function twReplClick(id){if(TWV.busy||TWV.ov)return;if(!twReplenish(id)){SFX.ui(false);toast(twErrTxt(TWV.err));}else SFX.ui(true);twUi();}
 function twAutoClick(){if(!SV.camp||!SV.camp.pending)return;twResolve('auto');TWV.ov='res';SFX.ui(true);twUi();}
-function twFightClick(){if(!SV.camp||!SV.camp.pending)return;twFight(SV.camp.pending);TWV.ov='res';SFX.ui(true);twUi();}
+function twFightClick(){if(!SV.camp||!SV.camp.pending)return;SFX.ui(true);if(!twFight(SV.camp.pending)){toast('เริ่มการรบไม่ได้');twUi();}}
 function twWdClick(){var L0=SV.camp&&SV.camp.last;if(!twWithdraw()){toast(twErrTxt(TWV.err));return;}SFX.ui(false);TWV.ov=SV.camp.last!==L0?'res':'';twUi();}  /* ทหารรักษาการณ์สู้ต่อเอง → โชว์ผล */
 function twResClose(){if(TWV.ov!=='res')return;TWV.ov='';SFX.ui(true);var a=twA(TWV.sel.a);if(a)TWV.sel.r=a.region;twUi();}
 function twEndClick(){var C=SV.camp;if(TWV.busy||!C||C.pending||C.result||TWV.ov||$('modal').classList.contains('on'))return;
@@ -10383,6 +10447,421 @@ function twDraw(t,dt){twValid();var cv=TWV.cv,g=TWV.cx,C=SV.camp,A=TW_ART.camp,U
 /* เซฟเก่าเสีย/ไม่ครบ → ทิ้ง (ยุทธการใหม่) */
 twValid();
 
+/* ═══════════════════════════════════════════════════════════
+   CONQUEST Phase 3 — การรบเรียลไทม์แบบแม่ทัพ (แทน auto-resolve ของปุ่ม "สู้เอง")
+   • twbStart(b) → commonStart('tw') + สนามจากภูมิประเทศ (buildMap → twbField) · กองร้อย = รถ/ทหารจริงของเกม + ชั้นกองร้อยด้านบน
+   • ระยะวางกำลัง (ไม่มีใครขยับ/ยิงจนกด Begin) → สั่งการ (move/attack/hold/form/face) · ขวัญกำลังใจ steady→wavering→routing→rallying
+   • จบ: ศัตรูตาย/แตก/หนีหมด = ชนะ · หมดเวลา = ฝ่ายตั้งรับชนะ → twApply(b,out) เขียนกำลังพลที่เหลือลง SV.camp
+   • ตัวเลขทั้งหมดอยู่ใน TW_CFG.bat
+   ═══════════════════════════════════════════════════════════ */
+function twbCo(id){var L=TWB.cos||[];for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+function twbOut(co){return co.state==='dead'||co.state==='fled';}
+function twbRun(co){return co.state==='routing'||co.state==='shattered';}
+function twbFightOk(co){return !twbOut(co)&&!twbRun(co)&&co.type!=='arty'&&co.n>0;}
+function twbVT(co){return co.tk.filter(function(t){return !t.dead;});}
+function twbVI(co){return co.sq.filter(function(s){return !s.dead;});}
+function twbCoN(co){return co.type==='gen'?'นายพล':twCoName(co.type);}
+function twbStN(s){return{steady:'มั่นคง',wavering:'หวั่นไหว',routing:'แตกพ่าย',rallying:'ตั้งหลักใหม่',shattered:'แตกกระเจิง',fled:'หนีออกจากสนาม',dead:'ถูกทำลายสิ้น'}[s]||s;}
+function twbStC(s){return{steady:'#5fbf4a',wavering:'#f0b429',routing:'#e0402e',rallying:'#4fa0e0',shattered:'#9a5a52',fled:'#6b6f73',dead:'#4a4d50'}[s]||'#888';}
+function twbZone(k){var Z=TW_CFG.bat.zone[k],s=TWB.sides[k].sgn,a=s*Z[0]*AX,b=s*Z[1]*AX;return{x0:Math.min(a,b),x1:Math.max(a,b),y0:-Z[2]*AY,y1:Z[2]*AY};}
+function twbInZone(k,x,y){var z=twbZone(k);return x>=z.x0&&x<=z.x1&&y>=z.y0&&y<=z.y1;}
+function twbAiD(){var A=TW_CFG.bat.ai;return A[SV.camp&&SV.camp.diff]||A.normal;}
+/* ── สนามรบจากภูมิประเทศ (DESIGN › Battle fields) — เรียกจาก buildMap ตอน TWB.on ── */
+function twbField(){var F=TWB.F,m=MAPS[F.map],ty=m.ob,Z=TW_CFG.bat.zone,n,i,j,k,x,y,sg=TWB.sides.def.sgn;
+ AX=F.ax;AY=F.ay;obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
+ n=Math.round(m.den*AX*AY/(m.size*m.size)*F.dm);
+ function X(f){return rnd(-AX*f,AX*f)*.62;}function Y(f){return rnd(-AY*f,AY*f);}  /* สิ่งกีดขวางสุ่มเฉพาะเขตกลาง (เขตวางกำลังถูกเคลียร์อยู่แล้ว) */
+ function R(x,y,r){obst.push({t:'c',x:x,y:y,r:r*SCL,col:'#333a2a',col2:'#4a5438',blockShot:1});}
+ function B(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w*SCL,h:h*SCL,col:c1||'#2c3128',col2:c2||'#454b3c',blockShot:1});}
+ function W(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w,h:h,col:c1||'#2c3128',col2:c2||'#454b3c',blockShot:1});}
+ function C(x,y,r,c1,c2){obst.push({t:'c',x:x,y:y,r:r,col:c1||'#39301f',col2:c2||'#584a30',blockShot:1});}
+ function BU(x,y,r){bushes.push({x:x,y:y,r:r,s:rnd(0,9)});}
+ function hRow(y,x0,x1,seg,th,gaps,gw,c1,c2){for(x=x0;x<x1;x+=seg){var mx=x+seg/2,ok=true;for(k=0;k<gaps.length;k++)if(Math.abs(mx-gaps[k])<gw/2+seg/2)ok=false;if(ok)W(mx,y,seg-6,th,c1,c2);}}
+ function vRow(x,y0,y1,seg,th,gaps,gw,c1,c2){for(y=y0;y<y1;y+=seg){var my=y+seg/2,ok=true;for(k=0;k<gaps.length;k++)if(Math.abs(my-gaps[k])<gw/2+seg/2)ok=false;if(ok)W(x,my,th,seg-6,c1,c2);}}
+ if(ty==='rock'){for(i=0;i<n;i++)R(X(.85),Y(.85),rnd(48,124));for(i=0;i<n*.4;i++)B(X(.8),Y(.8),rnd(130,270),rnd(32,62),'#2f3527','#4a5238');}
+ if(ty==='city'){for(i=0;i<n;i++)B(X(.84),Y(.84),rnd(110,250),rnd(110,250),'#2a2c26','#4b4e42');for(i=0;i<n*.35;i++)B(X(.8),Y(.8),rnd(60,120),rnd(28,48),'#33372c','#565c48');}
+ if(ty==='cany'){for(i=0;i<n;i++){var v=Math.random()<.5,len=rnd(300,560),th=rnd(48,90);B(X(.8),Y(.8),v?th:len,v?len:th,'#39301f','#584a30');}for(i=0;i<n*.45;i++)R(X(.85),Y(.85),rnd(52,104));}
+ if(ty==='base'){for(i=0;i<n;i++)B(X(.82),Y(.82),rnd(90,155),rnd(46,68),'#243033','#3d4f54');for(i=0;i<n*.3;i++)R(X(.8),Y(.8),rnd(60,108));}
+ if(ty==='dune'){for(i=0;i<n;i++)R(X(.88),Y(.88),rnd(74,156));for(i=0;i<n*.3;i++)B(X(.82),Y(.82),rnd(150,290),rnd(42,74),'#3a3020','#5c4d2c');}
+ /* ลักษณะเด่นของแต่ละภูมิประเทศ */
+ if(F.hedge){[-1,1].forEach(function(s){hRow(s*F.hedge*AY,-AX*.55,AX*.55,170,18,[-.3*AX,0,.3*AX],230,'#2f3a22','#4a5a34');});}
+ if(F.bush){var fs=Math.random()<.5?-1:1;[[fs,F.bush[0]],[-fs,F.bush[1]]].forEach(function(q){for(i=0;i<q[1];i++){var bx=rnd(-AX*.5,AX*.5),by=q[0]*rnd(.5,.85)*AY,nb=ri(5,8);for(j=0;j<nb;j++)BU(bx+rnd(-130,130),clamp(by+rnd(-100,100),-AY+60,AY-60),rnd(46,78));}});}
+ if(F.blocks){[.21,.37,.79].forEach(function(fy){[-1,1].forEach(function(sy){for(x=-.5*AX;x<=.5*AX;x+=F.blocks){if(Math.random()<.3)continue;W(x+rnd(-30,30),sy*fy*AY+rnd(-20,20),rnd(150,210),rnd(110,160),'#2a2c26','#4b4e42');}});});}
+ if(F.road){roads.push({y:0,w:150});obst=obst.filter(function(o){return Math.abs(o.y)>110+(o.h||o.r*2||0)/2&&hyp(o.x,o.y)>F.plaza&&Math.abs(Math.abs(o.y)-.6*AY)>70;});}
+ if(F.ridge){[-1,1].forEach(function(s){var gx=F.choke?[0]:[-.3*AX,.3*AX];hRow(s*F.ridge*AY,-AX*.86,AX*.86,240,70,gx,260,'#39301f','#584a30');});}
+ if(F.wall){vRow(sg*.48*AX,-AY*.97,AY*.97,220,30,[0,-.6*AY,.6*AY],240,'#3a3f42','#5d6468');if(TWB.cap)vRow(sg*.3*AX,-AY*.97,AY*.97,220,30,[-.3*AX,.3*AX].map(function(q){return q*AY/AX;}),260,'#3a3f42','#5d6468');}
+ if(F.dunes){[-.38,0,.38].forEach(function(c){var x0=c*AX-.12*AX,x1=c*AX+.12*AX,y0=-.5*AY,y1=.5*AY,st=Math.ceil(hyp(x1-x0,y1-y0)/80);for(i=0;i<=st;i++)C(lerp(x0,x1,i/st),lerp(y0,y1,i/st),rnd(30,40),'#5a4a2e','#7a6644');});}
+ if(F.river){[-220,220].forEach(function(bx){for(y=-AY;y<AY;y+=64){if(Math.abs(y)<110||Math.abs(Math.abs(y)-.6*AY)<140)continue;C(bx+rnd(-14,14),y,rnd(28,36),'#4a4030','#6a5c42');}});}
+ /* เคลียร์เขตวางกำลังทั้งสองฝั่ง (+pad) และทางออกขอบแผนที่ */
+ var zr=['att','def'].map(function(k){var z=twbZone(k),p=Z.pad;return{x0:z.x0-p,x1:z.x1+p,y0:z.y0-p,y1:z.y1+p};});
+ function hit(o,r){var hw=o.t==='c'?o.r:o.w/2,hh=o.t==='c'?o.r:o.h/2;return o.x+hw>r.x0&&o.x-hw<r.x1&&o.y+hh>r.y0&&o.y-hh<r.y1;}
+ obst=obst.filter(function(o){var hw=o.t==='c'?o.r:o.w/2;if(Math.abs(o.x)+hw>AX-Z.lane)return false;for(var q=0;q<zr.length;q++)if(hit(o,zr[q]))return false;return Math.abs(o.x)<AX&&Math.abs(o.y)<AY;});
+ bushes=bushes.filter(function(b){for(var q=0;q<zr.length;q++)if(b.x>zr[q].x0&&b.x<zr[q].x1&&b.y>zr[q].y0&&b.y<zr[q].y1)return false;return true;});}
+/* ── เริ่มการรบ ── */
+function twbStart(b){var C=SV.camp,K=TW_CFG.bat,R,F,sa,i,h=null;if(!C||!b||C.result||TWB.on||NET.mode!=='off')return false;
+ R=twR(b.region);F=K.fields[R.t]||K.fields.field;sa=twR(b.from).x>R.x?1:-1;  /* ผู้บุกมาจากตะวันออก → เขตผู้บุกอยู่ฝั่ง +x */
+ TWB={on:true,b:b,F:F,phase:'deploy',paused:false,t:0,sel:[],cos:[],marks:[],drive:null,res:null,nid:1,cap:!!R.cap,keys:{},mIn:0,
+  pk:b.att.f==='p'?'att':'def',tod:pick(K.tod),aiT:1,tickT:0,winT:{att:0,def:0},drag:null,warned:0,xm:null,uiT:0,uiK:'',ov:'',fl:{},
+  sides:{att:{k:'att',f:b.att.f,sgn:sa,team:b.att.f==='p'?2:1,gd:0},def:{k:'def',f:b.def.f,sgn:-sa,team:b.def.f==='p'?2:1,gd:0}}};
+ TWB.ek=TWB.pk==='att'?'def':'att';
+ FL.on=false;FR.on=false;SPEC.want=false;G.map=F.map;G.lvl=twDf().pLvl;G.teamSize=14;
+ commonStart('tw');
+ tanks=[];inf=[];INF.init=1;G.lock=null;
+ twbSpawnSide('att');twbSpawnSide('def');
+ for(i=0;i<tanks.length;i++)if(tanks[i].team===2){h=tanks[i];break;}
+ if(!h)h=mkTank(0,0,foeStat(1,'medium',false),2,{});
+ TWB.dum=P=specDummy(0,0,h);SFX.engineStop();
+ var T=TOD[TWB.tod],vg=$('vig');if(vg&&T.tint)vg.style.background='radial-gradient(ellipse at center,rgba(0,0,0,0) 46%,rgba(0,0,0,.6) 100%),linear-gradient('+T.tint+','+T.tint+')';
+ var z=twbZone(TWB.pk);cam.x=(z.x0+z.x1)/2-innerWidth/2+TWB.sides[TWB.pk].sgn*-innerWidth*.18;cam.y=-innerHeight/2;twbCamClamp();P.x=cam.x+innerWidth/2;P.y=cam.y+innerHeight/2;
+ document.body.classList.add('twb','twbdep');document.body.classList.remove('twbd','twbend','twbp');
+ $('hInfo').textContent='CONQUEST';addLog('⚔ '+'การรบที่'+' '+twName(b.region)+' — '+TOD[TWB.tod].n,'b');
+ twbUi(1);return true;}
+function twbSpawnSide(k){var K=TW_CFG.bat,U=K.units,S=twSide(TWB.b,k),sd=TWB.sides[k],D=twDf(),lvl=sd.f==='p'?D.pLvl:D.aiLvl,L=[],nv=0,ni=0,ng=0,Z,mx,face,fr,gens,span,i;
+ sd.S=S;sd.co0=S.cos.length;
+ S.cos.forEach(function(c){L.push({type:c.type,str:c.str,src:c});});
+ S.armies.forEach(function(a){L.push({type:'gen',str:TW_CFG.camp.maxStr,src:null,army:a.id,gname:a.general});});
+ L.forEach(function(q){var u=U[q.type],r=clamp(q.str/TW_CFG.camp.maxStr,0,1);q.nv=q.type==='gen'?1:u.veh?Math.max(1,Math.round(u.veh*r)):0;
+  q.ni=u.inf?Math.max(q.type==='inf'?2:0,Math.round(u.inf*r)):0;q.na=u.inf?Math.round(u.at*q.ni/u.inf):0;if(q.type==='gen')ng++;else nv+=q.nv;ni+=q.ni;});
+ var fv=nv>K.maxVehSide-ng?(K.maxVehSide-ng)/nv:1,fi=ni>K.maxInfSide?K.maxInfSide/ni:1;
+ L.forEach(function(q){if(q.type!=='gen'&&q.nv)q.nv=Math.max(1,Math.floor(q.nv*fv));if(q.ni){q.na=Math.round(q.na*fi);q.ni=Math.max(1,Math.floor(q.ni*fi));}});
+ var LY=K.lay;Z=twbZone(k);mx=(Z.x0+Z.x1)/2;face=sd.sgn<0?0:Math.PI;span=(Z.y1-Z.y0)*LY.span;
+ fr=L.filter(function(q){return q.type!=='gen'&&q.type!=='arty';});gens=L.filter(function(q){return q.type==='gen';});
+ fr.forEach(function(q,j){var y=fr.length>1?-span/2+span*j/(fr.length-1):0,x=mx+(fr.length>4&&j%2?sd.sgn*LY.row2:-sd.sgn*LY.front);twbMkCo(k,q,x,y,face,lvl);});
+ gens.forEach(function(q,j){twbMkCo(k,q,sd.sgn*AX*LY.genX,(j-(gens.length-1)/2)*LY.genGap,face,lvl);});
+ L.forEach(function(q){if(q.type==='arty')twbMkCo(k,q,null,null,face,lvl);});}
+function twbMkCo(k,q,x,y,face,lvl){var K=TW_CFG.bat,U=K.units,sd=TWB.sides[k],M=K.morale,i,u=U[q.type],
+ co={id:TWB.nid++,k:k,f:sd.f,sgn:sd.sgn,team:sd.team,type:q.type,src:q.src,army:q.army||0,gname:q.gname||'',str0:q.str,str:q.str,
+  mor:clamp(M.start+(q.str/TW_CFG.camp.maxStr-1)*M.startStrK,0,M.max),state:'steady',routs:0,calm:99,rT:0,stT:0,x:x||0,y:y||0,ax:x||0,ay:y||0,face:face,form:'line',
+  ord:{type:'hold'},mv:false,mvT:0,tk:[],sq:[],hp0V:0,hp0I:0,wV:0,wI:0,n:0,sl:null,shells:0,artyT:0,fired:0,gDead:0,ai:null};
+ TWB.cos.push(co);
+ if(q.type==='arty'){co.shells=Math.max(u.minShells,Math.round(u.shells*q.str/TW_CFG.camp.maxStr));co.artyT=u.first;co.x=co.y=null;co.n=co.shells;return co;}
+ for(i=0;i<q.nv;i++){var cls=q.type==='gen'?u.cls:u.cls[i%u.cls.length],st=foeStat(q.type==='gen'?lvl+u.lvlAdd:lvl,cls,false);if(q.type==='gen')st.hp=Math.round(st.hp*u.hpMul);
+  var t=mkTank(x,y,st,sd.team,{a:face,skin:sd.f==='p'?(q.type==='gen'?(SV.build.skin||'std'):'winter'):st.skinKey});t.twc=co;t.twHp=t.hp;t.twDm=0;tanks.push(t);co.tk.push(t);co.hp0V+=t.mhp;}
+ var ev=q.na?Math.max(1,Math.round(q.ni/q.na)):0,na=0;
+ for(i=0;i<q.ni;i++){var at=ev&&na<q.na&&i%ev===1%ev;if(at)na++;var s=mkSoldier(sd.team,at?'at':'rifle');s.twc=co;s.twHp=s.hp;s.twDm=0;s.a=face;inf.push(s);co.sq.push(s);co.hp0I+=s.mhp;}
+ co.wV=co.hp0V?(co.hp0I?(U.mech.vehShare||.6):1):0;co.wI=co.hp0I?1-co.wV:0;
+ twbPlace(co,x,y,face);return co;}
+/* ── รูปขบวน: line = หน้ากระดาน · col = แถวตอน (จุดยืนของรถ/ทหารแต่ละนาย สัมพันธ์กับจุดกลางกองร้อย + ทิศหน้า) ── */
+function twbSlots(co,cx2,cy2,face){var F=TW_CFG.bat.form,V=twbVT(co),I=twbVI(co),nv=V.length,ni=I.length,ca=Math.cos(face),sa=Math.sin(face),o={v:[],i:[]},
+  sq=(TW_CFG.bat.units[co.type]||{}).squad||4,col=co.form==='col',i,j,k,q,back;
+ function p(f,l){return{x:clamp(cx2+ca*f-sa*l,-AX+70,AX-70),y:clamp(cy2+sa*f+ca*l,-AY+70,AY-70)};}
+ for(i=0;i<nv;i++)o.v.push(col?p((nv-1)/2*F.colGap-i*F.colGap,0):p(0,(i-(nv-1)/2)*F.lineGap));
+ back=nv?(col?-(nv/2)*F.colGap-F.rowGap*.5:-F.rowGap):(col?Math.ceil(ni/2)*F.infGap*.65:0);
+ if(col){for(i=0;i<ni;i++)o.i.push(p(back-Math.floor(i/2)*F.infGap*1.3,(i%2?1:-1)*F.infGap*.6));}
+ else{q=Math.ceil(ni/sq);for(i=0;i<ni;i++){j=Math.floor(i/sq);k=i%sq;var nk=Math.min(sq,ni-j*sq);o.i.push(p(back,(j-(q-1)/2)*(sq*F.infGap+F.infGap*2)+(k-(nk-1)/2)*F.infGap));}}
+ return o;}
+function twbWidth(co){var F=TW_CFG.bat.form,nv=twbVT(co).length,ni=twbVI(co).length,sq=(TW_CFG.bat.units[co.type]||{}).squad||4;
+ if(co.form==='col')return 120;return Math.max(nv*F.lineGap,Math.ceil(ni/sq)*(sq*F.infGap+F.infGap*2),90);}
+function twbReslot(co){co.sl=twbSlots(co,co.ax,co.ay,co.face);twbVT(co).forEach(function(t,i){t.twI=i;});twbVI(co).forEach(function(s,i){s.twI=i;});}
+function twbFree(x,y,r){var a,d;if(!blocked(x,y)&&Math.abs(x)<AX-60&&Math.abs(y)<AY-60)return{x:x,y:y};
+ for(d=r;d<=r*8;d+=r)for(a=0;a<6.28;a+=.785){var px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(!blocked(px,py)&&Math.abs(px)<AX-60&&Math.abs(py)<AY-60)return{x:px,y:py};}
+ return{x:clamp(x,-AX+60,AX-60),y:clamp(y,-AY+60,AY-60)};}
+function twbPlace(co,x,y,face){if(co.type==='arty')return;co.ax=co.x=x;co.ay=co.y=y;co.face=face;co.mv=false;twbReslot(co);
+ twbVT(co).forEach(function(t){var s=co.sl.v[t.twI],p=twbFree(s.x,s.y,34);t.x=p.x;t.y=p.y;t.a=t.ta=t.lastTa=face;t.spd=0;t.thr=0;t.steer=0;t.lastKX=t.x;t.lastKY=t.y;});
+ twbVI(co).forEach(function(s){var q=co.sl.i[s.twI],p=twbFree(q.x,q.y,14);s.x=p.x;s.y=p.y;s.a=face;s.gx=s.x;s.gy=s.y;});twbCentroid(co);}
+function twbCentroid(co){if(co.type==='arty'){co.n=co.shells;return;}var x=0,y=0,n=0,fl=0;
+ co.tk.forEach(function(t){if(t.fled)fl++;if(t.dead)return;x+=t.x;y+=t.y;n++;});co.sq.forEach(function(s){if(s.fled)fl++;if(s.dead)return;x+=s.x;y+=s.y;n++;});
+ co.n=n;if(n){co.x=x/n;co.y=y/n;}else if(!twbOut(co)){co.state=fl?'fled':'dead';co.mv=false;if(TWB.phase==='fight')addLog((co.k===TWB.pk?'🟦 ':'🟥 ')+twbCoN(co)+' '+(fl?'หนีออกจากสนามรบแล้ว':'ถูกทำลายทั้งกองร้อย'),co.k===TWB.pk?'r':'g');}}
+function twbStr(co){if(co.type==='arty')return co.str0;var v=0,w=0;co.tk.forEach(function(t){v+=t.dead&&!t.fled?0:Math.max(0,t.hp);});co.sq.forEach(function(s){w+=s.dead&&!s.fled?0:Math.max(0,s.hp);});
+ return co.str0*((co.hp0V?co.wV*v/co.hp0V:0)+(co.hp0I?co.wI*w/co.hp0I:0));}
+/* ── ขวัญกำลังใจ ── */
+function twbDirMul(co,x,y){var M=TW_CFG.bat.morale,a=Math.abs(angD(co.face,Math.atan2(y-co.y,x-co.x)))*57.2958;return a<=M.frontDeg?M.dir.front:a>=M.rearDeg?M.dir.rear:M.dir.flank;}
+function twbGenNear(co){var R=TW_CFG.bat.morale.genR;return TWB.cos.some(function(g){return g.type==='gen'&&g.k===co.k&&g.n>0&&!twbRun(g)&&hyp(g.x-co.x,g.y-co.y)<=R;});}
+function twbMorAdd(co,v){var M=TW_CFG.bat.morale;co.mor=clamp(co.mor+v,0,M.max);if(v<0)co.calm=0;}
+function twbHit(t,src,r){var co=t.twc,M=TW_CFG.bat.morale,dm;if(!co||!src||TWB.phase!=='fight')return;dm=twbDirMul(co,src.x,src.y);t.twDm=Math.max(t.twDm||0,dm);
+ if(!(r&&r.dmg>0))twbMorAdd(co,-M.hitNoDmg*dm*(twbGenNear(co)?M.genLossMul:1));}
+function twbBlastDir(x,y,r){var M=TW_CFG.bat.morale;infNear(x,y,r*1.2,function(q){if(q.dead||!q.twc||hyp(q.x-x,q.y-y)>=r*1.2)return;q.twDm=Math.max(q.twDm||0,twbDirMul(q.twc,x,y)*(TWB.ex?M.artyMul:1));});}
+function twbAcc(co){if(co.type==='arty')return;var M=TW_CFG.bat.morale,K=TW_CFG.bat,loss=0,sh=0;
+ co.tk.forEach(function(t){if(t.twX)return;var hp=t.dead&&!t.fled?0:Math.max(0,t.hp),dh=(t.twHp||0)-hp,dm=t.twDm||1;
+  if(dh>0&&co.hp0V)loss+=dh/co.hp0V*co.wV*co.str0*dm;t.twHp=hp;t.twDm=0;if(t.dead&&!t.fled){t.twX=1;sh+=M.killShock*dm;}});
+ co.sq.forEach(function(s){if(s.twX)return;var hp=s.dead&&!s.fled?0:Math.max(0,s.hp),dh=(s.twHp||0)-hp,dm=s.twDm||1;
+  if(dh>0&&co.hp0I)loss+=dh/co.hp0I*co.wI*co.str0*dm;s.twHp=hp;s.twDm=0;if(s.dead&&!s.fled){s.twX=1;sh+=K.co.killShockInf*dm;}});
+ co.str=twbStr(co);if(loss>0||sh>0)twbMorAdd(co,-(loss*M.lossPerStr+sh)*(twbGenNear(co)?M.genLossMul:1));}
+function twbPressure(co){var R=TW_CFG.bat.morale.rallyEnemyR;return TWB.cos.some(function(e){return e.k!==co.k&&twbFightOk(e)&&hyp(e.x-co.x,e.y-co.y)<R;});}
+function twbNbRout(co){var R=TW_CFG.bat.morale.routNbR;return TWB.cos.some(function(o){return o!==co&&o.k===co.k&&o.n>0&&twbRun(o)&&hyp(o.x-co.x,o.y-co.y)<R;});}
+function twbSet(co,st){if(co.state===st)return;var was=co.state;co.state=st;co.stT=TWB.t;co.rT=0;var mine=co.k===TWB.pk;
+ if(st==='rallying')addLog((mine?'🟦 ':'🟥 ')+twbCoN(co)+' '+'กำลังรวมพล',mine?'b':'');
+ else if(was==='rallying'&&(st==='steady'||st==='wavering')){co.ord={type:'hold'};co.ax=co.x;co.ay=co.y;co.mv=false;twbReslot(co);addLog((mine?'🟦 ':'🟥 ')+twbCoN(co)+' '+'กลับเข้าแนวรบ',mine?'g':'');}
+ else if(st==='wavering'&&mine&&was==='steady')addLog('🟦 '+twbCoN(co)+' '+'เริ่มหวั่นไหว','');}
+function twbRout(co){var M=TW_CFG.bat.morale,mine=co.k===TWB.pk;co.routs++;co.mv=false;co.ord={type:'hold'};co.calm=0;
+ twbSet(co,co.routs>M.maxRouts?'shattered':'routing');
+ addLog((mine?'🟦 ':'🟥 ')+twbCoN(co)+' '+(co.state==='shattered'?'แตกกระเจิง ไม่กลับมาอีก':'แตกพ่ายแล้ว')+'!',mine?'r':'g');if(mine)SFX.radio('bad');
+ TWB.cos.forEach(function(o){if(o===co||o.n<=0||twbOut(o)||o.type==='arty')return;var d=hyp(o.x-co.x,o.y-co.y);
+  if(o.k===co.k&&d<M.routNbR)twbMorAdd(o,-M.routNb);else if(o.k!==co.k&&d<M.enemyRoutR)twbMorAdd(o,M.enemyRout);});}
+function twbMor(co,dt){if(co.type==='arty'||twbOut(co)||co.n<=0)return;var M=TW_CFG.bat.morale,sd=TWB.sides[co.k],gn=twbGenNear(co),rm=(gn?M.genRegen:1)*(sd.gd?M.genDeathRegenMul:1),st=co.state,pr;
+ co.calm+=dt;
+ if(st==='routing'||st==='shattered'){if(st==='shattered')return;pr=twbPressure(co);if(pr)co.rT=0;else co.rT+=dt;
+  if(!pr&&co.calm>=(gn?M.rallyCalmTGen:M.rallyCalmT)){co.mor=Math.min(M.max,co.mor+M.rallyRegen*rm*dt);if(co.mor>=M.rally)twbSet(co,'rallying');}return;}
+ if(twbNbRout(co))twbMorAdd(co,-M.routNbSec*dt);
+ if(co.mor<=M.rout){twbRout(co);return;}
+ if(st==='rallying'){co.rT+=dt;if(!twbPressure(co))co.mor=Math.min(M.max,co.mor+M.rallyRegen*rm*dt);if(co.mor>=M.regroup&&co.rT>=M.regroupT)twbSet(co,co.mor>=M.waver?'steady':'wavering');return;}
+ if(co.calm>=M.calmT&&co.mor<M.regenCap)co.mor=Math.min(M.regenCap,co.mor+M.regen*rm*dt);
+ twbSet(co,co.mor>=M.waver?'steady':'wavering');}
+/* สถานะจากค่าขวัญทันที (setMorale ของ test) */
+function twbSnap(co){var M=TW_CFG.bat.morale;if(co.type==='arty'||twbOut(co))return;if(co.mor<=M.rout){if(!twbRun(co))twbRout(co);return;}
+ if(twbRun(co)){if(co.state==='routing'&&co.mor>=M.rally)twbSet(co,'rallying');return;}
+ if(co.state==='rallying'){if(co.mor>=M.regroup)twbSet(co,co.mor>=M.waver?'steady':'wavering');return;}
+ twbSet(co,co.mor>=M.waver?'steady':'wavering');}
+function twbGenCheck(){var M=TW_CFG.bat.morale;TWB.cos.forEach(function(g){if(g.type!=='gen'||g.gDead)return;var t=g.tk[0];if(!t||!t.dead||t.fled)return;g.gDead=1;TWB.sides[g.k].gd++;
+ var mine=g.k===TWB.pk;addLog((mine?'🟦 ':'🟥 ')+'นายพล'+' '+esc(g.gname)+' '+'เสียชีวิต!',mine?'r':'g');bigMsg(mine?'นายพลของเราเสียชีวิต!':'นายพลศัตรูเสียชีวิต!');
+ TWB.cos.forEach(function(o){if(o===g||twbOut(o)||o.type==='arty')return;twbMorAdd(o,o.k===g.k?-M.genDeath:M.genDeathEnemy);});});}
+/* ── หนีออกขอบแผนที่ = fled ── */
+function twbFlee(co){if(!twbRun(co))return;var E=TW_CFG.bat.morale.fleeEdge,s2=co.sgn;
+ co.tk.forEach(function(t){if(t.dead||t===P)return;if(AX-s2*t.x<E){t.dead=true;t.gone=true;t.fled=true;t.thr=0;}});
+ co.sq.forEach(function(s){if(s.dead)return;if(AX-s2*s.x<E){s.dead=true;s.fled=true;s.deadT=99;}});}
+/* ── นำทางระดับกองร้อย (เรียกทุก TW_CFG.bat.co.tick) ── */
+function twbNav(co){if(co.type==='arty'||twbOut(co)||co.n<=0)return;var K=TW_CFG.bat,C2=K.co,o=co.ord,T,d,a;
+ if(twbRun(co))return;
+ if(co.state==='rallying'){co.ax=co.x;co.ay=co.y;co.mv=false;twbReslot(co);return;}
+ if(o.type==='attack'){T=twbCo(o.target);
+  if(!T||twbOut(T)||T.n<=0){co.ord={type:'hold'};co.ax=co.x;co.ay=co.y;co.mv=false;}
+  else{d=hyp(T.x-co.x,T.y-co.y);a=Math.atan2(T.y-co.y,T.x-co.x);co.face=a;var sd=C2.stand[co.type]||500;co.ax=T.x-Math.cos(a)*sd;co.ay=T.y-Math.sin(a)*sd;co.mv=d>(C2.engage[co.type]||700);
+   var tv=twbVT(T),ti=twbVI(T),cand=tv.length?tv:ti;co.tk.forEach(function(t){if(t.dead||t.see)return;var b=null,bd=1e9;cand.forEach(function(q){var dd=hyp(q.x-t.x,q.y-t.y);if(dd<bd){bd=dd;b=q;}});if(b){t.hunt=b;t.huntT=2;}});}}
+ else if(co.mv){var far=0;twbVT(co).forEach(function(t){var s=co.sl&&co.sl.v[t.twI];if(s&&hyp(s.x-t.x,s.y-t.y)>90)far++;});
+  if(hyp(co.ax-co.x,co.ay-co.y)<C2.arrive&&!far||TWB.t-co.mvT>C2.mvMax){co.mv=false;if(o.type==='move')co.ord={type:'hold'};}}
+ twbReslot(co);}
+/* ── ต่อท้าย ai(): คุมการเคลื่อนที่ตามคำสั่งกองร้อย (ป้อมยังเล็ง/ยิงตาม AI เดิม) ── */
+function twbPost(e,dt){var co=e.twc;if(!co||e===P||e.dead)return;var K=TW_CFG.bat,M=K.morale,s,d,eng;e.twSp=1;e.twW=0;
+ if(twbRun(co)){var ex=co.sgn*AX,de=Math.abs(ex-e.x);e.twSp=M.fleeSpd;e.rl=Math.max(e.rl,.5);e.atCd=Math.max(e.atCd||0,.5);
+  if(de<430){var fa=co.sgn>0?0:Math.PI,da=angD(e.a,fa);e.steer=clamp(da*2.6,-1,1);e.thr=Math.abs(da)>2.2?-.6:1;}
+  else steerTo(e,Math.atan2(-e.y*.15,ex-e.x),1,dt);return;}
+ if(co.state==='wavering'){e.twW=M.waverSpread;if(e.rl>0)e.rl+=dt*(1-M.waverRof);}
+ s=co.sl&&co.sl.v[e.twI];if(!s)return;d=hyp(s.x-e.x,s.y-e.y);eng=e.see&&e.seeT&&!e.seeT.dead;
+ if(co.state==='rallying'){if(d>K.co.slotTol*1.5)steerTo(e,Math.atan2(s.y-e.y,s.x-e.x),.6,dt);else steerTo(e,co.face,0,dt);return;}
+ if(co.mv){if(d>K.co.slotTol)steerTo(e,Math.atan2(s.y-e.y,s.x-e.x),d>300?1:.6,dt);else steerTo(e,co.face,0,dt);return;}
+ if(co.ord.type==='hold'){if(eng){e.thr=0;if(d>K.co.leash)steerTo(e,Math.atan2(s.y-e.y,s.x-e.x),.7,dt);}else if(d>K.co.slotTol)steerTo(e,Math.atan2(s.y-e.y,s.x-e.x),d>300?1:.6,dt);else steerTo(e,co.face,0,dt);return;}
+ if(eng&&d<K.co.leash)return;
+ if(d>K.co.slotTol)steerTo(e,Math.atan2(s.y-e.y,s.x-e.x),d>300?1:.6,dt);else steerTo(e,co.face,0,dt);}
+/* ── ทหารราบ: เป้าเดิน (infGoal) ── */
+function twbInfGoal(s){var co=s.twc,K=TW_CFG.bat,p;s.twSp=1;
+ if(twbRun(co)){s.twSp=K.morale.fleeSpd;return{x:co.sgn*AX,y:s.y};}
+ p=co.sl&&co.sl.i[s.twI];if(!p)return{x:s.x,y:s.y};
+ if(!co.mv&&co.ord.type!=='hold'&&co.state!=='rallying'&&s.tgt&&!s.tgt.dead&&hyp(p.x-s.x,p.y-s.y)<K.co.leash)return null;
+ return{x:p.x,y:p.y};}
+/* ── ปืนใหญ่ (ใช้ระบบ arty เดิม: วงเตือน + เสียงหวีด + explodeAt) ── */
+function twbArtyTick(dt){var K=TW_CFG.bat,A=K.units.arty,FX=K.artyFx;TWB.cos.forEach(function(co){if(co.type!=='arty')return;co.artyT-=dt;if(co.artyT>0)return;
+ var tg=null,o=co.ord,T;if(o.type==='attack'){T=twbCo(o.target);if(T&&!twbOut(T)&&T.n>0)tg={x:T.x,y:T.y};else co.ord={type:'hold'};}
+ else if(o.type==='move'&&isFinite(o.x))tg={x:o.x,y:o.y};
+ if(!tg){var best=null,bs=-1e9;TWB.cos.forEach(function(e){if(e.k===co.k||!twbFightOk(e))return;var sc=e.n*10-Math.abs(e.x-co.sgn*AX)*.01;if(sc>bs){bs=sc;best=e;}});if(best)tg={x:best.x,y:best.y};}
+ if(!tg){co.artyT=FX.retry;return;}
+ var sd=co.k===TWB.pk?0:1,i;for(i=0;i<co.shells;i++){var a=rnd(0,6.283),r=Math.sqrt(Math.random())*A.r;arty.push({x:clamp(tg.x+Math.cos(a)*r,-AX+40,AX-40),y:clamp(tg.y+Math.sin(a)*r,-AY+40,AY-40),t:FX.delay+i*FX.gap,r:FX.boom,dmg:FX.dmg,side:sd,tw:1});}
+ co.artyT=A.cd;co.fired++;co.lt={x:tg.x,y:tg.y,t:TWB.t};addLog((co.k===TWB.pk?'🟦 ':'🟥 ')+'ปืนใหญ่ยิงถล่ม'+' ×'+co.shells,co.k===TWB.pk?'b':'r');});}
+/* ── ทุกเฟรมของการจำลอง ── */
+function twbTick(dt){if(TWB.phase!=='fight')return;var K=TW_CFG.bat,tdt;TWB.t+=dt;
+ if(TWB.drive&&(TWB.drive.dead||P!==TWB.drive))twbBack();
+ TWB.tickT+=dt;if(TWB.tickT<K.co.tick)return;tdt=TWB.tickT;TWB.tickT=0;
+ TWB.cos.forEach(function(co){twbFlee(co);twbCentroid(co);});
+ twbGenCheck();
+ TWB.cos.forEach(function(co){twbAcc(co);});
+ TWB.cos.forEach(function(co){twbMor(co,tdt);});
+ TWB.cos.forEach(function(co){twbNav(co);});
+ TWB.aiT-=tdt;if(TWB.aiT<=0){TWB.aiT=twbAiD().think;twbAI();}
+ twbArtyTick(tdt);
+ if(!TWB.warned&&TWB.t>=K.time-K.warn){TWB.warned=1;bigMsg('เหลือเวลา'+' '+mmss(K.warn));}
+ twbEndCheck(tdt);}
+function twbEndCheck(dt){var K=TW_CFG.bat,W=TWB.winT;['att','def'].forEach(function(k){var al=TWB.cos.some(function(c){return c.k===k&&twbFightOk(c);});W[k]=al?0:W[k]+dt;});
+ var ep=W[TWB.ek]>=K.winHold,pp=W[TWB.pk]>=K.winHold;
+ if(ep&&pp)twbEnd('def','rout');else if(ep)twbEnd(TWB.pk,'rout');else if(pp)twbEnd(TWB.ek,'rout');else if(TWB.t>=K.time)twbEnd('def','time');}
+/* ── AI ฝ่ายศัตรู: เดินหน้า · รุมเป้า · อ้อมปีก · ตั้งรับถ้าเป็นฝ่ายรับ (กติกาเดียวกับผู้เล่น) ── */
+function twbAI(){var D=twbAiD(),K=TW_CFG.bat,A=K.ai.k,ek=TWB.ek,pk=TWB.pk,sd=TWB.sides[ek],sg=sd.sgn,mine,foes,fc={x:0,y:0},n=0,ms=0,fs=0,Z=twbZone(ek),zx=(Z.x0+Z.x1)/2,def=ek==='def',go,near;
+ foes=TWB.cos.filter(function(c){return c.k===pk&&c.type!=='arty'&&!twbOut(c)&&c.n>0;});if(!foes.length)return;
+ foes.forEach(function(c){fc.x+=c.x*c.n;fc.y+=c.y*c.n;n+=c.n;if(!twbRun(c))fs+=c.str;});fc.x/=n;fc.y/=n;
+ mine=TWB.cos.filter(function(c){return c.k===ek&&c.type!=='arty'&&twbFightOk(c);});mine.forEach(function(c){ms+=c.str;});
+ near=foes.filter(function(c){return !twbRun(c)&&Math.abs(c.x-zx)<D.holdR;});
+ go=!def||TWB.t>=D.counterT||ms>fs*D.push||TWB.aiGo;if(go)TWB.aiGo=1;
+ if(go&&!TWB.aiFl){TWB.aiFl=1;var ys=0;foes.forEach(function(c){ys+=c.y>0?c.n:-c.n;});var lane=ys>0?-1:1;
+  mine.filter(function(c){return c.type==='tank'||c.type==='mech';}).sort(function(a,b){return b.mor-a.mor;}).slice(0,D.flank).forEach(function(c,i){c.ai={fl:1,st:0,ly:(i%2?-lane:lane)*A.lane*AY};});}
+ function nearest(c,L){var b=null,bd=1e9;L.forEach(function(f){var d=hyp(f.x-c.x,f.y-c.y);if(d<bd){bd=d;b=f;}});return{c:b,d:bd};}
+ function atk(c,T){if(T&&!(c.ord.type==='attack'&&c.ord.target===T.id))twbOrder(c,{type:'attack',target:T.id},1);}
+ function mv(c,x,y,f){if(c.ord.type==='move'&&hyp(c.ord.x-x,c.ord.y-y)<150)return;twbOrder(c,{type:'move',x:x,y:y,angle:f},1);}
+ var live=foes.filter(function(c){return !twbRun(c);});if(!live.length)live=foes;
+ var weak=live.slice().sort(function(a,b){return a.mor-b.mor;})[0];
+ mine.forEach(function(c){if(c.state==='rallying')return;var nr=nearest(c,live);
+  if(D.waverHold&&c.state==='wavering'&&c.mor<A.waverMor&&nr.d>A.waverNear){if(c.ord.type!=='hold')twbOrder(c,{type:'hold'},1);return;}
+  if(c.ai&&c.ai.fl&&go){if(nr.d<A.flEng){atk(c,nr.c);c.ai.fl=0;return;}
+   if(c.ai.st===0){var wx=fc.x+sg*A.flAhead,wy=c.ai.ly;if(hyp(c.x-wx,c.y-wy)<A.flWp)c.ai.st=1;else{mv(c,wx,wy,Math.atan2(wy-c.y,wx-c.x));return;}}
+   c.ai.fl=0;atk(c,nearest({x:c.x,y:c.y},live).c);return;}
+  if(go){var T=nr.d<A.nearR&&Math.random()<D.focus&&weak&&hyp(weak.x-c.x,weak.y-c.y)<A.focusR?weak:nr.c;atk(c,T);return;}
+  var th=near.length?nearest(c,near):null;if(th&&th.d<A.defEng)atk(c,th.c);else if(c.ord.type!=='hold'&&!c.mv)twbOrder(c,{type:'hold'},1);});
+ /* นายพลตามหลังกลุ่มหลัก (ช่วยขวัญ) */
+ var body={x:0,y:0,m:0};mine.forEach(function(c){if(c.type==='gen')return;body.x+=c.x;body.y+=c.y;body.m++;});
+ if(body.m)TWB.cos.forEach(function(g){if(g.k!==ek||g.type!=='gen'||!twbFightOk(g))return;var bx=body.x/body.m,by=body.y/body.m,nr2=nearest(g,live);
+  if(nr2.d<A.genEng){atk(g,nr2.c);return;}var tx=bx+sg*K.co.genBack,ty=by;if(hyp(tx-g.x,ty-g.y)>A.genMove)mv(g,tx,ty,Math.atan2(fc.y-ty,fc.x-tx));});}
+/* ── คำสั่ง (ผู้เล่น/AI ใช้ทางเดียวกัน) ── */
+function twbOrder(co,o,ai){if(!TWB.on||!co||!o||TWB.phase==='end')return false;if(!ai&&co.k!==TWB.pk)return false;
+ if(twbOut(co)||twbRun(co)||co.state==='rallying')return false;
+ var K=TW_CFG.bat,t=o.type,T,f,dep=TWB.phase==='deploy';
+ if(co.type==='arty'){if(t==='attack'){T=twbCo(o.target);if(!T&&isFinite(o.x))T=twbHitCo(o.x,o.y);if(!T||T.k===co.k||twbOut(T))return false;co.ord={type:'attack',target:T.id};}
+  else if(t==='move'&&isFinite(o.x)&&isFinite(o.y))co.ord={type:'move',x:clamp(o.x,-AX,AX),y:clamp(o.y,-AY,AY)};else if(t==='hold')co.ord={type:'hold'};else return false;
+  if(!ai)twbMark(o.x,o.y,t==='attack'?'atk':'mv');return true;}
+ if(t==='move'){if(dep||!isFinite(o.x)||!isFinite(o.y))return false;var x=clamp(o.x,-AX+80,AX-80),y=clamp(o.y,-AY+80,AY-80);
+  f=isFinite(o.angle)?o.angle:(hyp(x-co.x,y-co.y)>20?Math.atan2(y-co.y,x-co.x):co.face);
+  co.ord={type:'move',x:x,y:y};co.ax=x;co.ay=y;co.face=f;co.mv=true;co.mvT=TWB.t;if(!ai)twbMark(x,y,'mv',co);}
+ else if(t==='attack'){if(dep)return false;T=twbCo(o.target);if(!T&&isFinite(o.x))T=twbHitCo(o.x,o.y);if(!T||T.k===co.k||twbOut(T)||T.type==='arty'||T.n<=0)return false;
+  co.ord={type:'attack',target:T.id};co.mv=true;co.mvT=TWB.t;if(!ai)twbMark(T.x,T.y,'atk',co);twbNav(co);}
+ else if(t==='hold'){co.ord={type:'hold'};co.mv=false;co.ax=co.x;co.ay=co.y;if(isFinite(o.angle))co.face=o.angle;if(!ai)twbMark(co.x,co.y,'hold',co);}
+ else if(t==='form'){co.form=o.form==='col'||o.form==='line'?o.form:(co.form==='line'?'col':'line');if(dep){twbPlace(co,co.x,co.y,co.face);return true;}}
+ else if(t==='face'){if(!isFinite(o.angle))return false;co.face=o.angle;if(dep){twbPlace(co,co.x,co.y,co.face);return true;}}
+ else return false;
+ twbReslot(co);return true;}
+function twbMark(x,y,k,co){if(!isFinite(x)||!isFinite(y))return;TWB.marks.push({x:x,y:y,k:k,t:performance.now(),co:co?co.id:0});if(TWB.marks.length>24)TWB.marks.shift();}
+function twbDeploy(co,x,y){if(!TWB.on||TWB.phase!=='deploy'||!co||co.k!==TWB.pk||co.type==='arty'||!isFinite(x)||!isFinite(y))return false;
+ if(!twbInZone(TWB.pk,x,y)){TWB.xm={x:x,y:y,t:performance.now()};SFX.ui(false);return false;}twbPlace(co,x,y,co.face);return true;}
+function twbBegin(){if(!TWB.on||TWB.phase!=='deploy')return false;TWB.phase='fight';TWB.t=0;TWB.tickT=0;TWB.aiT=.6;document.body.classList.remove('twbdep');
+ TWB.cos.forEach(function(c){if(c.type!=='arty'){c.ax=c.x;c.ay=c.y;twbReslot(c);}});
+ bigMsg('เริ่มการรบ!');SFX.radio('air');G.last=performance.now();twbUi(1);return true;}
+function twbPause(on){if(!TWB.on||TWB.phase!=='fight')return false;TWB.paused=on===undefined?!TWB.paused:!!on;document.body.classList.toggle('twbp',TWB.paused);G.last=performance.now();SFX.ui(TWB.paused);twbUi(1);return TWB.paused;}
+/* ── เข้าไปขับรถในกองร้อย (ใช้ทางเดียวกับ spectator take-over) / กลับมาสั่งการ ── */
+function twbTake(co){if(!TWB.on||TWB.phase!=='fight'||!co||co.k!==TWB.pk)return false;var t=twbVT(co)[0];if(!t)return false;if(TWB.drive)twbBack();
+ t.team=0;t.isP=true;t.thr=0;t.steer=0;t.oob=0;t.retreat=0;t.cov=null;t.hunt=null;t.twSp=1;t.twW=0;
+ P=t;TWB.drive=t;G.lock=null;wSel=0;aSel=firstAmmo();G.scan=0;G.scanning=false;TWB.keys={};
+ cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;document.body.classList.add('twbd');if(TWB.paused)twbPause(false);
+ SFX.engineStart();updAmmoUI();updScanList();bigMsg('🎮 '+'เข้าควบคุม!');addLog('🎮 '+'คุณเข้าควบคุม'+' '+tkName(t)+' — Tab '+'กลับไปสั่งการ','g');return true;}
+function twbBack(){if(!TWB.on||!TWB.drive)return false;var t=TWB.drive;t.team=2;t.isP=false;t.thr=0;t.steer=0;TWB.drive=null;
+ P=TWB.dum;P.x=t.x;P.y=t.y;G.lock=null;G.scanning=false;keys={};SFX.engineStop();document.body.classList.remove('twbd');twbUi(1);return true;}
+/* ── จบการรบ → twApply ── */
+function twbEnd(win,why){if(!TWB.on||TWB.phase==='end')return null;var C=SV.camp,b=TWB.b,K=TW_CFG.bat,RW=K.rew,out={win:win,mode:'fight',why:why,loss:{att:[],def:[]},dec:false};
+ if(TWB.drive)twbBack();TWB.phase='end';TWB.paused=false;document.body.classList.remove('twbp','twbdep');
+ TWB.cos.forEach(function(co){twbCentroid(co);co.str=twbStr(co);var f=co.str;if(co.type==='arty'&&co.k!==win)f-=K.units.arty.defeatLoss;if(co.state==='fled')f-=K.morale.fledStrLoss;co.fin=Math.max(0,Math.round(f));});
+ ['att','def'].forEach(function(k){twSide(b,k).cos.forEach(function(c){var co=null;TWB.cos.forEach(function(x){if(x.src===c)co=x;});out.loss[k].push(co?Math.max(0,Math.round(c.str-co.fin)):0);});});
+ var won=win===TWB.pk,eco=TWB.sides[TWB.ek].co0;out.rew=won&&why!=='quit'?Math.round((RW.win+RW.perCo*eco)*twDf().crMul):0;out.box=null;
+ if(out.rew>0){out.box=eco>=RW.boxBigAt?RW.boxBig:RW.box;SV.boxes[out.box]=(SV.boxes[out.box]||0)+1;}
+ twApply(b,out);C.last={region:b.region,att:b.att.f,win:out.win,sum:out.sum,rew:out.rew,mode:'fight'};
+ if(C.pending===b)C.pending=null;if(!C.result&&!C.pending)C.pending=twNextPending();save();
+ TWB.res=out;try{PORTAL.stop();}catch(e){}SFX.engineStop();if(why!=='quit'){won?SFX.win():SFX.lose();document.body.classList.add('twbend');twbResShow();}twbUi(1);return out;}
+function twbQuit(){if(!TWB.on)return;if(TWB.phase==='deploy'&&twCanWithdraw(TWB.b)){var L0=SV.camp.last;twWithdraw();TWB.ov=SV.camp.last!==L0?'res':'';}
+ else if(TWB.phase!=='end'){twbEnd(TWB.ek,'quit');TWB.ov='res';}
+ TWB.on=false;TWB.drive=null;TWB.keys={};document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');cv.style.cursor='';$('twbRes').innerHTML='';inf=[];}
+function twbToCamp(ov){var C=SV.camp,a;TWV.ov=C&&C.result?'end':ov||'';TWV.ovKey='';if(C){a=twA(TWV.sel.a);if(!a||a.faction!=='p'){a=C.armies.filter(function(x){return x.faction==='p';})[0];TWV.sel=a?{a:a.id,r:a.region}:{a:0,r:-1};}}twUi();}
+function twbLeave(){if(TWB.on)quitBattle();}
+/* ── กล้อง ── */
+function twbCamClamp(){var w=innerWidth,h=innerHeight,m=220;cam.x=2*AX+2*m<w?-w/2:clamp(cam.x,-AX-m,AX+m-w);cam.y=2*AY+2*m<h?-h/2:clamp(cam.y,-AY-m,AY+m-h);}
+function twbCam(dt){var K=TW_CFG.bat.cam,k=TWB.keys,kx=0,ky=0,e=K.edge;if(k.a||k.arrowleft)kx--;if(k.d||k.arrowright)kx++;if(k.w||k.arrowup)ky--;if(k.s||k.arrowdown)ky++;
+ if(TWB.mIn&&!TWB.drag&&PLAT==='pc'){if(mouse.x<e)kx--;else if(mouse.x>innerWidth-e)kx++;if(mouse.y<e)ky--;else if(mouse.y>innerHeight-e)ky++;}
+ kx=clamp(kx,-1,1);ky=clamp(ky,-1,1);cam.x+=kx*K.pan*dt;cam.y+=ky*K.pan*dt;twbCamClamp();if(P&&P.dummy){P.x=cam.x+innerWidth/2;P.y=cam.y+innerHeight/2;}}
+function twbFocus(id){var co=twbCo(id);if(!co||co.x===null||co.n<=0)return;cam.x=co.x-innerWidth/2;cam.y=co.y-innerHeight/2;twbCamClamp();}
+/* ── loop: ตอนวางกำลัง/หยุดชั่วคราว/จบ = ไม่จำลอง แต่กล้อง/UI ยังขยับ ── */
+function twbFrozen(){return TWB.on&&(TWB.phase!=='fight'||TWB.paused);}
+function twbIdle(dt){if(TWB.drive)twbBack();twbCam(dt);twbUi();}
+/* ── อินพุต ── */
+function twbHitCo(wx,wy){var best=null,bd=1e9;(TWB.cos||[]).forEach(function(co){if(co.type==='arty'||twbOut(co))return;
+ co.tk.forEach(function(t){if(t.dead)return;var d=hyp(t.x-wx,t.y-(wy+14));if(d<48&&d<bd){bd=d;best=co;}});
+ co.sq.forEach(function(s){if(s.dead)return;var d=hyp(s.x-wx,s.y-wy);if(d<22&&d<bd){bd=d;best=co;}});
+ if(co.n>0){var d=hyp(co.x-wx,co.y-twbBanY(co)-wy);if(d<26&&d<bd){bd=d;best=co;}}});return best;}
+function twbBanY(co){return co.type==='inf'?62:92;}
+function twbSelect(ids,add){var S=add?TWB.sel.slice():[];ids.forEach(function(id){var co=twbCo(id);if(!co||co.k!==TWB.pk||twbOut(co))return;var i=S.indexOf(id);if(add&&i>=0&&ids.length===1)S.splice(i,1);else if(i<0)S.push(id);});TWB.sel=S;twbUi(1);}
+function twbSelCos(){return TWB.sel.map(twbCo).filter(function(c){return c&&!twbOut(c);});}
+function twbSpread(L,x,y,a){var W=L.map(function(c){return c.type==='arty'?0:twbWidth(c)+70;}),tot=0,o=-0,i,res=[];W.forEach(function(w){tot+=w;});o=-tot/2;
+ for(i=0;i<L.length;i++){var l=o+W[i]/2;o+=W[i];res.push({co:L[i],x:x-Math.sin(a)*l,y:y+Math.cos(a)*l});}return res;}
+function twbCmdAt(x,y,ang){var L=twbSelCos();if(!L.length)return;var T=twbHitCo(x,y),ok=0;
+ if(TWB.phase==='deploy'){var a0=TWB.sides[TWB.pk].sgn<0?0:Math.PI,a=isFinite(ang)?ang:a0;twbSpread(L.filter(function(c){return c.type!=='arty';}),x,y,a).forEach(function(q){if(isFinite(ang))q.co.face=ang;if(twbDeploy(q.co,q.x,q.y))ok++;});if(ok)SFX.ui(true);return;}
+ if(T&&T.k!==TWB.pk&&!isFinite(ang)){L.forEach(function(c){if(twbOrder(c,{type:'attack',target:T.id}))ok++;});}
+ else{var cx0=0,cy0=0,m=0;L.forEach(function(c){if(c.type!=='arty'&&c.n>0){cx0+=c.x;cy0+=c.y;m++;}});var a2=isFinite(ang)?ang:m?Math.atan2(y-cy0/m,x-cx0/m):0;
+  L.filter(function(c){return c.type==='arty';}).forEach(function(c){if(twbOrder(c,{type:'move',x:x,y:y}))ok++;});
+  twbSpread(L.filter(function(c){return c.type!=='arty';}),x,y,a2).forEach(function(q){if(twbOrder(q.co,{type:'move',x:q.x,y:q.y,angle:a2}))ok++;});}
+ SFX.ui(ok>0);if(!ok)toast('กองร้อยที่เลือกรับคำสั่งไม่ได้ (แตกพ่าย/ตั้งหลักใหม่)');twbUi(1);}
+function twbPtrDown(e){if(!TWB.on||TWB.drive||!G.run||TWB.phase==='end'||G.pmenu)return;var wx=e.clientX+cam.x,wy=e.clientY+cam.y,co;TWB.mIn=1;mouse.x=e.clientX;mouse.y=e.clientY;
+ if(e.button===0){co=twbHitCo(wx,wy);
+  if(TWB.phase==='deploy'&&co&&co.k===TWB.pk){if(TWB.sel.indexOf(co.id)<0)twbSelect([co.id],e.shiftKey);TWB.drag={k:'dep',co:co,x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
+  else TWB.drag={k:'box',co:co,add:e.shiftKey,x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
+ else if(e.button===2)TWB.drag={k:'rmb',x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};}
+function twbPtrMove(e){if(!TWB.on)return;var D=TWB.drag;if(D&&D.k==='box'&&PLAT==='mb'&&!TWB.drive){cam.x-=e.clientX-D.x1;cam.y-=e.clientY-D.y1;twbCamClamp();}mouse.x=e.clientX;mouse.y=e.clientY;TWB.mIn=1;if(D){D.x1=e.clientX;D.y1=e.clientY;return;}
+ if(TWB.drive||e.target!==cv)return;var co=twbHitCo(e.clientX+cam.x,e.clientY+cam.y),s=TWB.sel.length,c=TWB_CUR;
+ cv.style.cursor=co&&co.k!==TWB.pk&&s&&TWB.phase==='fight'?c.atk:co&&co.k===TWB.pk?'pointer':s?c.mv:'default';}
+function twbPtrUp(e){var D=TWB.drag;if(!TWB.on||!D)return;TWB.drag=null;var mvd=hyp(D.x1-D.x0,D.y1-D.y0),wx0=D.x0+cam.x,wy0=D.y0+cam.y,wx1=D.x1+cam.x,wy1=D.y1+cam.y;
+ if(D.k==='dep'){if(mvd>6){var L=twbSelCos().filter(function(c){return c.type!=='arty';}),dx=wx1-wx0,dy=wy1-wy0,bad=0;
+   L.forEach(function(c){if(!twbInZone(TWB.pk,c.x+dx,c.y+dy))bad=1;});if(bad){TWB.xm={x:wx1,y:wy1,t:performance.now()};SFX.ui(false);toast('วางได้เฉพาะในเขตของเรา');return;}
+   L.forEach(function(c){twbDeploy(c,c.x+dx,c.y+dy);});SFX.ui(true);}return;}
+ if(D.k==='box'&&PLAT==='mb'){if(mvd<10){if(D.co&&D.co.k===TWB.pk)twbSelect([D.co.id],true);else if(TWB.sel.length)twbCmdAt(wx0,wy0);}return;}  /* มือถือ (ยังไม่จูน): แตะเลือก · แตะพื้น/ศัตรู = สั่ง · ลาก = เลื่อนกล้อง */
+ if(D.k==='box'){if(mvd<6){if(D.co&&D.co.k===TWB.pk)twbSelect([D.co.id],D.add);else if(!D.add)twbSelect([],false);return;}
+  var x0=Math.min(wx0,wx1),x1=Math.max(wx0,wx1),y0=Math.min(wy0,wy1),y1=Math.max(wy0,wy1),ids=[];
+  TWB.cos.forEach(function(c){if(c.k===TWB.pk&&c.type!=='arty'&&!twbOut(c)&&c.n>0&&c.x>=x0&&c.x<=x1&&c.y>=y0&&c.y<=y1)ids.push(c.id);});twbSelect(ids,D.add);return;}
+ if(D.k==='rmb'){if(mvd>30)twbCmdAt(wx0,wy0,Math.atan2(wy1-wy0,wx1-wx0));else twbCmdAt(wx0,wy0);}}
+var TWB_CUR={mv:'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\'><path d=\'M6 7 L14 14 L6 21 M13 7 L21 14 L13 21\' fill=\'none\' stroke=\'%23101410\' stroke-width=\'5\'/><path d=\'M6 7 L14 14 L6 21 M13 7 L21 14 L13 21\' fill=\'none\' stroke=\'%235fd04a\' stroke-width=\'2.6\'/></svg>") 14 14, pointer',
+ atk:'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'30\' height=\'30\'><circle cx=\'15\' cy=\'15\' r=\'8\' fill=\'none\' stroke=\'%23ff6a4a\' stroke-width=\'2.4\'/><path d=\'M15 1 V9 M15 21 V29 M1 15 H9 M21 15 H29\' stroke=\'%23ff6a4a\' stroke-width=\'2.4\'/></svg>") 15 15, crosshair'};
+function twbHoldSel(){var n=0;twbSelCos().forEach(function(c){if(twbOrder(c,{type:'hold'}))n++;});SFX.ui(n>0);twbUi(1);}
+function twbFormSel(){var n=0;twbSelCos().forEach(function(c){if(c.type!=='arty'&&twbOrder(c,{type:'form'}))n++;});SFX.ui(n>0);twbUi(1);}
+function twbTakeSel(){var L=twbSelCos().filter(function(c){return twbVT(c).length;});if(!L.length||!twbTake(L[0])){toast('เลือกกองร้อยที่มีรถของเราก่อน (หลังเริ่มรบ)');SFX.ui(false);}}
+function twbCardKey(i,add){var L=TWB.cos.filter(function(c){return c.k===TWB.pk;});if(L[i]){if(!add&&TWB.sel.length===1&&TWB.sel[0]===L[i].id)twbFocus(L[i].id);twbSelect([L[i].id],add);}}
+function twbCardClick(id,e){if(e&&e.detail>1){twbFocus(id);return;}twbSelect([id],e&&(e.shiftKey||e.ctrlKey));}
+addEventListener('pointermove',twbPtrMove);addEventListener('pointerup',twbPtrUp);
+cv.addEventListener('pointerdown',twbPtrDown);
+document.addEventListener('mouseleave',function(){TWB.mIn=0;});addEventListener('blur',function(){if(TWB.on)TWB.keys={};});
+addEventListener('keydown',function(e){if(!TWB.on||!G.run||awaitKey||G.pmenu)return;var k=(e.key||'').toLowerCase(),hd=1;
+ if(TWB.phase==='end'){if(k==='enter'){e.preventDefault();e.stopImmediatePropagation();twbLeave();}return;}
+ if(TWB.drive){if(k==='tab'){e.preventDefault();e.stopImmediatePropagation();twbBack();}return;}
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k)>=0)TWB.keys[k]=1;
+ else if(k===' ')twbPause();else if(k==='h')twbHoldSel();else if(k==='f')twbFormSel();else if(k==='g')twbTakeSel();
+ else if(k==='enter'&&TWB.phase==='deploy')twbBegin();else if(/^[1-9]$/.test(k))twbCardKey(+k-1,e.shiftKey||e.ctrlKey);
+ else if(k==='tab'){}else if(k==='escape'||k===SV.keys.quit||k===SV.keys.map)hd=0;else hd=0;
+ if(hd){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('keyup',function(e){if(!TWB.on)return;delete TWB.keys[(e.key||'').toLowerCase()];},true);
+(function(){var m=$('mini');if(m)m.addEventListener('pointerdown',function(e){if(!TWB.on||TWB.drive)return;var r=m.getBoundingClientRect(),W=132,H=132,px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height,
+ sc=Math.min((W-8)/(AX*2),(H-8)/(AY*2));cam.x=(px-W/2)/sc-innerWidth/2;cam.y=(py-H/2)/sc-innerHeight/2;twbCamClamp();e.stopPropagation();});})();
+/* ── วาดบนสนาม ── */
+function twbDrawGround(w,h){if((curTod().dark||0)<=.3)twbZR(w,h);}  /* กลางวัน: ใต้รถ · มืด: วาดทับหลังแสง (twbDrawTop) ไม่งั้นมองไม่เห็น */
+function twbZR(w,h){
+ if(TWB.phase==='deploy')['att','def'].forEach(function(k){var z=twbZone(k),own=k===TWB.pk,x=z.x0-cam.x,y=z.y0-cam.y,W=z.x1-z.x0,H=z.y1-z.y0;
+  cx.fillStyle=own?'rgba(79,160,224,.14)':'rgba(200,64,46,.12)';cx.fillRect(x,y,W,H);cx.setLineDash([14,10]);cx.lineWidth=2;cx.strokeStyle=own?'rgba(79,160,224,.85)':'rgba(200,64,46,.7)';cx.strokeRect(x,y,W,H);cx.setLineDash([]);});
+ TWB.cos.forEach(function(co){if(co.type==='arty'||co.n<=0)return;var sel=TWB.sel.indexOf(co.id)>=0,own=co.k===TWB.pk;
+  if(co.x-cam.x<-500||co.x-cam.x>w+500||co.y-cam.y<-500||co.y-cam.y>h+500)return;
+  cx.strokeStyle=sel?'#f0b429':own?'rgba(79,160,224,.6)':'rgba(224,80,60,.55)';cx.lineWidth=sel?2.2:1.3;cx.beginPath();
+  co.tk.forEach(function(t){if(t.dead)return;var x=t.x-cam.x,y=t.y-cam.y;cx.moveTo(x+36,y);cx.ellipse(x,y,36,36*VK,0,0,6.2832);});
+  co.sq.forEach(function(s){if(s.dead)return;var x=s.x-cam.x,y=s.y-cam.y;cx.moveTo(x+10,y);cx.ellipse(x,y,10,10*VK,0,0,6.2832);});cx.stroke();});}
+function twbFlag(x,y,co,idx,tm){var own=co.k===TWB.pk,sc=twbStC(co.state),M=TW_CFG.bat.morale,al=1;
+ if(co.state==='wavering')al=Math.floor(tm*4)%2?.55:1;
+ cx.strokeStyle='rgba(10,10,8,.85)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y+26);cx.lineTo(x,y-14);cx.stroke();
+ if(twbRun(co)){cx.globalAlpha=.55+.45*Math.abs(Math.sin(tm*7));cx.fillStyle='#f4f4ee';cx.beginPath();cx.moveTo(x,y-14);cx.quadraticCurveTo(x+12,y-18,x+24,y-12);cx.lineTo(x+24,y+2);cx.quadraticCurveTo(x+12,y-4,x,y);cx.closePath();cx.fill();cx.globalAlpha=1;}
+ else{cx.fillStyle=own?'#2f6fb0':'#b03826';cx.fillRect(x,y-14,26,16);cx.globalAlpha=al;cx.strokeStyle=sc;cx.lineWidth=2;cx.strokeRect(x,y-14,26,16);cx.globalAlpha=1;
+  cx.fillStyle='#f4efe2';cx.font='700 11px Kanit, Tahoma';cx.textAlign='center';cx.fillText(co.type==='gen'?'★':own&&idx?String(idx):{tank:'T',mech:'M',inf:'I'}[co.type]||'',x+13,y-2);cx.textAlign='left';}
+ cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-1,y+4,28,5);cx.fillStyle=sc;cx.fillRect(x,y+5,26*clamp(co.mor/M.max,0,1),3);
+ if(co.state==='rallying'){var p=.5+.5*Math.sin(tm*6);cx.globalAlpha=.5+.5*p;cx.fillStyle='#4fa0e0';cx.beginPath();cx.moveTo(x+34,y-16-p*3);cx.lineTo(x+41,y-7-p*3);cx.lineTo(x+27,y-7-p*3);cx.closePath();cx.fill();cx.fillRect(x+32,y-7-p*3,4,7);cx.globalAlpha=1;}}
+function twbDrawTop(w,h){var now=performance.now(),tm=now/1000,i,L=TWB.cos.filter(function(c){return c.k===TWB.pk;});
+ if((curTod().dark||0)>.3)twbZR(w,h);
+ TWB.cos.forEach(function(co){if(co.type==='arty'||co.n<=0)return;var x=co.x-cam.x,y=co.y-cam.y-twbBanY(co);if(x<-60||x>w+60||y<-60||y>h+60)return;twbFlag(x,y,co,L.indexOf(co)+1,tm);});
+ /* เส้นคำสั่งของกองร้อยที่เลือก */
+ twbSelCos().forEach(function(co){if(co.type==='arty'||co.n<=0)return;var T=co.ord.type==='attack'?twbCo(co.ord.target):null;if(!co.mv&&!T)return;
+  cx.setLineDash([8,8]);cx.lineWidth=1.6;cx.strokeStyle=T?'rgba(255,106,74,.75)':'rgba(95,208,74,.7)';cx.beginPath();cx.moveTo(co.x-cam.x,co.y-cam.y);cx.lineTo((T?T.x:co.ax)-cam.x,(T?T.y:co.ay)-cam.y);cx.stroke();cx.setLineDash([]);});
+ for(i=TWB.marks.length-1;i>=0;i--){var m=TWB.marks[i],a=1-(now-m.t)/1500;if(a<=0){TWB.marks.splice(i,1);continue;}var x=m.x-cam.x,y=m.y-cam.y;cx.globalAlpha=a;cx.lineWidth=2.4;
+  if(m.k==='atk'){cx.strokeStyle='#ff6a4a';cx.beginPath();cx.arc(x,y,16+8*(1-a),0,6.2832);cx.moveTo(x-28,y);cx.lineTo(x-10,y);cx.moveTo(x+10,y);cx.lineTo(x+28,y);cx.moveTo(x,y-28);cx.lineTo(x,y-10);cx.moveTo(x,y+10);cx.lineTo(x,y+28);cx.stroke();}
+  else if(m.k==='hold'){cx.strokeStyle='#7fc8ff';cx.beginPath();cx.moveTo(x-12,y-14);cx.lineTo(x+12,y-14);cx.lineTo(x+12,y);cx.quadraticCurveTo(x+12,y+10,x,y+16);cx.quadraticCurveTo(x-12,y+10,x-12,y);cx.closePath();cx.stroke();}
+  else{cx.strokeStyle='#5fd04a';cx.beginPath();cx.moveTo(x-14,y-10);cx.lineTo(x-4,y);cx.lineTo(x-14,y+10);cx.moveTo(x-2,y-10);cx.lineTo(x+8,y);cx.lineTo(x-2,y+10);cx.stroke();}cx.globalAlpha=1;}
+ /* ลากกรอบเลือก / ลากขวากำหนดทิศ (ขบวนผี α.35) */
+ var D=TWB.drag;if(D&&D.k==='box'&&PLAT!=='mb'&&hyp(D.x1-D.x0,D.y1-D.y0)>6){cx.fillStyle='rgba(240,180,41,.08)';cx.fillRect(Math.min(D.x0,D.x1),Math.min(D.y0,D.y1),Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));cx.strokeStyle='#f0b429';cx.lineWidth=1;cx.strokeRect(Math.min(D.x0,D.x1)+.5,Math.min(D.y0,D.y1)+.5,Math.abs(D.x1-D.x0),Math.abs(D.y1-D.y0));}
+ if(D&&D.k==='rmb'&&hyp(D.x1-D.x0,D.y1-D.y0)>30){var ang=Math.atan2(D.y1-D.y0,D.x1-D.x0),SL=twbSelCos().filter(function(c){return c.type!=='arty'&&c.n>0;});
+  cx.globalAlpha=.35;cx.fillStyle='#9fe08a';twbSpread(SL,D.x0+cam.x,D.y0+cam.y,ang).forEach(function(q){var s=twbSlots(q.co,q.x,q.y,ang);s.v.forEach(function(p){cx.beginPath();cx.ellipse(p.x-cam.x,p.y-cam.y,22,22*VK,0,0,6.2832);cx.fill();});s.i.forEach(function(p){cx.fillRect(p.x-cam.x-3,p.y-cam.y-3,6,6);});});
+  cx.globalAlpha=.9;cx.strokeStyle='#5fd04a';cx.lineWidth=2.4;cx.beginPath();cx.arc(D.x0,D.y0,60,ang-.6,ang+.6);cx.stroke();cx.beginPath();cx.moveTo(D.x0,D.y0);cx.lineTo(D.x1,D.y1);cx.stroke();
+  cx.beginPath();cx.moveTo(D.x1,D.y1);cx.lineTo(D.x1-Math.cos(ang-.5)*14,D.y1-Math.sin(ang-.5)*14);cx.moveTo(D.x1,D.y1);cx.lineTo(D.x1-Math.cos(ang+.5)*14,D.y1-Math.sin(ang+.5)*14);cx.stroke();cx.globalAlpha=1;}
+ if(D&&D.k==='dep'&&hyp(D.x1-D.x0,D.y1-D.y0)>6){var ok=twbInZone(TWB.pk,D.co.x+D.x1-D.x0,D.co.y+D.y1-D.y0);cx.globalAlpha=.6;cx.strokeStyle=ok?'#5fd04a':'#e0402e';cx.lineWidth=2;cx.setLineDash([6,6]);
+  twbSelCos().forEach(function(c){if(c.type==='arty')return;cx.beginPath();cx.arc(c.x-cam.x+D.x1-D.x0,c.y-cam.y+D.y1-D.y0,twbWidth(c)/2+20,0,6.2832);cx.stroke();});cx.setLineDash([]);cx.globalAlpha=1;}
+ if(TWB.xm){var xa=1-(now-TWB.xm.t)/900;if(xa<=0)TWB.xm=null;else{var X=TWB.xm.x-cam.x,Y=TWB.xm.y-cam.y;cx.globalAlpha=xa;cx.strokeStyle='#e0402e';cx.lineWidth=5;cx.beginPath();cx.moveTo(X-16,Y-16);cx.lineTo(X+16,Y+16);cx.moveTo(X+16,Y-16);cx.lineTo(X-16,Y+16);cx.stroke();cx.globalAlpha=1;}}
+ /* หยุดชั่วคราวทางยุทธวิธี: ลดสี + มุมกรอบ + แถบข้อความ */
+ if(TWB.paused){cx.save();cx.globalCompositeOperation='saturation';cx.fillStyle='rgba(128,128,128,.6)';cx.fillRect(0,0,w,h);cx.restore();
+  cx.strokeStyle='#f0b429';cx.lineWidth=4;var b=42,g=14;[[g,g,1,1],[w-g,g,-1,1],[g,h-g,1,-1],[w-g,h-g,-1,-1]].forEach(function(c){cx.beginPath();cx.moveTo(c[0],c[1]+c[3]*b);cx.lineTo(c[0],c[1]);cx.lineTo(c[0]+c[2]*b,c[1]);cx.stroke();});
+  cx.fillStyle='rgba(12,14,16,.78)';cx.fillRect(w/2-230,64,460,30);cx.fillStyle='#ffcf7a';cx.font='600 16px Kanit, Tahoma';cx.textAlign='center';cx.fillText('หยุดชั่วคราวทางยุทธวิธี'+' — '+'สั่งการได้'+' (Space)',w/2,85);cx.textAlign='left';}}
+/* ── HUD (DOM) ── */
+function twbUi(force){if(!TWB.on)return;var now=performance.now();if(!force&&now-TWB.uiT<250)return;TWB.uiT=now;var K=TW_CFG.bat,M=K.morale,s={att:[0,0],def:[0,0]},top=$('twbTop'),bar=$('twbBar'),h,key;
+ TWB.cos.forEach(function(c){if(c.type==='arty')return;s[c.k][0]+=c.str;s[c.k][1]+=c.str0;});var pp=Math.round(s[TWB.pk][0]/Math.max(1,s[TWB.pk][1])*100),ep=Math.round(s[TWB.ek][0]/Math.max(1,s[TWB.ek][1])*100);
+ if(top){h='<b>⚔ '+'การรบที่'+' '+esc(twName(TWB.b.region))+'</b> <span class="twbPh">'+(TWB.phase==='deploy'?'วางกำลังพล':TWB.phase==='end'?'จบการรบ':TWB.paused?'หยุดชั่วคราว':'กำลังสู้รบ')+'</span>'+
+  (TWB.phase==='fight'?' <span class="twbT">⏱ '+mmss(K.time-TWB.t)+'</span>':'')+'<div class="twbSS"><i class="p">'+'ฝ่ายเรา'+' '+pp+'%</i><u><em style="width:'+clamp(pp/(pp+ep||1)*100,0,100)+'%"></em></u><i class="e">'+ep+'% '+'ศัตรู'+'</i></div>';
+  if(top._h!==h){top.innerHTML=h;top._h=h;}}
+ if(!bar)return;var L=TWB.cos.filter(function(c){return c.k===TWB.pk;});
+ key=L.map(function(c){return c.id+c.state+Math.round(c.str/4)+'.'+Math.round(c.mor/3)+(TWB.sel.indexOf(c.id)>=0?'s':'')+c.n+(c.type==='arty'?Math.ceil(Math.max(0,c.artyT)):'')+c.form+c.ord.type;}).join('|')+TWB.phase+I18N.lang;
+ if(key!==TWB.uiK){TWB.uiK=key;h='';L.forEach(function(c,i){var sc=twbStC(c.state),pips='',p;for(p=0;p<5;p++)pips+='<i'+(c.str>p*20+4?' class="on"':'')+'></i>';
+   var cls={steady:'',wavering:' wav',routing:' rout',rallying:' rally',shattered:' rout',fled:' gone',dead:' gone'}[c.state]||'';
+   h+='<div class="twbC'+cls+(TWB.sel.indexOf(c.id)>=0?' sel':'')+(c.type==='gen'?' gen':'')+'" style="border-color:'+sc+'" onclick="twbCardClick('+c.id+',event)">'+
+    '<span class="twbHk">'+(i<9?i+1:'')+'</span>'+twIco(c.type)+'<b>'+twbCoN(c)+'</b><div class="twbPp">'+pips+'</div>'+
+    '<small style="color:'+sc+'">'+(c.type==='arty'?(TWB.phase==='fight'?'ยิงอีก'+' '+Math.ceil(Math.max(0,c.artyT))+'s':'พร้อมยิง'):twbStN(c.state)+(c.form==='col'?' · '+'แถวตอน':''))+'</small>'+
+    '<em class="twbMb"><u style="width:'+(c.type==='arty'?100:Math.round(clamp(c.mor/M.max,0,1)*100))+'%;background:'+sc+'"></u></em></div>';});bar.innerHTML=h;}}
+function twbResShow(){var el=$('twbRes'),o=TWB.res;if(!el||!o)return;var won=o.win===TWB.pk,L=TWB.cos.filter(function(c){return c.k===TWB.pk;}),E=TWB.cos.filter(function(c){return c.k===TWB.ek&&c.type!=='arty';}),
+ eb=E.filter(function(c){return twbOut(c)||twbRun(c);}).length,why={rout:won?'กองทัพศัตรูแตกพ่ายทั้งหมด':'กองทัพของเราแตกพ่าย',time:'หมดเวลา ฝ่ายตั้งรับชนะ',quit:''}[o.why]||'';
+ var h='<div class="twBox twbRB"><div class="twBig '+(won?'win':'lose')+'">'+(won?'ชัยชนะ':'พ่ายแพ้')+'</div><p class="twLead">'+'การรบที่'+' '+esc(twName(TWB.b.region))+' · '+why+' · ⏱ '+mmss(TWB.t)+'</p>'+
+  '<table class="twTab"><tr><th></th><th>'+'กำลังพล'+'</th><th>'+'สถานะ'+'</th></tr>';
+ L.forEach(function(c){h+='<tr class="p"><td>'+twIco(c.type)+' '+twbCoN(c)+'</td><td>'+Math.round(c.str0)+' → <b>'+c.fin+'</b></td><td style="color:'+twbStC(c.state)+'">'+(c.type==='arty'?'—':twbStN(c.state))+'</td></tr>';});
+ h+='<tr class="e"><td>'+twEmb('e',16)+' '+'ศัตรู'+'</td><td>'+E.length+' '+'กองร้อย'+'</td><td>'+'แตกหรือถูกทำลาย'+' '+eb+'</td></tr></table>'+
+  (o.rew>0?'<p class="twRew">💰 +'+fmt(o.rew)+' '+'เครดิต'+(o.box?' · 🎁 '+BOXDEF[o.box].n:'')+'</p>':'')+'<button class="btn pri" onclick="twbLeave()">'+'กลับแผนที่ยุทธการ'+' ⏎</button></div>';
+ el.innerHTML=h;}
+
 /* ═══ ตัวช่วยทดสอบ (debug เท่านั้น · Phase 1 อ่านค่าอย่างเดียว · Phase 2 ควบคุมยุทธการใน SV.camp) ═══ */
 /* เวอร์ชันเว็บเกม (BUILD.portal) ไม่มี TWDBG เว้นแต่เปิดด้วย ?dev=1 */
 if(!BUILD.portal||/[?&]dev=1/.test(location.search)){(function(){var D=window.TWDBG=window.TWDBG||{};
@@ -10397,12 +10876,34 @@ if(!BUILD.portal||/[?&]dev=1/.test(location.search)){(function(){var D=window.TW
  D.recruit=function(r,t){var ok=!!twRecruit(r,t,'p',TWV.sel.a);U();return ok;};
  D.endTurn=function(){var ok=!!twEndTurn();U();return ok;};
  D.autoResolve=function(){var o=twResolve('auto');U();return J(o);};
- D.fight=function(){var o=SV.camp&&SV.camp.pending?twFight(SV.camp.pending):null;U();return J(o);};
+ D.fight=function(){var ok=!!(SV.camp&&SV.camp.pending&&twFight(SV.camp.pending));U();return ok;};  /* Phase 3: เริ่มการรบเรียลไทม์ของศึกที่ค้างอยู่ */
  D.withdraw=function(){var ok=!!twWithdraw();U();return ok;};
  D.replenish=function(id){var ok=!!twReplenish(id);U();return ok;};
  D.why=function(){return TWV.err;};
  D.open=function(){show('scCamp');if(SV.camp){TWV.ov='';U();}return !!SV.camp;};
  D.setTreasury=function(f,n){twValid();if(!SV.camp)return null;SV.camp.treasury[f]=+n;save();U();return twState();};
+ /* Phase 3 — การรบ: bstate() อ่านสถานะ · step(วินาที) จำลองเร็ว (เคารพ pause) · hit(id,dmg,มุม) มุม = ทิศจากกองร้อยไปหาผู้ยิง (เรเดียนโลก) */
+ var B=function(id){return twbCo(id);};
+ D.bstate=function(){if(!TWB.on&&!TWB.res)return null;var o={phase:TWB.phase,paused:!!TWB.paused,t:+(TWB.t||0).toFixed(2),tod:TWB.tod,map:G.map,ax:AX,ay:AY,pSide:TWB.pk,drive:TWB.drive&&TWB.drive.twc?TWB.drive.twc.id:null,sel:(TWB.sel||[]).slice(),
+   zone:TWB.sides?{att:twbZone('att'),def:twbZone('def')}:null,result:TWB.res?{win:TWB.res.win,why:TWB.res.why,rew:TWB.res.rew,loss:J(TWB.res.loss)}:null,sides:{att:[],def:[]}};
+  (TWB.cos||[]).forEach(function(c){o.sides[c.k].push({id:c.id,type:c.type,str:+c.str.toFixed(2),str0:c.str0,morale:+c.mor.toFixed(2),state:c.state,x:c.x===null?null:Math.round(c.x),y:c.y===null?null:Math.round(c.y),n:c.n,
+   veh:c.tk.filter(function(t){return !t.dead;}).length,inf:c.sq.filter(function(s){return !s.dead;}).length,face:+c.face.toFixed(3),form:c.form,ord:J(c.ord),mv:!!c.mv,routs:c.routs,ax:Math.round(c.ax||0),ay:Math.round(c.ay||0)});});return o;};
+ D.deploy=function(id,x,y){return !!twbDeploy(B(id),x,y);};
+ D.begin=function(){return !!twbBegin();};
+ D.order=function(id,o){return !!twbOrder(B(id),o||{});};
+ D.select=function(ids){if(!TWB.on)return [];twbSelect(ids||[],false);return TWB.sel.slice();};
+ D.setMorale=function(id,v){var c=B(id);if(!c||!TWB.on)return null;c.mor=clamp(+v,0,TW_CFG.bat.morale.max);c.calm=0;twbSnap(c);return c.state;};
+ D.hit=function(id,dmg,ang){var c=B(id),t,dm;if(!c||!TWB.on||c.n<=0||c.type==='arty')return null;ang=+ang||0;t=c.tk.filter(function(q){return !q.dead;})[0]||c.sq.filter(function(q){return !q.dead;})[0];if(!t)return null;
+  dm=twbDirMul(c,c.x+Math.cos(ang)*400,c.y+Math.sin(ang)*400);t.twDm=Math.max(t.twDm||0,dm);t.hp-=+dmg||0;if(t.hp<=0){if(t.inf)infKill(t,null);else killTank(t);}
+  twbCentroid(c);twbAcc(c);twbGenCheck();twbSnap(c);return{morale:+c.mor.toFixed(2),state:c.state,dir:dm};};
+ D.pause=function(on){return !!twbPause(on);};
+ D.take=function(id){return !!twbTake(B(id));};
+ D.back=function(){return !!twbBack();};
+ D.step=function(sec,dt){if(!TWB.on||!G.run)return null;dt=dt||.05;for(var i=0,n=Math.round((+sec||0)/dt);i<n;i++){if(twbFrozen())break;G.t+=dt;update(dt);if(!TWB.on||!G.run)break;}return D.bstate();};
+ D.frame=function(){if(G.run)render();return true;};
+ D.finish=function(w){if(!TWB.on)return null;var k=w==='att'||w==='def'?w:w==='p'||w==='win'||w===true?TWB.pk:TWB.ek;var o=TWB.phase==='end'?TWB.res:twbEnd(k,'debug');U();return o?{win:o.win,rew:o.rew,loss:J(o.loss),sum:J(o.sum)}:null;};
+ D.leave=function(){if(!TWB.on)return false;twbLeave();U();return true;};
+ D.quit=function(){if(!TWB.on)return false;quitBattle();U();return true;};
  D.place=function(id,r){twValid();var a=twA(id);if(!a||!(r>=0&&r<twNR()))return false;a.region=r;if(SV.camp.regions[r].owner!==a.faction)twCapture(r,a.faction);save();U();return true;};})();}
 function loop(now){if(!G.run)return;
  var mpl=(NET.mode==='host'&&NET.conns.length>0)||NET.mode==='client';
@@ -10410,7 +10911,8 @@ function loop(now){if(!G.run)return;
  if(G.pmenu&&!mpl){G.last=now;requestAnimationFrame(loop);return;}  /* เมนูหยุดเกม */
  if(!mpl&&isPhone()&&innerHeight>innerWidth){G.last=now;requestAnimationFrame(loop);return;}  /* แนวตั้ง = หยุดชั่วคราว */
  var raw=Math.max(0,Math.min(now-G.last,1000)),dt=Math.min(raw/1000,.05);  /* กัน dt ติดลบ (เฟรมที่ค้างคิวมาก่อนงานหนัก) → กล้องพุ่งไปไกลอนันต์แล้วเกมค้าง */G.last=now;G.ftA=(G.ftA||16)*.95+raw*.05;autoPerf(raw);if(FR.on&&!CINE.k)FR.ft=(FR.ft||16)*.95+dt*50;
- for(var si=0,sn=SPEC.on&&!CINE.k&&!mpl?SPEC.spd:1;si<sn;si++){var sdt=mpl?dt:dt*(CINE.slow||1);G.t+=sdt;update(sdt);if(!G.run)break;}
+ if(TWB.on&&twbFrozen())twbIdle(dt);else for(var si=0,sn=SPEC.on&&!CINE.k&&!mpl?SPEC.spd:1;si<sn;si++){var sdt=mpl?dt:dt*(CINE.slow||1);G.t+=sdt;update(sdt);if(!G.run)break;}
+ if(TWB.on)twbUi();
  render();
  if($('bigmap').classList.contains('on')&&Math.random()<.25)drawBigMap();
  requestAnimationFrame(loop);}

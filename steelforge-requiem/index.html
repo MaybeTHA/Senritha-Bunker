@@ -1108,7 +1108,9 @@ var TW_CFG={
   co:{tick:.2,leash:380,arrive:130,slotTol:55,mvMax:90,killShockInf:1,genBack:450,engage:{tank:820,mech:650,inf:430,gen:820},stand:{tank:560,mech:430,inf:300,gen:700}},  /* leash = ระยะไล่ยิงห่างจุดยืน · engage = ระยะเริ่มปะทะของคำสั่งโจมตี · stand = ระยะหยุดหน้าเป้า */
   artyFx:{boom:150,dmg:520,delay:2.2,gap:.35,retry:3},
   ai:{easy:{think:4,flank:0,focus:.25,counterT:240,holdR:1100,waverHold:1,push:1.8},normal:{think:2.5,flank:1,focus:.6,counterT:150,holdR:1400,waverHold:1,push:1.5},
-      hard:{think:1.5,flank:2,focus:1,counterT:90,holdR:1700,waverHold:0,push:1.2}}}  /* think = วินาทีต่อการตัดสินใจ · flank = จำนวนกองร้อยอ้อมปีก · focus = โอกาสรุมเป้าที่ขวัญต่ำสุด · counterT = ฝ่ายรับรอก่อนตีโต้ · push = อัตรากำลังที่ทำให้ตีโต้ทันที */
+      hard:{think:1.5,flank:2,focus:1,counterT:90,holdR:1700,waverHold:0,push:1.2},
+      k:{waverMor:45,waverNear:700,flEng:550,flWp:280,flAhead:250,lane:.68,focusR:2000,nearR:1500,defEng:1200,genEng:500,genMove:250}},  /* k = ระยะ/เกณฑ์ร่วมของ AI สั่งการ (px) */
+  lay:{span:.84,row2:170,front:60,genX:.865,genGap:420}}  /* จัดวางเริ่มต้นในเขต: span = สัดส่วนความกว้างแนว · row2 = แถวสองเมื่อเกิน 4 กองร้อย · genX = ตำแหน่งนายพล ×AX */  /* think = วินาทีต่อการตัดสินใจ · flank = จำนวนกองร้อยอ้อมปีก · focus = โอกาสรุมเป้าที่ขวัญต่ำสุด · counterT = ฝ่ายรับรอก่อนตีโต้ · push = อัตรากำลังที่ทำให้ตีโต้ทันที */
 };
 var TWB={on:false};  /* สถานะการรบ Phase 3 (twbStart สร้างใหม่ทุกครั้ง) */
 /* ค่าศิลป์ของพรีเซ็ต Extreme (DESIGN.md › Art/UI ตาราง 1): โทนสีตามช่วงเวลา · เบลอ · AO */
@@ -10522,10 +10524,10 @@ function twbSpawnSide(k){var K=TW_CFG.bat,U=K.units,S=twSide(TWB.b,k),sd=TWB.sid
   q.ni=u.inf?Math.max(q.type==='inf'?2:0,Math.round(u.inf*r)):0;q.na=u.inf?Math.round(u.at*q.ni/u.inf):0;if(q.type==='gen')ng++;else nv+=q.nv;ni+=q.ni;});
  var fv=nv>K.maxVehSide-ng?(K.maxVehSide-ng)/nv:1,fi=ni>K.maxInfSide?K.maxInfSide/ni:1;
  L.forEach(function(q){if(q.type!=='gen'&&q.nv)q.nv=Math.max(1,Math.floor(q.nv*fv));if(q.ni){q.na=Math.round(q.na*fi);q.ni=Math.max(1,Math.floor(q.ni*fi));}});
- Z=twbZone(k);mx=(Z.x0+Z.x1)/2;face=sd.sgn<0?0:Math.PI;span=(Z.y1-Z.y0)*.84;
+ var LY=K.lay;Z=twbZone(k);mx=(Z.x0+Z.x1)/2;face=sd.sgn<0?0:Math.PI;span=(Z.y1-Z.y0)*LY.span;
  fr=L.filter(function(q){return q.type!=='gen'&&q.type!=='arty';});gens=L.filter(function(q){return q.type==='gen';});
- fr.forEach(function(q,j){var y=fr.length>1?-span/2+span*j/(fr.length-1):0,x=mx+(fr.length>4&&j%2?sd.sgn*170:-sd.sgn*60);twbMkCo(k,q,x,y,face,lvl);});
- gens.forEach(function(q,j){twbMkCo(k,q,sd.sgn*AX*.865,(j-(gens.length-1)/2)*420,face,lvl);});
+ fr.forEach(function(q,j){var y=fr.length>1?-span/2+span*j/(fr.length-1):0,x=mx+(fr.length>4&&j%2?sd.sgn*LY.row2:-sd.sgn*LY.front);twbMkCo(k,q,x,y,face,lvl);});
+ gens.forEach(function(q,j){twbMkCo(k,q,sd.sgn*AX*LY.genX,(j-(gens.length-1)/2)*LY.genGap,face,lvl);});
  L.forEach(function(q){if(q.type==='arty')twbMkCo(k,q,null,null,face,lvl);});}
 function twbMkCo(k,q,x,y,face,lvl){var K=TW_CFG.bat,U=K.units,sd=TWB.sides[k],M=K.morale,i,u=U[q.type],
  co={id:TWB.nid++,k:k,f:sd.f,sgn:sd.sgn,team:sd.team,type:q.type,src:q.src,army:q.army||0,gname:q.gname||'',str0:q.str,str:q.str,
@@ -10661,30 +10663,30 @@ function twbEndCheck(dt){var K=TW_CFG.bat,W=TWB.winT;['att','def'].forEach(funct
  var ep=W[TWB.ek]>=K.winHold,pp=W[TWB.pk]>=K.winHold;
  if(ep&&pp)twbEnd('def','rout');else if(ep)twbEnd(TWB.pk,'rout');else if(pp)twbEnd(TWB.ek,'rout');else if(TWB.t>=K.time)twbEnd('def','time');}
 /* ── AI ฝ่ายศัตรู: เดินหน้า · รุมเป้า · อ้อมปีก · ตั้งรับถ้าเป็นฝ่ายรับ (กติกาเดียวกับผู้เล่น) ── */
-function twbAI(){var D=twbAiD(),K=TW_CFG.bat,ek=TWB.ek,pk=TWB.pk,sd=TWB.sides[ek],sg=sd.sgn,mine,foes,fc={x:0,y:0},n=0,ms=0,fs=0,Z=twbZone(ek),zx=(Z.x0+Z.x1)/2,def=ek==='def',go,near;
+function twbAI(){var D=twbAiD(),K=TW_CFG.bat,A=K.ai.k,ek=TWB.ek,pk=TWB.pk,sd=TWB.sides[ek],sg=sd.sgn,mine,foes,fc={x:0,y:0},n=0,ms=0,fs=0,Z=twbZone(ek),zx=(Z.x0+Z.x1)/2,def=ek==='def',go,near;
  foes=TWB.cos.filter(function(c){return c.k===pk&&c.type!=='arty'&&!twbOut(c)&&c.n>0;});if(!foes.length)return;
  foes.forEach(function(c){fc.x+=c.x*c.n;fc.y+=c.y*c.n;n+=c.n;if(!twbRun(c))fs+=c.str;});fc.x/=n;fc.y/=n;
  mine=TWB.cos.filter(function(c){return c.k===ek&&c.type!=='arty'&&twbFightOk(c);});mine.forEach(function(c){ms+=c.str;});
  near=foes.filter(function(c){return !twbRun(c)&&Math.abs(c.x-zx)<D.holdR;});
  go=!def||TWB.t>=D.counterT||ms>fs*D.push||TWB.aiGo;if(go)TWB.aiGo=1;
  if(go&&!TWB.aiFl){TWB.aiFl=1;var ys=0;foes.forEach(function(c){ys+=c.y>0?c.n:-c.n;});var lane=ys>0?-1:1;
-  mine.filter(function(c){return c.type==='tank'||c.type==='mech';}).sort(function(a,b){return b.mor-a.mor;}).slice(0,D.flank).forEach(function(c,i){c.ai={fl:1,st:0,ly:(i%2?-lane:lane)*.68*AY};});}
+  mine.filter(function(c){return c.type==='tank'||c.type==='mech';}).sort(function(a,b){return b.mor-a.mor;}).slice(0,D.flank).forEach(function(c,i){c.ai={fl:1,st:0,ly:(i%2?-lane:lane)*A.lane*AY};});}
  function nearest(c,L){var b=null,bd=1e9;L.forEach(function(f){var d=hyp(f.x-c.x,f.y-c.y);if(d<bd){bd=d;b=f;}});return{c:b,d:bd};}
  function atk(c,T){if(T&&!(c.ord.type==='attack'&&c.ord.target===T.id))twbOrder(c,{type:'attack',target:T.id},1);}
  function mv(c,x,y,f){if(c.ord.type==='move'&&hyp(c.ord.x-x,c.ord.y-y)<150)return;twbOrder(c,{type:'move',x:x,y:y,angle:f},1);}
  var live=foes.filter(function(c){return !twbRun(c);});if(!live.length)live=foes;
  var weak=live.slice().sort(function(a,b){return a.mor-b.mor;})[0];
  mine.forEach(function(c){if(c.state==='rallying')return;var nr=nearest(c,live);
-  if(D.waverHold&&c.state==='wavering'&&c.mor<45&&nr.d>700){if(c.ord.type!=='hold')twbOrder(c,{type:'hold'},1);return;}
-  if(c.ai&&c.ai.fl&&go){if(nr.d<550){atk(c,nr.c);c.ai.fl=0;return;}
-   if(c.ai.st===0){var wx=fc.x+sg*250,wy=c.ai.ly;if(hyp(c.x-wx,c.y-wy)<280)c.ai.st=1;else{mv(c,wx,wy,Math.atan2(wy-c.y,wx-c.x));return;}}
+  if(D.waverHold&&c.state==='wavering'&&c.mor<A.waverMor&&nr.d>A.waverNear){if(c.ord.type!=='hold')twbOrder(c,{type:'hold'},1);return;}
+  if(c.ai&&c.ai.fl&&go){if(nr.d<A.flEng){atk(c,nr.c);c.ai.fl=0;return;}
+   if(c.ai.st===0){var wx=fc.x+sg*A.flAhead,wy=c.ai.ly;if(hyp(c.x-wx,c.y-wy)<A.flWp)c.ai.st=1;else{mv(c,wx,wy,Math.atan2(wy-c.y,wx-c.x));return;}}
    c.ai.fl=0;atk(c,nearest({x:c.x,y:c.y},live).c);return;}
-  if(go){var T=nr.d<1500&&Math.random()<D.focus&&weak&&hyp(weak.x-c.x,weak.y-c.y)<2000?weak:nr.c;atk(c,T);return;}
-  var th=near.length?nearest(c,near):null;if(th&&th.d<1200)atk(c,th.c);else if(c.ord.type!=='hold'&&!c.mv)twbOrder(c,{type:'hold'},1);});
+  if(go){var T=nr.d<A.nearR&&Math.random()<D.focus&&weak&&hyp(weak.x-c.x,weak.y-c.y)<A.focusR?weak:nr.c;atk(c,T);return;}
+  var th=near.length?nearest(c,near):null;if(th&&th.d<A.defEng)atk(c,th.c);else if(c.ord.type!=='hold'&&!c.mv)twbOrder(c,{type:'hold'},1);});
  /* นายพลตามหลังกลุ่มหลัก (ช่วยขวัญ) */
  var body={x:0,y:0,m:0};mine.forEach(function(c){if(c.type==='gen')return;body.x+=c.x;body.y+=c.y;body.m++;});
  if(body.m)TWB.cos.forEach(function(g){if(g.k!==ek||g.type!=='gen'||!twbFightOk(g))return;var bx=body.x/body.m,by=body.y/body.m,nr2=nearest(g,live);
-  if(nr2.d<500){atk(g,nr2.c);return;}var tx=bx+sg*K.co.genBack,ty=by;if(hyp(tx-g.x,ty-g.y)>250)mv(g,tx,ty,Math.atan2(fc.y-ty,fc.x-tx));});}
+  if(nr2.d<A.genEng){atk(g,nr2.c);return;}var tx=bx+sg*K.co.genBack,ty=by;if(hyp(tx-g.x,ty-g.y)>A.genMove)mv(g,tx,ty,Math.atan2(fc.y-ty,fc.x-tx));});}
 /* ── คำสั่ง (ผู้เล่น/AI ใช้ทางเดียวกัน) ── */
 function twbOrder(co,o,ai){if(!TWB.on||!co||!o||TWB.phase==='end')return false;if(!ai&&co.k!==TWB.pk)return false;
  if(twbOut(co)||twbRun(co)||co.state==='rallying')return false;
