@@ -179,7 +179,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 body.cmpCut #hud,body.cmpCut #mob{opacity:0;pointer-events:none}body.cmpCut #tipBox{display:none}
 #cmpGrain{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;mix-blend-mode:overlay}
 .cmpTitle{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:34;text-align:center;color:#e6d29a;pointer-events:none;font-family:'Courier New',monospace;transition:opacity 1s;text-shadow:0 2px 10px #000}
-.cmpTitle div{letter-spacing:6px;font-size:14px}.cmpTitle b{display:block;font:700 66px Teko,sans-serif;letter-spacing:10px;line-height:1}.cmpTitle span{font-family:Kanit,sans-serif;font-size:18px}.cmpTitle.out{opacity:0}
+.cmpTitle div{letter-spacing:6px;font-size:14px}.cmpTitle b{display:block;font:700 66px Teko,sans-serif;letter-spacing:10px;line-height:1}.cmpTitle span{font-family:Kanit,sans-serif;font-size:18px}.cmpTitle em{display:block;font-style:normal;letter-spacing:4px;font-size:15px;color:#f0e2b4;margin:2px 0 8px;border-top:1px solid rgba(230,210,154,.45);border-bottom:1px solid rgba(230,210,154,.45);padding:3px 0}.cmpTitle.out{opacity:0}.cmpTitle.th div,.cmpTitle.th em{letter-spacing:.5px}.cmpTitle.th em{font-family:Kanit,sans-serif}
 #gtSpot{position:fixed;z-index:40;border:2px solid #f0b429;border-radius:9px;box-shadow:0 0 0 9999px rgba(5,7,4,.68),0 0 18px #f0b42988;pointer-events:none;display:none;transition:all .25s}
 #gtSpot.on{display:block}#gtCard{position:fixed;z-index:41;width:min(380px,90vw);display:none;background:#131a10f5;border:1px solid #f0b429;border-radius:10px;padding:9px 13px;color:#e8e6dd;font-size:13px;line-height:1.6;box-shadow:0 6px 24px #000c}
 #gtCard.on{display:block}#gtCard .tH{display:flex;justify-content:space-between;color:#f0b429;font-size:11px}#gtCard .tT{font:600 17px Kanit,Tahoma,sans-serif;color:#ffd97a;margin:1px 0 3px}
@@ -800,7 +800,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
     <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-c</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-d</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -11711,7 +11711,7 @@ function cmpArchive(){var D=cmpSave(),h='<h2 style="margin:0 0 8px">'+TL('🗄�
  modal(h+'<p class="sub">'+TL('แฟ้มซ่อนอยู่ในภารกิจ ขับรถไปเก็บเมื่อเห็นแสงสีทอง','Files are hidden in missions: drive over the golden glow to collect them.')+'</p><button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
 /* ── บรีฟก่อนภารกิจ + เลือกรถ ── */
 function cmpBrief(id){var M=CMP_M[id];CMP.pick=M.veh[0];
- var h='<div class="cmpBr"><div class="cmpBrL"><div class="cmpY">'+TL(M.place[0],M.place[1])+' · '+M.year+'</div><h2>'+TL(M.n[0],M.n[1])+'</h2><div class="cmpTxt">'+TL(M.brief[0],M.brief[1])+'</div></div>'+
+ var h='<div class="cmpBr"><div class="cmpBrL"><div class="cmpY">'+TL(M.place[0],M.place[1])+' · '+(M.date?TL(M.date[0],M.date[1]).split(' · ')[0]+' ':'')+M.year+'</div><h2>'+TL(M.n[0],M.n[1])+'</h2><div class="cmpTxt">'+TL(M.brief[0],M.brief[1])+'</div></div>'+
   '<div class="cmpBrR"><div class="cmpY">'+TL('เลือกรถ','Choose your vehicle')+'</div><div id="cmpVeh"></div></div></div>'+
   '<div class="grid g2" style="margin-top:10px"><button class="btn" onclick="closeModal()">'+TL('← กลับ','← Back')+'</button><button class="btn pri" onclick="closeModal();cmpStart(\''+id+'\',CMP.pick)">'+TL('⚔ เริ่มภารกิจ','⚔ Begin mission')+'</button></div>';
  modal(h);$('mbox').classList.add('cmpWide');cmpVehUI(M);}
@@ -11725,7 +11725,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CM
  FL.on=false;FR.on=false;G.map=M.theme||'field';commonStart('cmp');
  tanks=[];var st=histStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;for(var k in P.ammo)P.ammo[k]=0;P.ammo.ap=st.ammoCap;tanks.push(P);aSel='ap';wSel=0;
  cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
- $('hInfo').textContent=TL(M.n[0],M.n[1]);$('hSub').textContent=TL(M.place[0],M.place[1])+' · '+M.year;
+ $('hInfo').textContent=TL(M.n[0],M.n[1]);$('hSub').textContent=TL(M.place[0],M.place[1])+' · '+(M.date?TL(M.date[0],M.date[1]).split(' · ')[0]+' ':'')+M.year;
  cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}
  CMP.steps=M.steps;
  for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
@@ -11754,7 +11754,7 @@ function cmpUI(){var b=$('cmpObj');if(!b){b=document.createElement('div');b.id='
  g.forEach(function(q){h+='<div class="cG'+(q[1]?' ok':'')+'">'+(q[1]?'✔':'○')+' '+q[0]+'</div>';});
  if(CHASSIS[CMP.veh]&&CHASSIS[CMP.veh].ovh)h+='<div class="cHeat"><span>'+TL('ความร้อนเครื่อง','Engine heat')+'</span><i style="width:'+Math.round(CMP.heat*100)+'%;background:'+(CMP.stall>0?'#e0402e':CMP.heat>.75?'#f0b429':'#9fc27a')+'"></i></div>';
  if(b._h!==h){b._h=h;b.innerHTML=h;}}
-function cmpTitle(M){[].forEach.call(document.querySelectorAll('.cmpTitle'),function(e){e.remove();});var d=document.createElement('div');d.className='cmpTitle';d.innerHTML='<div>'+TL(M.place[0],M.place[1]).toUpperCase()+'</div><b>'+M.year+'</b><span>'+TL(M.n[0],M.n[1])+'</span>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},3600);setTimeout(function(){d.remove();},4600);}
+function cmpTitle(M){[].forEach.call(document.querySelectorAll('.cmpTitle'),function(e){e.remove();});var d=document.createElement('div');d.className='cmpTitle'+(I18N.lang==='th'?' th':'');d.innerHTML='<div>'+TL(M.place[0],M.place[1]).toUpperCase()+'</div><b>'+M.year+'</b>'+(M.date?'<em>'+TL(M.date[0],M.date[1])+'</em>':'')+'<span>'+TL(M.n[0],M.n[1])+'</span>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},3600);setTimeout(function(){d.remove();},4600);}
 function cmpFailNow(why){if(CMP.over)return;CMP.over=true;CMP.fail=why;SFX.lose();
  setTimeout(function(){if(!CMP.on)return;var cp=CMP.cpSave||0,id=CMP.id,v=CMP.veh;
   modal('<h2 style="margin:0 0 6px">'+TL('✖ ภารกิจล้มเหลว','✖ Mission failed')+'</h2><p class="sub">'+why+'</p><div class="grid g2" style="margin-top:10px">'+
@@ -11922,7 +11922,7 @@ function cmpFig(team,x,y,a){var s=mkSoldier(team,'rifle');s.x=x;s.y=y;s.a=a||0;i
 function cmpFired(c){var f=P&&P.rl>(c.lrl||0)+.5;c.lrl=P?P.rl:0;return f;}
 var CMP_M={
 /* ───────────── บทนำ · นัดแรก ───────────── */
-p0:{id:'p0',dmgIn:.45,amb:[6,12],
+p0:{id:'p0',date:['3 สิงหาคม · 06:10 น.','3 AUGUST · 06:10'],dmgIn:.45,amb:[6,12],
  dress:function(){cmpCraters(90,-1500,2400,-1450,1450,1);cmpCraters(20,-2500,-1900,-1400,1400);
   roads.push({y:760,w:110,x0:-2600,x1:900,dirt:1});for(var x=-2500;x<900;x+=170)if(Math.random()<.8)cmpProp('stump',x+rnd(-30,30),760+(Math.random()<.5?-80:80)+rnd(-15,15));
   for(var i=0;i<40;i++)cmpProp('stump',rnd(-1500,900),rnd(-1400,1400));for(var y=-1300;y<1300;y+=160)cmpSandbags(-1690,y+rnd(-20,20),120,Math.PI/2);
@@ -11971,7 +11971,7 @@ p0:{id:'p0',dmgIn:.45,amb:[6,12],
   {t:['ตอนนี้ใช่แล้วล่ะ จ่า','It is now, Sergeant.'],sp:'vane',d:3.5},
   {t:['สองวันต่อมา สงครามที่จะกินเวลาร้อยปีก็เริ่มขึ้น','Two days later, a war that would last a hundred years began.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-1 · ฝ่าแนว ───────────── */
-m11:{id:'m11',dmgIn:.4,amb:[2.5,6],
+m11:{id:'m11',date:['8 สิงหาคม · 05:40 น.','8 AUGUST · 05:40'],dmgIn:.4,amb:[2.5,6],
  dress:function(){cmpCraters(170,-2600,3300,-1450,1450,1);
   for(var i=0;i<70;i++)cmpProp('stump',rnd(-2500,3200),rnd(-1450,1450));for(var i=0;i<14;i++)cmpProp('puddle',rnd(-2400,3000),rnd(-1300,1300));
   [-2700,-1500,-300,1100].forEach(function(x){for(var y=-1300;y<1300;y+=150)if(Math.random()<.8)cmpSandbags(x+(x===-2700?60:-60),y+rnd(-20,20),110,Math.PI/2);});
@@ -12020,7 +12020,7 @@ m11:{id:'m11',dmgIn:.4,amb:[2.5,6],
   {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
   {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
-m12:{id:'m12',dmgIn:.5,roof:[900,1900,-500,500],
+m12:{id:'m12',date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER · 23:40'],dmgIn:.5,roof:[900,1900,-500,500],
  dress:function(){cmpTrees(26,-2500,-1050,-1500,1500,rnd(34,52));for(var i=0;i<10;i++)cmpProp('puddle',rnd(-600,2100),rnd(-1200,1200));
   cmpProp('rail',1380,-250,{l:900});cmpProp('rail',1380,250,{l:900});cmpProp('crane',1250,0,{l:900});cmpProp('crane',1600,0,{l:900});
   for(var i=0;i<6;i++){cmpProp('bench',1000+i*150,-430);cmpProp('bench',1000+i*150,430);}cmpProp('lamp',1150,0);cmpProp('lamp',1500,0);cmpProp('lamp',1800,0);
@@ -12097,7 +12097,7 @@ function cmpHouse(x,y,w,h){cmpBox(x,y,w,h,'#5c4636','#8a5a40');}
 function cmpTown(x0,x1,y0,y1,step,skip){for(var x=x0;x<=x1;x+=step)for(var y=y0;y<=y1;y+=step){if(skip&&skip(x,y))continue;var w=rnd(step*.42,step*.62),h=rnd(step*.42,step*.62);if(Math.random()<.3)cmpRuin(x,y,w,h);else cmpBox(x,y,w,h,'#4e4438','#6e6254');}}
 /* ───────────── บทที่ 2-1 · ทุ่งข้าวสาลี ───────────── */
 Object.assign(CMP_M,{
-m21:{id:'m21',dmgIn:.5,amb:[5,11],n:['ทุ่งข้าวสาลี','The Wheat Fields'],place:['ที่ราบเวรา','The Vera Plain'],year:'1943',era:'ww2',tod:'day',theme:'field',veh:['TIGER'],rew:12000,start:[-1900,0,0],
+m21:{id:'m21',date:['12 กรกฎาคม · 09:15 น.','12 JULY · 09:15'],dmgIn:.5,amb:[5,11],n:['ทุ่งข้าวสาลี','The Wheat Fields'],place:['ที่ราบเวรา','The Vera Plain'],year:'1943',era:'ww2',tod:'day',theme:'field',veh:['TIGER'],rew:12000,start:[-1900,0,0],
  brief:['<b>แฟ้ม 7/R-21 · 1943</b><br><br>ยี่สิบห้าปีหลังสงบศึก เส้น Forge Line แตกอีกครั้ง ประเทศเยอรมนีเข้าร่วมพันธมิตร AES และกองร้อยรถถังหนักที่ 7 "เรเควียม" ได้รับ Tiger I<br><br>ผู้บังคับรถคือ <b>ร้อยโท Daniel Kade</b> ลูกชายของ Thomas<br><br>เป้าหมาย: ยึดแนวสันเขาเหนือทุ่งข้าวสาลี และหยุดการบุกของยานเกราะ RCNK<br><br><i>ปืน 8.8 ซม. ยิงไกลได้แม่นมาก หันหน้ารถเข้าหาศัตรูไว้เสมอ ข้างและท้ายบางกว่ามาก</i>',
   '<b>File 7/R-21 · 1943</b><br><br>Twenty-five years after the armistice, the Forge Line breaks again. Germany has joined the AES alliance, and the 7th "Requiem" heavy tank company has been issued the Tiger I.<br><br>The tank commander is <b>Lt. Daniel Kade</b>, Thomas\'s son.<br><br>Goal: hold the ridge above the wheat fields and stop the RCNK armored attack.<br><br><i>The 8.8 cm gun is deadly at long range. Keep your front toward the enemy: the sides and rear are much thinner.</i>'],
  after:['การบุกของ RCNK ที่ที่ราบเวราล้มเหลว แต่ผู้ถอดรหัสของ AES พบชื่อหนึ่งที่ไม่มีอยู่ในผังกองทัพใด ๆ: <b>NAKOVALNYA</b>','The RCNK attack on the Vera Plain failed. But AES codebreakers found a name in no army\'s order of battle: <b>NAKOVALNYA</b>.'],
@@ -12136,7 +12136,7 @@ m21:{id:'m21',dmgIn:.5,amb:[5,11],n:['ทุ่งข้าวสาลี','The
   {t:['"Danny ถ้าวันหนึ่งลูกได้ยินคำว่า ทั่ง ทางวิทยุ อย่าเชื่อมัน..."','"Danny, if you ever hear the word anvil on the radio, don\'t trust it..."'],sp:'daniel',d:5},
   {t:['ที่เหลือหมึกหมดครับ','The rest is just... ink running out.'],sp:'pike',d:3.5}]},
 /* ───────────── บทที่ 2-2 · สะพานแห่งเดียว ───────────── */
-m22:{id:'m22',dmgIn:.5,amb:[6,12],n:['สะพานแห่งเดียว','The Only Bridge'],place:['แม่น้ำโอรา','The Ora River'],year:'1943',era:'ww2',tod:'dusk',theme:'field',veh:['TIGER'],rew:12000,start:[-2300,0,0],
+m22:{id:'m22',date:['14 กรกฎาคม · 19:30 น.','14 JULY · 19:30'],dmgIn:.5,amb:[6,12],n:['สะพานแห่งเดียว','The Only Bridge'],place:['แม่น้ำโอรา','The Ora River'],year:'1943',era:'ww2',tod:'dusk',theme:'field',veh:['TIGER'],rew:12000,start:[-2300,0,0],
  brief:['<b>แฟ้ม 7/R-23 · 1943</b><br><br>สะพานข้ามแม่น้ำโอราเป็นเส้นทางเดียวที่รถหนักข้ามได้ RCNK วางระเบิดไว้ใต้สะพานแล้ว<br><br>เป้าหมาย: เคลียร์ฝั่งตะวันตก แล้วคุ้มกันรถวิศวกรให้ไปตัดสายชนวนก่อนสะพานระเบิด<br><br><i>รถวิศวกรต้องรอด · แม่น้ำลึก ข้ามได้ทางสะพานเท่านั้น</i>',
   '<b>File 7/R-23 · 1943</b><br><br>The Ora bridge is the only crossing heavy tanks can use, and the RCNK have wired it with charges.<br><br>Goal: clear the west bank, then escort the engineers to cut the fuses before the bridge blows.<br><br><i>The engineer vehicle must survive. The river is deep: the bridge is the only way across.</i>'],
  after:['เย็นวันนั้น Tiger ของ Daniel ถูกปืนใหญ่ยิงจนพัง ลูกเรือทั้งหมดถูกจับเป็นเชลย ในกระเป๋าเสื้อของเขามีจดหมายที่เขียนไม่จบของพ่อ','That evening Daniel\'s Tiger was knocked out by artillery and the crew taken prisoner. In his pocket: his father\'s unfinished letter.'],
@@ -12176,7 +12176,7 @@ m22:{id:'m22',dmgIn:.5,amb:[6,12],n:['สะพานแห่งเดียว
   {t:['รอยไหม้บนแผนที่ของ ANVIL ตรงกับจุดที่ปืนใหญ่ RCNK ยิงพอดี','The burn mark on ANVIL\'s map matched exactly where the RCNK guns had fired.'],sp:'arch',d:5},
   {t:['Daniel Kade ถูกจับเป็นเชลย เขาเก็บจดหมายของพ่อไว้ในรองเท้า','Daniel Kade was taken prisoner. He kept his father\'s letter in his boot.'],sp:'arch',d:5}]},
 /* ───────────── บทที่ 3-1 · เมืองป้อมปราการ (เล่นเป็น RCNK) ───────────── */
-m31:{id:'m31',dmgIn:.42,amb:[4,9],n:['เมืองป้อมปราการ','Fortress City'],place:['เมืองออสต์การ์ด','Ostgard'],year:'1945',era:'ww2',tod:'day',theme:'town',veh:['IS2','T3485'],rew:14000,start:[-2500,0,0],
+m31:{id:'m31',date:['16 เมษายน · 07:00 น.','16 APRIL · 07:00'],dmgIn:.42,amb:[4,9],n:['เมืองป้อมปราการ','Fortress City'],place:['เมืองออสต์การ์ด','Ostgard'],year:'1945',era:'ww2',tod:'day',theme:'town',veh:['IS2','T3485'],rew:14000,start:[-2500,0,0],
  brief:['<b>แฟ้ม RCNK/M-45 · ยึดได้จากหอจดหมายเหตุ</b><br><br>ตอนนี้คุณคือ <b>ร้อยเอก Mikhail Severin</b> แห่งกองพลรักษาพระองค์ที่ 1 "โมโลต" ของ RCNK ลูกชายของนายพล Pyotr Severin<br><br>ปี 1945 สงครามกำลังจะจบ AES ตั้งรับในเมืองป้อมปราการออสต์การ์ด<br><br>เป้าหมาย: บุกเข้าเมือง ทำลายแนวป้องกันทีละเขต<br><br><i>IS-2 ปืน 122 มม. ยิงนัดเดียวพังได้แต่บรรจุช้ามาก · T-34-85 คล่องและยิงเร็วกว่า</i>',
   '<b>File RCNK/M-45 · captured archive</b><br><br>You are now <b>Capt. Mikhail Severin</b> of the RCNK 1st Guards "Molot" division, son of General Pyotr Severin.<br><br>1945. The war is nearly over. The AES are dug in at the fortress city of Ostgard.<br><br>Goal: break into the city and clear its defenses district by district.<br><br><i>The IS-2\'s 122 mm can wreck a tank in one hit but reloads very slowly. The T-34-85 is nimbler and fires faster.</i>'],
  after:['กองพลโมโลตหยุดที่แม่น้ำตามคำสั่ง ทั้งที่เมืองหลวงของ AES อยู่ห่างไปแค่สองวัน สามวันต่อมา มีการประกาศสนธิสัญญา Forge Line ฉบับใหม่','Molot halted at the river as ordered, two days from the AES capital. Three days later, a new Forge Line treaty was announced.'],
@@ -12207,7 +12207,7 @@ m31:{id:'m31',dmgIn:.42,amb:[4,9],n:['เมืองป้อมปรากา
   {t:['พ่อของคุณก็เคยพูดอย่างนั้น ก่อนที่เขาจะเลิกพูด','Your father used to say that too. Before he stopped saying anything.'],sp:'orlova',d:4.5},
   {t:['มีรายงานว่ามี Tiger คันหนึ่งหนีออกจากค่ายเชลยฝั่งเรา มันยังซ่อนอยู่ในเมือง','Report: one Tiger crew escaped a prison camp on our side. They\'re still hiding in the city.'],sp:'lyosha',d:4.5}]},
 /* ───────────── บทที่ 3-2 · ดวล ───────────── */
-m32:{id:'m32',dmgIn:.38,n:['ดวล','The Duel'],place:['ซากเมืองออสต์การ์ด','Ruins of Ostgard'],year:'1945',era:'ww2',tod:'dusk',theme:'town',veh:['IS2','T3485'],rew:16000,start:[-1800,-200,0],
+m32:{id:'m32',date:['17 เมษายน · 18:45 น.','17 APRIL · 18:45'],dmgIn:.38,n:['ดวล','The Duel'],place:['ซากเมืองออสต์การ์ด','Ruins of Ostgard'],year:'1945',era:'ww2',tod:'dusk',theme:'town',veh:['IS2','T3485'],rew:16000,start:[-1800,-200,0],
  brief:['<b>แฟ้ม RCNK/M-46</b><br><br>เมืองเงียบลงแล้ว เหลือ Tiger คันเดียวที่ยังสู้อยู่ในซากเมือง<br><br>รายงานบอกว่าผู้บังคับรถคือนายทหาร AES ที่หนีออกจากค่ายเชลย<br><br>เป้าหมาย: หาและหยุด Tiger คันสุดท้าย<br><br><i>อย่าดวลหน้าตรงกับปืน 8.8 · ใช้ตึกบัง อ้อมไปยิงข้างหรือท้าย</i>',
   '<b>File RCNK/M-46</b><br><br>The city has gone quiet. One Tiger is still fighting in the ruins.<br><br>Reports say its commander is an AES officer who escaped a prison camp.<br><br>Goal: find and stop the last Tiger.<br><br><i>Don\'t duel the 8.8 head-on. Use the buildings and get a side or rear shot.</i>'],
  after:['Mikhail Severin เก็บไฟแช็กไว้ตลอดชีวิต ต่อมาเขามอบมันให้ลูกสาวของเขา Anya','Mikhail Severin kept the lighter for the rest of his life. He later gave it to his daughter, Anya.'],
