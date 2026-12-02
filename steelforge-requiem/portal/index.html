@@ -800,7 +800,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
     <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-b</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-c</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -11517,10 +11517,10 @@ Object.assign(HGUNS,{
  d25:{n:'122 mm D-25T',type:'cannon',cal:122,dmg:370,pen:150,rel:10.5,dsp:.03,v:780,w:4,cost:0,cls:['hist'],d:''}});
 Object.assign(CHASSIS,{
  TIGER:{n:'Tiger I',cls:'hist',role:'heavy',sty:'tiger',hist:1,hp:1500,w:57,crew:5,ammo:92,ar:{hf:102,hs:82,hr:80,tf:120,ts:82,tr:82},
-   sp:.62,tv:.62,prof:1.25,cost:0,dim:[42,23.2,17],ht:40,turret:1,gunFix:'k88',col:'#a99a62',colE:'#a99a62',
+   sp:.62,tv:.62,prof:1.25,cost:0,dim:[42,23.2,17],ht:40,turret:1,gunFix:'k88',col:'#4d5357',colE:'#4d5357',
    d:['รถถังหนักปืน 8.8 ซม. แม่นและเจาะลึกจากระยะไกล เกราะหน้าแทบไม่มีอะไรเจาะได้ แต่หนัก ช้า และป้อมหมุนช้า','Heavy tank with the 8.8 cm gun: accurate and deadly at long range, front armor almost impenetrable. Heavy, slow, slow turret.']},
  PZ4:{n:'Panzer IV Ausf. H',cls:'hist',role:'medium',sty:'pz4',hist:1,hp:920,w:25,crew:5,ammo:87,ar:{hf:80,hs:30,hr:20,tf:50,ts:30,tr:30},
-   sp:.82,tv:.85,prof:1,cost:0,dim:[39.5,19.6,13.5],ht:35,turret:1,gunFix:'k75',col:'#a99a62',colE:'#a99a62',
+   sp:.82,tv:.85,prof:1,cost:0,dim:[39.5,19.6,13.5],ht:35,turret:1,gunFix:'k75',col:'#4f5559',colE:'#4f5559',
    d:['ม้างานของกองทัพ ปืน 75 มม. ลำกล้องยาว คล่องตัว มีแผ่นเกราะกันจรวดข้างรถ แต่เกราะข้างบาง','The workhorse: long 75 mm gun, nimble, side skirts against rifles, but thin sides.']},
  T34:{n:'T-34/76',cls:'hist',role:'medium',sty:'t34',hist:1,hp:950,w:27,crew:4,ammo:77,ar:{hf:78,hs:52,hr:45,tf:60,ts:52,tr:52},
    sp:1.0,tv:.92,prof:.95,cost:0,dim:[39.5,20,15],ht:31,turret:1,gunFix:'f34',col:'#55603a',colE:'#55603a',
@@ -11537,7 +11537,7 @@ Object.assign(CHASSIS,{
 /* ═══════ รถถัง WWII รุ่นปรับปรุง: ลายพราง+รอยต่อแผ่นเกราะ · สายพานเคลื่อนจริง · ดาดฟ้า/ป้อมรายละเอียดตามแบบพิมพ์เขียว ═══════ */
 Object.assign(MBTX,{MK4:{pal:['#6e6644','#5a5236','#7c7350'],cam:'solid'},WHIP:{pal:['#6e6644','#5c5438','#7a7150'],cam:'solid'},FT:{pal:['#76704a','#4f5a36','#8a6c44'],cam:'blot'},
  BAST:{pal:['#5e6556','#6e5a3e','#4c5848'],cam:'blot'},PUTL:{pal:['#5a6152','#4e5548','#666d5c'],cam:'solid'},TSAR:{pal:['#4f5848','#454e40','#5c6552'],cam:'solid'},
- TIGER:{pal:['#b4a46c','#5f6b3b','#7b5638'],cam:'blot',gun:'k88'},PZ4:{pal:['#b2a26a','#626e3e','#7a5638'],cam:'blot',gun:'k75'},
+ TIGER:{pal:['#4d5357','#454b4f','#585e62'],cam:'solid',gun:'k88'},PZ4:{pal:['#4f5559','#464c50','#5a6064'],cam:'solid',gun:'k75'},
  T34:{pal:['#4e5933','#45502c','#5a663b'],cam:'solid',gun:'f34'},T3485:{pal:['#4c5732','#434e2b','#58643a'],cam:'solid',gun:'z53'},
  KV1:{pal:['#4b5631','#424c2a','#576339'],cam:'solid',gun:'z5'},IS2:{pal:['#4d5833','#444f2c','#5a663b'],cam:'solid',gun:'d25'}});
 /* ขนาดจริง (1 หน่วย ≈ 7.5 ซม.): L ครึ่งยาวตัวถัง · Wh ครึ่งกว้างระหว่างสายพาน · tw กว้างสายพาน · trH สูงสายพาน · hH สูงหลังคาตัวถัง · tuH สูงป้อม · R รัศมีป้อม · tox ตำแหน่งป้อม · gl ยาวปืนจากศูนย์ป้อม · bw ครึ่งกว้างลำกล้อง · wh จำนวนล้อ */
