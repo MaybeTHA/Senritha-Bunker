@@ -154,6 +154,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .kcap{min-width:74px;text-align:center;background:#2a3421;border:1px solid #55663f;border-radius:6px;padding:5px 8px;font-size:12px;color:#ffd97a;cursor:pointer;font-weight:700}
 .kcap.wait{border-color:#f0b429;background:#463714;animation:bl .6s infinite}
 @keyframes bl{50%{opacity:.45}}
+#tutBox{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;width:min(580px,94vw);display:none;pointer-events:none;
+ background:#131a10f0;border:1px solid #f0b429;border-radius:10px;padding:9px 13px;color:#e8e6dd;font-size:13px;line-height:1.6;box-shadow:0 6px 24px #000c}
+#tutBox .tH{display:flex;justify-content:space-between;color:#f0b429;font-size:11px;letter-spacing:.5px}
+#tutBox .tT{font:600 18px Kanit,Tahoma,sans-serif;color:#ffd97a;margin:1px 0 3px}
+#tutBox .tD b{color:#ffd97a}#tutBox .tG{color:#c8cdb8;margin-top:3px}#tutBox .tG.ok{color:#9fe06a}
+#tutBox .tB{display:flex;gap:6px;justify-content:flex-end;margin-top:7px}#tutBox .tB .btn{pointer-events:auto;width:auto}
+body.mbl #tutBox{top:44px;font-size:11.5px;padding:6px 10px}body.mbl #tutBox .tT{font-size:15px}
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:6;font-size:11px}
 #hud>*{zoom:var(--hz,1)}
 #hud.on{display:block}
@@ -755,6 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="show('scBox')">🎁 กล่องสุ่ม</button>
     <button class="btn" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn" onclick="show('scHelp')">❓ วิธีเล่น</button>
+    <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
   </div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
@@ -969,6 +977,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
   <div class="topbar"><div class="res"><span>📖 คู่มือ</span></div>
     <button class="btn sm" style="width:auto" onclick="show('scMenu')">← กลับ</button></div>
   <h1 style="font-size:24px">วิธีเล่น</h1>
+  <div class="grid g2" style="margin:6px 0 10px"><button class="btn pri" onclick="tutStart('core')">🎓 ฝึกพื้นฐาน (เล่นซ้ำ)</button><button class="btn" onclick="tutStart('adv')">🎓 ฝึกส่วนเสริม</button></div>
   <div class="card" style="cursor:default"><div class="st" style="font-size:12.5px;line-height:2">
   <b style="color:#f0b429">■ เกราะ · การเจาะ · การแฉลบ</b><br>
   กระสุนโดนแผ่นเกราะจริงตามจุดที่ชน: หน้า / ข้าง / หลัง ของตัวถังหรือป้อม<br>
@@ -2089,7 +2098,7 @@ function defSave(){
   tune:tune,crew:crew,ammoMix:mix,ammoDev:dev,
   lay:{r1:40,r2:35,r3:25,crewL:'bal'},keys:keys,
   vol:{m:80,s:100,e:55,u:70,a:60,mus:50},mob:{assist:1,autofire:1,haptic:1},gfx:'med',autoGfx:false,lang:'en',hudZ:1,plat:(/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)?'mb':'pc'),
-  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null};}
+  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null,tut:{core:0,adv:0,m:{},tip:{},gar:0,tips:1}};}
 function loadSave(){
  var d=defSave(),raw=null;
  try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){raw=null;}
@@ -2106,6 +2115,8 @@ function loadSave(){
   if(!tb||!tb[d.build[c]])d.build[c]=D.build[c];}
  if(['ulow','low','med','high','extreme'].indexOf(d.gfx)<0)d.gfx='med';d.autoGfx=d.autoGfx===true;
  if(d.plat!=='pc'&&d.plat!=='mb')d.plat=D.plat;
+ /* ผู้เล่นเดิม (มีเซฟและเคยเล่นแล้ว) ไม่ต้องฝึกพื้นฐานซ้ำ */
+ if(raw.tut===undefined&&raw.stat&&raw.stat.games>0)d.tut.core=1;
  /* ย้ายปุ่มสั่งการลูกน้องจาก Z/V/B/N/H → 4-8 (V = สกิลพิเศษ) */
  if(d.keys){var OK={cmdF:'z',cmdA:'v',cmdH:'b',cmdT:'n',cmdX:'h'};for(var o in OK)if(d.keys[o]===OK[o])d.keys[o]=DEFKEYS[o];
   ['skill','rwsAm','build','arty'].forEach(function(a){if(!d.keys[a]){for(var q in d.keys)if(d.keys[q]===DEFKEYS[a])d.keys[q]='';d.keys[a]=DEFKEYS[a];}});}
@@ -2157,7 +2168,8 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
 /* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
-Object.assign(I18N.dict,{'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
+Object.assign(I18N.dict,{'ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
+ 'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
  'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
  'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
  'มั่นคง':'Steady','หวั่นไหว':'Wavering','แตกพ่าย':'Routing','ตั้งหลักใหม่':'Rallying','แตกกระเจิง':'Shattered','หนีออกจากสนาม':'Fled','ถูกทำลายสิ้น':'Wiped out',
@@ -2318,7 +2330,7 @@ function calc(b,tune,crewBonus,crewSrc){
 function tuneUsed(){var t=0;for(var k in SV.tune)t+=SV.tune[k];return t;}
 
 /* ═══════ NAV ═══════ */
-function show(id){SFX.ui(true);var fl=document.getElementById('fogL');if(fl)fl.style.display='none';
+function show(id){if(typeof tutGate==='function'&&tutGate(id))return;SFX.ui(true);var fl=document.getElementById('fogL');if(fl)fl.style.display='none';
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
  var e=$(id);if(e)e.classList.add('on');
@@ -3974,6 +3986,7 @@ function buildMap(key){
  if(TWB.on&&TWB.F){twbField();gridBuild();gxBake(key);return;}
  var m=MAPS[key];AX=m.size;AY=m.sizeY||m.size;
  obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
+ if(key==='field'&&TUT.on){tutField();gridBuild();gxBake(key);return;}
  if(key==='nord'){buildNord();gridBuild();gxBake(key);return;}
  if(key==='coast'){buildFrontier();gridBuild();gxBake(key);return;}
  var n=m.den,ty=m.ob,A=AX;
@@ -6383,7 +6396,7 @@ function retreatGoal(e,th){
 /* ── ข้อมูลหมู่ (คำนวณใน strategicBrain) ── */
 function sqInfo(e){return FL.on&&FL.sq?FL.sq[teamSide(e.team)+'_'+e.sq]:null;}
 function ai(e,dt){
- if(e.dead)return;
+ if(e.dead)return;if(e.tut){tutAI(e,dt);return;}
  if(e.huntT>0){e.huntT-=dt;if(e.huntT<=0)e.hunt=null;}
  if(e.hunt&&e.hunt.dead)e.hunt=null;
  var tgt=(e.see&&e.seeT&&!e.seeT.dead)?e.seeT:null,cls=e.st.cls;
@@ -6827,7 +6840,7 @@ function nearEngines(){var L=[],px=P&&!P.dead?P.x:cam.x+innerWidth/2,py=P&&!P.de
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t===P||t.dead||t.gone)continue;var d=hyp(t.x-px,t.y-py);if(d>1100)continue;
   L.push({x:t.x,y:t.y,d:d,sp:Math.abs(t.spd)/Math.max(t.st.sp,.1)*.8+Math.abs(t.thr||0)*.3,k:1.25-Math.min((t.st.W||30)/80,.6)});}
  L.sort(function(a,b){return a.d-b.d;});return L.slice(0,3);}
-function commonStart(mode){try{PORTAL.start();}catch(e){}if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
+function commonStart(mode){try{PORTAL.start();}catch(e){}if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
  SFX.init();SFX.resume();if(typeof HUMS!=='undefined')HUMS.forEach(function(h){h.tank=null;h.acts=[];h.out=[];h.ctx={wSel:0,aSel:'ap',lock:null,scanning:false,scan:0,pRespawn:0,bUsed:{}};h.spawned=0;h.deaths=0;h.kills=0;});
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
@@ -6912,7 +6925,7 @@ function pauseMenu(){if(!G.run||G.over)return quitBattle();var mpl=(NET.mode==='
   '<div class="grid" style="gap:8px"><button class="btn grn" onclick="pmResume()">▶ เล่นต่อ</button><button class="btn dan" onclick="pmQuit()">🚪 ออกไปเมนูหลัก</button></div>');}
 function pmResume(){G.pmenu=false;closeModal();SFX.ui(false);}
 function pmQuit(){G.pmenu=false;closeModal();quitBattle();}
-function quitBattle(){var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
+function quitBattle(){if(TUT.on)tutOff();var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
  $('hud').classList.remove('on');$('mob').classList.remove('on');
  $('hScore').classList.remove('on');$('hResp').classList.remove('on');
  closeBigMap();closeModal();show(tw?'scCamp':'scMenu');if(tw)twbToCamp(TWB.ov);}
@@ -7055,6 +7068,7 @@ function update(dt){
  else if(FL.on){brainT-=dt;if(brainT<=0){brainT=0.6;strategicBrain();}
   flSpawnQueue(dt);flCapture(dt);flArty(dt);updTurrets(dt);flHUD();flEvents(dt);supTick(dt);flRolesTick(dt);infUpdate(dt);cineTick(dt/(CINE.slow||1));}
  if(TWB.on){navTick(dt);infUpdate(dt);twbTick(dt);}
+ if(TUT.on)tutTick(dt);
  /* ── รถทุกคัน ── */
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
   var lod=false;if(t.team!==0&&!(lod&&(t.lodF=!t.lodF))){var adt=lod?dt*2:dt;updSpot(t,adt);cmdPre(t);ai(t,adt);if(FL.on||TWB.on)infVehAI(t,adt);cmdPost(t,adt);if(TWB.on)twbPost(t,adt);}
@@ -7146,7 +7160,7 @@ function update(dt){
     if((s.own.team===0||s.own.team===2)&&(t.team===0||t.team===2))continue;
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
-    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);
+    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);
     if((s.own===P||t===P)&&s.kind!==1||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
@@ -9765,7 +9779,7 @@ function render(){camSane();
    for(var k=0;k<nl;k++){var an=k*1.2566+i+time*.05*(k%2?1:-1),rr=r*(k?.72:1);
     sg.globalAlpha=al*(k?.75:.9);sg.drawImage(sp2,sxp+(k?Math.cos(an)*r*.42:0)-rr,syp+(k?Math.sin(an)*r*.42:0)-rr,rr*2,rr*2);}}
   sg.globalAlpha=1;cx.drawImage(GX.smC,0,0,w,h);}
- drawLightMap(w,h);drawNightGlow(w,h,time);if(GFX.x&&AP.lv<2)xBloom(w,h,time);if(FR.on){frDrawBeams(w,h);frDrawEdge(w,h);}drawPops(gdt);
+ drawLightMap(w,h);drawNightGlow(w,h,time);if(GFX.x&&AP.lv<2)xBloom(w,h,time);if(FR.on){frDrawBeams(w,h);frDrawEdge(w,h);}drawPops(gdt);if(TUT.on)tutDraw(w,h);
  /* เส้นเล็ง */
  if(P&&!P.dead){
   var maxD=2600,ex=P.x+Math.cos(P.ta)*maxD,ey=P.y+Math.sin(P.ta)*maxD;
@@ -11073,9 +11087,164 @@ bindFire('bMain',0);bindFire('bAlt',1);bindFire('bMsl',2);
  addEventListener(ev,function once(){SFX.init();SFX.resume();},{once:true});});
 setInterval(function(){
  if(GFX.anim&&!G.run&&document.querySelectorAll('.skinP').length)paintSkinPreviews(1);},90);  /* วาดซ้ำเฉพาะตอนอยู่หน้าเมนูและแถบมองเห็นอยู่ */
+/* ═══════ ฝึกพื้นฐาน (TUTORIAL) — สนามฝึกแบบโต้ตอบ ═══════ */
+var TUT={on:false,i:0,sec:'core',steps:null,c:{},wait:0,done:false};
+function TL(th,en){return I18N.lang==='th'?th:en;}
+function tutK(a){return keyName(SV.keys[a]||DEFKEYS[a]).toUpperCase();}
+function tutMb(){return PLAT==='mb';}
+function tutBypass(){return /[?&]notut=1/.test(location.search);}
+function tutField(){AX=AY=2600;var A=AX;
+ function R(x,y,r){obst.push({t:'c',x:x,y:y,r:r,col:'#333a2a',col2:'#4a5438',blockShot:1});}
+ function B(x,y,w,h){obst.push({t:'r',x:x,y:y,w:w,h:h,col:'#2f3527',col2:'#4a5238',blockShot:1});}
+ for(var i=0;i<26;i++){var a=i/26*6.283,d=A*rnd(.78,.9);R(Math.cos(a)*d,Math.sin(a)*d,rnd(60,120));}
+ B(-200,-1050,700,40);B(-200,1050,700,40);B(1350,-700,40,420);B(1350,700,40,420);R(-1500,-650,80);R(-1500,650,80);}
+function tutDummy(x,y,cls,a,kind){var st=foeStat(1,cls,false),t=mkTank(x,y,st,1,{a:a,skin:'winter'});t.ta=a;t.tut=kind||'dummy';t.tcd=2.5;tanks.push(t);return t;}
+function tutAlly(x,y){var st=foeStat(2,'medium',false),t=mkTank(x,y,st,2,{a:0,skin:'winter'});tanks.push(t);return t;}
+function tutAI(e,dt){e.thr=0;e.steer=0;e.spd*=.9;
+ if(e.tut!=='gun'||!P||P.dead||TUT.wait>0)return;
+ e.ta=Math.atan2(P.y-e.y,P.x-e.x);e.tcd-=dt;if(e.tcd<=0&&e.rl<=0){e.tcd=2.6;fire(e,0);}}
+function tutDone(){var c=TUT.c;return c.ok;}
+/* ── รายการขั้น ── */
+function tutSteps(){var S=[],mb=tutMb(),W=tutK('fwd'),Sx=tutK('back'),A=tutK('left'),D=tutK('right'),BR=tutK('brake');
+ S.push({id:'drive',core:1,t:['ขับรถ','Driving'],
+  d:function(){return mb?TL('ใช้จอยซ้ายขับรถ ดันไปทางไหนรถจะหันและวิ่งไปทางนั้น','Use the left stick to drive. Push where you want the tank to go.'):
+   TL('<b>'+W+'</b> เดินหน้า · <b>'+Sx+'</b> ถอยหลัง · <b>'+A+'</b>/<b>'+D+'</b> เลี้ยว · <b>'+BR+'</b> เบรก','<b>'+W+'</b> forward · <b>'+Sx+'</b> reverse · <b>'+A+'</b>/<b>'+D+'</b> turn · <b>'+BR+'</b> brake');},
+  goal:function(c){return [[TL('ขับไปยังวงสีเหลือง','Drive to the yellow rings')+' ('+Math.min(c.wi,3)+'/3)',c.wi>=3]];},
+  init:function(c){c.wp=[[-450,0],[-150,-520],[-650,480]];c.wi=0;},
+  tick:function(c){var w=c.wp[c.wi];if(w&&hyp(P.x-w[0],P.y-w[1])<120){c.wi++;SFX.ui(true);}c.ok=c.wi>=3;}});
+ S.push({id:'shoot',core:1,t:['เล็งและยิง','Aim and fire'],
+  d:function(){return mb?TL('จอยขวาเล็งป้อมปืน ปล่อยนิ้วหรือกดปุ่มยิง · ปืนใหญ่ต้องบรรจุกระสุนใหม่หลังยิงทุกนัด (ดูแถบรีโหลด)','The right stick aims the turret; use the fire button. The main gun reloads after every shot (watch the reload bar).'):
+   TL('เลื่อน<b>เมาส์</b>เล็ง · <b>คลิกซ้าย</b>ยิง · ปืนใหญ่ต้องบรรจุกระสุนใหม่หลังยิงทุกนัด (ดูแถบรีโหลด) · กระสุนวิ่งตรงไปตามเส้นเล็ง','Aim with the <b>mouse</b>, <b>left click</b> to fire. The main gun reloads after every shot (watch the reload bar).');},
+  goal:function(c){var n=c.tg.filter(function(t){return t.dead;}).length;return [[TL('ทำลายเป้าซ้อม','Destroy the practice targets')+' ('+n+'/2)',n>=2]];},
+  init:function(c){c.tg=[tutDummy(250,-280,'light',Math.PI),tutDummy(250,280,'light',Math.PI)];},
+  tick:function(c){c.ok=c.tg[0].dead&&c.tg[1].dead;}});
+ S.push({id:'armor',core:1,t:['เกราะและการเจาะ','Armor and penetration'],
+  d:function(){return TL('สีเป้าเล็งบอกโอกาสเจาะ: <b style="color:#5fbf4a">เขียว</b> เจาะได้ · <b style="color:#f0b429">เหลือง</b> อาจเจาะ · <b style="color:#e0402e">แดง</b> ไม่เจาะ · <b style="color:#4fa0e0">ฟ้า</b> เสี่ยงแฉลบ<br>ด้านหน้ารถถังเกราะหนามาก ลองยิงดูก่อน แล้ว<b>ขับอ้อมไปยิงด้านข้างหรือด้านหลัง</b>ซึ่งเกราะบางกว่า',
+   'The reticle colour shows your chance: <b style="color:#5fbf4a">green</b> penetrates · <b style="color:#f0b429">yellow</b> maybe · <b style="color:#e0402e">red</b> no · <b style="color:#4fa0e0">blue</b> may ricochet.<br>The tank\'s front armor is very thick. Try it, then <b>drive around and hit the side or rear</b>, where the armor is thinner.');},
+  goal:function(c){return [[TL('ยิงโดนรถถังเป้าหมาย','Hit the target tank')+' ('+Math.min(c.hit,2)+'/2)',c.hit>=2],[TL('เจาะเกราะสำเร็จ (ข้างหรือหลัง)','Penetrate it (side or rear)'),c.pen>=1]];},
+  init:function(c){c.hit=0;c.pen=0;c.hv=tutDummy(700,0,'medium',Math.PI);c.hv.hp=c.hv.mhp=c.hv.mhp*4;},
+  tick:function(c){if(c.hv.dead&&!c.pen){c.hv=tutDummy(700,0,'medium',Math.PI);c.hv.hp=c.hv.mhp=c.hv.mhp*4;}if(c.hit>=12&&!c.pen)c.pen=1;c.ok=c.hit>=2&&c.pen>=1;}});
+ S.push({id:'angle',core:1,t:['หันเกราะรับกระสุน','Angle your armor'],
+  d:function(){return TL('ศัตรูกำลังยิงคุณ! เกราะ<b>ด้านหน้า</b>หนาที่สุด หันหน้ารถเข้าหาศัตรู แล้วเอียงเล็กน้อย 20–45° ให้กระสุนกระทบเฉียงจนแฉลบ · ส่วนโค้งรอบรถเป็น<b style="color:#5fbf4a">สีเขียว</b>เมื่อหันถูกทาง<br><span style="color:#9aa889">(ในสนามฝึกรถคุณไม่ถูกทำลาย)</span>',
+   'The enemy is firing at you! Your <b>front</b> armor is thickest: face the enemy, then angle 20–45° so shells strike at a slant and ricochet. The arc around your tank turns <b style="color:#5fbf4a">green</b> when you face the right way.<br><span style="color:#9aa889">(Your tank cannot be destroyed in training.)</span>');},
+  goal:function(c){return [[TL('รับกระสุนด้วยด้านหน้า','Take hits on your front')+' ('+Math.min(c.face,3)+'/3)',c.face>=3]];},
+  init:function(c){c.face=0;c.gun=tutDummy(800,-620,'light',Math.PI*.8,'gun');c.gun.tcd=3;},
+  tick:function(c){if(c.gun.dead){c.gun=tutDummy(800,-620,'light',Math.PI*.8,'gun');}c.ok=c.face>=3;},
+  end:function(c){if(c.gun&&!c.gun.dead)c.gun.tut='dummy';}});
+ S.push({id:'ammo',core:1,t:['กระสุนและล็อกเป้า','Ammo and target lock'],
+  d:function(){return mb?TL('แตะช่องกระสุนเพื่อสลับชนิด (AP เจาะเกราะ · HE ระเบิดแรงกับรถเกราะบาง) · ปุ่ม <b>ล็อก</b> ให้ป้อมปืนหันตามเป้าเอง','Tap the ammo slot to switch type (AP pierces armor · HE blasts thin armor). The <b>lock</b> button keeps the turret on a target.'):
+   TL('<b>'+tutK('ammo')+'</b> สลับกระสุน (AP เจาะเกราะ · HE ระเบิดแรงกับรถเกราะบาง) · <b>'+tutK('lock')+'</b> ล็อกเป้า ป้อมปืนจะหันตามเป้าเอง · <b>1 2 3</b> สลับปืนหลัก/ปืนรอง/ATGM','<b>'+tutK('ammo')+'</b> switch ammo (AP pierces armor · HE blasts thin armor) · <b>'+tutK('lock')+'</b> lock a target, the turret tracks it · <b>1 2 3</b> main gun / secondary / ATGM');},
+  goal:function(c){return [[TL('สลับกระสุน','Switch ammo'),c.am],[TL('ล็อกเป้าศัตรู','Lock an enemy'),c.lk]];},
+  init:function(c){c.am=0;c.lk=0;if(!tanks.some(function(t){return t.team===1&&!t.dead;}))tutDummy(700,300,'medium',Math.PI);},
+  tick:function(c){if(G.lock&&!G.lock.dead)c.lk=1;if(cycAmmoN()<2)c.am=1;c.ok=c.am&&c.lk;}});
+ /* ── ส่วนเสริม (ข้ามได้) ── */
+ S.push({id:'smoke',t:['ม่านควัน','Smoke screen'],
+  d:function(){return mb?TL('ปุ่ม <b>ควัน</b> ปล่อยม่านควันบังสายตาศัตรู ใช้ตอนถอยหรือข้ามที่โล่ง · มีจำนวนจำกัด','The <b>smoke</b> button blocks enemy sight. Use it to retreat or cross open ground; it is limited.'):
+   TL('<b>'+tutK('smoke')+'</b> ปล่อยม่านควันบังสายตาศัตรู ใช้ตอนถอยหรือข้ามที่โล่ง · มีจำนวนจำกัด','<b>'+tutK('smoke')+'</b> drops a smoke screen that blocks enemy sight. Use it to retreat or cross open ground; it is limited.');},
+  goal:function(c){return [[TL('ปล่อยควัน','Use smoke'),c.ev.smoke]];},tick:function(c){c.ok=c.ev.smoke;}});
+ S.push({id:'fire',t:['ไฟไหม้และโมดูล','Fire and modules'],
+  d:function(){return TL('รถคุณ<b>ติดไฟ!</b> ไฟกิน HP โมดูล และลูกเรือไปเรื่อย ๆ · '+(mb?'แตะปุ่ม <b>ดับไฟ</b>':'กด <b>'+tutK('ext')+'</b> ใช้ถังดับเพลิง')+'<br>เมื่อถูกเจาะ ชิ้นส่วนข้างในพังได้ (เครื่องยนต์ สายพาน ปืน แร็คกระสุน ลูกเรือ) ดูแผงความเสียหายมุมจอ: <b style="color:#f0b429">เหลือง</b> เสียหาย · <b style="color:#e0402e">แดง</b> พัง รอซ่อม',
+   'Your tank is <b>on fire!</b> Fire keeps eating HP, modules and crew. '+(mb?'Tap <b>Extinguish</b>.':'Press <b>'+tutK('ext')+'</b> to use the extinguisher.')+'<br>Penetrating hits break parts inside (engine, tracks, gun, ammo rack, crew). Check the damage panel: <b style="color:#f0b429">yellow</b> damaged · <b style="color:#e0402e">red</b> broken, repairing.');},
+  goal:function(c){return [[TL('ดับไฟ','Put out the fire'),c.ok]];},
+  init:function(c){if(P.ext){P.ext.n=Math.max(1,P.ext.n);P.ext.cd=0;}ignite(P,TL('ฝึก','drill'));},
+  tick:function(c){if(c.ev.ext&&P.fire<=0)c.ok=1;else if(P.fire<=0&&!c.ev.ext)ignite(P,TL('ฝึก','drill'));}});
+ S.push({id:'scan',t:['เรดาร์สแกน','Radar scan'],
+  d:function(){return mb?TL('กดปุ่ม <b>สแกน</b> ค้างไว้เพื่อค้นหาศัตรูรอบตัว ยิ่งเรดาร์ดียิ่งเห็นไกล · ศัตรูที่ไม่ถูกสแกนหรือมองไม่เห็นจะหายไปจากจอ','Hold <b>Scan</b> to find enemies around you; better radar sees further. Enemies you cannot see vanish from the screen.'):
+   TL('กด <b>'+tutK('scan')+'</b> ค้างไว้เพื่อสแกนหาศัตรูรอบตัว ยิ่งเรดาร์ดียิ่งเห็นไกล · ศัตรูที่มองไม่เห็นจะหายไปจากจอ','Hold <b>'+tutK('scan')+'</b> to scan for enemies; better radar sees further. Enemies you cannot see vanish from the screen.');},
+  goal:function(c){return [[TL('สแกนค้าง 1 วินาที','Scan for 1 second'),c.ok]];},
+  init:function(c){c.s=0;},tick:function(c,dt){if(G.scanning)c.s+=dt;c.ok=c.s>=1;}});
+ S.push({id:'map',t:['แผนที่ใหญ่','Big map'],
+  d:function(){return mb?TL('ปุ่ม <b>แผนที่</b> เปิดแผนที่ทั้งสนาม ดูตำแหน่งพวกเรา ศัตรูที่ตรวจพบ และเป้าหมาย','The <b>map</b> button opens the whole battlefield: allies, spotted enemies and objectives.'):
+   TL('<b>'+tutK('map')+'</b> เปิด/ปิดแผนที่ทั้งสนาม ดูตำแหน่งพวกเรา ศัตรูที่ตรวจพบ และเป้าหมาย','<b>'+tutK('map')+'</b> opens or closes the whole battlefield: allies, spotted enemies and objectives.');},
+  goal:function(c){return [[TL('เปิดแผนที่','Open the map'),c.ok]];},tick:function(c){if(c.ev.map)c.ok=1;}});
+ S.push({id:'squad',t:['สั่งการลูกน้อง','Squad orders'],
+  d:function(){return mb?TL('ปุ่มสั่งการ: <b>ตามฉัน</b> · <b>บุก</b> (แตะจุดบนสนาม) · <b>ตั้งรับ</b> · <b>ยิงเป้าเดียวกัน</b> · <b>ยกเลิก</b> · รถพวกเราในระยะเรดาร์จะทำตาม','Order buttons: <b>follow</b> · <b>attack</b> (tap a point) · <b>hold</b> · <b>focus fire</b> · <b>cancel</b>. Allies within radar range obey.'):
+   TL('<b>4</b> ตามฉัน · <b>5</b> บุกจุดที่เมาส์ชี้ · <b>6</b> ตั้งรับตรงนี้ · <b>7</b> ยิงเป้าเดียวกัน · <b>8</b> ยกเลิก · รถพวกเราในระยะเรดาร์จะทำตาม','<b>4</b> follow me · <b>5</b> attack where the mouse points · <b>6</b> hold here · <b>7</b> focus my target · <b>8</b> cancel. Allies within radar range obey.');},
+  goal:function(c){return [[TL('สั่ง ตามฉัน','Order: follow'),c.ev.follow],[TL('สั่ง ตั้งรับ','Order: hold'),c.ev.hold]];},
+  init:function(c){tutAlly(P.x-160,P.y-140);tutAlly(P.x-160,P.y+140);},tick:function(c){c.ok=c.ev.follow&&c.ev.hold;}});
+ S.push({id:'cas',t:['รถเบา: สอดแนมและ CAS','Light tanks: scouting and CAS'],skip:function(){return !(P&&P.st.cls==='light');},
+  d:function(){return TL('รถเบาเร็วและสอดแนมเก่ง ศัตรูที่คุณเห็นจะถูกบอกตำแหน่งให้ทั้งทีม · '+(mb?'ปุ่ม <b>CAS</b>':'<b>'+tutK('cas')+'</b>')+' เรียกเครื่องบินโจมตีจุดที่เล็ง (มีคูลดาวน์)',
+   'Light tanks are fast scouts: enemies you see are marked for your whole team. '+(mb?'The <b>CAS</b> button':'<b>'+tutK('cas')+'</b>')+' calls an air strike on your aim point (cooldown).');},
+  goal:function(c){return [[TL('เรียก CAS','Call CAS'),c.ev.cas]];},tick:function(c){c.ok=c.ev.cas;}});
+ S.push({id:'end',t:['พร้อมออกรบ','Ready for battle'],final:1,
+  d:function(){return TL('เรื่องอื่นที่ควรรู้:<br>• <b>'+(mb?'ปุ่มใช้งาน':tutK('use'))+'</b> ใช้วิทยุ/ปั๊มเสบียงในโหมด Frontline · <b>'+(mb?'ปุ่มสกิล':tutK('skill'))+'</b> สกิลพิเศษของรถถังรุ่นจริง · <b>G</b> ทหารลง/ขึ้นรถ IFV<br>• <b>โรงประกอบ</b> เปลี่ยนตัวถัง ปืน เกราะ เครื่องยนต์ ลูกเรือ และสกิน · <b>กล่องสุ่ม</b> ได้ชิ้นส่วนหายาก<br>• เข้าแต่ละโหมดครั้งแรกจะมีคำอธิบายสั้น ๆ · <b>Esc</b> หยุดเกม/เมนู',
+   'Also good to know:<br>• <b>'+(mb?'Use button':tutK('use'))+'</b> uses radios and supply pumps in Frontline · <b>'+(mb?'Skill button':tutK('skill'))+'</b> real tanks\' special skill · <b>G</b> infantry in/out of an IFV<br>• The <b>Garage</b> changes chassis, gun, armor, engine, crew and skins · <b>Loot boxes</b> give rare parts<br>• Each mode explains itself the first time you enter it · <b>Esc</b> pause / menu');},
+  goal:function(){return [];},tick:function(c){}});
+ return S;}
+function cycAmmoN(){var n=0;for(var k in AMMOT)if(SV.ammoDev[k]&&P&&P.ammo[k]>0)n++;return n;}
+/* ── เหตุการณ์จากการกดปุ่ม (ครอบฟังก์ชันเดิม ใช้ได้ทั้งคีย์บอร์ดและปุ่มมือถือ) ── */
+(function(){function wrap(n,f){var o=window[n];window[n]=function(){var r=o.apply(this,arguments);try{if(TUT.on)f.apply(this,arguments);}catch(e){}return r;};}
+ wrap('cycAmmo',function(){TUT.c.am=1;});wrap('dropSmoke',function(){TUT.c.ev.smoke=1;});wrap('useExt',function(t){if(t===P)TUT.c.ev.ext=1;});
+ wrap('openBigMap',function(){TUT.c.ev.map=1;});wrap('scoutCasKey',function(){TUT.c.ev.cas=1;});
+ wrap('cmdKey',function(k){if(tanks.some(function(t){return t.team===2&&!t.dead&&t.cmd&&t.cmd.k===k;}))TUT.c.ev[k]=1;});})();
+function tutHit(t,sh,r){var c=TUT.c;if(!c)return;
+ if(sh===P&&t.tut){c.hit=(c.hit||0)+1;if(r.type==='pen'||r.type==='spall')c.pen=(c.pen||0)+1;}
+ if(t===P&&sh&&sh.tut==='gun'){var d=Math.abs(angD(P.a,Math.atan2(sh.y-P.y,sh.x-P.x)));
+  if(d<.95){c.face=(c.face||0)+1;pop(P.x,P.y-40,TL('✔ รับด้วยด้านหน้า','✔ Front armor'),'#9fe06a',13);}
+  else pop(P.x,P.y-40,TL('หันหน้าเข้าหาศัตรู!','Face the enemy!'),'#ff8a6a',13);}}
+/* ── วงจรขั้น ── */
+function tutStart(sec){TUT.am0=null;if(!SV.tut)SV.tut={};TUT.sec=sec||(SV.tut.core?'adv':'core');TUT.on=true;TUT.done=false;
+ FL.on=false;FR.on=false;G.map='field';commonStart('tut');
+ P.x=-1000;P.y=0;P.a=0;P.ta=0;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;
+ TUT.steps=tutSteps().filter(function(s){return (TUT.sec==='core'?s.core:!s.core)&&!(s.skip&&s.skip());});
+ if(TUT.sec==='core')TUT.steps.push({id:'coreEnd',t:['ผ่านการฝึกพื้นฐาน','Basic training complete'],final:1,
+  d:function(){return TL('เยี่ยม! คุณพร้อมเล่นทุกโหมดแล้ว รับรางวัล <b style="color:#f0b429">'+fmt(TUT_REW.core)+'</b> เครดิต · ฝึกส่วนเสริม (ควัน ไฟไหม้ เรดาร์ แผนที่ สั่งลูกน้อง) ได้ต่อเลยหรือภายหลังจากหน้า วิธีเล่น',
+   'Well done! Every mode is now open. Reward: <b style="color:#f0b429">'+fmt(TUT_REW.core)+'</b> credits. Advanced drills (smoke, fire, radar, map, squad orders) are available now or later from How to Play.');},goal:function(){return [];},tick:function(){}});
+ $('hInfo').textContent=TL('สนามฝึก','Training ground');addLog(TL('เข้าสู่สนามฝึก','Entered the training ground'),'b');
+ TUT.i=-1;tutNext();}
+var TUT_REW={core:5000,adv:3000};
+function tutNext(){var c=TUT.c;if(TUT.i>=0){var s0=TUT.steps[TUT.i];if(s0&&s0.end)try{s0.end(c);}catch(e){}}
+ TUT.i++;TUT.c={ev:{},ok:0};TUT.wait=.6;var s=TUT.steps[TUT.i];
+ if(!s){tutFinish();return;}
+ if(s.id==='coreEnd'||s.id==='end')tutReward();
+ if(s.init)try{s.init(TUT.c);}catch(e){}
+ tutUI(true);}
+function tutReward(){var k=TUT.sec==='core'?'core':'adv';if(SV.tut[k])return;SV.tut[k]=1;SV.cr+=TUT_REW[k];save();SFX.win();}
+function tutTick(dt){if(!P)return;var s=TUT.steps[TUT.i];if(!s)return;
+ if(P.dead||P.hp<=0){var ps=calc();var np=mkTank(-1000,0,ps,0,{a:0,skin:SV.build.skin});tanks.push(np);P=np;aSel=firstAmmo();updAmmoUI();}
+ if(P.hp<P.mhp*.55)P.hp=P.mhp*.55;
+ if(!TUT.am0||TUT.amP!==P){TUT.amP=P;TUT.am0={};for(var q in P.ammo)TUT.am0[q]=P.ammo[q];}else for(var q in TUT.am0)if(P.ammo[q]<TUT.am0[q])P.ammo[q]=TUT.am0[q];
+ if(TUT.wait>0){TUT.wait-=dt;return;}
+ try{s.tick(TUT.c,dt);}catch(e){}
+ if(TUT.c.ok&&!s.final&&!TUT.c.adv){TUT.c.adv=1;SFX.ui(true);pop(P.x,P.y-50,'✔ '+TL('ผ่าน','Done'),'#9fe06a',17);tutUI();setTimeout(function(){if(TUT.on)tutNext();},1100);}
+ if((TUT.uiT=(TUT.uiT||0)+dt)>.2){TUT.uiT=0;tutUI();}}
+function tutUI(full){var b=$('tutBox');if(!b){b=document.createElement('div');b.id='tutBox';document.body.appendChild(b);}
+ var s=TUT.steps[TUT.i];if(!TUT.on||!s){b.style.display='none';return;}b.style.display='block';
+ var n=TUT.steps.filter(function(q){return !q.final;}).length,idx=Math.min(TUT.i+1,n),gl=s.goal(TUT.c),h='';
+ h+='<div class="tH"><span>'+(TUT.sec==='core'?TL('🎓 ฝึกพื้นฐาน','🎓 Basic training'):TL('🎓 ฝึกส่วนเสริม','🎓 Advanced drills'))+'</span>'+(s.final?'':'<span>'+idx+' / '+n+'</span>')+'</div>';
+ h+='<div class="tT">'+TL(s.t[0],s.t[1])+'</div><div class="tD">'+s.d()+'</div>';
+ gl.forEach(function(g){h+='<div class="tG'+(g[1]?' ok':'')+'">'+(g[1]?'✔':'○')+' '+g[0]+'</div>';});
+ var bt='';
+ if(s.id==='coreEnd')bt='<button class="btn sm" onclick="tutGo(\'adv\')">'+TL('ฝึกส่วนเสริมต่อ','Advanced drills')+'</button><button class="btn sm pri" onclick="tutQuit()">'+TL('ไปเมนูหลัก','Main menu')+'</button>';
+ else if(s.id==='end')bt='<button class="btn sm pri" onclick="tutQuit()">'+TL('เสร็จสิ้น','Finish')+'</button>';
+ else if(!s.core)bt='<button class="btn sm" onclick="tutNext()">'+TL('ข้ามขั้นนี้','Skip step')+'</button><button class="btn sm" onclick="tutQuit()">'+TL('ออกจากการฝึก','Leave training')+'</button>';
+ if(bt)h+='<div class="tB">'+bt+'</div>';
+ if(b._h!==h){b._h=h;b.innerHTML=h;}}
+function tutGo(sec){tutOff();tutStart(sec);}
+function tutFinish(){tutQuit();}
+function tutQuit(){quitBattle();}
+function tutOff(){TUT.on=false;var b=$('tutBox');if(b){b.style.display='none';b._h='';}}
+function tutDraw(w,h){var s=TUT.steps&&TUT.steps[TUT.i];if(!s||!P)return;var t=G.t,c=TUT.c;
+ function ring(x,y,r,col,lbl){var sx=x-cam.x,sy=y-cam.y;
+  if(sx<-r||sx>w+r||sy<-r||sy>h+r){var a=Math.atan2(sy-h/2,sx-w/2),ex=clamp(w/2+Math.cos(a)*w,40,w-40),ey=clamp(h/2+Math.sin(a)*h,60,h-60);
+   cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle=col;cx.beginPath();cx.moveTo(16,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.closePath();cx.fill();cx.restore();return;}
+  cx.strokeStyle=col;cx.lineWidth=3;cx.globalAlpha=.55+.35*Math.sin(t*5);cx.beginPath();cx.arc(sx,sy,r,0,6.283);cx.stroke();cx.globalAlpha=1;
+  if(lbl){cx.font='700 14px Kanit, Tahoma, sans-serif';cx.textAlign='center';cx.fillStyle=col;cx.fillText(lbl,sx,sy-r-8);cx.textAlign='left';}}
+ if(s.id==='drive'&&c.wp&&c.wp[c.wi])ring(c.wp[c.wi][0],c.wp[c.wi][1],110,'#f0b429',(c.wi+1)+'/3');
+ tanks.forEach(function(e){if(e.tut&&!e.dead&&(s.id==='shoot'||s.id==='armor'&&e===c.hv||s.id==='ammo'))ring(e.x,e.y,58,'#e0402e','🎯');});
+ if(s.id==='angle'&&c.gun&&!c.gun.dead){var a=Math.atan2(c.gun.y-P.y,c.gun.x-P.x),ok=Math.abs(angD(P.a,a))<.95,sx=P.x-cam.x,sy=P.y-cam.y;
+  cx.strokeStyle=ok?'#5fbf4a':'#e0402e';cx.lineWidth=5;cx.globalAlpha=.8;cx.beginPath();cx.arc(sx,sy,74,P.a-.95,P.a+.95);cx.stroke();cx.globalAlpha=1;ring(c.gun.x,c.gun.y,58,'#e0402e','⚠');}}
+function tutWelcome(){modal('<h2 style="margin:0 0 8px">'+TL('🎓 ยินดีต้อนรับ ผู้บัญชาการ!','🎓 Welcome, Commander!')+'</h2><p class="sub" style="line-height:1.7">'+
+  TL('ก่อนออกรบ ฝึกพื้นฐานสั้น ๆ ประมาณ 3 นาที: ขับรถ เล็งยิง เกราะและการเจาะ การหันเกราะ กระสุนและล็อกเป้า · ต้องผ่านก่อนเล่นโหมดต่าง ๆ · รางวัล <b style="color:#f0b429">'+fmt(TUT_REW.core)+'</b> เครดิต',
+   'Before your first battle, a short basic training (about 3 minutes): driving, aiming, armor and penetration, angling, ammo and lock. It unlocks every mode. Reward: <b style="color:#f0b429">'+fmt(TUT_REW.core)+'</b> credits.')+
+  '</p><div class="grid g2" style="margin-top:10px"><button class="btn pri" onclick="closeModal();tutStart(\'core\')">'+TL('▶ เริ่มฝึก','▶ Start training')+'</button><button class="btn" onclick="closeModal()">'+TL('ไว้ทีหลัง','Later')+'</button></div>');}
+function tutGate(id){if(SV.tut&&SV.tut.core||tutBypass())return false;
+ if(/^sc(Duel|Battle|Front|Frontier|Inf|Coop|Camp)$/.test(id)){setTimeout(tutWelcome,0);return true;}return false;}
+function tutBoot(){if(!(SV.tut&&SV.tut.core)&&!tutBypass())setTimeout(function(){if(!G.run)tutWelcome();},500);}
+
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
- try{portalInit();setGfx(SV.gfx);setPlat(SV.plat);setHud(SV.hudZ||1);drawAutoGfx();var le=$('s_'+I18N.lang);if(le)le.classList.add('sel');}finally{SFX.ui=u;}})();
+ try{portalInit();setGfx(SV.gfx);setPlat(SV.plat);setHud(SV.hudZ||1);drawAutoGfx();var le=$('s_'+I18N.lang);if(le)le.classList.add('sel');}finally{SFX.ui=u;}tutBoot();})();
 </script>
 </body>
 </html>
