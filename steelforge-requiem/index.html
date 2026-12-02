@@ -978,6 +978,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" style="width:auto" onclick="show('scMenu')">← กลับ</button></div>
   <h1 style="font-size:24px">วิธีเล่น</h1>
   <div class="grid g2" style="margin:6px 0 10px"><button class="btn pri" onclick="tutStart('core')">🎓 ฝึกพื้นฐาน (เล่นซ้ำ)</button><button class="btn" onclick="tutStart('adv')">🎓 ฝึกส่วนเสริม</button></div>
+  <div style="margin:0 0 6px;color:#9aa889;font-size:12px">อธิบายโหมด</div><div id="tutHB" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px"></div>
   <div class="card" style="cursor:default"><div class="st" style="font-size:12.5px;line-height:2">
   <b style="color:#f0b429">■ เกราะ · การเจาะ · การแฉลบ</b><br>
   กระสุนโดนแผ่นเกราะจริงตามจุดที่ชน: หน้า / ข้าง / หลัง ของตัวถังหรือป้อม<br>
@@ -2168,7 +2169,7 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
 /* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
-Object.assign(I18N.dict,{'ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
+Object.assign(I18N.dict,{'อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
  'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
  'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
  'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
@@ -2346,8 +2347,9 @@ function show(id){if(typeof tutGate==='function'&&tutGate(id))return;SFX.ui(true
  if(id==='scBox')drawBox();
  if(id==='scMenu')drawMenu();
  if(id==='scCamp')twOpen();
+ if(id==='scHelp'&&$('tutHB'))$('tutHB').innerHTML=tutHelpBtns();
  if(id==='scSet'){drawKeys();drawMobSet();drawAutoGfx();}
- document.body.classList.remove('inb');}
+ document.body.classList.remove('inb');if(typeof tutIntro==='function')tutIntro(id);}
 function resStr(){return '<span>💰 '+fmt(SV.cr)+'</span><span>🔧 จูน '+(SV.tpMax-tuneUsed())+'/'+SV.tpMax+
  '</span><span>🎖️ '+SV.cp+'</span><span>🔬 '+SV.rp+'</span><span>🎁 '+
  (SV.boxes.c+SV.boxes.r+SV.boxes.e+SV.boxes.l)+'</span>';}
@@ -11241,6 +11243,61 @@ function tutWelcome(){modal('<h2 style="margin:0 0 8px">'+TL('🎓 ยินด�
 function tutGate(id){if(SV.tut&&SV.tut.core||tutBypass())return false;
  if(/^sc(Duel|Battle|Front|Frontier|Inf|Coop|Camp)$/.test(id)){setTimeout(tutWelcome,0);return true;}return false;}
 function tutBoot(){if(!(SV.tut&&SV.tut.core)&&!tutBypass())setTimeout(function(){if(!G.run)tutWelcome();},500);}
+
+/* ═══════ บทนำแต่ละโหมด (เข้าโหมดครั้งแรก) ═══════ */
+var TUT_SCR={scDuel:'duel',scBattle:'battle',scFront:'fl',scFrontier:'fr',scInf:'inf',scCoop:'coop',scCamp:'camp'};
+function tutCards(k){var mb=tutMb(),U=mb?TL('ปุ่มใช้งาน','the Use button'):'F';
+ var C={
+ duel:[['🎯',['ดวล','Duel'],['สู้กับรถถังศัตรู 1–3 คัน ทำลายให้หมดเพื่อชนะ','Fight 1–3 enemy tanks. Destroy them all to win.']],
+  ['🏆',['เลือกคู่ต่อสู้','Pick your opponent'],['คู่ต่อสู้ยิ่งเก่ง ยิ่งได้เครดิตและกล่องสุ่มมาก · แพ้ยังได้เครดิตบางส่วน','Tougher opponents pay more credits and loot boxes. A loss still pays a little.']],
+  ['🛡️',['เคล็ดลับ','Tips'],['หลบหลังที่กำบัง หันเกราะหน้าเข้าหา และเล็งจุดอ่อน ⚡ ที่ขึ้นบนรถศัตรู','Use cover, keep your front armor toward them, and aim for the ⚡ weak spot shown on enemy tanks.']]],
+ battle:[['⚔️',['ยึดจุด / เดธแมตช์','Capture / Deathmatch'],['สู้เป็นทีมร่วมกับรถ AI ฝ่ายเรา · เลือกขนาดทีมและระดับความยากได้','Team battles with AI allies. Choose the team size and difficulty.']],
+  ['🚩',['ยึดจุด','Capture'],['มี 3 จุด A B C · อยู่ในวงโดยมีพวกเรามากกว่าศัตรูเพื่อยึด · ถือจุดมากกว่าได้คะแนนเร็วกว่า หรือทำลายศัตรูให้หมด','Three points A, B, C. Stay in a circle with more allies than enemies to take it. Holding more points scores faster, or wipe out the enemy.']],
+  ['💀',['เดธแมตช์','Deathmatch'],['ทีมไหนถูกทำลายหมดก่อนแพ้','The team that is wiped out first loses.']],
+  ['📻',['สั่งการลูกน้อง','Squad orders'],[mb?'ใช้ปุ่มสั่งการ: ตามฉัน บุก ตั้งรับ ยิงเป้าเดียวกัน':'4 ตามฉัน · 5 บุกจุดที่ชี้ · 6 ตั้งรับ · 7 ยิงเป้าเดียวกัน · 8 ยกเลิก',mb?'Order buttons: follow, attack, hold, focus fire.':'4 follow · 5 attack where you point · 6 hold · 7 focus fire · 8 cancel']]],
+ fl:[['🌲',['FRONTLINE 32 vs 32','FRONTLINE 32 vs 32'],['แนวรบยาว 7 โซน · 30 วินาทีแรกเตรียมพร้อม จากนั้น TOTAL OFFENSIVE ทั้งสองฝ่ายแย่ง Zone 4','A long front of 7 zones. 30 seconds of preparation, then TOTAL OFFENSIVE: both sides race for Zone 4.']],
+  ['⚔️',['บุก / ป้องกัน','Attack / defend'],['ฝ่ายที่ยึด Zone 4 ได้ก่อนได้บุกต่อ แล้วสลับบุก/ป้องกันเป็นช่วง ๆ (ดูมุมบนจอ ⚔️/🛡️) · ยึดได้ทีละโซนที่ติดพื้นที่เรา · ยึดโซนได้ = เวลาบุกเพิ่ม','Whoever takes Zone 4 first keeps attacking, then the roles swap in rounds (top of screen ⚔️/🛡️). Zones fall one at a time from your side; each capture adds attack time.']],
+  ['🚧',['ขอบเขตฝ่ายป้องกัน','Defender boundary'],['ฝ่ายป้องกันออกนอกเขตได้ 5 วินาที ไม่งั้นรถระเบิด · เส้นแดงกะพริบคือขอบเขต · ป้อมปืน Zone 2/6 ต้องทำลายก่อนยึด','Defenders may leave their area for 5 seconds before exploding; the flashing red line is the edge. Turrets in Zones 2/6 must fall before the zone can be taken.']],
+  ['📻',['วิทยุและเสบียง','Radio and supply'],['สถานีวิทยุ Zone 3/5 กด '+U+' เรียก CAS ปืนใหญ่ หรือสอดแนม · จอดนิ่งที่ปั๊ม Zone 4 เพื่อเติมกระสุนและซ่อม','At the Zone 3/5 radio press '+U+' for CAS, artillery or recon. Park at the Zone 4 pump to rearm and repair.']],
+  ['🏁',['ชนะอย่างไร','How to win'],['ตายเสียแต้มกำลังพล ถือโซนน้อยกว่าโดนดูดแต้ม · แต้มหมด = กองทัพแตก อีกฝ่ายบุกถึง HQ · ทำลาย HQ ศัตรูเพื่อชนะ','Deaths cost tickets and holding fewer zones drains them. Out of tickets, the army collapses and the enemy pushes to HQ. Destroy the enemy HQ to win.']]],
+ fr:[['🌊',['FRONTIER 128 vs 128','FRONTIER 128 vs 128'],['ยกพลขึ้นบกบุกชายฝั่ง หรือเป็นฝ่ายป้องกัน · ฝ่ายบุกขึ้นหาดจากเรือยกพล ไต่ทางลาดขึ้นสันเขา แล้วรุกทีละเซกเตอร์ A–E ไปทำลาย HQ','Storm a fortified coast or defend it. Attackers land from craft, climb the ridge ramps and push sector by sector A–E to destroy the HQ.']],
+  ['🎟️',['กำลังเสริม','Reinforcements'],['ฝ่ายบุกมีกำลังเสริมจำกัด · ยึดเซกเตอร์ได้ได้กำลังเสริมเพิ่ม · ถ้ากำลังเสริมหมดและไม่เหลือรถ ฝ่ายป้องกันชนะทันที','Attackers have limited reinforcements; each sector taken adds more. If they run out and have no tanks left, the defenders win at once.']],
+  ['🧱',['สร้างป้อมและปืนใหญ่','Forts and artillery'],[mb?'ปุ่ม สร้าง: ฝ่ายป้องกันวางป้อม ลวดหนาม ที่กำบัง · ปุ่มปืนใหญ่ยิงได้ทุกที่':'B สร้างป้อม ลวดหนาม ที่กำบัง (ฝ่ายป้องกัน) · Z เรียกปืนใหญ่ได้ทุกที่ (มีคูลดาวน์)',mb?'The Build button lets defenders place forts, wire and cover. The artillery button fires anywhere.':'B builds forts, wire and cover (defenders) · Z calls artillery anywhere (cooldown)']],
+  ['⚙️',['โหมดที่หนักที่สุด','The heaviest mode'],['รถ 256 คันพร้อมกัน ถ้าเครื่องกระตุก ลดกราฟิกในตั้งค่า หรือเปิดปรับภาพอัตโนมัติ','256 tanks at once. If it stutters, lower graphics in Settings or turn on auto-graphics.']]],
+ inf:[['♾️',['Infinity','Infinity'],['ศัตรูมาเป็นเวฟไม่รู้จบ แต่ละเวฟยากขึ้น','Endless waves of enemies, each harder than the last.']],
+  ['✨',['เลือกบัฟ','Pick buffs'],['ระหว่างเวฟเลือกบัฟ 1 อย่าง (ดาเมจ เกราะ รีโหลด ความเร็ว ฯลฯ) สะสมไปเรื่อย ๆ','Between waves pick one buff (damage, armor, reload, speed…). They stack.']],
+  ['🏅',['เป้าหมาย','Goal'],['อยู่รอดให้ได้มากเวฟที่สุด ยิ่งไปไกลยิ่งได้รางวัลมาก','Survive as many waves as you can; the further you go, the bigger the reward.']]],
+ coop:[['🤝',['เล่นกับเพื่อน','Play with friends'],['คนหนึ่งสร้างห้องแล้วส่งรหัสให้เพื่อน เพื่อนกรอกรหัสเข้าร่วม · ต้องต่ออินเทอร์เน็ต','One player creates a room and shares the code; friends enter it to join. Needs internet.']],
+  ['🖥️',['เจ้าของห้อง','The host'],['เครื่องเจ้าของห้องรันเกม ถ้าเจ้าของห้องหลุด ทุกคนหลุด · เลือกโหมดและเริ่มได้เฉพาะเจ้าของห้อง','The host\'s computer runs the game; if the host drops, everyone does. Only the host picks the mode and starts.']],
+  ['📻',['ช่วยกันรบ','Fight together'],['เพื่อนเรียกปืนใหญ่ สร้างป้อม และสั่งลูกน้องได้เหมือนกัน','Friends can call artillery, build forts and command squads too.']]],
+ camp:[['👑',['CONQUEST','CONQUEST'],['เป็นแม่ทัพ ไม่ใช่รถถังคันเดียว · ยึดเมืองหลวงศัตรู (Blackspire) เพื่อชนะ เสียเมืองหลวงเรา (Ironhold) แพ้','You are a general, not a single tank. Take the enemy capital (Blackspire) to win; lose yours (Ironhold) and you lose.']],
+  ['🗺️',['แผนที่','The map'],[mb?'แตะเลือกกองทัพ แล้วแตะภูมิภาคติดกันเพื่อเดินทัพ · แต่ละทัพเดินได้ 2 แต้มต่อเทิร์น':'คลิกซ้ายเลือกกองทัพ คลิกขวาภูมิภาคติดกันเพื่อเดินทัพ · แต่ละทัพเดินได้ 2 แต้มต่อเทิร์น',mb?'Tap an army, then tap a neighbouring region to move. Each army has 2 move points per turn.':'Left click an army, right click a neighbouring region to move. Each army has 2 move points per turn.']],
+  ['💰',['เงินและกองทัพ','Money and armies'],['รายได้จากภูมิภาคที่ถือ หักค่าบำรุงกองทัพ · เกณฑ์กองร้อย (รถถัง ยานเกราะ ทหารราบ ปืนใหญ่) ในภูมิภาคของเรา สูงสุด 7 ต่อทัพ · เติมกำลังในเขตเรา','Income comes from the regions you hold, minus army upkeep. Recruit companies (tank, mechanized, infantry, artillery) in your regions, up to 7 per army, and replenish in friendly land.']],
+  ['⚔️',['ปะทะ','Battles'],['เข้าภูมิภาคที่มีศัตรู: Fight รบเอง · Auto-resolve ให้ระบบคำนวณ · Withdraw ถอย · ได้เงินเฉพาะตอนชนะ','Entering an enemy-held region: Fight it yourself, Auto-resolve, or Withdraw. Only wins pay.']],
+  ['⏎',['จบเทิร์น','End turn'],[mb?'กดปุ่ม จบเทิร์น แล้วศัตรูจะเดิน · อย่ามัวตั้งรับในเมืองหลวง AI จะรวมทัพมาบุก':'กด จบเทิร์น หรือ Enter แล้วศัตรูจะเดิน · อย่ามัวตั้งรับในเมืองหลวง AI จะรวมทัพมาบุก',mb?'Press End turn and the enemy moves. Don\'t just sit in your capital: the AI will mass its armies.':'Press End turn or Enter and the enemy moves. Don\'t just sit in your capital: the AI will mass its armies.']]],
+ twb:[['🚩',['วางกำลัง','Deployment'],['ลากกองร้อยไปวางในเขตสีฟ้าของเรา แล้วกด เริ่มรบ · ศัตรูยังไม่ยิงจนกว่าจะเริ่ม','Drag your companies inside the blue zone, then press BEGIN. Nobody fires before that.']],
+  ['🖱️',['สั่งการ','Commands'],[mb?'แตะเลือกกองร้อย แตะพื้นเพื่อเดิน แตะศัตรูเพื่อโจมตี':'คลิก/ลากกรอบเลือก · คลิกขวาเดินหรือโจมตี · คลิกขวาลากกำหนดทิศหน้า · H ยึดที่ · F แถวหน้ากระดาน/แถวตอน · Space หยุดเวลา',mb?'Tap a company, tap the ground to move, tap an enemy to attack.':'Click or drag to select · right click move/attack · right-drag sets facing · H hold · F line/column · Space pause']],
+  ['💔',['ขวัญกำลังใจ','Morale'],['ชนะด้วยการทำให้ศัตรูแตกทัพ · มั่นคง → หวั่นไหว → แตกพ่าย (หนี ไม่ฟังคำสั่ง) → ตั้งหลักใหม่ · ตีข้างหรือหลังขวัญลดมากกว่าตีหน้า · แม่ทัพอยู่ใกล้ช่วยพยุงขวัญ','Win by breaking enemy morale: steady → wavering → routing (flees, ignores orders) → rallying. Flank and rear hits hurt far more than frontal ones. A nearby general steadies troops.']],
+  ['🎮',['ขับเอง','Drive yourself'],[mb?'ปุ่ม ขับ เข้าไปขับรถในกองร้อยที่เลือก ปุ่มกลับไปสั่งการ':'G เข้าไปขับรถในกองร้อยที่เลือก · Tab กลับไปสั่งการ',mb?'The Drive button takes a tank in the selected company; Back returns to command.':'G drives a tank in the selected company · Tab returns to command']]],
+ spec:[['👁️',['โหมดผู้ชม','Spectator'],['ดู AI สู้กันเอง กล้องตามจุดที่รบหนักอัตโนมัติ','Watch the AI fight; the camera follows the heaviest action.']],
+  ['🎥',['ควบคุมกล้อง','Camera'],[mb?'แตะรถเพื่อตาม · ปุ่มความเร็ว x1/x2/x4':'คลิกรถหรือ ←/→ เพื่อตามคันอื่น · Space กล้องอัตโนมัติ · 1/2/3 ความเร็ว x1/x2/x4',mb?'Tap a tank to follow it; speed buttons x1/x2/x4.':'Click a tank or ←/→ to follow another · Space auto camera · 1/2/3 speed x1/x2/x4']],
+  ['🎮',['เข้าไปขับ','Take over'],[mb?'ปุ่ม 🎮 เข้าไปขับรถฝ่ายน้ำเงิน':'T หรือ 🎮 เข้าไปขับรถฝ่ายน้ำเงินคันนั้น · ดูอย่างเดียวไม่ได้รางวัล',mb?'🎮 takes over a blue tank.':'T or 🎮 takes over that blue tank. Watching alone pays no reward.']]]};
+ return C[k]||null;}
+function tutIntro(id){var k=TUT_SCR[id];if(k)tutIntroKey(k);}
+function tutIntroKey(k,force){if(!SV.tut||(!force&&SV.tut.m[k])||!tutCards(k))return;if(!force&&!SV.tut.core&&!tutBypass())return;
+ TUT.ik=k;TUT.ci=0;setTimeout(tutCardUI,force?0:60);}
+function tutCardUI(){var L=tutCards(TUT.ik);if(!L)return;var i=TUT.ci,c=L[i],n=L.length,dots='';
+ for(var q=0;q<n;q++)dots+='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px;background:'+(q===i?'#f0b429':'#4a5238')+'"></span>';
+ modal('<div style="text-align:center;font-size:40px;line-height:1.2">'+c[0]+'</div><h2 style="margin:4px 0 8px;text-align:center">'+TL(c[1][0],c[1][1])+'</h2>'+
+  '<p class="sub" style="line-height:1.75;text-align:center;min-height:72px">'+TL(c[2][0],c[2][1])+'</p><div style="text-align:center;margin:6px 0 10px">'+dots+'</div>'+
+  '<label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;color:#9aa889"><input type="checkbox" id="tutNo" checked> '+TL('ไม่ต้องแสดงอีก','Don\'t show again')+'</label>'+
+  '<div class="grid g2" style="margin-top:10px">'+(i>0?'<button class="btn" onclick="TUT.ci--;tutCardUI()">'+TL('← ก่อนหน้า','← Back')+'</button>':'<button class="btn" onclick="tutCardEnd()">'+TL('ข้าม','Skip')+'</button>')+
+  (i<n-1?'<button class="btn pri" onclick="TUT.ci++;tutCardUI()">'+TL('ถัดไป →','Next →')+'</button>':'<button class="btn pri" onclick="tutCardEnd()">'+TL('เข้าใจแล้ว','Got it')+'</button>')+'</div>');}
+function tutCardEnd(){var cb=$('tutNo');if(!cb||cb.checked){SV.tut.m[TUT.ik]=1;save();}closeModal();}
+(function(){function wrap(n,f){var o=window[n];if(!o)return;window[n]=function(){var r=o.apply(this,arguments);try{f(r);}catch(e){}return r;};}
+ wrap('twbStart',function(r){if(r)tutIntroKey('twb');});wrap('specStart',function(){if(SPEC.on)tutIntroKey('spec');});})();
+function tutHelpBtns(){var L=[['duel','🎯 Duel'],['battle','⚔️ Capture / DM'],['fl','🌲 Frontline'],['fr','🌊 Frontier'],['inf','♾️ Infinity'],['coop','🤝 Co-op'],['camp','👑 Conquest'],['twb','🚩 Conquest battle'],['spec','👁️ Spectator']];
+ return L.map(function(a){return '<button class="btn sm" style="width:auto" onclick="tutIntroKey(\''+a[0]+'\',1)">'+a[1]+'</button>';}).join('');}
 
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
