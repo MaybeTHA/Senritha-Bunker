@@ -1856,7 +1856,7 @@ function ALLGUNS(){
  for(var k in GUNS)o[k]=GUNS[k];
  for(var k in IFVGUNS)o[k]=IFVGUNS[k];
  return o;}
-function gunOf(b){var cf=CHASSIS[b.ch]&&CHASSIS[b.ch].gunFix;if(cf&&(GUNS[cf]||IFVGUNS[cf]))return GUNS[cf]||IFVGUNS[cf];return GUNS[b.gun]||IFVGUNS[b.gun]||GUNS.g75;}
+function gunOf(b){var cf=CHASSIS[b.ch]&&CHASSIS[b.ch].gunFix;if(cf&&typeof HGUNS!=='undefined'&&HGUNS[cf])return HGUNS[cf];if(cf&&(GUNS[cf]||IFVGUNS[cf]))return GUNS[cf]||IFVGUNS[cf];return GUNS[b.gun]||IFVGUNS[b.gun]||GUNS.g75;}
 function isAuto(g){return !!(g&&g.type==='auto');}
 
 /* ─────────── ระบบบรรจุ ─────────── */
@@ -2428,7 +2428,7 @@ function gtab(id,el){SFX.ui(true);curTab=id;
  el.classList.add('on');drawGarage();}
 function ownOK(c,k){return !!(SV.own[c]&&SV.own[c][k]);}
 function partBad(cat,k){
- var cls=CHASSIS[SV.build.ch].cls,o=PARTS[cat][k];
+ var cls=CHASSIS[SV.build.ch].cls,o=PARTS[cat][k];if(!o)return 'n/a';
  if(cat==='gun'){var gf=CHASSIS[SV.build.ch].gunFix;if(gf&&k!==gf)return 'ปืนล็อกกับ '+CHASSIS[SV.build.ch].n;if(o.fixed&&o.fixed!==SV.build.ch)return 'เฉพาะ '+CHASSIS[o.fixed].n;if(!o.cls||o.cls.indexOf(cls)<0)return 'ใช้กับคลาสนี้ไม่ได้';
   if(o.needAL&&(SV.build.al==='al0'||SV.build.al==='al1'))return 'ต้องใช้ออโตโหลดใต้/หลังป้อม';}
  if(cat==='sec'&&cls==='ifv'&&o.noIFV)return 'IFV ใช้ปืนรองได้แค่ 7.62/12.7';
@@ -11434,10 +11434,10 @@ function gtEnd(){GT.on=false;var sp=$('gtSpot'),cd=$('gtCard');if(sp)sp.classNam
  var tb=document.querySelector('.gNav .tab');if(tb)gtab('t1',tb);}
 
 /* ═══════ แคมเปญ: รถถังยุคประวัติศาสตร์ (ใช้เฉพาะแคมเปญ — cls 'hist' ไม่ขึ้นในโรงประกอบ/กล่องสุ่ม) ═══════ */
-Object.assign(GUNS,{
- w57:{n:'6-pdr 57mm',type:'cannon',cal:57,dmg:160,pen:44,rel:4.4,dsp:.05,v:520,w:1.5,cost:0,cls:['hist'],fixed:1,d:''},
- w37:{n:'37mm Puteaux',type:'cannon',cal:37,dmg:96,pen:30,rel:2.4,dsp:.045,v:480,w:.6,cost:0,cls:['hist'],fixed:1,d:''},
- wmg:{n:'Hotchkiss MG',type:'auto',cal:8,dmg:11,pen:14,rof:.11,mag:30,rel:3.2,dsp:.06,v:700,w:.3,cost:0,cls:['hist'],fixed:1,d:''}});
+var HGUNS={
+ w57:{n:'6-pdr 57mm',type:'cannon',cal:57,dmg:160,pen:44,rel:4.4,dsp:.05,v:520,w:1.5,cost:0,cls:['hist'],d:''},
+ w37:{n:'37mm Puteaux',type:'cannon',cal:37,dmg:96,pen:30,rel:2.4,dsp:.045,v:480,w:.6,cost:0,cls:['hist'],d:''},
+ wmg:{n:'Hotchkiss MG',type:'auto',cal:8,dmg:11,pen:14,rof:.11,mag:30,rel:3.2,dsp:.06,v:700,w:.3,cost:0,cls:['hist'],d:''}};
 Object.assign(CHASSIS,{
  MK4 :{n:'Mk IV "Landship"',cls:'hist',role:'heavy',sty:'mk4',hist:1,hp:720,w:28,crew:8,ammo:60,ar:{hf:14,hs:12,hr:8,tf:14,ts:12,tr:8},
    sp:.40,tv:.55,prof:1.3,cost:0,dim:[50,25,8],ht:32,ovh:1,gunFix:'w57',col:'#6b6440',colE:'#5d6455',
@@ -11504,7 +11504,7 @@ function drawHist(g,t,time,isPrev,lod){var b=t.b,ch=CHASSIS[b.ch],M=mdl(b),L=M.L
   for(var sd=-1;sd<=1;sd+=2){r3cyl(wx,sd*W*.78,W*.11,R*.98,R*1.14,lt,o,6);gun(wx,sd*W*.78,R*1.06,L*.22,1,ta);}}
  r3flush(g);}
 /* ตัวอย่างรถสำหรับการ์ดเลือกรถ */
-function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);var M=histMdl(CHASSIS[ch],GUNS[CHASSIS[ch].gunFix],histBuild(ch)),sc=Math.min(w/(M.L*3.1),h/(M.W*3.2+(CHASSIS[ch].ht||30)*1.3));
+function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);var M=histMdl(CHASSIS[ch],HGUNS[CHASSIS[ch].gunFix],histBuild(ch)),sc=Math.min(w/(M.L*3.1),h/(M.W*3.2+(CHASSIS[ch].ht||30)*1.3));
  g.save();g.translate(w/2,h*.6);g.scale(sc,sc);drawHist(g,{b:histBuild(ch),a:-.5,ta:-.5,team:team||0,hitFlash:0,dead:false},0,true,false);g.restore();}
 
 /* ═══════════════════════════════════════════════════════════
@@ -11561,7 +11561,7 @@ function cmpBrief(id){var M=CMP_M[id];CMP.pick=M.veh[0];
  modal(h);$('mbox').classList.add('cmpWide');cmpVehUI(M);}
 function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
  M.veh.forEach(function(k){var C=CHASSIS[k],s=histStat(k);h+='<div class="card'+(CMP.pick===k?' sel':'')+'" onclick="CMP.pick=\''+k+'\';cmpVehUI(CMP_M[\''+M.id+'\'])"><canvas class="cmpPv" data-ch="'+k+'" width="220" height="110"></canvas><div class="nm">'+C.n+'</div>'+
-  '<div class="st">'+TL(C.d[0],C.d[1])+'</div><div class="st"><b>HP</b> '+s.hp+' · <b>'+TL('เกราะหน้า','Front')+'</b> '+s.ar.hf+'mm · <b>'+TL('ปืน','Gun')+'</b> '+GUNS[C.gunFix].n+'</div></div>';});
+  '<div class="st">'+TL(C.d[0],C.d[1])+'</div><div class="st"><b>HP</b> '+s.hp+' · <b>'+TL('เกราะหน้า','Front')+'</b> '+s.ar.hf+'mm · <b>'+TL('ปืน','Gun')+'</b> '+HGUNS[C.gunFix].n+'</div></div>';});
  el.innerHTML=h;[].forEach.call(el.querySelectorAll('.cmpPv'),function(cv){histPrev(cv,cv.getAttribute('data-ch'),0);});}
 /* ── เริ่ม/จบภารกิจ ── */
 function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CMP.id=id;CMP.veh=veh||M.veh[0];CMP.i=0;CMP.S={};CMP.rq=[];CMP.rcur=null;CMP.cut=null;CMP.zones=[];CMP.lights=[];CMP.files=[];CMP.fail='';CMP.over=false;
