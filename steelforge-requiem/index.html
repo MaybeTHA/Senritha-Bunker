@@ -167,15 +167,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cmpBrL h2{margin:2px 0 8px;color:#2c2416}.cmpTxt{font-family:'Courier New',monospace;font-size:13px;line-height:1.65}.cmpBrR{max-height:62vh;overflow:auto}
 #cmpVeh .card{margin-bottom:8px;text-align:left}.cmpPv{width:100%;height:auto;background:#1a1d16;border-radius:6px;display:block;margin-bottom:5px}
 #mbox.cmpWide{max-width:min(960px,96vw);width:96vw}@media (max-width:720px){.cmpBr{grid-template-columns:1fr}}
-#cmpObj{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:29;min-width:280px;max-width:min(480px,92vw);display:none;pointer-events:none;background:#1a1710e8;border:1px solid #8a7a50;border-radius:8px;padding:6px 12px;color:#e8e2cc;font-size:12.5px;line-height:1.5}
+#cmpObj{position:fixed;left:12px;top:228px;z-index:29;min-width:220px;max-width:min(300px,40vw);display:none;pointer-events:none;background:#1a1710e8;border:1px solid #8a7a50;border-radius:8px;padding:6px 12px;color:#e8e2cc;font-size:12.5px;line-height:1.5}
 #cmpObj .cH{color:#c9b98f;font:700 10px 'Courier New',monospace;letter-spacing:1.5px}#cmpObj .cT{font:600 15px Kanit,sans-serif;color:#f0e2b4}#cmpObj .cG{color:#c8c0a8}#cmpObj .cG.ok{color:#a8d07a}
 .cHeat{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:11px;color:#b8ae90}.cHeat i{display:block;height:6px;border-radius:3px;max-width:150px;transition:width .2s}
-#cmpRad{position:fixed;left:12px;bottom:150px;z-index:29;display:none;gap:10px;align-items:center;max-width:min(430px,80vw);background:#141810ee;border:1px solid #5a6a48;border-radius:9px;padding:8px 12px;color:#e8e6dd;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#cmpRad{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:29;display:none;gap:10px;align-items:center;width:min(560px,88vw);background:#141810ee;border:1px solid #5a6a48;border-radius:9px;padding:8px 12px;color:#e8e6dd;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 #cmpRad.on{opacity:1}.rP{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font:700 12px Kanit,sans-serif;background:#0c0e0a}
-.rN{font-size:11px;font-weight:700}.rT{line-height:1.5}body.mbl #cmpRad{left:50%;transform:translateX(-50%);bottom:56px;max-width:44vw;font-size:11px;padding:5px 9px}body.mbl #cmpRad .rP{width:30px;height:30px}body.mbl #cmpObj{top:48px;font-size:11px;padding:4px 10px}body.mbl #cmpObj .cT{font-size:13px}
+.rN{font-size:11px;font-weight:700}.rT{line-height:1.5}body.mbl #cmpRad{top:44px;width:min(440px,60vw);font-size:11px;padding:5px 9px}body.mbl #cmpRad .rP{width:30px;height:30px}body.mbl #cmpObj{left:auto;right:8px;top:112px;max-width:34vw;font-size:11px;padding:4px 10px}body.mbl #cmpObj .cT{font-size:13px}
 #cmpLB{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}#cmpLB .lbT,#cmpLB .lbB{position:absolute;left:0;right:0;height:12vh;background:#000}#cmpLB .lbT{top:0}
 #cmpLB .lbB{bottom:0;display:flex;align-items:center;justify-content:center}#cmpSub{display:flex;gap:12px;align-items:center;max-width:min(880px,92vw);color:#f0ead8;font-size:16px;transition:opacity .3s}
-#cmpSub .sT{line-height:1.5}#cmpSub .sT.arch{font-family:'Courier New',monospace;color:#e6d29a}#cmpSkip{position:absolute;right:14px;top:calc(12vh + 10px);pointer-events:auto;width:auto}
+#cmpSub .sT{line-height:1.5}#cmpSub .sT.arch{font-family:'Courier New',monospace;color:#e6d29a}#cmpLB .lbB{pointer-events:auto;cursor:pointer;flex-direction:column;gap:4px}#cmpLB .lbH{font-size:10.5px;color:#7d7766;font-family:'Courier New',monospace}#cmpSkip{position:absolute;right:14px;top:calc(12vh + 10px);pointer-events:auto;width:auto}
 body.cmpCut #hud,body.cmpCut #mob{opacity:0;pointer-events:none}body.cmpCut #tipBox{display:none}
 #cmpGrain{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;mix-blend-mode:overlay}
 .cmpTitle{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:34;text-align:center;color:#e6d29a;pointer-events:none;font-family:'Courier New',monospace;transition:opacity 1s;text-shadow:0 2px 10px #000}
@@ -1396,6 +1396,9 @@ function lockS(on){if(!live())return;var v=voice('ui',2,.35,bU);if(!v)return;var
 function warn(r){if(!init())return;var now=performance.now(),gap=lerp(300,1000,cl(r/.3,0,1));if(now-warnT<gap)return;warnT=now;if(!live())return;
  var v=voice('ui',2,.3,bU);if(!v)return;var t=ctx.currentTime;tone(v,t,740,.12,.08,'sine');tone(v,t,370,.12,.035,'sine');}
 /* เมนู: คลิกเหล็กเบา ๆ */
+function blip(f,ty,d,vl){if(!init())return;res();if(!live())return;var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+ o.type=ty||'square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.86),t+d);lp.type='lowpass';lp.frequency.value=ty==='square'||ty==='sawtooth'?2400:4000;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vl||.05,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(lp);lp.connect(g);g.connect(bU);o.start(t);o.stop(t+d+.03);}
 function ui(up){if(!init())return;res();if(!live())return;var v=voice('ui',1,.2,bU);if(!v)return;var t=ctx.currentTime;
  var o=O(v,'triangle',up?440:360,t,.12),f=F('lowpass',2000),g=G();sw(o.frequency,t,up?440:360,up?640:240,.07);E(g,t,.09,.003,.07);chain(o,f,g,v.g);
  var n=N(v,'p',t,.04),nf=F('bandpass',up?1700:1300,1.4),ng=G();E(ng,t,.045,.001,.02);chain(n,nf,ng,v.g);}
@@ -1647,7 +1650,7 @@ function supTick(){if(!live())return;var v=voice('ui',0,.15,bU);if(!v)return;var
 var api={hold:hold,init:init,resume:res,at:at,cannon:cannon,mg:mg,launch:launch,boom:boom,pen:pen,ric:ric,era:era,aps:aps,
  jam:jam,smoke:smoke,whistle:whistle,whoosh:whoosh,lwsBeep:lwsBeep,reload:reload,autoload:autoload,lockS:lockS,
  trackBreak:trackBreak,engineStart:engineStart,engineRPM:engineRPM,engineStop:engineStop,engines:engines,
- setMap:setMap,ambStop:ambStop,rainSet:rainSet,warn:warn,ui:ui,radio:radio,horn:horn,thunder:thunder,bombWhistle:bombWhistle,flare:flare,
+ setMap:setMap,ambStop:ambStop,rainSet:rainSet,warn:warn,ui:ui,blip:blip,radio:radio,horn:horn,thunder:thunder,bombWhistle:bombWhistle,flare:flare,
  loop:loop,loopPos:loopPos,loopStop:loopStop,music:music,setInt:setInt,crack:crack,airGun:airGun,sonicBoom:sonicBoom,
  win:function(){jing([523,659,784,1047],'triangle',.14);},
  lose:function(){jing([392,349,294,196],'triangle',.2);},
@@ -4035,7 +4038,7 @@ function buildMap(key){
  var m=MAPS[key];AX=m.size;AY=m.sizeY||m.size;
  obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
  if(key==='field'&&TUT.on){tutField();gridBuild();gxBake(key);return;}
- if(CMP.on&&CMP.M&&CMP.M.field){CMP.M.field();gridBuild();gxBake(key);return;}
+ if(CMP.on&&CMP.M&&CMP.M.field){CMP.M.field();gridBuild();gxBake(key);if(CMP.M.dress){CMP.M.dress();cmpPostBake(key);}return;}
  if(key==='nord'){buildNord();gridBuild();gxBake(key);return;}
  if(key==='coast'){buildFrontier();gridBuild();gxBake(key);return;}
  var n=m.den,ty=m.ob,A=AX;
@@ -11511,15 +11514,15 @@ function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g
 var CMP={on:false,M:null,id:'',veh:'',i:0,S:null,c:null,rq:[],rcur:null,rT:0,cut:null,zones:[],lights:[],files:[],fail:'',over:false,tod:'day',cp:0,heat:0,stall:0,res:null};
 var CMP_ERA={ww1:{f:'sepia(.62) saturate(.72) contrast(1.07) brightness(.96)',grain:.09,n:['มหาสงคราม','The Great War']}};
 var CMP_P={  /* ตัวละคร: ชื่อ · สี · อักษรย่อ */
- arch:{n:['ผู้เก็บบันทึก','The Archivist'],c:'#c9b98f',i:'✒'},
- thomas:{n:['จ่า Thomas Kade','Sgt. Thomas Kade'],c:'#d6b25e',i:'TK'},
- ward:{n:['พลทหาร Alfie Ward','Pvt. Alfie Ward'],c:'#9fc27a',i:'AW'},
- vane:{n:['Ezra Vane','Ezra Vane'],c:'#b0a4c8',i:'EV'},
- wren:{n:['นายพล Aldous Wren','Gen. Aldous Wren'],c:'#8fb0d8',i:'AW'},
- sev:{n:['นายพล Pyotr Severin','Gen. Pyotr Severin'],c:'#d88f7a',i:'PS'},
- hq:{n:['กองบัญชาการ AES','AES Command'],c:'#8fb0d8',i:'HQ'},
- mate:{n:['รถพวกเรา','Friendly tank'],c:'#9fc27a',i:'◆'},
- rcnk:{n:['วิทยุ RCNK (ดักฟัง)','RCNK radio (intercept)'],c:'#d88f7a',i:'☎'}};
+ arch:{n:['ผู้เก็บบันทึก','The Archivist'],c:'#c9b98f',i:'✒',v:{f:420,ty:'triangle',cps:21,j:.04,d:.05,v:.045,ev:2}},
+ thomas:{n:['จ่า Thomas Kade','Sgt. Thomas Kade'],c:'#d6b25e',i:'TK',v:{f:185,ty:'square',cps:25,j:.07,d:.055,v:.035,ev:2}},
+ ward:{n:['พลทหาร Alfie Ward','Pvt. Alfie Ward'],c:'#9fc27a',i:'AW',v:{f:290,ty:'square',cps:36,j:.2,d:.04,v:.03,ev:2}},
+ vane:{n:['Ezra Vane','Ezra Vane'],c:'#b0a4c8',i:'EV',v:{f:330,ty:'sine',cps:17,j:.025,d:.08,v:.06,ev:2}},
+ wren:{n:['นายพล Aldous Wren','Gen. Aldous Wren'],c:'#8fb0d8',i:'AW',v:{f:140,ty:'sawtooth',cps:20,j:.02,d:.07,v:.028,ev:2}},
+ sev:{n:['นายพล Pyotr Severin','Gen. Pyotr Severin'],c:'#d88f7a',i:'PS',v:{f:165,ty:'sawtooth',cps:19,j:.06,d:.07,v:.028,ev:2}},
+ hq:{n:['กองบัญชาการ AES','AES Command'],c:'#8fb0d8',i:'HQ',v:{f:240,ty:'square',cps:30,j:.05,d:.032,v:.03,ev:2}},
+ mate:{n:['รถพวกเรา','Friendly tank'],c:'#9fc27a',i:'◆',v:{f:260,ty:'square',cps:30,j:.1,d:.04,v:.03,ev:2}},
+ rcnk:{n:['วิทยุ RCNK (ดักฟัง)','RCNK radio (intercept)'],c:'#d88f7a',i:'☎',v:{f:210,ty:'sawtooth',cps:34,j:.22,d:.035,v:.028,ev:2}}};
 var CMP_CH=[
  {n:['บทนำ · นัดแรก','Prologue · The First Shot'],y:'1916',era:'ww1',m:['p0']},
  {n:['บทที่ 1 · โคลนและเหล็ก','Chapter 1 · Mud and Iron'],y:'1918',era:'ww1',m:['m11','m12']},
@@ -11562,7 +11565,7 @@ function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
  el.innerHTML=h;[].forEach.call(el.querySelectorAll('.cmpPv'),function(cv){histPrev(cv,cv.getAttribute('data-ch'),0);});}
 /* ── เริ่ม/จบภารกิจ ── */
 function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CMP.id=id;CMP.veh=veh||M.veh[0];CMP.i=0;CMP.S={};CMP.rq=[];CMP.rcur=null;CMP.cut=null;CMP.zones=[];CMP.lights=[];CMP.files=[];CMP.fail='';CMP.over=false;
- CMP.tod=M.tod||'day';CMP.heat=0;CMP.stall=0;CMP.cp=cp||0;CMP.ev={};
+ CMP.tod=M.tod||'day';CMP.props=[];CMP.ambT=4;CMP.heat=0;CMP.stall=0;CMP.cp=cp||0;CMP.ev={};
  FL.on=false;FR.on=false;G.map=M.theme||'field';commonStart('cmp');
  tanks=[];var st=histStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;for(var k in P.ammo)P.ammo[k]=0;P.ammo.ap=st.ammoCap;tanks.push(P);aSel='ap';wSel=0;
  cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
@@ -11580,7 +11583,7 @@ function cmpNext(){var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.en
  if(s.radio)s.radio.forEach(function(r){cmpRadio(r[0],r[1],r[2],r[3]);});cmpUI(true);}
 function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
  var gr=$('cmpGrain');if(gr&&gr.style.display!=='none')gr.style.backgroundPosition=(Math.random()*160|0)+'px '+(Math.random()*160|0)+'px';
- cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);
+ cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);cmpAmbTick(dt);cmpStormTick(dt);
  if(CMP.cut){cmpCutTick(dt);return;}
  if(CMP.over)return;
  if(P.dead){CMP.deadT=(CMP.deadT||0)+dt;if(CMP.deadT>2.2)cmpFailNow(TL('รถของคุณถูกทำลาย','Your tank was destroyed'));return;}CMP.deadT=0;
@@ -11594,7 +11597,7 @@ function cmpUI(){var b=$('cmpObj');if(!b){b=document.createElement('div');b.id='
  g.forEach(function(q){h+='<div class="cG'+(q[1]?' ok':'')+'">'+(q[1]?'✔':'○')+' '+q[0]+'</div>';});
  if(CHASSIS[CMP.veh]&&CHASSIS[CMP.veh].ovh)h+='<div class="cHeat"><span>'+TL('ความร้อนเครื่อง','Engine heat')+'</span><i style="width:'+Math.round(CMP.heat*100)+'%;background:'+(CMP.stall>0?'#e0402e':CMP.heat>.75?'#f0b429':'#9fc27a')+'"></i></div>';
  if(b._h!==h){b._h=h;b.innerHTML=h;}}
-function cmpTitle(M){var d=document.createElement('div');d.className='cmpTitle';d.innerHTML='<div>'+TL(M.place[0],M.place[1]).toUpperCase()+'</div><b>'+M.year+'</b><span>'+TL(M.n[0],M.n[1])+'</span>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},3600);setTimeout(function(){d.remove();},4600);}
+function cmpTitle(M){[].forEach.call(document.querySelectorAll('.cmpTitle'),function(e){e.remove();});var d=document.createElement('div');d.className='cmpTitle';d.innerHTML='<div>'+TL(M.place[0],M.place[1]).toUpperCase()+'</div><b>'+M.year+'</b><span>'+TL(M.n[0],M.n[1])+'</span>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},3600);setTimeout(function(){d.remove();},4600);}
 function cmpFailNow(why){if(CMP.over)return;CMP.over=true;CMP.fail=why;SFX.lose();
  setTimeout(function(){if(!CMP.on)return;var cp=CMP.cpSave||0,id=CMP.id,v=CMP.veh;
   modal('<h2 style="margin:0 0 6px">'+TL('✖ ภารกิจล้มเหลว','✖ Mission failed')+'</h2><p class="sub">'+why+'</p><div class="grid g2" style="margin-top:10px">'+
@@ -11620,23 +11623,35 @@ function cmpEra(k){var E=k?CMP_ERA[k]:null,gr=$('cmpGrain');cv.style.filter=E?E.
   for(var i=0;i<im.data.length;i+=4){var v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);gr.style.backgroundImage='url('+c.toDataURL()+')';}
  gr.style.opacity=E?E.grain:0;gr.style.display=E?'block':'none';}
 /* ── วิทยุ (ไม่หยุดเกม) ── */
-function cmpRadio(sp,th,en,dur){CMP.rq.push({sp:sp,t:TL(th,en),d:dur||Math.max(3.2,Math.min(8,(TL(th,en).length)/14))});}
-function cmpRadioTick(dt){var b=$('cmpRad');if(!b){b=document.createElement('div');b.id='cmpRad';document.body.appendChild(b);}
- if(CMP.rcur){CMP.rT-=dt;if(CMP.rT<=0){CMP.rcur=null;b.classList.remove('on');}}
+function cmpRadio(sp,th,en,dur){CMP.rq.push({sp:sp,t:TL(th,en),d:dur});}
+/* พิมพ์ทีละตัว + เสียงบี๊ปเฉพาะตัวละคร (โทน · จังหวะ · ความเร็ว) */
+var TYP_SKIP=/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\s]/;
+function typNew(el,txt,sp){var p=(CMP_P[sp]||{}).v||{f:260,ty:'square',cps:28,j:.08,d:.04,v:.03,ev:2};return{el:el,t:txt,p:p,i:0,acc:0,n:0,done:false};}
+function typTick(T,dt){if(!T||T.done)return;T.acc+=dt*T.p.cps;var ch;
+ while(T.acc>=1&&T.i<T.t.length){ch=T.t.charAt(T.i);T.i++;T.acc-=1;if(/[.,!?…—:;]/.test(ch))T.acc-=ch===','?2:4;
+  if(!TYP_SKIP.test(ch)&&!/[.,!?…—:;"'()\-]/.test(ch)){T.n++;if(T.n%T.p.ev===1||T.p.ev===1)SFX.blip(T.p.f*(1+(Math.random()*2-1)*T.p.j),T.p.ty,T.p.d,T.p.v);}}
+ T.el.textContent=T.t.slice(0,T.i);if(T.i>=T.t.length)T.done=true;}
+function typFinish(T){if(!T)return;T.i=T.t.length;T.el.textContent=T.t;T.done=true;}
+function typTime(T){var t=T.t,n=t.length,x=n/T.p.cps;return x+(t.split(/[.!?…—]/).length-1)*4/T.p.cps;}
+function cmpRadioTick(dt){if(CMP.cut&&CMP.rcur){CMP.rcur=null;var rb=$('cmpRad');if(rb)rb.classList.remove('on');}var b=$('cmpRad');if(!b){b=document.createElement('div');b.id='cmpRad';document.body.appendChild(b);}
+ if(CMP.rcur){typTick(CMP.rcur.ty,dt);if(CMP.rcur.ty.done)CMP.rT-=dt;if(CMP.rT<=0){CMP.rcur=null;b.classList.remove('on');}}
  if(!CMP.rcur&&CMP.rq.length&&!CMP.cut){var r=CMP.rq.shift(),p=CMP_P[r.sp]||CMP_P.hq;CMP.rcur=r;CMP.rT=r.d;SFX.ui(true);
-  b.innerHTML='<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div><div><div class="rN" style="color:'+p.c+'">📻 '+TL(p.n[0],p.n[1])+'</div><div class="rT">'+r.t+'</div></div>';b.style.display='flex';b.classList.add('on');}}
+  b.innerHTML='<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div><div><div class="rN" style="color:'+p.c+'">📻 '+TL(p.n[0],p.n[1])+'</div><div class="rT"></div></div>';b.style.display='flex';b.classList.add('on');
+  r.ty=typNew(b.querySelector('.rT'),r.t,r.sp);CMP.rT=r.d||Math.max(1.8,Math.min(4.5,r.t.length/26));}}
 /* ── ฉากภาพยนตร์: ขอบจอ · กล้อง · ซับ · ข้ามได้ ── */
 function cmpCut(lines,done){CMP.cut={L:lines,i:-1,t:0,done:done};CINE.lock=true;document.body.classList.add('cmpCut');
- var b=$('cmpLB');if(!b){b=document.createElement('div');b.id='cmpLB';b.innerHTML='<div class="lbT"></div><div class="lbB"><div id="cmpSub"></div></div><button class="btn sm" id="cmpSkip" onclick="cmpCutSkip()">'+TL('ข้าม ⏭','Skip ⏭')+'</button>';document.body.appendChild(b);}
+ var b=$('cmpLB');if(!b){b=document.createElement('div');b.id='cmpLB';b.innerHTML='<div class="lbT"></div><div class="lbB" onclick="cmpCutAdv()"><div id="cmpSub"></div><div class="lbH">'+TL('คลิก / Enter = ต่อ','Click / Enter = next')+'</div></div><button class="btn sm" id="cmpSkip" onclick="cmpCutSkip()">'+TL('ข้าม ⏭','Skip ⏭')+'</button>';document.body.appendChild(b);}
  b.style.display='block';$('cmpSkip').textContent=TL('ข้าม ⏭','Skip ⏭');var R=$('cmpRad');if(R)R.classList.remove('on');CMP.rcur=null;cmpUI();cmpCutLine();}
 function cmpCutLine(){var C=CMP.cut;C.i++;C.t=0;var l=C.L[C.i];if(!l){cmpCutEnd();return;}
  if(l.act)try{l.act(CMP.S);}catch(e){console.error(e);}
  if(l.cam)CINE.cam={x:l.cam[0],y:l.cam[1]};
  var p=l.sp?CMP_P[l.sp]:null,s=$('cmpSub');
- s.innerHTML=l.t?(p?'<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div>':'')+'<div>'+(p?'<div class="rN" style="color:'+p.c+'">'+TL(p.n[0],p.n[1])+'</div>':'')+'<div class="sT'+(l.sp==='arch'?' arch':'')+'">'+TL(l.t[0],l.t[1])+'</div></div>':'';
- s.style.opacity=l.t?1:0;C.d=l.d||(l.t?Math.max(3,Math.min(7.5,TL(l.t[0],l.t[1]).length/13)):1.5);}
-function cmpCutTick(dt){var C=CMP.cut;if(!C)return;C.t+=dt;if(C.t>=C.d)cmpCutLine();}
-addEventListener('keydown',function(e){if(CMP.on&&CMP.cut&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cmpCutSkip();}});
+ s.innerHTML=l.t?(p?'<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div>':'')+'<div>'+(p?'<div class="rN" style="color:'+p.c+'">'+TL(p.n[0],p.n[1])+'</div>':'')+'<div class="sT'+(l.sp==='arch'?' arch':'')+'"></div></div>':'';
+ s.style.opacity=l.t?1:0;C.ty=l.t?typNew(s.querySelector('.sT'),TL(l.t[0],l.t[1]),l.sp):null;
+ C.d=l.t?Math.max(l.d||0,typTime(C.ty)+Math.max(1.6,TL(l.t[0],l.t[1]).length/22)):(l.d||1.5);}
+function cmpCutTick(dt){var C=CMP.cut;if(!C)return;if(C.ty)typTick(C.ty,dt);C.t+=dt;if(C.t>=C.d)cmpCutLine();}
+function cmpCutAdv(){var C=CMP.cut;if(!C)return;if(C.ty&&!C.ty.done){typFinish(C.ty);C.t=Math.max(C.t,C.d-Math.max(1.2,C.ty.t.length/24));}else cmpCutLine();}
+addEventListener('keydown',function(e){if(CMP.on&&CMP.cut&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cmpCutAdv();}});
 function cmpCutSkip(){var C=CMP.cut;if(!C)return;for(var i=C.i+1;i<C.L.length;i++){var l=C.L[i];if(l.act&&!l.noSkipAct)try{l.act(CMP.S);}catch(e){}}cmpCutEnd();}
 function cmpCutEnd(){var C=CMP.cut;CMP.cut=null;CINE.lock=false;CINE.cam=null;document.body.classList.remove('cmpCut');var b=$('cmpLB');if(b)b.style.display='none';
  if(C&&C.done)C.done();cmpUI();}
@@ -11658,10 +11673,11 @@ function cmpDrawGround(w,h){var Z=CMP.zones,i;for(i=0;i<Z.length;i++){var z=Z[i]
   cx.fillStyle='#2a241a';for(var q=0;q<z.w;q+=60)cx.fillRect(x+q,y-2,3,z.h+4);}
  else if(z.k==='mud'){cx.fillStyle='rgba(40,30,18,.45)';cx.beginPath();cx.ellipse(x+z.w/2,y+z.h/2,z.w/2,z.h/2,0,0,6.283);cx.fill();}
  else if(z.k==='marker'){var mx=z.x-cam.x,my=z.y-cam.y;cx.fillStyle='#3a2a18';cx.fillRect(mx-3,my-46,6,46);cx.fillStyle='#e8d8a8';cx.fillRect(mx-12,my-46,24,12);cx.fillStyle='#b03020';cx.fillRect(mx-12,my-40,24,4);}}
- cmpDrawFiles();}
+ cmpDrawProps(w,h);cmpDrawFiles();}
 /* ── ไฟส่อง (ภารกิจกลางคืน) ── */
 function cmpLightTick(dt){var L=CMP.lights;for(var i=0;i<L.length;i++){var l=L[i];if(l.off)continue;l.a=l.a0+Math.sin(G.t*l.sp+l.ph)*l.sw;
- if(P&&!P.dead&&!CMP.cut){var d=hyp(P.x-l.x,P.y-l.y),da=Math.abs(angD(l.a,Math.atan2(P.y-l.y,P.x-l.x)));l.see=d<l.r&&da<l.fov&&!blockedLine(l.x,l.y,P.x,P.y);}else l.see=false;}}
+ if(P&&!P.dead&&!CMP.cut){var d=hyp(P.x-l.x,P.y-l.y),da=Math.abs(angD(l.a,Math.atan2(P.y-l.y,P.x-l.x)));l.see=d<l.r&&da<l.fov&&!blockedLine(l.x,l.y,P.x,P.y)&&!cmpInBush(P);}else l.see=false;}}
+function cmpInBush(t){for(var i=0;i<bushes.length;i++){var b=bushes[i];if(hyp(t.x-b.x,t.y-b.y)<b.r*.9)return true;}return false;}
 function blockedLine(x0,y0,x1,y1){var n=Math.ceil(hyp(x1-x0,y1-y0)/30);for(var i=1;i<n;i++){var f=i/n;if(blocked(x0+(x1-x0)*f,y0+(y1-y0)*f))return true;}return false;}
 function cmpDrawLights(w,h){var L=CMP.lights;if(!L.length)return;cx.save();cx.globalCompositeOperation='lighter';
  for(var i=0;i<L.length;i++){var l=L[i],x=l.x-cam.x,y=l.y-cam.y;if(l.off){cx.fillStyle='#331a0a';cx.beginPath();cx.arc(x,y,6,0,6.283);cx.fill();continue;}
@@ -11673,6 +11689,37 @@ function cmpFile(id,x,y){if(cmpSave().files[id])return;CMP.fileObj=CMP.fileObj||
 function cmpFileTick(){var F=CMP.fileObj;if(!F||!P||P.dead)return;for(var i=0;i<F.length;i++){var f=F[i];if(!f.got&&hyp(P.x-f.x,P.y-f.y)<60){f.got=true;CMP.files.push(f.id);SFX.ui(true);toast('🗄️ '+TL('พบแฟ้มลับ: ','File recovered: ')+TL(CMP_FILES[f.id].n[0],CMP_FILES[f.id].n[1]));}}}
 function cmpDrawFiles(){var F=CMP.fileObj;if(!F)return;for(var i=0;i<F.length;i++){var f=F[i];if(f.got)continue;var x=f.x-cam.x,y=f.y-cam.y,p=.6+.4*Math.sin(G.t*4);
  cx.fillStyle='rgba(255,210,110,'+(.18*p)+')';cx.beginPath();cx.arc(x,y,34,0,6.283);cx.fill();cx.fillStyle='#d9c28a';cx.fillRect(x-9,y-12,18,24);cx.fillStyle='#8a6a3a';cx.fillRect(x-6,y-7,12,2);cx.fillRect(x-6,y-2,12,2);cx.fillRect(x-6,y+3,8,2);}}
+
+/* ── ตกแต่งฉาก: หลุมระเบิด · ตอไม้ · กระสอบทราย · ไม้กางเขน · ราง · ซาก · ซากบ้าน · ป่า · ปืนใหญ่ไกล ๆ ── */
+function cmpProp(k,x,y,o){var p={k:k,x:x,y:y,a:(o&&o.a)||rnd(0,6.283),l:(o&&o.l)||0,s:(o&&o.s)||rnd(.8,1.25)};CMP.props.push(p);return p;}
+function cmpCraters(n,x0,x1,y0,y1,big){var C=GX.cache[G.map];if(!C)return;for(var i=0;i<n*.7;i++)cmpProp('crater',rnd(x0,x1),rnd(y0,y1),{s:rnd(big?.9:.6,big?1.9:1.2)});for(var i=0;i<n*.3;i++)cmpProp('plank',rnd(x0,x1),rnd(y0,y1));for(var i=0;i<n;i++)GX.decals.push({x:rnd(x0,x1),y:rnd(y0,y1),r:rnd(big?30:18,big?70:44),a:rnd(.6,.95),s:pick(C.cr)});
+ for(var i=0;i<n*.5;i++)GX.decals.push({x:rnd(x0,x1),y:rnd(y0,y1),r:rnd(22,56),a:rnd(.3,.5),s:pick(GX.scS)});GX.gv=null;GX.gch=null;}
+function cmpSandbags(x,y,len,a){cmpProp('sand',x,y,{a:a,l:len});}
+function cmpRuin(x,y,w,h){var c1='#4a3c2e',c2='#6a5640',t=26;cmpBox(x,y-h/2,w*rnd(.5,.9),t,c1,c2);cmpBox(x-w/2,y,t,h*rnd(.55,1),c1,c2);if(Math.random()<.6)cmpBox(x+w/2,y+h*.15,t,h*.6,c1,c2);
+ for(var i=0;i<6;i++)cmpRock(x+rnd(-w*.5,w*.5),y+rnd(-h*.5,h*.5),rnd(10,18));cmpProp('rubble',x,y,{l:w});}
+function cmpWreck(ch,x,y,a,team){var t=cmpTank(ch,x,y,a,team||1);t.hp=0;t.dead=true;t.wreck=1;t.tut='dummy';return t;}
+function cmpTrees(n,x0,x1,y0,y1,rr){for(var i=0;i<n;i++)bushes.push({x:rnd(x0,x1),y:rnd(y0,y1),r:rr||rnd(26,44),s:rnd(0,9)});}
+function cmpPostBake(key){var th=THEMES[key]||THEMES.field,ob=MAPS[key]?MAPS[key].ob:'rock',i;
+ for(i=0;i<obst.length;i++)if(!obst[i].spr)obst[i].spr=bakeOb25(obst[i],ob,th);
+ for(i=0;i<bushes.length;i++){var b=bushes[i];if(b.spr)continue;var R=Math.round(b.r*1.08/8)*8,v=Math.floor(gr(0,4)),tk=R+'_'+v;if(!GX.trees[tk])GX.trees[tk]=sprTree25(R,v);b.spr=GX.trees[tk];b.vr=b.r*1.08;}
+ gridBuild();GX.gv=null;GX.gch=null;}
+function cmpDrawProps(w,h){var L=CMP.props,i;for(i=0;i<L.length;i++){var p=L[i],x=p.x-cam.x,y=p.y-cam.y,R=(p.l||40)+40;if(x<-R||x>w+R||y<-R||y>h+R)continue;
+ if(p.k==='stump'){var r=7*p.s;cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x+8,y+5,r*1.6,r,0,0,6.283);cx.fill();cx.fillStyle='#3b2e20';cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();
+  cx.strokeStyle='#2c2218';cx.lineWidth=2.2*p.s;cx.beginPath();for(var k=0;k<3;k++){var b=p.a+k*2.1;cx.moveTo(x,y);cx.lineTo(x+Math.cos(b)*r*3,y+Math.sin(b)*r*3);}cx.stroke();cx.fillStyle='#5a4630';cx.beginPath();cx.arc(x-1,y-1,r*.55,0,6.283);cx.fill();}
+ else if(p.k==='sand'){var c=Math.cos(p.a),sn=Math.sin(p.a),n=Math.max(2,Math.round(p.l/16));for(var k=0;k<n;k++){var u=(k-n/2)*16,bx=x+c*u,by=y+sn*u;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(bx+3,by+4,9,6,p.a,0,6.283);cx.fill();
+   cx.fillStyle=k%2?'#8a7a58':'#7d6e4e';cx.beginPath();cx.ellipse(bx,by,9,6,p.a,0,6.283);cx.fill();cx.fillStyle='#9c8b66';cx.beginPath();cx.ellipse(bx,by-4,8,5,p.a,0,6.283);cx.fill();}}
+ else if(p.k==='crater'){var r=22*p.s;cx.fillStyle='rgba(70,56,38,.55)';cx.beginPath();cx.ellipse(x,y,r*1.35,r*1.15,p.a,0,6.283);cx.fill();cx.fillStyle='rgba(16,12,8,.62)';cx.beginPath();cx.ellipse(x+r*.08,y+r*.1,r*.85,r*.7,p.a,0,6.283);cx.fill();
+  cx.fillStyle='rgba(120,100,72,.35)';cx.beginPath();cx.ellipse(x-r*.25,y-r*.3,r*.5,r*.22,p.a,0,6.283);cx.fill();}
+ else if(p.k==='plank'){cx.save();cx.translate(x,y);cx.rotate(p.a);cx.fillStyle='#5c4a33';cx.fillRect(-14*p.s,-2.5,28*p.s,5);cx.fillStyle='#463826';cx.fillRect(-6,4,16*p.s,4);cx.restore();}
+ else if(p.k==='cross'){cx.strokeStyle='#cbb88e';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y-14);cx.lineTo(x,y+8);cx.moveTo(x-7,y-7);cx.lineTo(x+7,y-7);cx.stroke();cx.fillStyle='rgba(60,45,30,.45)';cx.fillRect(x-8,y+6,16,8);}
+ else if(p.k==='rail'){cx.strokeStyle='#3a3630';cx.lineWidth=4;for(var u=-p.l/2;u<p.l/2;u+=22){cx.beginPath();cx.moveTo(x+u,y-12);cx.lineTo(x+u,y+12);cx.stroke();}cx.strokeStyle='#8a8478';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-p.l/2,y-8);cx.lineTo(x+p.l/2,y-8);cx.moveTo(x-p.l/2,y+8);cx.lineTo(x+p.l/2,y+8);cx.stroke();}
+ else if(p.k==='rubble'){cx.fillStyle='rgba(90,72,52,.55)';for(var k=0;k<14;k++){var a2=k*1.7+p.a,d=(k*13%p.l)*.5;cx.fillRect(x+Math.cos(a2)*d-4,y+Math.sin(a2)*d-3,8+k%4*2,5+k%3*2);}}
+ else if(p.k==='puddle'){cx.fillStyle='rgba(30,40,50,.45)';cx.beginPath();cx.ellipse(x,y,26*p.s,14*p.s,p.a,0,6.283);cx.fill();cx.strokeStyle='rgba(200,210,220,.12)';cx.lineWidth=1;cx.stroke();}
+ else if(p.k==='crate'){cx.fillStyle='#5a4630';cx.fillRect(x-9,y-9,18,18);cx.strokeStyle='#3a2c1c';cx.lineWidth=1.5;cx.strokeRect(x-9,y-9,18,18);cx.beginPath();cx.moveTo(x-9,y-9);cx.lineTo(x+9,y+9);cx.stroke();}
+ else if(p.k==='shells'){cx.fillStyle='#a08a50';for(var k=0;k<8;k++)cx.fillRect(x+(k%4)*6-12,y+Math.floor(k/4)*9-6,4,8);}}}
+function cmpAmbTick(dt){var M=CMP.M;if(!M||!M.amb||CMP.over)return;CMP.ambT=(CMP.ambT||2)-dt;if(CMP.ambT>0)return;CMP.ambT=rnd(M.amb[0],M.amb[1]);
+ for(var k=0;k<6;k++){var x=rnd(-AX*.95,AX*.95),y=rnd(-AY*.95,AY*.95);if(!P||hyp(x-P.x,y-P.y)>650){if(Math.random()<.35)SFX.at(x,y).bombWhistle();setTimeout(function(x,y){return function(){if(CMP.on)explodeAt(x,y,70,0,1.1);};}(x,y),700);break;}}}
+function cmpStormTick(dt){if(CMP.tod!=='storm')return;CMP.thT=(CMP.thT||rnd(8,16))-dt;if(CMP.thT<=0){CMP.thT=rnd(9,18);G.flash=Math.max(G.flash||0,rnd(.35,.6));setTimeout(function(){SFX.thunder&&SFX.thunder();},rnd(300,1500));}}
 /* ── ตัวช่วยสร้างฉาก ── */
 function cmpZone(k,x,y,w,h){var z={k:k,x:x,y:y,w:w,h:h};CMP.zones.push(z);return z;}
 function cmpTank(ch,x,y,a,team,c){var st=histStat(ch),t=mkTank(x,y,st,team,{a:a||0});t.ta=t.a;for(var k in t.ammo)t.ammo[k]=0;t.ammo.ap=st.ammoCap;tanks.push(t);if(c)c.sp.push(t);return t;}
@@ -11702,7 +11749,13 @@ function cmpFig(team,x,y,a){var s=mkSoldier(team,'rifle');s.x=x;s.y=y;s.a=a||0;i
 function cmpFired(c){var f=P&&P.rl>(c.lrl||0)+.5;c.lrl=P?P.rl:0;return f;}
 var CMP_M={
 /* ───────────── บทนำ · นัดแรก ───────────── */
-p0:{id:'p0',dmgIn:.45,n:['นัดแรก','The First Shot'],place:['สันเขาแอชฟอลล์','Ashfall Ridge'],year:'1916',era:'ww1',tod:'day',theme:'field',veh:['MK4'],rew:6000,start:[-2150,0,0],
+p0:{id:'p0',dmgIn:.45,amb:[6,12],
+ dress:function(){cmpCraters(90,-1500,2400,-1450,1450,1);cmpCraters(20,-2500,-1900,-1400,1400);
+  roads.push({y:760,w:110,x0:-2600,x1:900});for(var x=-2500;x<900;x+=170)if(Math.random()<.8)cmpProp('stump',x+rnd(-30,30),760+(Math.random()<.5?-80:80)+rnd(-15,15));
+  for(var i=0;i<40;i++)cmpProp('stump',rnd(-1500,900),rnd(-1400,1400));for(var y=-1300;y<1300;y+=160)cmpSandbags(-1690,y+rnd(-20,20),120,Math.PI/2);
+  cmpSandbags(-250,-200,130,0);cmpSandbags(-330,-130,80,Math.PI/2);for(var i=0;i<9;i++)cmpProp('cross',-2350+(i%3)*34,-1050+Math.floor(i/3)*40);
+  cmpRuin(-900,-900,220,170);cmpRuin(400,1000,260,180);cmpProp('shells',-2200,-120);cmpProp('crate',-2230,-60);cmpProp('crate',-2205,-40);
+  cmpTrees(10,-2550,-2250,-1450,-700);cmpTrees(8,-2550,-2250,700,1450);cmpTrees(9,1500,2500,-1400,-800);cmpTrees(9,1500,2500,800,1400);},n:['นัดแรก','The First Shot'],place:['สันเขาแอชฟอลล์','Ashfall Ridge'],year:'1916',era:'ww1',tod:'day',theme:'field',veh:['MK4'],rew:6000,start:[-2150,0,0],
  brief:['<b>แฟ้ม 7/R-01 · ปลดชั้นความลับ 2031</b><br><br>กองพันยานเกราะที่ 7 ของ AES ได้รับรถถังรุ่นแรกเพียงสามคัน ภารกิจคือลาดตระเวนแนวชายแดนที่สันเขาแอชฟอลล์ ซึ่ง AES กับ RCNK อ้างสิทธิ์ทับกันมาสามสิบปีแต่ไม่เคยยิงกัน<br><br>มีผู้สังเกตการณ์พลเรือนจากกลุ่มบริษัท Ashfall ร่วมเดินทางไปด้วย<br><br><i>รถ Mk IV ช้าและเครื่องร้อนง่าย ดูเกจความร้อนเครื่องที่กล่องเป้าหมาย</i>',
   '<b>File 7/R-01 · Declassified 2031</b><br><br>The AES 7th Armored Detachment has just received its first three tanks. Orders: patrol the border at Ashfall Ridge, land the AES and the RCNK have disputed for thirty years without a single shot fired.<br><br>A civilian observer from the Ashfall Consortium will ride along.<br><br><i>The Mk IV is slow and overheats easily. Watch the engine heat gauge under your objective.</i>'],
  after:['หนังสือพิมพ์ทุกฉบับพาดหัวเหมือนกัน: <b>"RCNK ซุ่มโจมตีที่แอชฟอลล์ — ประกาศสงคราม"</b><br>จ่า Thomas Kade ได้รับเหรียญกล้าหาญ เขาไม่เคยใส่มันเลย','Every newspaper ran the same headline: <b>"RCNK AMBUSH AT ASHFALL. WAR DECLARED."</b><br>Sgt. Thomas Kade was decorated for bravery. He never wore the medal.'],
@@ -11745,7 +11798,13 @@ p0:{id:'p0',dmgIn:.45,n:['นัดแรก','The First Shot'],place:['สั�
   {t:['ตอนนี้ใช่แล้วล่ะ จ่า','It is now, Sergeant.'],sp:'vane',d:3.5},
   {t:['สองวันต่อมา สงครามที่จะกินเวลาร้อยปีก็เริ่มขึ้น','Two days later, a war that would last a hundred years began.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-1 · ฝ่าแนว ───────────── */
-m11:{id:'m11',dmgIn:.7,n:['ฝ่าแนว','Breakthrough'],place:['แนวรบเวลมาร์','The Velmar Front'],year:'1918',era:'ww1',tod:'day',theme:'field',veh:['MK4','WHIP'],rew:9000,start:[-2950,0,0],
+m11:{id:'m11',dmgIn:.7,amb:[2.5,6],
+ dress:function(){cmpCraters(170,-2600,3300,-1450,1450,1);
+  for(var i=0;i<70;i++)cmpProp('stump',rnd(-2500,3200),rnd(-1450,1450));for(var i=0;i<14;i++)cmpProp('puddle',rnd(-2400,3000),rnd(-1300,1300));
+  [-2700,-1500,-300,1100].forEach(function(x){for(var y=-1300;y<1300;y+=150)if(Math.random()<.8)cmpSandbags(x+(x===-2700?60:-60),y+rnd(-20,20),110,Math.PI/2);});
+  cmpRuin(500,-700,260,200);cmpRuin(820,-560,160,150);cmpRuin(2200,600,240,200);cmpRuin(-900,900,200,160);roads.push({y:-1050,w:110,x0:-3400,x1:3400});
+  for(var i=0;i<12;i++)cmpProp('cross',-3200+(i%4)*32,850+Math.floor(i/4)*40);for(var x=-3300;x<3300;x+=200)if(Math.random()<.7)cmpProp('stump',x,-1050+(Math.random()<.5?-75:75));
+  cmpTrees(12,2500,3300,-1400,-300);cmpTrees(10,2500,3300,300,1400);},n:['ฝ่าแนว','Breakthrough'],place:['แนวรบเวลมาร์','The Velmar Front'],year:'1918',era:'ww1',tod:'day',theme:'field',veh:['MK4','WHIP'],rew:9000,start:[-2950,0,0],
  brief:['<b>แฟ้ม 7/R-04 · 1918</b><br><br>สองปีในโคลน ทั้งสองฝ่ายขุดเพลาะลึกจนไม่มีใครขยับได้ คืนนี้ AES จะบุกครั้งใหญ่ โดยให้รถถังนำหน้าทหารราบเป็นครั้งแรก<br><br>เป้าหมาย: ทำลายรังปืนกลบนแนวเพลาะ RCNK ทีละชั้น<br><br><i>Mk IV ปืนใหญ่ เจาะรถเกราะได้ · Whippet เร็วแต่มีแค่ปืนกล เจาะรถถัง RCNK ไม่ได้ แต่กวาดรังปืนกลได้เร็ว</i>',
   '<b>File 7/R-04 · 1918</b><br><br>Two years in the mud. Both sides are dug in so deep that nobody can move. Tonight the AES attacks with tanks leading the infantry for the first time.<br><br>Goal: destroy the RCNK machine-gun nests, one trench line at a time.<br><br><i>The Mk IV\'s 6-pounders can pierce armor. The Whippet is fast but carries only machine guns: it cannot hurt RCNK tanks, but it clears nests quickly.</i>'],
  after:['การรุกที่เวลมาร์ฝ่าแนวได้ลึกที่สุดนับตั้งแต่สงครามเริ่ม แต่คำสั่งให้หยุดมาจากหน่วยที่ไม่มีใครรู้จัก','The Velmar offensive broke through deeper than any attack of the war. Then an order to halt arrived from a unit nobody had heard of.'],
@@ -11756,7 +11815,8 @@ m11:{id:'m11',dmgIn:.7,n:['ฝ่าแนว','Breakthrough'],place:['แนว
   for(var i=0;i<34;i++)cmpRock(rnd(-2500,2800),rnd(-1300,1300),rnd(14,34));
   cmpBox(500,-760,180,120,'#3e3428','#5e5038');cmpBox(700,-640,90,160,'#3e3428','#5e5038');cmpBox(1300,640,140,90,'#3a3026','#584a36');
   for(var a=0;a<46;a++){var t=a/46*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
- setup:function(S){S.al=[cmpFrz(cmpTank('MK4',-3100,-320,0,2)),cmpFrz(cmpTank('MK4',-3100,330,0,2)),cmpFrz(cmpTank('WHIP',-3200,0,0,2))];
+ setup:function(S){cmpWreck('MK4',-1900,-850,.4,2);cmpWreck('MK4',-650,700,-.3,2);cmpWreck('BAST',-950,-300,2.6,1);cmpWreck('WHIP',300,950,.2,2);cmpWreck('MK4',1700,-400,1.2,2);
+  S.al=[cmpFrz(cmpTank('MK4',-3100,-320,0,2)),cmpFrz(cmpTank('MK4',-3100,330,0,2)),cmpFrz(cmpTank('WHIP',-3200,0,0,2))];
   cmpFile('f_order',1250,700);for(var i=0;i<8;i++)cmpFig(0,-2690+rnd(-12,12),-700+i*190,0);},
  intro:[{cam:[-1500,0],t:['เวลมาร์ ปี 1918 · ระหว่างแนวเพลาะสองฝั่งคือ "ดินแดนไร้เจ้าของ" ที่ไม่มีใครข้ามได้มาสองปี','Velmar, 1918. Between the trenches lies no-man\'s-land. Nobody has crossed it in two years.'],sp:'arch',d:5.5},
   {cam:[-2950,0],t:['เสียงนกหวีดตอน 05:40 · รถถังนำ ทหารราบตาม · ไปเลย Kade','Whistles at 0540. Tanks lead, infantry follows. Go, Kade.'],sp:'hq',d:4},
@@ -11787,7 +11847,11 @@ m11:{id:'m11',dmgIn:.7,n:['ฝ่าแนว','Breakthrough'],place:['แนว
   {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
   {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
-m12:{id:'m12',dmgIn:.6,n:['โรงหลอมเหล็ก','The Steel Works'],place:['โรงงาน SteelForge Works','SteelForge Works'],year:'1918',era:'ww1',tod:'storm',theme:'field',veh:['FT'],rew:9000,start:[-2000,0,0],
+m12:{id:'m12',dmgIn:.6,
+ dress:function(){cmpTrees(26,-2500,-1050,-1500,1500,rnd(34,52));for(var i=0;i<10;i++)cmpProp('puddle',rnd(-600,2100),rnd(-1200,1200));
+  cmpProp('rail',650,-1120,{l:2600,a:0});cmpProp('rail',650,1120,{l:2600,a:0});for(var i=0;i<22;i++)cmpProp('crate',rnd(-500,850),rnd(-1150,1150));
+  [[-200,-1000],[700,1000],[-300,900],[1650,-700]].forEach(function(c){cmpBox(c[0],c[1],70,70,'#2a2420','#3e342c');cmpBox(c[0]+80,c[1],50,50,'#2a2420','#3e342c');});
+  for(var i=0;i<12;i++)cmpRock(rnd(-400,800),rnd(-1100,1100),rnd(18,30));cmpCraters(14,-2500,-800,-1500,1500);},n:['โรงหลอมเหล็ก','The Steel Works'],place:['โรงงาน SteelForge Works','SteelForge Works'],year:'1918',era:'ww1',tod:'storm',theme:'field',veh:['FT'],rew:9000,start:[-2000,0,0],
  brief:['<b>แฟ้ม 7/R-06 · 1918 · คืนก่อนการสงบศึก</b><br><br>หน่วยลาดตระเวนรายงานว่ารถถัง RCNK ออกมาจากโรงงานเดียวกันทุกสัปดาห์ ที่นี่คือ SteelForge Works ของกลุ่มบริษัท Ashfall<br><br>เป้าหมาย: แทรกซึมเข้าไปตอนกลางคืนด้วยรถถังเบา FT ที่เงียบที่สุด <b>ห้ามให้ไฟส่องจับตัวได้</b><br><br><i>แสงสีแดง = กำลังถูกมองเห็น · หลบหลังกำแพงเพื่อตัดแนวสายตา</i>',
   '<b>File 7/R-06 · 1918 · The night before the armistice</b><br><br>Scouts report that RCNK tanks roll out of the same factory every week: SteelForge Works, property of the Ashfall Consortium.<br><br>Goal: slip inside at night in the quiet FT light tank. <b>Do not get caught in a searchlight.</b><br><br><i>Red light = you are being seen. Walls block their line of sight.</i>'],
  after:['คืนนั้นไม่เคยถูกบันทึกในประวัติศาสตร์ทางการของทั้งสองฝ่าย วันรุ่งขึ้น สนธิสัญญาสงบศึกได้ขีดเส้นชายแดนใหม่ ชื่อของมันคือ <b>"Forge Line"</b>','That night appears in neither side\'s official history. The next morning, the armistice drew a new border. It was called <b>the Forge Line</b>.'],
