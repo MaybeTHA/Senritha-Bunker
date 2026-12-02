@@ -154,6 +154,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .kcap{min-width:74px;text-align:center;background:#2a3421;border:1px solid #55663f;border-radius:6px;padding:5px 8px;font-size:12px;color:#ffd97a;cursor:pointer;font-weight:700}
 .kcap.wait{border-color:#f0b429;background:#463714;animation:bl .6s infinite}
 @keyframes bl{50%{opacity:.45}}
+#gtSpot{position:fixed;z-index:40;border:2px solid #f0b429;border-radius:9px;box-shadow:0 0 0 9999px rgba(5,7,4,.68),0 0 18px #f0b42988;pointer-events:none;display:none;transition:all .25s}
+#gtSpot.on{display:block}#gtCard{position:fixed;z-index:41;width:min(380px,90vw);display:none;background:#131a10f5;border:1px solid #f0b429;border-radius:10px;padding:9px 13px;color:#e8e6dd;font-size:13px;line-height:1.6;box-shadow:0 6px 24px #000c}
+#gtCard.on{display:block}#gtCard .tH{display:flex;justify-content:space-between;color:#f0b429;font-size:11px}#gtCard .tT{font:600 17px Kanit,Tahoma,sans-serif;color:#ffd97a;margin:1px 0 3px}
+#gtCard .tD b{color:#ffd97a}#gtCard .tB{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}#gtCard .tB .btn{width:auto}
 #tipBox{position:fixed;right:12px;bottom:92px;z-index:30;width:min(340px,80vw);display:flex;gap:9px;align-items:flex-start;background:#131a10ee;border:1px solid #6a8a4a;border-left:4px solid #f0b429;
  border-radius:9px;padding:8px 26px 8px 10px;color:#e8e6dd;font-size:12px;line-height:1.55;box-shadow:0 4px 18px #000b;opacity:0;transform:translateX(30px);transition:.25s;pointer-events:none}
 #tipBox.on{opacity:1;transform:none}#tipBox .tpI{font-size:24px;line-height:1}#tipBox .tpT{font-weight:700;color:#ffd97a;font-size:13px}
@@ -984,6 +988,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" style="width:auto" onclick="show('scMenu')">← กลับ</button></div>
   <h1 style="font-size:24px">วิธีเล่น</h1>
   <div class="grid g2" style="margin:6px 0 10px"><button class="btn pri" onclick="tutStart('core')">🎓 ฝึกพื้นฐาน (เล่นซ้ำ)</button><button class="btn" onclick="tutStart('adv')">🎓 ฝึกส่วนเสริม</button></div>
+  <div class="grid g2" style="margin:0 0 10px"><button class="btn" onclick="gtStart()">🔧 ทัวร์โรงประกอบ</button><button class="btn" onclick="SV.tut.m={};save();toast(tr('แสดงคำอธิบายโหมดอีกครั้งแล้ว'))">↺ แสดงคำอธิบายโหมดอีกครั้ง</button></div>
   <div style="margin:0 0 6px;color:#9aa889;font-size:12px">อธิบายโหมด</div><div id="tutHB" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px"></div>
   <div class="card" style="cursor:default"><div class="st" style="font-size:12.5px;line-height:2">
   <b style="color:#f0b429">■ เกราะ · การเจาะ · การแฉลบ</b><br>
@@ -2175,7 +2180,7 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
 /* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
-Object.assign(I18N.dict,{'อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
+Object.assign(I18N.dict,{'ทัวร์โรงประกอบ':'Garage tour','แสดงคำอธิบายโหมดอีกครั้ง':'Show mode guides again','แสดงคำอธิบายโหมดอีกครั้งแล้ว':'Mode guides will show again','อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
  'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
  'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
  'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
@@ -11290,7 +11295,8 @@ function tutCards(k){var mb=tutMb(),U=mb?TL('ปุ่มใช้งาน','th
   ['🎥',['ควบคุมกล้อง','Camera'],[mb?'แตะรถเพื่อตาม · ปุ่มความเร็ว x1/x2/x4':'คลิกรถหรือ ←/→ เพื่อตามคันอื่น · Space กล้องอัตโนมัติ · 1/2/3 ความเร็ว x1/x2/x4',mb?'Tap a tank to follow it; speed buttons x1/x2/x4.':'Click a tank or ←/→ to follow another · Space auto camera · 1/2/3 speed x1/x2/x4']],
   ['🎮',['เข้าไปขับ','Take over'],[mb?'ปุ่ม 🎮 เข้าไปขับรถฝ่ายน้ำเงิน':'T หรือ 🎮 เข้าไปขับรถฝ่ายน้ำเงินคันนั้น · ดูอย่างเดียวไม่ได้รางวัล',mb?'🎮 takes over a blue tank.':'T or 🎮 takes over that blue tank. Watching alone pays no reward.']]]};
  return C[k]||null;}
-function tutIntro(id){var k=TUT_SCR[id];if(k)tutIntroKey(k);}
+function tutIntro(id){if(GT.on&&id!=='scGarage')gtEnd();var k=TUT_SCR[id];if(k)tutIntroKey(k);
+ if(id==='scGarage'&&SV.tut&&SV.tut.core&&!SV.tut.gar&&!GT.on)setTimeout(function(){if($('scGarage').classList.contains('on')&&!GT.on)gtStart();},250);}
 function tutIntroKey(k,force){if(!SV.tut||(!force&&SV.tut.m[k])||!tutCards(k))return;if(!force&&!SV.tut.core&&!tutBypass())return;
  TUT.ik=k;TUT.ci=0;setTimeout(tutCardUI,force?0:60);}
 function tutCardUI(){var L=tutCards(TUT.ik);if(!L)return;var i=TUT.ci,c=L[i],n=L.length,dots='';
@@ -11347,6 +11353,44 @@ function setTips(on){SV.tut.tips=on?1:0;save();SFX.ui(!!on);drawTipSet();}
 function drawTipSet(){var el=$('tipSet');if(!el)return;var on=!!SV.tut.tips;
  el.innerHTML='<div class="card'+(on?' sel':'')+'" onclick="setTips('+(on?0:1)+')"><div class="nm">'+TL('💡 คำแนะนำระหว่างเล่น','💡 In-game tips')+(on?' ✔':'')+'</div><div class="st"><b>'+(on?TL('เปิดอยู่','On'):TL('ปิดอยู่','Off'))+'</b> · '+TL('ขึ้นครั้งเดียวต่อเรื่อง','each tip shows once')+'</div></div>'+
   '<div class="card" onclick="SV.tut.tip={};save();toast(TL(\'รีเซ็ตคำแนะนำแล้ว\',\'Tips reset\'))"><div class="nm">'+TL('↺ แสดงคำแนะนำอีกครั้ง','↺ Show tips again')+'</div><div class="st">'+TL('ล้างรายการที่เคยเห็น','clear the seen list')+'</div></div>';}
+
+/* ═══════ ทัวร์โรงประกอบ (สปอตไลต์ทีละจุด) ═══════ */
+var GT={i:0,on:false};
+function gtSteps(){return [
+ {sel:'#resG',t:['ทรัพยากร','Resources'],d:['💰 เครดิต ซื้อชิ้นส่วน · 🔧 แต้มจูน · 🎖️ แต้มลูกเรือ · 🔬 แต้มวิจัยกระสุน · 🎁 กล่องสุ่ม — ได้จากการเล่นทุกโหมด','💰 credits buy parts · 🔧 tuning points · 🎖️ crew points · 🔬 ammo research · 🎁 loot boxes. Every mode earns them.']},
+ {sel:'.gNav',t:['ขั้นตอนประกอบรถ','Build steps'],d:['ประกอบรถทีละหมวดจาก 01 ถึง 11 · ชิ้นที่ซื้อแล้วสลับใส่ได้ฟรี','Build your tank section by section, 01 to 11. Parts you own can be swapped for free.']},
+ {tab:'t1',sel:'#t1',t:['01 ตัวถัง','01 Chassis'],d:['ประเภทรถกำหนดบทบาท: <b>เบา</b> เร็ว สอดแนม เรียก CAS · <b>กลาง</b> สมดุล · <b>หนัก</b> เกราะหนา ช้า · <b>MBT</b> รถถังหลักรุ่นจริงพร้อมสกิลพิเศษ · <b>IFV</b> บรรทุกทหารราบ','The class sets your role: <b>light</b> fast scout with CAS · <b>medium</b> balanced · <b>heavy</b> thick armor, slow · <b>MBT</b> real main battle tanks with a special skill · <b>IFV</b> carries infantry.']},
+ {tab:'t2',sel:'#t2',t:['02 อำนาจยิง','02 Firepower'],d:['ปืนลำกล้องใหญ่ = เจาะลึก ดาเมจสูง แต่รีโหลดช้า · ออโต้โหลดเดอร์ยิงเร็วขึ้น · อาวุธรอง ATGM และ FCS (ยิ่งดียิ่งยิงแม่นขณะเคลื่อนที่)','Bigger guns pierce deeper and hit harder but reload slower. Autoloaders fire faster. Also secondary guns, ATGMs and FCS (better FCS = accurate on the move).']},
+ {tab:'t3',sel:'#t3',t:['03 เกราะ','03 Armor'],d:['เกราะหลักและเกราะเสริม (เช่น ERA) ยิ่งหนายิ่งรอด แต่หนักขึ้นทำให้ช้าลง','Base and add-on armor (such as ERA). Thicker survives more but weighs you down.']},
+ {tab:'tD',sel:'#tD',t:['04 ป้องกันเชิงรุก','04 Active protection'],d:['LWS เตือนเมื่อถูกเล็ง · เครื่องยิงลูกควัน · APS ยิงสกัดจรวด/กระสุนก่อนถึงตัวรถ','LWS warns when you are targeted · smoke launchers · APS intercepts missiles and shells before they hit.']},
+ {tab:'t4',sel:'#t4',t:['05 ขับเคลื่อน','05 Mobility'],d:['เครื่องยนต์แรงขึ้น = เร็วและเลี้ยวไวขึ้น · สายพานดีขึ้นทนทานและเกาะพื้นดีขึ้น','A stronger engine means more speed and faster turns; better tracks are tougher and grip better.']},
+ {tab:'t5',sel:'#t5',t:['06 จูน','06 Tuning'],d:['ใช้แต้มจูน 🔧 เพิ่มค่าต่าง ๆ เช่น รีโหลด ความแม่น ระบบดับเพลิง · รีเซ็ตได้','Spend 🔧 tuning points on reload, accuracy, fire suppression and more. You can reset them.']},
+ {tab:'t6',sel:'#t6',t:['07 ลูกเรือ','07 Crew'],d:['ฝึกลูกเรือด้วยแต้ม 🎖️ พลขับ พลยิง ผบ.รถ ฯลฯ แต่ละคนเก่งขึ้นในหน้าที่ของตัวเอง','Train your crew with 🎖️ points: driver, gunner, commander and others each improve their job.']},
+ {tab:'t7',sel:'#t7',t:['08 กระสุน','08 Ammo'],d:['วิจัยกระสุนใหม่ด้วยแต้ม 🔬 (APFSDS HEAT HESH ฯลฯ) แล้วตั้งสัดส่วนที่จะพกไป','Research new ammo with 🔬 points (APFSDS, HEAT, HESH…), then set how much of each to carry.']},
+ {tab:'t9',sel:'#t9',t:['10 สกิน','10 Skins'],d:['ลายพรางและสีพิเศษ ซื้อด้วยเครดิตหรือได้จากกล่องสุ่ม · ไม่มีผลต่อสมรรถนะ','Camouflage and showpiece finishes, bought with credits or found in loot boxes. Cosmetic only.']},
+ {sel:'.gL',t:['ตัวอย่างรถ','Preview'],d:['ดูรถที่ประกอบแบบ 3 มิติ หมุนและซูมได้ · ค่าสมรรถนะสรุปอยู่ด้านล่าง','A live preview of your tank; spin and zoom it. Key stats are summarised below.']},
+ {sel:'.gGo',t:['ออกรบ','To battle'],d:['พร้อมแล้วกดออกรบได้เลย · กล่องสุ่ม 🎁 เปิดได้จากเมนูหลัก','Ready? Head into battle. Open 🎁 loot boxes from the main menu.']}];}
+function gtStart(){if(!$('scGarage').classList.contains('on')){show('scGarage');}GT.on=true;GT.i=0;gtUI();}
+function gtUI(){var L=gtSteps(),s=L[GT.i];if(!s){gtEnd();return;}
+ if(s.tab){var tb=[].slice.call(document.querySelectorAll('.gNav .tab')).filter(function(e){return (e.getAttribute('onclick')||'').indexOf("'"+s.tab+"'")>=0;})[0];if(tb)gtab(s.tab,tb);}
+ var el=document.querySelector(s.sel),sp=$('gtSpot'),cd=$('gtCard');
+ if(!sp){sp=document.createElement('div');sp.id='gtSpot';document.body.appendChild(sp);cd=document.createElement('div');cd.id='gtCard';document.body.appendChild(cd);
+  addEventListener('resize',function(){if(GT.on)gtUI();});}
+ if(!el){GT.i++;gtUI();return;}
+ if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'});}catch(e){}
+ var r=el.getBoundingClientRect();if(s.tab){var h2=el.querySelector('h2'),g2=h2&&h2.nextElementSibling;if(h2){if(el.scrollTop!==undefined)el.scrollTop=0;var a1=h2.getBoundingClientRect(),a2=g2?g2.getBoundingClientRect():a1;r={left:Math.min(a1.left,a2.left),top:a1.top,width:Math.max(a1.right,a2.right)-Math.min(a1.left,a2.left),height:Math.min(a2.bottom-a1.top,innerHeight*.42)};}}
+ var pad=6,x=Math.max(4,r.left-pad),y=Math.max(4,r.top-pad),w=Math.min(innerWidth-8,r.width+pad*2),h=Math.min(innerHeight-8-y,r.height+pad*2);
+ sp.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';sp.className='on';
+ cd.innerHTML='<div class="tH"><span>'+TL('🔧 ทัวร์โรงประกอบ','🔧 Garage tour')+'</span><span>'+(GT.i+1)+' / '+L.length+'</span></div><div class="tT">'+TL(s.t[0],s.t[1])+'</div><div class="tD">'+TL(s.d[0],s.d[1])+'</div>'+
+  '<div class="tB"><button class="btn sm" onclick="gtEnd()">'+TL('ข้ามทัวร์','Skip tour')+'</button>'+(GT.i>0?'<button class="btn sm" onclick="GT.i--;gtUI()">'+TL('← ก่อนหน้า','← Back')+'</button>':'')+
+  '<button class="btn sm pri" onclick="GT.i++;gtUI()">'+(GT.i<L.length-1?TL('ถัดไป →','Next →'):TL('เสร็จสิ้น','Finish'))+'</button></div>';
+ cd.className='on';var cw=cd.offsetWidth,ch=cd.offsetHeight,cx2,cy2;
+ if(y+h+ch+12<innerHeight){cy2=y+h+10;}else if(y-ch-10>0){cy2=y-ch-10;}else{cy2=Math.max(8,innerHeight-ch-8);}
+ cx2=clamp(x+w/2-cw/2,8,innerWidth-cw-8);if(cy2<y+h&&cy2+ch>y&&w>innerWidth*.6)cy2=innerHeight-ch-8;
+ if(cy2<y+h&&cy2+ch>y){cx2=x+w+10+cw<innerWidth?x+w+10:Math.max(8,x-cw-10);}
+ cd.style.left=cx2+'px';cd.style.top=cy2+'px';}
+function gtEnd(){GT.on=false;var sp=$('gtSpot'),cd=$('gtCard');if(sp)sp.className='';if(cd)cd.className='';if(SV.tut&&!SV.tut.gar){SV.tut.gar=1;save();}
+ var tb=document.querySelector('.gNav .tab');if(tb)gtab('t1',tb);}
 
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
