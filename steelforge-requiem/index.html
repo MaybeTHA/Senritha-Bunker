@@ -6573,7 +6573,7 @@ function updTurrets(dt){
    if(s.cmp==='mg'){s.bn=(s.bn||0)+1;s.cd=s.bn%5?.11:(s.gcd||1.4);}else s.cd=s.gcd||3.4;
    var own={team:s.team===0?2:1,x:s.x,y:s.y,dead:false,isTurret:1,
     b:{atgm:'aNone'},st:{cls:'heavy'}};
-   var a=s.ta+rnd(-.012,.012);
+   var a=s.ta+rnd(-(s.gsp||.012),s.gsp||.012);
    shots.push({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,a:a,
     vx:Math.cos(a)*(s.gv||17),vy:Math.sin(a)*(s.gv||17),dmg:s.gdmg||240,pen:s.gpen||230,ammo:'ap',
     own:own,kind:0,life:170,col:s.team===1?'#ff7a52':'#ffd08a',r:s.gcal&&s.gcal<20?1.6:3.4,dist:0,cal:s.gcal||105});
@@ -11460,7 +11460,7 @@ Object.assign(CHASSIS,{
 var HISTB={ch:'MK4',gun:'w57',al:'al0',sec:'mNone',atgm:'aNone',fcs:'f1',arm:'s1',add:'x0',eng:'e1',trk:'t1',lws:'lw0',smk:'sm0',apsS:'as0',apsH:'ah0',radar:'rd0',drone:'dr0',skin:'std'};
 function histBuild(ch){var b={};for(var k in HISTB)b[k]=HISTB[k];b.ch=ch;b.gun=CHASSIS[ch].gunFix;return b;}
 var HIST_TUNE=(function(){var o={};TUNES.forEach(function(t){o[t.k]=0;});return o;})();
-function histStat(ch){var s=calc(histBuild(ch),HIST_TUNE,0,null);s.cls=CHASSIS[ch].role||'medium';s.hist=1;return s;}
+function histStat(ch){var s=calc(histBuild(ch),HIST_TUNE,0,null);s.cls=CHASSIS[ch].role||'medium';s.hist=1;s.fireCh*=.35;return s;}
 function histMdl(ch,gn,b){var d=ch.dim;return{L:d[0],W:d[1],TR:d[2],tox:0,fam:'hist',BL:(gn.cal*0.36+6),BW:clamp(gn.cal/22,1.6,3.4),cal:gn.cal,sty:ch.sty,
  trkW:TRKS[b.trk]?TRKS[b.trk].wid:6.5,trkC:'#2a2820',wheels:5};}
 /* วาดรถยุคประวัติศาสตร์ด้วยเรนเดอร์ 3 มิติ (r3) เดิมของเกม */
@@ -11587,6 +11587,7 @@ function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
  if(CMP.cut){cmpCutTick(dt);return;}
  if(CMP.over)return;
  if(P.dead){CMP.deadT=(CMP.deadT||0)+dt;if(CMP.deadT>2.2)cmpFailNow(TL('รถของคุณถูกทำลาย','Your tank was destroyed'));return;}CMP.deadT=0;
+ if(P.fire>0){if(CMP.M&&CMP.M.dmgIn)P.hp=Math.min(P.mhp,P.hp+dt*P.mhp*.016*(1-CMP.M.dmgIn));CMP.fT=(CMP.fT||0)+dt;if(CMP.fT>3.5){P.fire=0;CMP.fT=0;cmpRadio('ward','ไฟดับแล้วจ่า! ผมเอาเสื้อตบจนมอด','Fire\'s out, Sarge! Beat it down with my coat.');}}else CMP.fT=0;
  if(!s)return;CMP.c.t+=dt;
  try{var r=s.tick(CMP.S,CMP.c,dt);if(r===true&&!CMP.c.adv){CMP.c.adv=1;SFX.ui(true);pop(P.x,P.y-46,'✔ '+TL('สำเร็จ','Objective complete'),'#e6d29a',16);setTimeout(function(){if(CMP.on&&!CMP.over)cmpNext();},s.delay!=null?s.delay*1000:900);}
   else if(typeof r==='string')cmpFailNow(r);}catch(e){console.error(e);}
@@ -11728,7 +11729,7 @@ function cmpStormTick(dt){if(CMP.tod!=='storm')return;CMP.thT=(CMP.thT||rnd(8,16
 function cmpZone(k,x,y,w,h){var z={k:k,x:x,y:y,w:w,h:h};CMP.zones.push(z);return z;}
 function cmpTank(ch,x,y,a,team,c){var st=histStat(ch),t=mkTank(x,y,st,team,{a:a||0});t.ta=t.a;for(var k in t.ammo)t.ammo[k]=0;t.ammo.ap=st.ammoCap;tanks.push(t);if(c)c.sp.push(t);return t;}
 function cmpNest(x,y,kind,c){var g=kind==='gun',s={k:'turret',cmp:kind,team:1,x:x,y:y,w:g?58:46,h:g?58:46,hp:g?420:240,mhp:g?420:240,solid:1,ar:g?14:10,dead:false,ta:Math.PI,cd:rnd(.5,2.5),
-  n:g?TL('ปืนใหญ่สนาม','Field gun'):TL('รังปืนกล','MG nest'),gdmg:g?170:9,gpen:g?46:11,gcd:g?5.5:1.6,grng:g?1150:880,gcal:g?77:8,gv:g?15:22};structs.push(s);if(c)c.sp.push(s);return s;}
+  gsp:g?.05:.08,n:g?TL('ปืนใหญ่สนาม','Field gun'):TL('รังปืนกล','MG nest'),gdmg:g?170:9,gpen:g?46:7,gcd:g?5.5:1.6,grng:g?1150:880,gcal:g?77:8,gv:g?15:22};structs.push(s);if(c)c.sp.push(s);return s;}
 function cmpBox(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w,h:h,col:c1||'#3a3328',col2:c2||'#5a4e3a',blockShot:1});}
 function cmpRock(x,y,r){obst.push({t:'c',x:x,y:y,r:r,col:'#3a3428',col2:'#544a38',blockShot:1});}
 function cmpAlive(L){return L.filter(function(t){return !t.dead;}).length;}
@@ -11810,7 +11811,7 @@ p0:{id:'p0',dmgIn:.45,amb:[6,12],
   {t:['ตอนนี้ใช่แล้วล่ะ จ่า','It is now, Sergeant.'],sp:'vane',d:3.5},
   {t:['สองวันต่อมา สงครามที่จะกินเวลาร้อยปีก็เริ่มขึ้น','Two days later, a war that would last a hundred years began.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-1 · ฝ่าแนว ───────────── */
-m11:{id:'m11',dmgIn:.7,amb:[2.5,6],
+m11:{id:'m11',dmgIn:.4,amb:[2.5,6],
  dress:function(){cmpCraters(170,-2600,3300,-1450,1450,1);
   for(var i=0;i<70;i++)cmpProp('stump',rnd(-2500,3200),rnd(-1450,1450));for(var i=0;i<14;i++)cmpProp('puddle',rnd(-2400,3000),rnd(-1300,1300));
   [-2700,-1500,-300,1100].forEach(function(x){for(var y=-1300;y<1300;y+=150)if(Math.random()<.8)cmpSandbags(x+(x===-2700?60:-60),y+rnd(-20,20),110,Math.PI/2);});
@@ -11836,9 +11837,9 @@ m11:{id:'m11',dmgIn:.7,amb:[2.5,6],
  steps:[
   {o:['ฝ่าแนวที่ 1: ทำลายรังปืนกล','Break the first line: destroy the MG nests'],
    init:function(S,c){cmpRel(S.al);c.tg=[cmpNest(-1430,-520,'mg',c),cmpNest(-1430,40,'mg',c),cmpNest(-1430,600,'mg',c)];cmpTank('PUTL',-1200,-200,Math.PI,1,c);},
-   tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกล','MG nests')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-1700,0,0]},
+   tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกล','MG nests')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-1750,0,0]},
   {o:['ฝ่าแนวที่ 2: รังปืนกลและปืนใหญ่สนาม','Break the second line: MG nests and the field gun'],
-   init:function(S,c){c.tg=[cmpNest(-230,-380,'mg',c),cmpNest(-230,470,'mg',c),cmpNest(-120,40,'gun',c)];c.tg[2].ar=12;cmpTank('BAST',150,-300,Math.PI,1,c);cmpTank('PUTL',200,420,Math.PI,1,c);
+   init:function(S,c){c.tg=[cmpNest(-230,-380,'mg',c),cmpNest(-230,470,'mg',c),cmpNest(-120,40,'gun',c)];c.tg[2].ar=12;c.tg[2].gdmg=105;c.tg[2].gcd=9;c.tg[2].grng=1000;c.tg[2].gsp=.06;c.tg[2].gv=12;[cmpTank('BAST',520,-300,Math.PI,1,c),cmpTank('PUTL',560,420,Math.PI,1,c)].forEach(function(t){t.st.rel*=1.7;t.st.disp*=1.6;});S.al.forEach(function(a,i){if(!a.dead){a.x=P.x-120;a.y=P.y+(i-1)*230;}});
     cmpRadio('hq','แนวแรกแตกแล้ว! รักษาแรงไว้ แนวที่สองมีปืนใหญ่สนาม','First line broken! Keep moving: the second line has a field gun.');c.bk=CHASSIS[CMP.veh].ovh?18:-1;},
    tick:function(S,c,dt){if(c.bk>0){c.bk-=dt;if(c.bk<=0){CMP.stall=7;CMP.heat=1;pop(P.x,P.y-40,TL('⚙ เกียร์ติด!','⚙ Gearbox jammed!'),'#ff8a5a',15);cmpRadio('ward','เกียร์ติด! อีกนิดเดียว... รอแป๊บ','Gearbox has jammed! Hang on... nearly there.');}}return cmpAlive(c.tg)===0;},
    goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกลและปืนใหญ่','Nests and gun')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-450,0,0]},
@@ -11859,7 +11860,7 @@ m11:{id:'m11',dmgIn:.7,amb:[2.5,6],
   {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
   {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
-m12:{id:'m12',dmgIn:.6,roof:[900,1900,-500,500],
+m12:{id:'m12',dmgIn:.5,roof:[900,1900,-500,500],
  dress:function(){cmpTrees(26,-2500,-1050,-1500,1500,rnd(34,52));for(var i=0;i<10;i++)cmpProp('puddle',rnd(-600,2100),rnd(-1200,1200));
   cmpProp('rail',1380,-250,{l:900});cmpProp('rail',1380,250,{l:900});cmpProp('crane',1250,0,{l:900});cmpProp('crane',1600,0,{l:900});
   for(var i=0;i<6;i++){cmpProp('bench',1000+i*150,-430);cmpProp('bench',1000+i*150,430);}cmpProp('lamp',1150,0);cmpProp('lamp',1500,0);cmpProp('lamp',1800,0);
@@ -11893,7 +11894,7 @@ m12:{id:'m12',dmgIn:.6,roof:[900,1900,-500,500],
    end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');var i=obst.indexOf(CMP.door);if(i>=0){obst.splice(i,1);gridBuild();}pop(900,-150,TL('ประตูโรงงานเปิดแล้ว','Hall doors unlocked'),'#e6d29a',15);
     cmpRadio('ward','ไฟดับ ประตูโรงใหญ่ปลดล็อกแล้วจ่า!','Power\'s out. The big hall doors just unlocked, Sarge!');}},
   {o:['จัดการทหารยามรถหุ้มเกราะ','Deal with the armored-car guards'],
-   init:function(S,c){c.tg=cmpHunt([cmpTank('PUTL',1700,-950,Math.PI,1,c),cmpTank('PUTL',1700,950,Math.PI,1,c)]);cmpRadio('rcnk','ไฟดับ! มีคนบุกรุก! รถยามไปที่ลานกลาง!','Lights are down! Intruders! Guard cars to the yard!');},
+   init:function(S,c){c.tg=cmpHunt([cmpTank('PUTL',1700,-950,Math.PI,1,c),cmpTank('PUTL',1700,950,Math.PI,1,c)]);c.tg.forEach(function(t){t.st.pen=12;});cmpRadio('rcnk','ไฟดับ! มีคนบุกรุก! รถยามไปที่ลานกลาง!','Lights are down! Intruders! Guard cars to the yard!');},
    tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=2-cmpAlive(c.tg);return [[TL('รถยาม','Guard cars')+' ('+n+'/2)',n>=2]];},cp:1,cpAt:[300,0,0]},
   {o:['เข้าไปในโรงประกอบรถ','Enter the assembly hall'],radio:[['ward','ประตูโรงใหญ่อยู่ทางตะวันออก','The big hall door is to the east.']],
    tick:function(S,c){return cmpWP(c,1120,0,130);},goal:function(){return [];}}],
