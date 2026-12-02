@@ -154,6 +154,32 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .kcap{min-width:74px;text-align:center;background:#2a3421;border:1px solid #55663f;border-radius:6px;padding:5px 8px;font-size:12px;color:#ffd97a;cursor:pointer;font-weight:700}
 .kcap.wait{border-color:#f0b429;background:#463714;animation:bl .6s infinite}
 @keyframes bl{50%{opacity:.45}}
+#scCmp .wrap{max-width:1000px}.cmpHead{text-align:center;margin:6px 0 16px}.cmpLogo{font:700 38px Teko,Kanit,sans-serif;letter-spacing:5px;color:#e6d29a;text-shadow:0 2px 10px #000}.cmpSubT{color:#a99c7a;font-size:13px;font-family:'Courier New',monospace}
+#cmpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px 14px}
+.cmpF{position:relative;background:linear-gradient(170deg,#ddd0a8,#c5b48a);color:#2c2416;border-radius:3px 10px 6px 6px;padding:13px 14px 12px;box-shadow:0 5px 16px #000a,inset 0 0 30px rgba(90,70,30,.18);min-height:112px}
+.cmpF.lk{filter:grayscale(.75) brightness(.5)}.cmpF.dn{background:linear-gradient(170deg,#d2c49c,#b9a97f)}
+.cmpTab{position:absolute;top:-13px;left:12px;background:#d4c69e;padding:1px 12px;border-radius:6px 6px 0 0;font:700 13px 'Courier New',monospace;color:#5a4a2a}
+.cmpY{font:700 11px 'Courier New',monospace;letter-spacing:1.5px;color:#7a6440;text-transform:uppercase}
+.cmpN{font:600 18px Kanit,sans-serif;margin:2px 0 9px}.cmpMs{display:flex;flex-wrap:wrap;gap:6px}.cmpMs .btn{width:auto}.cmpSt{font-size:12px;color:#5a4a2a}
+.cmpStamp{position:absolute;right:10px;bottom:10px;transform:rotate(-12deg);border:3px solid #a03020;color:#a03020;font:700 14px 'Courier New',monospace;padding:1px 8px;opacity:.72}
+.cmpDoc{background:#d7c79c;color:#2c2416;border-radius:4px;padding:8px 10px;margin:6px 0;font-family:'Courier New',monospace;font-size:12.5px;line-height:1.5}.cmpDoc p{margin:4px 0 0}.cmpDoc.lk{opacity:.4}
+.cmpBr{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;text-align:left}.cmpBrL{background:linear-gradient(170deg,#ddd0a8,#c5b48a);color:#2c2416;border-radius:6px;padding:12px 15px;max-height:62vh;overflow:auto}
+.cmpBrL h2{margin:2px 0 8px;color:#2c2416}.cmpTxt{font-family:'Courier New',monospace;font-size:13px;line-height:1.65}.cmpBrR{max-height:62vh;overflow:auto}
+#cmpVeh .card{margin-bottom:8px;text-align:left}.cmpPv{width:100%;height:auto;background:#1a1d16;border-radius:6px;display:block;margin-bottom:5px}
+#mbox.cmpWide{max-width:min(960px,96vw);width:96vw}@media (max-width:720px){.cmpBr{grid-template-columns:1fr}}
+#cmpObj{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:29;min-width:280px;max-width:min(480px,92vw);display:none;pointer-events:none;background:#1a1710e8;border:1px solid #8a7a50;border-radius:8px;padding:6px 12px;color:#e8e2cc;font-size:12.5px;line-height:1.5}
+#cmpObj .cH{color:#c9b98f;font:700 10px 'Courier New',monospace;letter-spacing:1.5px}#cmpObj .cT{font:600 15px Kanit,sans-serif;color:#f0e2b4}#cmpObj .cG{color:#c8c0a8}#cmpObj .cG.ok{color:#a8d07a}
+.cHeat{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:11px;color:#b8ae90}.cHeat i{display:block;height:6px;border-radius:3px;max-width:150px;transition:width .2s}
+#cmpRad{position:fixed;left:12px;bottom:150px;z-index:29;display:none;gap:10px;align-items:center;max-width:min(430px,80vw);background:#141810ee;border:1px solid #5a6a48;border-radius:9px;padding:8px 12px;color:#e8e6dd;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#cmpRad.on{opacity:1}.rP{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font:700 12px Kanit,sans-serif;background:#0c0e0a}
+.rN{font-size:11px;font-weight:700}.rT{line-height:1.5}body.mbl #cmpRad{left:50%;transform:translateX(-50%);bottom:56px;max-width:44vw;font-size:11px;padding:5px 9px}body.mbl #cmpRad .rP{width:30px;height:30px}body.mbl #cmpObj{top:48px;font-size:11px;padding:4px 10px}body.mbl #cmpObj .cT{font-size:13px}
+#cmpLB{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}#cmpLB .lbT,#cmpLB .lbB{position:absolute;left:0;right:0;height:12vh;background:#000}#cmpLB .lbT{top:0}
+#cmpLB .lbB{bottom:0;display:flex;align-items:center;justify-content:center}#cmpSub{display:flex;gap:12px;align-items:center;max-width:min(880px,92vw);color:#f0ead8;font-size:16px;transition:opacity .3s}
+#cmpSub .sT{line-height:1.5}#cmpSub .sT.arch{font-family:'Courier New',monospace;color:#e6d29a}#cmpSkip{position:absolute;right:14px;top:calc(12vh + 10px);pointer-events:auto;width:auto}
+body.cmpCut #hud,body.cmpCut #mob{opacity:0;pointer-events:none}body.cmpCut #tipBox{display:none}
+#cmpGrain{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;mix-blend-mode:overlay}
+.cmpTitle{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:34;text-align:center;color:#e6d29a;pointer-events:none;font-family:'Courier New',monospace;transition:opacity 1s;text-shadow:0 2px 10px #000}
+.cmpTitle div{letter-spacing:6px;font-size:14px}.cmpTitle b{display:block;font:700 66px Teko,sans-serif;letter-spacing:10px;line-height:1}.cmpTitle span{font-family:Kanit,sans-serif;font-size:18px}.cmpTitle.out{opacity:0}
 #gtSpot{position:fixed;z-index:40;border:2px solid #f0b429;border-radius:9px;box-shadow:0 0 0 9999px rgba(5,7,4,.68),0 0 18px #f0b42988;pointer-events:none;display:none;transition:all .25s}
 #gtSpot.on{display:block}#gtCard{position:fixed;z-index:41;width:min(380px,90vw);display:none;background:#131a10f5;border:1px solid #f0b429;border-radius:10px;padding:9px 13px;color:#e8e6dd;font-size:13px;line-height:1.6;box-shadow:0 6px 24px #000c}
 #gtCard.on{display:block}#gtCard .tH{display:flex;justify-content:space-between;color:#f0b429;font-size:11px}#gtCard .tT{font:600 17px Kanit,Tahoma,sans-serif;color:#ffd97a;margin:1px 0 3px}
@@ -760,6 +786,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
   <canvas id="mTank" width="1040" height="360" style="width:100%;max-width:560px;display:block;margin:4px auto 8px"></canvas>
   <div class="topbar"><div class="res" id="resMenu"></div><button class="btn sm" style="width:auto;margin-left:auto" onclick="setLang(I18N.lang==='en'?'th':'en')" id="langBtn">🌐 EN / ไทย</button></div>
   <div class="grid g2" style="margin-top:8px">
+    <button class="btn dan twMB" onclick="cmpOpen()">📜 CAMPAIGN <small>· แฟ้มเรเควียม</small></button>
     <button class="btn pri" onclick="show('scGarage')">🔧 โรงประกอบรถถัง</button>
     <button class="btn grn" onclick="show('scFront')">🌲 FRONTLINE (แนวรบ)</button>
     <button class="btn grn" onclick="show('scFrontier')">🌊 FRONTIER (ยกพลขึ้นบก)</button>
@@ -983,6 +1010,12 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 </div></div>
 
 <!-- HELP -->
+<div class="screen" id="scCmp"><div class="wrap">
+  <div class="topbar"><div class="res"><span>📜 CAMPAIGN</span></div><button class="btn sm" style="width:auto" onclick="show('scMenu')">← กลับ</button></div>
+  <div class="cmpHead"><div class="cmpLogo">THE REQUIEM FILES</div><div class="cmpSubT" id="cmpSubT"></div></div>
+  <div id="cmpList"></div>
+  <button class="btn" id="cmpArcB" style="margin-top:14px" onclick="cmpArchive()">🗄️</button>
+</div></div>
 <div class="screen" id="scHelp"><div class="wrap">
   <div class="topbar"><div class="res"><span>📖 คู่มือ</span></div>
     <button class="btn sm" style="width:auto" onclick="show('scMenu')">← กลับ</button></div>
@@ -2180,7 +2213,7 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
 /* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
-Object.assign(I18N.dict,{'โหมดอื่น ๆ':'More modes','ทัวร์โรงประกอบ':'Garage tour','แสดงคำอธิบายโหมดอีกครั้ง':'Show mode guides again','แสดงคำอธิบายโหมดอีกครั้งแล้ว':'Mode guides will show again','อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
+Object.assign(I18N.dict,{'แฟ้มเรเควียม':'The Requiem Files','โหมดอื่น ๆ':'More modes','ทัวร์โรงประกอบ':'Garage tour','แสดงคำอธิบายโหมดอีกครั้ง':'Show mode guides again','แสดงคำอธิบายโหมดอีกครั้งแล้ว':'Mode guides will show again','อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
  'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
  'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
  'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
@@ -2358,6 +2391,7 @@ function show(id){if(typeof tutGate==='function'&&tutGate(id))return;SFX.ui(true
  if(id==='scBox')drawBox();
  if(id==='scMenu')drawMenu();
  if(id==='scCamp')twOpen();
+ if(id==='scCmp')drawCmp();
  if(id==='scHelp'&&$('tutHB'))$('tutHB').innerHTML=tutHelpBtns();
  if(id==='scSet'){drawKeys();drawMobSet();drawAutoGfx();drawTipSet();}
  document.body.classList.remove('inb');if(typeof tutIntro==='function')tutIntro(id);}
@@ -2732,7 +2766,7 @@ function paintSkinPreviews(onlyVis){var cs=document.querySelectorAll('.skinP');
    for(var j=0;j<4;j++)g.fillRect(j*54+8,0,3,c.height);g.globalAlpha=1;}}}
 
 /* ═══════ MODEL ═══════ */
-function mdl(b){var ch=CHASSIS[b.ch],gn=gunOf(b);
+function mdl(b){var ch=CHASSIS[b.ch],gn=gunOf(b);if(ch&&ch.dim)return histMdl(ch,gn,b);
  var L={L1:29,L2:31,M1:35,M2:37,H1:41,H2:44,B1:40,B2:42,B3:44,V1:31,V2:34,V3:37,LEO:51.2,KF51:54,ABX:50.5,T90:42.4,T14:52.5,K2:50.5,CATTB:52,OB195:53,ZTQ15:39.5,SPRUT:38,KAPLAN:44,CENT:46,PUMA:41.5,BMP3:41.4,CV120:41,K21L:42,LYNX:44.5,CV4:42,BRAD:40.5}[b.ch]||35;
  var W={L1:18,L2:19,M1:22,M2:23.5,H1:26,H2:28,B1:24,B2:25.5,B3:27,V1:19,V2:21,V3:23,LEO:22.7,KF51:22.5,ABX:22,T90:22.75,T14:24.4,K2:22.6,CATTB:23.1,OB195:23.2,ZTQ15:17.1,SPRUT:14.1,KAPLAN:18.4,CENT:16.8,PUMA:19.7,BMP3:16,CV120:17,K21L:18,LYNX:19.4,CV4:17.6,BRAD:19.2}[b.ch]||22;
  var TR={L1:12,L2:13,M1:15,M2:16,H1:18,H2:19.5,B1:16,B2:17,B3:15,V1:10,V2:11.5,V3:13,LEO:17.5,KF51:24.3,ABX:20,T90:16,T14:16.5,K2:17.5,CATTB:20,OB195:18.5,ZTQ15:13.5,SPRUT:12,KAPLAN:14.5,CENT:14.5,PUMA:11.5,BMP3:10.5,CV120:13.5,K21L:13.5,LYNX:13,CV4:12.5,BRAD:11.5}[b.ch]||15;
@@ -3788,6 +3822,7 @@ var MB3={
 
 /* ═══ วาดรถถังทั้งคัน ═══ */
 function drawTankBody(g,t,time,isPrev,lod){
+ if(t.b&&CHASSIS[t.b.ch]&&CHASSIS[t.b.ch].hist){drawHist(g,t,time,isPrev,lod);return;}
  var b=t.b||SV.build,s=t.st,M=mdl(b),L=M.L,W=M.W,TR=M.TR,sty=M.sty,i;
  var X=MBTX[b.ch],std=(t.skin||'std')==='std',col=(X&&std)?mbtCols(X):skinCols(t.skin||'std',time,t.seed||0),flash=t.hitFlash>0,MD=X?MB3[b.ch]:null;
  var rcj=t.recoil||0;if(rcj>0){g.save();g.translate(-Math.cos(t.ta)*rcj*2.4,-Math.sin(t.ta)*rcj*1.7);}
@@ -4000,6 +4035,7 @@ function buildMap(key){
  var m=MAPS[key];AX=m.size;AY=m.sizeY||m.size;
  obst=[];marks=[];smokes=[];bushes=[];structs=[];arty=[];roads=[];
  if(key==='field'&&TUT.on){tutField();gridBuild();gxBake(key);return;}
+ if(CMP.on&&CMP.M&&CMP.M.field){CMP.M.field();gridBuild();gxBake(key);return;}
  if(key==='nord'){buildNord();gridBuild();gxBake(key);return;}
  if(key==='coast'){buildFrontier();gridBuild();gxBake(key);return;}
  var n=m.den,ty=m.ob,A=AX;
@@ -6214,7 +6250,7 @@ function hitStruct(s,st){
   st.dead=true;st.solid=0;
   SFX.at(st.x,st.y).boom(1.7,P?hyp(st.x-P.x,st.y-P.y):0);
   burst(st.x,st.y,Math.round(60*GFX.parts),'#ff8a3c');addShake(9,.5);
-  if(st.k==='turret'){
+  if(st.k==='turret'&&!CMP.on){
    var z=zoneOf(st.x);
    addLog(st.team===1?'💥 ทำลายป้อมปืนศัตรูได้! เหลือ '+turretsAlive(z)+' ป้อม':'❌ ป้อมปืนฝ่ายเราถูกทำลาย',
     st.team===1?'g':'r');
@@ -6409,7 +6445,7 @@ function retreatGoal(e,th){
 /* ── ข้อมูลหมู่ (คำนวณใน strategicBrain) ── */
 function sqInfo(e){return FL.on&&FL.sq?FL.sq[teamSide(e.team)+'_'+e.sq]:null;}
 function ai(e,dt){
- if(e.dead)return;if(e.tut){tutAI(e,dt);return;}
+ if(e.dead)return;if(e.tut){tutAI(e,dt);return;}if(CMP.on&&CMP.cut){e.thr=0;e.steer=0;return;}
  if(e.huntT>0){e.huntT-=dt;if(e.huntT<=0)e.hunt=null;}
  if(e.hunt&&e.hunt.dead)e.hunt=null;
  var tgt=(e.see&&e.seeT&&!e.seeT.dead)?e.seeT:null,cls=e.st.cls;
@@ -6522,7 +6558,7 @@ function updTurrets(dt){
  for(var i=0;i<structs.length;i++){var s=structs[i];
   if(s.k!=='turret'||s.dead)continue;
   if(s.cd>0)s.cd-=dt;
-  var best=null,bd=1250*frVisMul();
+  var best=null,bd=(s.grng||1250)*frVisMul();
   for(var j=0;j<tanks.length;j++){var t=tanks[j];
    if(t.dead||t.craft||teamSide(t.team)===s.team)continue;
    var d=hyp(t.x-s.x,t.y-s.y);
@@ -6531,13 +6567,13 @@ function updTurrets(dt){
   var aim=Math.atan2(best.y-s.y,best.x-s.x);
   s.ta+=clamp(angD(s.ta,aim),-1.5*dt,1.5*dt);
   if(Math.abs(angD(s.ta,aim))<.05&&s.cd<=0){
-   s.cd=3.4;
+   s.cd=s.gcd||3.4;
    var own={team:s.team===0?2:1,x:s.x,y:s.y,dead:false,isTurret:1,
     b:{atgm:'aNone'},st:{cls:'heavy'}};
    var a=s.ta+rnd(-.012,.012);
    shots.push({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,a:a,
-    vx:Math.cos(a)*17,vy:Math.sin(a)*17,dmg:240,pen:230,ammo:'ap',
-    own:own,kind:0,life:170,col:s.team===1?'#ff7a52':'#ffd08a',r:3.4,dist:0,cal:105});
+    vx:Math.cos(a)*(s.gv||17),vy:Math.sin(a)*(s.gv||17),dmg:s.gdmg||240,pen:s.gpen||230,ammo:'ap',
+    own:own,kind:0,life:170,col:s.team===1?'#ff7a52':'#ffd08a',r:s.gcal&&s.gcal<20?1.6:3.4,dist:0,cal:s.gcal||105});
    SFX.at(s.x,s.y).cannon(1.0,P?hyp(s.x-P.x,s.y-P.y):0);
    muzzle({x:s.x,y:s.y},a,42,10,'#ffcf6a');}}}
 
@@ -6853,7 +6889,7 @@ function nearEngines(){var L=[],px=P&&!P.dead?P.x:cam.x+innerWidth/2,py=P&&!P.de
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t===P||t.dead||t.gone)continue;var d=hyp(t.x-px,t.y-py);if(d>1100)continue;
   L.push({x:t.x,y:t.y,d:d,sp:Math.abs(t.spd)/Math.max(t.st.sp,.1)*.8+Math.abs(t.thr||0)*.3,k:1.25-Math.min((t.st.W||30)/80,.6)});}
  L.sort(function(a,b){return a.d-b.d;});return L.slice(0,3);}
-function commonStart(mode){try{PORTAL.start();}catch(e){}tipReset();if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
+function commonStart(mode){try{PORTAL.start();}catch(e){}tipReset();if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='cmp'&&CMP.on)cmpOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
  SFX.init();SFX.resume();if(typeof HUMS!=='undefined')HUMS.forEach(function(h){h.tank=null;h.acts=[];h.out=[];h.ctx={wSel:0,aSel:'ap',lock:null,scanning:false,scan:0,pRespawn:0,bUsed:{}};h.spawned=0;h.deaths=0;h.kills=0;});
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
@@ -6938,10 +6974,10 @@ function pauseMenu(){if(!G.run||G.over)return quitBattle();var mpl=(NET.mode==='
   '<div class="grid" style="gap:8px"><button class="btn grn" onclick="pmResume()">▶ เล่นต่อ</button><button class="btn dan" onclick="pmQuit()">🚪 ออกไปเมนูหลัก</button></div>');}
 function pmResume(){G.pmenu=false;closeModal();SFX.ui(false);}
 function pmQuit(){G.pmenu=false;closeModal();quitBattle();}
-function quitBattle(){if(TUT.on)tutOff();tipHide();var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
+function quitBattle(){if(TUT.on)tutOff();tipHide();var cm=CMP.on;if(cm){cmpOff();G.pmenu=false;}var tw=TWB.on;if(tw)twbQuit();G.pmenu=false;try{apReset();}catch(e){}if(NET.mode==='host')netHostQuit();if(NET.mode==='client')NET.mode='cwait';G.run=false;frPerfRestore();var fl=document.getElementById('fogL');if(fl)fl.style.display='none';FR.on=false;FR.crafts=[];FR.bOpen=false;document.body.classList.remove('pfr','pfrd');if(SFX.rainSet)SFX.rainSet(0);frBuildUI();if(FL.sup){FL.sup.mark=null;supBarUI();}SPEC.on=false;document.body.classList.remove('spec','specused');flEvStop();FL.on=false;SFX.engineStop();SFX.music('menu');SFX.ui(false);
  $('hud').classList.remove('on');$('mob').classList.remove('on');
  $('hScore').classList.remove('on');$('hResp').classList.remove('on');
- closeBigMap();closeModal();show(tw?'scCamp':'scMenu');if(tw)twbToCamp(TWB.ov);}
+ closeBigMap();closeModal();show(tw?'scCamp':cm?'scCmp':'scMenu');if(tw)twbToCamp(TWB.ov);}
 function updCaps(dt){
  var msg='';
  for(var i=0;i<G.caps.length;i++){var c=G.caps[i],f=0,e=0;
@@ -7082,6 +7118,7 @@ function update(dt){
   flSpawnQueue(dt);flCapture(dt);flArty(dt);updTurrets(dt);flHUD();flEvents(dt);supTick(dt);flRolesTick(dt);infUpdate(dt);cineTick(dt/(CINE.slow||1));}
  if(TWB.on){navTick(dt);infUpdate(dt);twbTick(dt);}
  if(TUT.on)tutTick(dt);
+ if(CMP.on)cmpTick(dt);
  tipTick(dt);
  /* ── รถทุกคัน ── */
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
@@ -7174,7 +7211,7 @@ function update(dt){
     if((s.own.team===0||s.own.team===2)&&(t.team===0||t.team===2))continue;
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
-    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on)tipHit(t,s.own,r);
+    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on)tipHit(t,s.own,r);if(CMP.on)cmpHit(t,s.own,r);
     if((s.own===P||t===P)&&s.kind!==1||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
@@ -7363,6 +7400,7 @@ function drawStruct(s,time){
  var x=s.x-cam.x,y=s.y-cam.y;
  if(x<-260||x>innerWidth+260||y<-260||y>innerHeight+260)return;
  var hr=clamp(s.hp/s.mhp,0,1);
+ if(s.cmp){cmpDrawStruct(s,x,y,hr);return;}
  if(s.k==='hq'){
   if(GFX.shadow){cx.fillStyle='#00000060';cx.fillRect(x-s.w/2+6,y-s.h/2+7,s.w,s.h);}
   var gr=cx.createLinearGradient(x-s.w/2,y-s.h/2,x+s.w/2,y+s.h/2);
@@ -7981,7 +8019,7 @@ var TOD={day:{n:'☀️ กลางวัน',d:'แสงเต็ม มอ�
  dusk:{n:'🌇 เย็น',d:'ฟ้าส้ม เงายาว',dark:.36,col:'46,20,8',tint:'rgba(255,120,40,.12)'},
  night:{n:'🌙 กลางคืน',d:'มืด แสงจากไฟ/พลุ/ระเบิด',dark:.9,col:'5,12,34',tint:'rgba(40,70,150,.14)'},
  storm:{n:'⛈️ พายุ',d:'ฝน ฟ้าผ่า ทัศนวิสัยต่ำ',dark:.56,col:'8,12,18',tint:'rgba(90,110,130,.14)'}};
-function curTod(){if(TWB.on&&TWB.tod)return TOD[TWB.tod];if(FR.on&&FR.wxT)return FR.wxT;return FL.on&&FL.tod?TOD[FL.tod]:TOD.day;}
+function curTod(){if(CMP.on&&CMP.tod)return TOD[CMP.tod];if(TWB.on&&TWB.tod)return TOD[TWB.tod];if(FR.on&&FR.wxT)return FR.wxT;return FL.on&&FL.tod?TOD[FL.tod]:TOD.day;}
 function holeSpr(){if(GX.spr.hole)return GX.spr.hole;var c=mkC(128,128),g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);
  q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.45,'rgba(0,0,0,.72)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,128,128);return GX.spr.hole=c;}
 /* แผนที่แสง: ทาความมืดทั้งจอ แล้ว "เจาะรู" ตรงแหล่งแสง (ครึ่งความละเอียด = ถูก) */
@@ -8001,7 +8039,7 @@ function drawNightGlow(w,h,time){var T=curTod(),dk=T.dark||0;if(dk<.25)return;va
  var g=GX.ng.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;if(!lo)g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='lighter';
  function glow(px,py,r,col,a){if(lo||px<-r||px>w+r||py<-r||py>h+r||a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(glowSpr(col),px-r,py-r,r*2,r*2);}
  var dots=[],refl=[];
- var cw=w/2,ch2=h/2,TS=[];for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead||t.gone||t.dummy||t.craft)continue;x=t.x-cam.x;y=t.y-cam.y;if(x<-300||x>w+300||y<-300||y>h+300)continue;TS.push(t);}
+ var cw=w/2,ch2=h/2,TS=[];for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead||t.gone||t.dummy||t.craft||t.st&&t.st.hist)continue;x=t.x-cam.x;y=t.y-cam.y;if(x<-300||x>w+300||y<-300||y>h+300)continue;TS.push(t);}
  TS.sort(function(a,b){return Math.abs(a.x-cam.x-cw)+Math.abs(a.y-cam.y-ch2)-Math.abs(b.x-cam.x-cw)-Math.abs(b.y-cam.y-ch2);});
  for(i=0;i<TS.length;i++){var t=TS[i];x=t.x-cam.x;y=t.y-cam.y;
   var hl=nlHead(t),hx=hl.x-cam.x,hy=hl.y-cam.y;
@@ -8039,7 +8077,7 @@ function drawLightMap(w,h){var T=curTod();if(!T.dark)return;
  for(i=0;i<parts.length;i++){var p=parts[i];if(p.wreck&&p.l>60)hole(p.x,p.y,190,(p.l-60)/30*(.75+Math.random()*.15));else if(!lo&&p.t==='f'&&i%3===0)hole(p.x,p.y,70,.35);}
  for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
   if(t.fire>0)hole(t.x,t.y,230,.9);
-  if(T.dark>.3&&!t.dummy){coneHole(t,T.dark);hole(t.x,t.y,60,.3);}}
+  if(T.dark>.3&&!t.dummy){if(!(t.st&&t.st.hist))coneHole(t,T.dark);hole(t.x,t.y,60,.3);}}
  if(!lo)for(i=0;i<shots.length;i++){var s=shots[i];if(s.kind!==1)hole(s.x,s.y-SHZ,s.kind===2?80:46,.7);}
  for(i=0;i<structs.length;i++){var st=structs[i];if(!st.dead&&st.k!=='turret')hole(st.x,st.y,260,.55);}
  if(FL.ev)for(i=0;i<FL.ev.flares.length;i++){var f=FL.ev.flares[i];hole(f.x,f.y,720,clamp(f.t/3,0,1)*(.85+Math.random()*.15));}
@@ -8105,7 +8143,7 @@ function xGrade(){var G2=TW_ART.grade,dk=curTod().dark||0,gc=dk<.2?G2.day:dk<.5?
 function xGradeOff(){if(typeof GX!=='undefined')GX.xgK=null;var a=$('xgr'),v=$('xvg');if(a)a.style.display='none';if(v)v.style.display='none';}
 /* ฝน + ฟ้าผ่า + แฟลช + ใกล้ตายเป็นสีแดง (พิกัดจอ) */
 function drawWeatherFx(w,h,dt){var i;
- if(FL.on&&!FR.on&&FL.tod==='storm'||TWB.on&&TWB.tod==='storm'){var n=Math.round(60+150*GFX.parts);GX.rain=GX.rain||[];
+ if(FL.on&&!FR.on&&FL.tod==='storm'||TWB.on&&TWB.tod==='storm'||CMP.on&&CMP.tod==='storm'){var n=Math.round(60+150*GFX.parts);GX.rain=GX.rain||[];
   while(GX.rain.length<n)GX.rain.push({x:rnd(0,w),y:rnd(0,h),v:rnd(900,1300),l:rnd(14,26)});
   cx.strokeStyle='rgba(180,200,230,.35)';cx.lineWidth=1;cx.beginPath();
   for(i=0;i<GX.rain.length&&i<n;i++){var r=GX.rain[i];r.y+=r.v*dt;r.x+=r.v*.18*dt;if(r.y>h+20){r.y=-20;r.x=rnd(-60,w);}
@@ -9697,7 +9735,7 @@ function render(){camSane();
  var sx=G.shake?rnd(-G.shake,G.shake):0,sy=G.shake?rnd(-G.shake,G.shake):0;
  cx.save();cx.translate(sx,sy);
  var now=performance.now(),gdt=GX.lt?clamp((now-GX.lt)/1000,0,.1):0;GX.lt=now;
- drawGroundCh(w,h);if(FR.on)frDrawTerrain(w,h,time);drawRoads(w,h);drawDecals(w,h);
+ drawGroundCh(w,h);if(FR.on)frDrawTerrain(w,h,time);drawRoads(w,h);drawDecals(w,h);if(CMP.on)cmpDrawGround(w,h);
  /* โซน Frontline */
  if(FL.on&&!FR.on){
   for(var z=0;z<FLZ;z++){
@@ -9793,9 +9831,9 @@ function render(){camSane();
    for(var k=0;k<nl;k++){var an=k*1.2566+i+time*.05*(k%2?1:-1),rr=r*(k?.72:1);
     sg.globalAlpha=al*(k?.75:.9);sg.drawImage(sp2,sxp+(k?Math.cos(an)*r*.42:0)-rr,syp+(k?Math.sin(an)*r*.42:0)-rr,rr*2,rr*2);}}
   sg.globalAlpha=1;cx.drawImage(GX.smC,0,0,w,h);}
- drawLightMap(w,h);drawNightGlow(w,h,time);if(GFX.x&&AP.lv<2)xBloom(w,h,time);if(FR.on){frDrawBeams(w,h);frDrawEdge(w,h);}drawPops(gdt);if(TUT.on)tutDraw(w,h);
+ drawLightMap(w,h);drawNightGlow(w,h,time);if(GFX.x&&AP.lv<2)xBloom(w,h,time);if(FR.on){frDrawBeams(w,h);frDrawEdge(w,h);}drawPops(gdt);if(TUT.on)tutDraw(w,h);if(CMP.on)cmpDraw(w,h);
  /* เส้นเล็ง */
- if(P&&!P.dead){
+ if(P&&!P.dead&&!(CMP.on&&CMP.cut)){
   var maxD=2600,ex=P.x+Math.cos(P.ta)*maxD,ey=P.y+Math.sin(P.ta)*maxD;
   var st=Math.ceil(maxD/26);
   for(var i=1;i<st;i++){var f=i/st,x2=P.x+(ex-P.x)*f,y2=P.y+(ey-P.y)*f;
@@ -10998,7 +11036,7 @@ function openBox(k){
   got.push({i:'⭐',t:'ลิมิตแต้มจูน +'+add,r:4});}
  if(Math.random()<b.part){var pool=[];
   for(var cat in PARTS){var src=PARTS[cat];
-   for(var kk in src)if(!ownOK(cat,kk))pool.push({cat:cat,k:kk,n:src[kk].n});}
+   for(var kk in src)if(!ownOK(cat,kk)&&!(src[kk]&&src[kk].hist))pool.push({cat:cat,k:kk,n:src[kk].n});}
   if(pool.length){var it=pick(pool);SV.own[it.cat]=SV.own[it.cat]||{};SV.own[it.cat][it.k]=1;
    got.push({i:'⚙️',t:'อะไหล่ใหม่: '+it.n,r:3});}}
  if(Math.random()<b.skin){var sp=[];
@@ -11253,7 +11291,7 @@ function tutWelcome(){modal('<h2 style="margin:0 0 8px">'+TL('🎓 ยินด�
    'Before your first battle, a short basic training (about 3 minutes): driving, aiming, armor and penetration, angling, ammo and lock. It unlocks every mode. Reward: <b style="color:#f0b429">'+fmt(TUT_REW.core)+'</b> credits.')+
   '</p><div class="grid g2" style="margin-top:10px"><button class="btn pri" onclick="closeModal();tutStart(\'core\')">'+TL('▶ เริ่มฝึก','▶ Start training')+'</button><button class="btn" onclick="closeModal()">'+TL('ไว้ทีหลัง','Later')+'</button></div>');}
 function tutGate(id){if(SV.tut&&SV.tut.core||tutBypass())return false;
- if(/^sc(Duel|Battle|Front|Frontier|Inf|Coop|Camp)$/.test(id)){setTimeout(tutWelcome,0);return true;}return false;}
+ if(/^sc(Duel|Battle|Front|Frontier|Inf|Coop|Camp|Cmp)$/.test(id)){setTimeout(tutWelcome,0);return true;}return false;}
 function tutBoot(){if(!(SV.tut&&SV.tut.core)&&!tutBypass())setTimeout(function(){if(!G.run)tutWelcome();},500);}
 
 /* ═══════ บทนำแต่ละโหมด (เข้าโหมดครั้งแรก) ═══════ */
@@ -11391,6 +11429,405 @@ function gtUI(){var L=gtSteps(),s=L[GT.i];if(!s){gtEnd();return;}
  cd.style.left=cx2+'px';cd.style.top=cy2+'px';}
 function gtEnd(){GT.on=false;var sp=$('gtSpot'),cd=$('gtCard');if(sp)sp.className='';if(cd)cd.className='';if(SV.tut&&!SV.tut.gar){SV.tut.gar=1;save();}
  var tb=document.querySelector('.gNav .tab');if(tb)gtab('t1',tb);}
+
+/* ═══════ แคมเปญ: รถถังยุคประวัติศาสตร์ (ใช้เฉพาะแคมเปญ — cls 'hist' ไม่ขึ้นในโรงประกอบ/กล่องสุ่ม) ═══════ */
+Object.assign(GUNS,{
+ w57:{n:'6-pdr 57mm',type:'cannon',cal:57,dmg:160,pen:44,rel:4.4,dsp:.05,v:520,w:1.5,cost:0,cls:['hist'],fixed:1,d:''},
+ w37:{n:'37mm Puteaux',type:'cannon',cal:37,dmg:96,pen:30,rel:2.4,dsp:.045,v:480,w:.6,cost:0,cls:['hist'],fixed:1,d:''},
+ wmg:{n:'Hotchkiss MG',type:'auto',cal:8,dmg:11,pen:14,rof:.11,mag:30,rel:3.2,dsp:.06,v:700,w:.3,cost:0,cls:['hist'],fixed:1,d:''}});
+Object.assign(CHASSIS,{
+ MK4 :{n:'Mk IV "Landship"',cls:'hist',role:'heavy',sty:'mk4',hist:1,hp:720,w:28,crew:8,ammo:60,ar:{hf:14,hs:12,hr:8,tf:14,ts:12,tr:8},
+   sp:.40,tv:.55,prof:1.3,cost:0,dim:[50,25,8],ht:32,ovh:1,gunFix:'w57',col:'#6b6440',colE:'#5d6455',
+   d:['รถถังข้าวหลามตัด ปืน 6 ปอนด์ในป้อมข้าง ข้ามคูเพลาะได้ดี ช้าและเครื่องร้อนง่าย','Rhomboid tank with 6-pounders in side sponsons. Crosses trenches well; slow and overheats.']},
+ WHIP:{n:'Whippet',cls:'hist',role:'medium',sty:'whip',hist:1,hp:430,w:14,crew:3,ammo:600,ar:{hf:14,hs:10,hr:8,tf:14,ts:10,tr:8},
+   sp:.66,tv:.8,prof:.9,cost:0,dim:[38,16,10],ht:26,ovh:1,gunFix:'wmg',col:'#6b6440',colE:'#5d6455',
+   d:['รถถังกลางเร็วที่สุดของยุค ปืนกลรัว เหมาะไล่ทหารและรถหุ้มเกราะ เจาะรถถังหนักไม่ได้','Fastest tank of its day. Machine guns: great against infantry and armored cars, useless against heavy armor.']},
+ FT  :{n:'FT Light Tank',cls:'hist',role:'light',sty:'ft',hist:1,hp:380,w:7,crew:2,ammo:240,ar:{hf:22,hs:16,hr:16,tf:22,ts:22,tr:22},
+   sp:.5,tv:.95,prof:.7,cost:0,dim:[26,11,9],ht:27,turret:1,gunFix:'w37',col:'#6f6a48',colE:'#5d6455',
+   d:['รถถังคันแรกที่มีป้อมหมุนได้รอบตัว เล็ก เงียบ เหมาะแทรกซึม','The first tank with a fully rotating turret. Small and quiet, ideal for infiltration.']},
+ BAST:{n:'Bastion A7',cls:'hist',role:'heavy',sty:'bast',hist:1,hp:820,w:32,crew:18,ammo:300,ar:{hf:30,hs:20,hr:20,tf:30,ts:20,tr:20},
+   sp:.36,tv:.5,prof:1.4,cost:0,dim:[46,19,9],ht:40,ovh:1,gunFix:'w57',col:'#5d6455',colE:'#5d6455',
+   d:['ป้อมเหล็กบนสายพาน เกราะหน้าหนา แต่ข้างบางและพื้นสูง ข้ามคูไม่เก่ง','A steel fortress on tracks. Thick front, thin sides, high belly; poor at crossing trenches.']},
+ PUTL:{n:'Putilov Armored Car',cls:'hist',role:'light',sty:'putl',hist:1,hp:300,w:5,crew:5,ammo:900,ar:{hf:8,hs:7,hr:7,tf:8,ts:7,tr:7},
+   sp:.6,tv:1.0,prof:.8,cost:0,dim:[30,12.5,7],ht:30,turret:1,wheeled:1,gunFix:'wmg',col:'#5d6455',colE:'#5d6455',
+   d:['รถหุ้มเกราะล้อยาง ป้อมปืนกลคู่ เร็วบนถนน เกราะบาง','Wheeled armored car with twin MG turrets. Fast on roads, thin armor.']},
+ TSAR:{n:'"Tsar" Wheel Tank',cls:'hist',role:'heavy',sty:'tsar',hist:1,hp:2600,w:40,crew:15,ammo:400,ar:{hf:12,hs:10,hr:8,tf:12,ts:10,tr:10},
+   sp:.3,tv:.35,prof:2.2,cost:0,dim:[64,48,10],ht:70,turret:1,wheeled:1,gunFix:'w57',col:'#4f5848',colE:'#4f5848',
+   d:['ยักษ์ล้อคู่สูงเท่าบ้าน ยิงที่ล้อหลังเล็ก ๆ ให้มันติดหล่ม','A wheeled giant as tall as a house. Shoot its small rear wheel to bog it down.']}});
+var HISTB={ch:'MK4',gun:'w57',al:'al0',sec:'mNone',atgm:'aNone',fcs:'f1',arm:'s1',add:'x0',eng:'e1',trk:'t1',lws:'lw0',smk:'sm0',apsS:'as0',apsH:'ah0',radar:'rd0',drone:'dr0',skin:'std'};
+function histBuild(ch){var b={};for(var k in HISTB)b[k]=HISTB[k];b.ch=ch;b.gun=CHASSIS[ch].gunFix;return b;}
+var HIST_TUNE=(function(){var o={};TUNES.forEach(function(t){o[t.k]=0;});return o;})();
+function histStat(ch){var s=calc(histBuild(ch),HIST_TUNE,0,null);s.cls=CHASSIS[ch].role||'medium';s.hist=1;return s;}
+function histMdl(ch,gn,b){var d=ch.dim;return{L:d[0],W:d[1],TR:d[2],tox:0,fam:'hist',BL:(gn.cal*0.36+6),BW:clamp(gn.cal/22,1.6,3.4),cal:gn.cal,sty:ch.sty,
+ trkW:TRKS[b.trk]?TRKS[b.trk].wid:6.5,trkC:'#2a2820',wheels:5};}
+/* วาดรถยุคประวัติศาสตร์ด้วยเรนเดอร์ 3 มิติ (r3) เดิมของเกม */
+function drawHist(g,t,time,isPrev,lod){var b=t.b,ch=CHASSIS[b.ch],M=mdl(b),L=M.L,W=M.W,H=ch.ht||30,a=t.a,ta=t.ta,K=VK;
+ var base=t.hitFlash>0?'#e0b060':t.dead?'#2c2a26':(t.team===1?ch.colE:ch.col),dk=hexMix(base,'#000000',.35),lt=hexMix(base,'#ffffff',.12),
+  ir='#3b3a34',wd='#5a4630',o={sh:.55},od={sh:.5,ln:'rgba(10,10,8,.7)'};
+ if(!isPrev){g.save();g.globalAlpha=.22;g.fillStyle='#000';g.translate(H*.25,H*.32);g.rotate(a);g.fillRect(-L,-W,L*2,W*2);g.restore();}
+ var rel=angD(a,ta),side=Math.sin(rel)>=0?1:-1;
+ function gun(px,py,pz,len,bw,ang,col){var c=Math.cos(ang-a),s=Math.sin(ang-a),x1=px+c*len,y1=py+s*len,nx=-s*bw,ny=c*bw;
+  r3solid([[px+nx,py+ny],[x1+nx,y1+ny],[x1-nx,y1-ny],[px-nx,py-ny]],pz-bw,[[px+nx,py+ny,pz+bw],[x1+nx,y1+ny,pz+bw],[x1-nx,y1-ny,pz+bw],[px-nx,py-ny,pz+bw]],col||'#26261f',od);}
+ function disk(x,y0,y1,R,zc,col,n){n=n||7;for(var i=0;i<n;i++){var u0=-R+2*R*i/n,u1=-R+2*R*(i+1)/n,um=(u0+u1)/2,h=Math.sqrt(Math.max(0,R*R-um*um));r3box(x+u0,x+u1,y0,y1,zc-h,zc+h,col,od);}}
+ r3begin(a,K,null,false);var sty=ch.sty,i;
+ if(sty==='mk4'){for(var sd=-1;sd<=1;sd+=2){var y0=sd*W*.36,y1=sd*W*.62,yl=Math.min(y0,y1),yh=Math.max(y0,y1);
+   r3pr([[L*.78,yl],[L*.78,yh],[-L*.82,yh],[-L*.82,yl]],0,H*.46,dk,o,-L*.2,-L*.12,0);
+   r3pr([[L*.98,yl],[L*.98,yh],[-L*.94,yh],[-L*.94,yl]],H*.46,H*.9,base,o,L*.34,L*.1,0);
+   var spx=L*.04,syl=sd>0?W*.62:-W*.98,syh=sd>0?W*.98:-W*.62;
+   r3pr([[spx+L*.2,syl],[spx+L*.2,syh],[spx-L*.18,syh],[spx-L*.18,syl]],H*.26,H*.64,lt,o,L*.08,0,sd*0);}
+  r3box(-L*.72,L*.56,-W*.36,W*.36,H*.12,H*.8,base,o);r3box(L*.22,L*.52,-W*.22,W*.22,H*.8,H*.96,lt,o);
+  r3box(-L*.5,-L*.36,-W*.64,W*.64,H*.92,H*1.02,wd,od);r3cyl(-L*.15,-W*.1,2,H*.8,H*1.06,'#2a2620',od,5);
+  if(!lod){r3lines([L*.98,-W*.62,H*.9,-L*.94,-W*.62,H*.9,L*.98,W*.62,H*.9,-L*.94,W*.62,H*.9],'rgba(20,18,14,.8)',1.4);}
+  var gx=L*.18,gy=side*W*.98;gun(gx,gy,H*.46,L*.42,1.8,ta);gun(gx,-gy,H*.46,L*.3,1.6,a+(side>0?-1.2:1.2));}
+ else if(sty==='whip'){for(var sd=-1;sd<=1;sd+=2){var yl=sd>0?W*.55:-W,yh=sd>0?W:-W*.55;r3pr([[L*.95,yl],[L*.95,yh],[-L,yh],[-L,yl]],0,H*.5,dk,o,L*.12,L*.05,0);}
+  r3box(L*.15,L*.88,-W*.5,W*.5,H*.1,H*.58,base,o,L*.12,0,0);r3box(-L*.95,-L*.05,-W*.78,W*.78,H*.35,H*.98,base,o,L*.05,0,0);
+  r3box(-L*.7,-L*.3,-W*.3,W*.3,H*.98,H*1.04,lt,o);gun(-L*.05,side*W*.25,H*.72,L*.35,1.1,ta);gun(-L*.05,-side*W*.3,H*.72,L*.22,1,a);}
+ else if(sty==='ft'){for(var sd=-1;sd<=1;sd+=2){var yl=sd>0?W*.55:-W,yh=sd>0?W:-W*.55;r3pr([[L*.95,yl],[L*.95,yh],[-L*.85,yh],[-L*.85,yl]],0,H*.42,dk,o,-L*.05,L*.12,0);
+   if(!lod)disk(L*.72,yl,yh,H*.22,H*.24,ir,4);}
+  r3box(-L*.85,L*.55,-W*.55,W*.55,H*.15,H*.58,base,o,L*.28,0,0);r3box(-L*1.3,-L*.85,-W*.45,W*.45,H*.08,H*.2,dk,o);
+  var c=Math.cos(rel),s=Math.sin(rel);R3.L.length;r3cyl(L*.02,0,M.TR,H*.58,H*.92,lt,o,8);r3cyl(L*.02,0,M.TR*.45,H*.92,H*1.02,base,o,6);
+  gun(L*.02+c*M.TR*.7,s*M.TR*.7,H*.76,L*.42,1.3,ta,'#22221c');}
+ else if(sty==='bast'){for(var sd=-1;sd<=1;sd+=2){var yl=sd>0?W*.35:-W*.85,yh=sd>0?W*.85:-W*.35;r3box(-L*.8,L*.8,yl,yh,0,H*.24,ir,od);}
+  r3pr([[L,-W],[L,W],[-L,W],[-L,-W]],H*.2,H*.82,base,o,L*.12,L*.1,W*.04);r3box(-L*.18,L*.22,-W*.34,W*.34,H*.82,H*1.0,lt,o);
+  if(!lod){r3lines([L*.88,-W*.96,H*.5,-L*.9,-W*.96,H*.5,L*.88,W*.96,H*.5,-L*.9,W*.96,H*.5],'rgba(20,20,16,.7)',1);}
+  var fa=a+clamp(rel,-.75,.75);gun(L*.9,0,H*.52,L*.34,2,fa);gun(-L*.1,side*W*.98,H*.5,L*.14,1,ta);}
+ else if(sty==='putl'){for(var k2=-1;k2<=1;k2+=2)for(var sd=-1;sd<=1;sd+=2)disk(k2*L*.58,sd*W*.95-1.6,sd*W*.95+1.6,H*.2,H*.2,'#1c1c18',5);
+  r3box(-L*.9,L*.95,-W*.8,W*.8,H*.22,H*.62,base,o,L*.18,0,W*.06);r3box(-L*.9,L*.05,-W*.85,W*.85,H*.62,H*.86,base,o,0,0,W*.06);
+  for(var sd=-1;sd<=1;sd+=2){var tx=-L*.45,ty=sd*W*.42;r3cyl(tx,ty,W*.42,H*.86,H*1.04,lt,o,7);gun(tx,ty,H*.96,L*.38,.9,ta+sd*.12);}}
+ else if(sty==='tsar'){var R=W*.66,wx=L*.28;for(var sd=-1;sd<=1;sd+=2){disk(wx,sd*W*.9-3,sd*W*.9+3,R,R,wd,9);if(!lod)disk(wx,sd*W*.9-3.2,sd*W*.9+3.2,R*.18,R,ir,3);}
+  disk(-L*.92,-6,6,R*.22,R*.22,ir,4);r3box(-L*.95,wx,-4,4,R*.15,R*.3,ir,od);
+  r3box(-L*.15,wx+R*.3,-W*.8,W*.8,R*.92,R*1.08,ir,od);r3box(-L*.05,wx+R*.15,-W*.28,W*.28,R*.8,R*1.42,base,o,L*.05,L*.05,0);
+  r3cyl(wx-R*.1,0,W*.18,R*1.42,R*1.62,lt,o,7);gun(wx-R*.1,0,R*1.52,L*.42,1.8,ta);
+  for(var sd=-1;sd<=1;sd+=2){r3cyl(wx,sd*W*.78,W*.11,R*.98,R*1.14,lt,o,6);gun(wx,sd*W*.78,R*1.06,L*.22,1,ta);}}
+ r3flush(g);}
+/* ตัวอย่างรถสำหรับการ์ดเลือกรถ */
+function histPrev(cv,ch,team){var g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);var M=histMdl(CHASSIS[ch],GUNS[CHASSIS[ch].gunFix],histBuild(ch)),sc=Math.min(w/(M.L*3.1),h/(M.W*3.2+(CHASSIS[ch].ht||30)*1.3));
+ g.save();g.translate(w/2,h*.6);g.scale(sc,sc);drawHist(g,{b:histBuild(ch),a:-.5,ta:-.5,team:team||0,hitFlash:0,dead:false},0,true,false);g.restore();}
+
+/* ═══════════════════════════════════════════════════════════
+   CAMPAIGN — "แฟ้มเรเควียม" (The Requiem Files)
+   ระบบภารกิจแบบสคริปต์ · ฉากภาพยนตร์ในเอนจิน · วิทยุ · โทนสีตามยุค · เซฟใน SV.cmp
+   ═══════════════════════════════════════════════════════════ */
+var CMP={on:false,M:null,id:'',veh:'',i:0,S:null,c:null,rq:[],rcur:null,rT:0,cut:null,zones:[],lights:[],files:[],fail:'',over:false,tod:'day',cp:0,heat:0,stall:0,res:null};
+var CMP_ERA={ww1:{f:'sepia(.62) saturate(.72) contrast(1.07) brightness(.96)',grain:.09,n:['มหาสงคราม','The Great War']}};
+var CMP_P={  /* ตัวละคร: ชื่อ · สี · อักษรย่อ */
+ arch:{n:['ผู้เก็บบันทึก','The Archivist'],c:'#c9b98f',i:'✒'},
+ thomas:{n:['จ่า Thomas Kade','Sgt. Thomas Kade'],c:'#d6b25e',i:'TK'},
+ ward:{n:['พลทหาร Alfie Ward','Pvt. Alfie Ward'],c:'#9fc27a',i:'AW'},
+ vane:{n:['Ezra Vane','Ezra Vane'],c:'#b0a4c8',i:'EV'},
+ wren:{n:['นายพล Aldous Wren','Gen. Aldous Wren'],c:'#8fb0d8',i:'AW'},
+ sev:{n:['นายพล Pyotr Severin','Gen. Pyotr Severin'],c:'#d88f7a',i:'PS'},
+ hq:{n:['กองบัญชาการ AES','AES Command'],c:'#8fb0d8',i:'HQ'},
+ mate:{n:['รถพวกเรา','Friendly tank'],c:'#9fc27a',i:'◆'},
+ rcnk:{n:['วิทยุ RCNK (ดักฟัง)','RCNK radio (intercept)'],c:'#d88f7a',i:'☎'}};
+var CMP_CH=[
+ {n:['บทนำ · นัดแรก','Prologue · The First Shot'],y:'1916',era:'ww1',m:['p0']},
+ {n:['บทที่ 1 · โคลนและเหล็ก','Chapter 1 · Mud and Iron'],y:'1918',era:'ww1',m:['m11','m12']},
+ {n:['บทที่ 2 · ถุงมือเหล็ก','Chapter 2 · The Iron Gauntlet'],y:'1943',soon:1},
+ {n:['บทที่ 3 · ค้อนตก','Chapter 3 · Hammerfall'],y:'1945',soon:1},
+ {n:['บทที่ 4 · แนวเตาหลอม','Chapter 4 · The Forge Line'],y:'1962',soon:1},
+ {n:['บทที่ 5 · ฤดูหนาวสีแดง','Chapter 5 · Red Winter'],y:'1973',soon:1},
+ {n:['บทที่ 6 · แนวกระจก','Chapter 6 · Glass Line'],y:'1983',soon:1},
+ {n:['บทที่ 7 · พิธีเรเควียม','Chapter 7 · Requiem Protocol'],y:'2031',soon:1},
+ {n:['บทที่ 8 · ทั่งร้าว','Chapter 8 · Broken Anvil'],y:'2031',soon:1},
+ {n:['บทที่ 9 · เรเควียม','Chapter 9 · Requiem'],y:'2031',soon:1}];
+var CMP_FILES={
+ f_manifest:{n:['ใบขนส่งของกลุ่มบริษัท Ashfall','Ashfall Consortium shipping manifest'],t:['"ส่งมอบ: รถถังชุด A — กองทัพ AES 12 คัน · รถถังชุด B — กองทัพ RCNK 9 คัน · ผู้ผลิต: SteelForge Works · ผู้ประสานงาน: E. Vane"','"Deliver: Series A tanks, AES Army ×12. Series B tanks, RCNK Army ×9. Maker: SteelForge Works. Liaison: E. Vane."']},
+ f_diary:{n:['บันทึกของจ่า Thomas Kade','Diary of Sgt. Thomas Kade'],t:['"พวกเขาบอกว่า RCNK ซุ่มโจมตีเรา แต่ข้าเป็นคนยิงก่อน ข้าเล็งที่หลักหมุด... ข้าแน่ใจ ใช่ไหม"','"They say the RCNK ambushed us. But I fired first. I aimed at the marker post... I\'m sure of it. Aren\'t I?"']},
+ f_order:{n:['คำสั่งที่ไม่มีเลขอ้างอิง','An order without a reference number'],t:['"ถึง: ผู้บังคับหน่วยรถถังที่ 7 · ห้ามรุกเกินแนวเพลาะที่สาม · ลงนาม: ANVIL" — ไม่มีชื่อหน่วยต้นสังกัด','"To: 7th Tank Detachment. Do not advance beyond the third trench line. Signed: ANVIL." No originating unit.']}};
+function cmpSave(){SV.cmp=SV.cmp||{done:{},files:{}};return SV.cmp;}
+function cmpChAvail(i){var C=CMP_CH[i];if(!C||C.soon)return false;if(i===0)return true;var P0=CMP_CH[i-1];return P0.m.every(function(m){return cmpSave().done[m];});}
+function cmpMAvail(id){var C=CMP_CH.filter(function(c){return c.m&&c.m.indexOf(id)>=0;})[0],ix=CMP_CH.indexOf(C);if(!cmpChAvail(ix))return false;var k=C.m.indexOf(id);return k===0||!!cmpSave().done[C.m[k-1]];}
+/* ── หน้าแฟ้มบท ── */
+function cmpOpen(){show('scCmp');}
+function drawCmp(){var el=$('cmpList');if(!el)return;$('cmpSubT').textContent=TL('แฟ้มลับของกองพันยานเกราะที่ 7 "เรเควียม" · ปลดชั้นความลับ 2031','Classified records of the 7th Armored "Requiem" · declassified 2031');var D=cmpSave(),h='';
+ CMP_CH.forEach(function(C,i){var av=cmpChAvail(i),done=C.m&&C.m.every(function(m){return D.done[m];});
+  h+='<div class="cmpF'+(av?'':' lk')+(done?' dn':'')+'"><div class="cmpTab">'+(i===0?'00':'0'+i)+'</div><div class="cmpFb"><div class="cmpY">'+C.y+(C.era?' · '+TL(CMP_ERA[C.era].n[0],CMP_ERA[C.era].n[1]):'')+'</div><div class="cmpN">'+TL(C.n[0],C.n[1])+'</div>';
+  if(C.soon)h+='<div class="cmpSt">'+TL('🔒 อัปเดตถัดไป','🔒 Coming in a future update')+'</div>';
+  else{h+='<div class="cmpMs">';C.m.forEach(function(m,k){var M=CMP_M[m],ok=cmpMAvail(m);h+='<button class="btn sm'+(D.done[m]?' grn':ok?' pri':'')+'" '+(ok?'onclick="cmpBrief(\''+m+'\')"':'disabled')+'>'+(D.done[m]?'✔ ':ok?'▶ ':'🔒 ')+TL(M.n[0],M.n[1])+'</button>';});h+='</div>';}
+  h+='</div>'+(done?'<div class="cmpStamp">'+TL('ปิดแฟ้ม','CLOSED')+'</div>':'')+'</div>';});
+ el.innerHTML=h;var nf=Object.keys(D.files||{}).length;$('cmpArcB').textContent=TL('🗄️ แฟ้มลับที่พบ ','🗄️ Recovered files ')+nf+'/'+Object.keys(CMP_FILES).length;}
+function cmpArchive(){var D=cmpSave(),h='<h2 style="margin:0 0 8px">'+TL('🗄️ แฟ้มลับที่พบ','🗄️ Recovered files')+'</h2>';var n=0;
+ for(var k in CMP_FILES){var f=CMP_FILES[k];if(D.files[k]){n++;h+='<div class="cmpDoc"><b>'+TL(f.n[0],f.n[1])+'</b><p>'+TL(f.t[0],f.t[1])+'</p></div>';}else h+='<div class="cmpDoc lk">'+TL('▒▒▒ ยังไม่พบ ▒▒▒','▒▒▒ not yet found ▒▒▒')+'</div>';}
+ modal(h+'<p class="sub">'+TL('แฟ้มซ่อนอยู่ในภารกิจ ขับรถไปเก็บเมื่อเห็นแสงสีทอง','Files are hidden in missions: drive over the golden glow to collect them.')+'</p><button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
+/* ── บรีฟก่อนภารกิจ + เลือกรถ ── */
+function cmpBrief(id){var M=CMP_M[id];CMP.pick=M.veh[0];
+ var h='<div class="cmpBr"><div class="cmpBrL"><div class="cmpY">'+TL(M.place[0],M.place[1])+' · '+M.year+'</div><h2>'+TL(M.n[0],M.n[1])+'</h2><div class="cmpTxt">'+TL(M.brief[0],M.brief[1])+'</div></div>'+
+  '<div class="cmpBrR"><div class="cmpY">'+TL('เลือกรถ','Choose your vehicle')+'</div><div id="cmpVeh"></div></div></div>'+
+  '<div class="grid g2" style="margin-top:10px"><button class="btn" onclick="closeModal()">'+TL('← กลับ','← Back')+'</button><button class="btn pri" onclick="closeModal();cmpStart(\''+id+'\',CMP.pick)">'+TL('⚔ เริ่มภารกิจ','⚔ Begin mission')+'</button></div>';
+ modal(h);$('mbox').classList.add('cmpWide');cmpVehUI(M);}
+function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
+ M.veh.forEach(function(k){var C=CHASSIS[k],s=histStat(k);h+='<div class="card'+(CMP.pick===k?' sel':'')+'" onclick="CMP.pick=\''+k+'\';cmpVehUI(CMP_M[\''+M.id+'\'])"><canvas class="cmpPv" data-ch="'+k+'" width="220" height="110"></canvas><div class="nm">'+C.n+'</div>'+
+  '<div class="st">'+TL(C.d[0],C.d[1])+'</div><div class="st"><b>HP</b> '+s.hp+' · <b>'+TL('เกราะหน้า','Front')+'</b> '+s.ar.hf+'mm · <b>'+TL('ปืน','Gun')+'</b> '+GUNS[C.gunFix].n+'</div></div>';});
+ el.innerHTML=h;[].forEach.call(el.querySelectorAll('.cmpPv'),function(cv){histPrev(cv,cv.getAttribute('data-ch'),0);});}
+/* ── เริ่ม/จบภารกิจ ── */
+function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CMP.id=id;CMP.veh=veh||M.veh[0];CMP.i=0;CMP.S={};CMP.rq=[];CMP.rcur=null;CMP.cut=null;CMP.zones=[];CMP.lights=[];CMP.files=[];CMP.fail='';CMP.over=false;
+ CMP.tod=M.tod||'day';CMP.heat=0;CMP.stall=0;CMP.cp=cp||0;CMP.ev={};
+ FL.on=false;FR.on=false;G.map=M.theme||'field';commonStart('cmp');
+ tanks=[];var st=histStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;for(var k in P.ammo)P.ammo[k]=0;P.ammo.ap=st.ammoCap;tanks.push(P);aSel='ap';wSel=0;
+ cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
+ $('hInfo').textContent=TL(M.n[0],M.n[1]);$('hSub').textContent=TL(M.place[0],M.place[1])+' · '+M.year;
+ cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}
+ CMP.steps=M.steps;
+ for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
+ if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;}
+ CMP.rq=[];CMP.i=CMP.cp-1;CMP.cpSave=CMP.cp;cmpUI();
+ if(!CMP.cp&&M.intro)cmpCut(M.intro,function(){cmpTitle(M);cmpNext();});else{cmpTitle(M);cmpNext();}}
+function cmpSkipStep(c){(c.sp||[]).forEach(function(o){if(o.inf){o.dead=true;o.gone=true;}else if(o.k){o.hp=0;o.dead=true;o.solid=0;}else{o.dead=true;o.gone=true;o.hp=0;}});}
+function cmpNext(){var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.end)try{s0.end(CMP.S,c);}catch(e){}if(s0&&s0.cp)CMP.cpSave=CMP.i+1;}
+ CMP.i++;CMP.c={ev:{},sp:[],t:0};var s=CMP.steps[CMP.i];if(!s){cmpWin();return;}
+ if(s.init)try{s.init(CMP.S,CMP.c);}catch(e){console.error(e);}
+ if(s.radio)s.radio.forEach(function(r){cmpRadio(r[0],r[1],r[2],r[3]);});cmpUI(true);}
+function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
+ var gr=$('cmpGrain');if(gr&&gr.style.display!=='none')gr.style.backgroundPosition=(Math.random()*160|0)+'px '+(Math.random()*160|0)+'px';
+ cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);
+ if(CMP.cut){cmpCutTick(dt);return;}
+ if(CMP.over)return;
+ if(P.dead){CMP.deadT=(CMP.deadT||0)+dt;if(CMP.deadT>2.2)cmpFailNow(TL('รถของคุณถูกทำลาย','Your tank was destroyed'));return;}CMP.deadT=0;
+ if(!s)return;CMP.c.t+=dt;
+ try{var r=s.tick(CMP.S,CMP.c,dt);if(r===true&&!CMP.c.adv){CMP.c.adv=1;SFX.ui(true);pop(P.x,P.y-46,'✔ '+TL('สำเร็จ','Objective complete'),'#e6d29a',16);setTimeout(function(){if(CMP.on&&!CMP.over)cmpNext();},s.delay!=null?s.delay*1000:900);}
+  else if(typeof r==='string')cmpFailNow(r);}catch(e){console.error(e);}
+ if((CMP.uiT=(CMP.uiT||0)+dt)>.25){CMP.uiT=0;cmpUI();}}
+function cmpUI(){var b=$('cmpObj');if(!b){b=document.createElement('div');b.id='cmpObj';document.body.appendChild(b);}
+ var s=CMP.steps&&CMP.steps[CMP.i];if(!CMP.on||!s||CMP.cut){b.style.display='none';return;}b.style.display='block';
+ var g=s.goal?s.goal(CMP.S,CMP.c):[],h='<div class="cH">'+TL('▣ เป้าหมาย','▣ Objective')+'</div><div class="cT">'+TL(s.o[0],s.o[1])+'</div>';
+ g.forEach(function(q){h+='<div class="cG'+(q[1]?' ok':'')+'">'+(q[1]?'✔':'○')+' '+q[0]+'</div>';});
+ if(CHASSIS[CMP.veh]&&CHASSIS[CMP.veh].ovh)h+='<div class="cHeat"><span>'+TL('ความร้อนเครื่อง','Engine heat')+'</span><i style="width:'+Math.round(CMP.heat*100)+'%;background:'+(CMP.stall>0?'#e0402e':CMP.heat>.75?'#f0b429':'#9fc27a')+'"></i></div>';
+ if(b._h!==h){b._h=h;b.innerHTML=h;}}
+function cmpTitle(M){var d=document.createElement('div');d.className='cmpTitle';d.innerHTML='<div>'+TL(M.place[0],M.place[1]).toUpperCase()+'</div><b>'+M.year+'</b><span>'+TL(M.n[0],M.n[1])+'</span>';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},3600);setTimeout(function(){d.remove();},4600);}
+function cmpFailNow(why){if(CMP.over)return;CMP.over=true;CMP.fail=why;SFX.lose();
+ setTimeout(function(){if(!CMP.on)return;var cp=CMP.cpSave||0,id=CMP.id,v=CMP.veh;
+  modal('<h2 style="margin:0 0 6px">'+TL('✖ ภารกิจล้มเหลว','✖ Mission failed')+'</h2><p class="sub">'+why+'</p><div class="grid g2" style="margin-top:10px">'+
+   (cp?'<button class="btn pri" onclick="closeModal();cmpRestart(\''+id+'\',\''+v+'\','+cp+')">'+TL('↺ เริ่มจากจุดเซฟ','↺ Retry from checkpoint')+'</button>':'')+
+   '<button class="btn'+(cp?'':' pri')+'" onclick="closeModal();cmpRestart(\''+id+'\',\''+v+'\',0)">'+TL('↺ เริ่มภารกิจใหม่','↺ Restart mission')+'</button><button class="btn" onclick="closeModal();quitBattle()">'+TL('ออกไปแฟ้มบท','Back to chapters')+'</button></div>');G.pmenu=true;},1200);}
+function cmpRestart(id,v,cp){G.pmenu=false;var keep=cp;cmpOff();G.run=false;cmpStart(id,v,keep);}
+function cmpWin(){CMP.over=true;var M=CMP.M,D=cmpSave(),first=!D.done[M.id];D.done[M.id]=1;var cr=first?M.rew:Math.round(M.rew*.2);SV.cr+=cr;
+ var C=CMP_CH.filter(function(c){return c.m&&c.m.indexOf(M.id)>=0;})[0],chDone=C&&C.m.every(function(m){return D.done[m];}),sk=null;
+ if(first&&chDone&&C.skin&&SKINS[C.skin]){SV.own.skin=SV.own.skin||{};if(!SV.own.skin[C.skin]){SV.own.skin[C.skin]=1;sk=C.skin;}}
+ save();CMP.res={id:M.id,cr:cr,sk:sk,files:[],chDone:chDone};
+ var fin=function(){var R=CMP.res;CMP.files.forEach(function(f){D.files[f]=1;});R.files=CMP.files.slice();save();quitBattle();cmpDebrief(R);};
+ if(M.outro)cmpCut(M.outro,fin);else setTimeout(fin,1500);}
+function cmpDebrief(R){var M=CMP_M[R.id],nx=cmpNextId(R.id),h='<h2 style="margin:0 0 6px">'+TL('✔ ภารกิจสำเร็จ','✔ Mission complete')+'</h2><div class="cmpY">'+TL(M.n[0],M.n[1])+'</div>';
+ h+='<p class="sub" style="line-height:1.8">💰 +'+fmt(R.cr)+' '+TL('เครดิต','credits')+(R.sk?'<br>🎨 '+TL('ปลดล็อกสกิน: ','Skin unlocked: ')+SKINS[R.sk].n:'')+(R.files.length?'<br>🗄️ '+TL('พบแฟ้มลับ ','Files recovered: ')+R.files.length:'')+'</p>';
+ if(M.after)h+='<div class="cmpTxt" style="margin:8px 0">'+TL(M.after[0],M.after[1])+'</div>';
+ h+='<div class="grid g2" style="margin-top:10px"><button class="btn" onclick="closeModal();drawCmp()">'+TL('แฟ้มบท','Chapters')+'</button>'+(nx&&cmpMAvail(nx)?'<button class="btn pri" onclick="closeModal();cmpBrief(\''+nx+'\')">'+TL('ภารกิจถัดไป →','Next mission →')+'</button>':'<button class="btn pri" onclick="closeModal();drawCmp()">'+TL('ต่อ','Continue')+'</button>')+'</div>';
+ setTimeout(function(){modal(h);},250);}
+function cmpNextId(id){var L=[];CMP_CH.forEach(function(c){if(c.m)L=L.concat(c.m);});var i=L.indexOf(id);return i>=0?L[i+1]:null;}
+function cmpOff(){if(!CMP.on)return;CMP.on=false;CMP.cut=null;CINE.lock=false;CINE.cam=null;cmpEra(null);var ids=['cmpObj','cmpRad','cmpLB'];ids.forEach(function(i){var e=$(i);if(e)e.style.display='none';});document.body.classList.remove('cmpCut');}
+/* ── โทนสีตามยุค + เกรนฟิล์ม ── */
+function cmpEra(k){var E=k?CMP_ERA[k]:null,gr=$('cmpGrain');cv.style.filter=E?E.f:'';
+ if(!gr){gr=document.createElement('div');gr.id='cmpGrain';document.body.appendChild(gr);var c=document.createElement('canvas');c.width=c.height=160;var g=c.getContext('2d'),im=g.createImageData(160,160);
+  for(var i=0;i<im.data.length;i+=4){var v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);gr.style.backgroundImage='url('+c.toDataURL()+')';}
+ gr.style.opacity=E?E.grain:0;gr.style.display=E?'block':'none';}
+/* ── วิทยุ (ไม่หยุดเกม) ── */
+function cmpRadio(sp,th,en,dur){CMP.rq.push({sp:sp,t:TL(th,en),d:dur||Math.max(3.2,Math.min(8,(TL(th,en).length)/14))});}
+function cmpRadioTick(dt){var b=$('cmpRad');if(!b){b=document.createElement('div');b.id='cmpRad';document.body.appendChild(b);}
+ if(CMP.rcur){CMP.rT-=dt;if(CMP.rT<=0){CMP.rcur=null;b.classList.remove('on');}}
+ if(!CMP.rcur&&CMP.rq.length&&!CMP.cut){var r=CMP.rq.shift(),p=CMP_P[r.sp]||CMP_P.hq;CMP.rcur=r;CMP.rT=r.d;SFX.ui(true);
+  b.innerHTML='<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div><div><div class="rN" style="color:'+p.c+'">📻 '+TL(p.n[0],p.n[1])+'</div><div class="rT">'+r.t+'</div></div>';b.style.display='flex';b.classList.add('on');}}
+/* ── ฉากภาพยนตร์: ขอบจอ · กล้อง · ซับ · ข้ามได้ ── */
+function cmpCut(lines,done){CMP.cut={L:lines,i:-1,t:0,done:done};CINE.lock=true;document.body.classList.add('cmpCut');
+ var b=$('cmpLB');if(!b){b=document.createElement('div');b.id='cmpLB';b.innerHTML='<div class="lbT"></div><div class="lbB"><div id="cmpSub"></div></div><button class="btn sm" id="cmpSkip" onclick="cmpCutSkip()">'+TL('ข้าม ⏭','Skip ⏭')+'</button>';document.body.appendChild(b);}
+ b.style.display='block';$('cmpSkip').textContent=TL('ข้าม ⏭','Skip ⏭');var R=$('cmpRad');if(R)R.classList.remove('on');CMP.rcur=null;cmpUI();cmpCutLine();}
+function cmpCutLine(){var C=CMP.cut;C.i++;C.t=0;var l=C.L[C.i];if(!l){cmpCutEnd();return;}
+ if(l.act)try{l.act(CMP.S);}catch(e){console.error(e);}
+ if(l.cam)CINE.cam={x:l.cam[0],y:l.cam[1]};
+ var p=l.sp?CMP_P[l.sp]:null,s=$('cmpSub');
+ s.innerHTML=l.t?(p?'<div class="rP" style="border-color:'+p.c+';color:'+p.c+'">'+p.i+'</div>':'')+'<div>'+(p?'<div class="rN" style="color:'+p.c+'">'+TL(p.n[0],p.n[1])+'</div>':'')+'<div class="sT'+(l.sp==='arch'?' arch':'')+'">'+TL(l.t[0],l.t[1])+'</div></div>':'';
+ s.style.opacity=l.t?1:0;C.d=l.d||(l.t?Math.max(3,Math.min(7.5,TL(l.t[0],l.t[1]).length/13)):1.5);}
+function cmpCutTick(dt){var C=CMP.cut;if(!C)return;C.t+=dt;if(C.t>=C.d)cmpCutLine();}
+addEventListener('keydown',function(e){if(CMP.on&&CMP.cut&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cmpCutSkip();}});
+function cmpCutSkip(){var C=CMP.cut;if(!C)return;for(var i=C.i+1;i<C.L.length;i++){var l=C.L[i];if(l.act&&!l.noSkipAct)try{l.act(CMP.S);}catch(e){}}cmpCutEnd();}
+function cmpCutEnd(){var C=CMP.cut;CMP.cut=null;CINE.lock=false;CINE.cam=null;document.body.classList.remove('cmpCut');var b=$('cmpLB');if(b)b.style.display='none';
+ if(C&&C.done)C.done();cmpUI();}
+/* ── ความร้อนเครื่องยนต์ (รถยุค WWI) ── */
+function cmpHeatTick(dt){var ch=CHASSIS[CMP.veh];if(!ch||!ch.ovh||!P||P.dead)return;
+ if(CMP.stall>0){CMP.stall-=dt;P.thr=0;P.spd*=.9;CMP.heat=Math.max(0,CMP.heat-dt*.09);if(CMP.stall<=0)cmpRadio('ward','เครื่องติดแล้ว ไปต่อได้!','Engine\'s running again. Let\'s go!');return;}
+ var w=Math.abs(P.thr);CMP.heat=clamp(CMP.heat+(w>.5?dt*.026*w:-dt*.05),0,1);
+ if(CMP.heat>=1){CMP.stall=6;pop(P.x,P.y-40,TL('🔥 เครื่องร้อนจัด ดับ!','🔥 Engine overheated!'),'#ff8a5a',15);cmpRadio('ward','เครื่องร้อนจัดจนดับ! รอแป๊บนะจ่า ต้องปล่อยให้เย็นก่อน','Engine\'s overheated and quit! Give me a minute, Sarge, she needs to cool.');}
+ else if(CMP.heat>.8&&!CMP.hw){CMP.hw=1;cmpRadio('ward','เข็มความร้อนขึ้นสูงแล้ว ผ่อนคันเร่งหน่อย','Heat gauge is climbing, ease off the throttle.');}
+ if(CMP.heat<.5)CMP.hw=0;}
+/* ── พื้นที่พิเศษ: คูเพลาะ (ช้ามาก) · ลวดหนาม · โคลน ── */
+function cmpZoneTick(dt){var Z=CMP.zones;if(!Z.length)return;for(var j=0;j<tanks.length;j++){var t=tanks[j];if(t.dead)continue;
+ for(var i=0;i<Z.length;i++){var z=Z[i];if(Math.abs(t.x-z.x)<z.w/2&&Math.abs(t.y-z.y)<z.h/2){var ch=CHASSIS[t.b&&t.b.ch],k=z.k==='trench'?(ch&&ch.sty==='mk4'?.985:ch&&ch.sty==='bast'?.9:.95):z.k==='wire'?.975:.985;t.spd*=Math.pow(k,dt*60);}}}}
+function cmpDrawGround(w,h){var Z=CMP.zones,i;for(i=0;i<Z.length;i++){var z=Z[i],x=z.x-cam.x-z.w/2,y=z.y-cam.y-z.h/2;if(x>w||y>h||x+z.w<0||y+z.h<0)continue;
+ if(z.k==='trench'){cx.fillStyle='#1c1710';cx.fillRect(x,y,z.w,z.h);cx.fillStyle='#2b2318';var zig=z.w>z.h;
+  for(var u=0;u<(zig?z.w:z.h);u+=46){if(zig)cx.fillRect(x+u,y+((u/46)%2?0:z.h*.55),26,z.h*.45);else cx.fillRect(x+((u/46)%2?0:z.w*.55),y+u,z.w*.45,26);}
+  cx.strokeStyle='#4a3e2a';cx.lineWidth=3;cx.strokeRect(x,y,z.w,z.h);cx.fillStyle='rgba(120,100,70,.35)';for(var q=0;q<(zig?z.w:z.h);q+=34){if(zig){cx.fillRect(x+q,y-7,22,6);cx.fillRect(x+q+10,y+z.h+1,22,6);}else{cx.fillRect(x-7,y+q,6,22);cx.fillRect(x+z.w+1,y+q+10,6,22);}}}
+ else if(z.k==='wire'){cx.strokeStyle='rgba(150,140,120,.55)';cx.lineWidth=1;cx.beginPath();for(var q=0;q<z.w;q+=9){cx.moveTo(x+q,y);cx.lineTo(x+q+12,y+z.h);cx.moveTo(x+q+12,y);cx.lineTo(x+q,y+z.h);}cx.stroke();
+  cx.fillStyle='#2a241a';for(var q=0;q<z.w;q+=60)cx.fillRect(x+q,y-2,3,z.h+4);}
+ else if(z.k==='mud'){cx.fillStyle='rgba(40,30,18,.45)';cx.beginPath();cx.ellipse(x+z.w/2,y+z.h/2,z.w/2,z.h/2,0,0,6.283);cx.fill();}
+ else if(z.k==='marker'){var mx=z.x-cam.x,my=z.y-cam.y;cx.fillStyle='#3a2a18';cx.fillRect(mx-3,my-46,6,46);cx.fillStyle='#e8d8a8';cx.fillRect(mx-12,my-46,24,12);cx.fillStyle='#b03020';cx.fillRect(mx-12,my-40,24,4);}}
+ cmpDrawFiles();}
+/* ── ไฟส่อง (ภารกิจกลางคืน) ── */
+function cmpLightTick(dt){var L=CMP.lights;for(var i=0;i<L.length;i++){var l=L[i];if(l.off)continue;l.a=l.a0+Math.sin(G.t*l.sp+l.ph)*l.sw;
+ if(P&&!P.dead&&!CMP.cut){var d=hyp(P.x-l.x,P.y-l.y),da=Math.abs(angD(l.a,Math.atan2(P.y-l.y,P.x-l.x)));l.see=d<l.r&&da<l.fov&&!blockedLine(l.x,l.y,P.x,P.y);}else l.see=false;}}
+function blockedLine(x0,y0,x1,y1){var n=Math.ceil(hyp(x1-x0,y1-y0)/30);for(var i=1;i<n;i++){var f=i/n;if(blocked(x0+(x1-x0)*f,y0+(y1-y0)*f))return true;}return false;}
+function cmpDrawLights(w,h){var L=CMP.lights;if(!L.length)return;cx.save();cx.globalCompositeOperation='lighter';
+ for(var i=0;i<L.length;i++){var l=L[i],x=l.x-cam.x,y=l.y-cam.y;if(l.off){cx.fillStyle='#331a0a';cx.beginPath();cx.arc(x,y,6,0,6.283);cx.fill();continue;}
+  var g=cx.createRadialGradient(x,y,4,x,y,l.r);g.addColorStop(0,l.see?'rgba(255,120,80,.42)':'rgba(255,240,190,.34)');g.addColorStop(1,'rgba(255,240,190,0)');
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(x,y);cx.arc(x,y,l.r,l.a-l.fov,l.a+l.fov);cx.closePath();cx.fill();cx.fillStyle='#fff6d8';cx.beginPath();cx.arc(x,y,5,0,6.283);cx.fill();}
+ cx.restore();}
+/* ── แฟ้มลับให้เก็บ ── */
+function cmpFile(id,x,y){if(cmpSave().files[id])return;CMP.fileObj=CMP.fileObj||[];CMP.fileObj.push({id:id,x:x,y:y,got:false});}
+function cmpFileTick(){var F=CMP.fileObj;if(!F||!P||P.dead)return;for(var i=0;i<F.length;i++){var f=F[i];if(!f.got&&hyp(P.x-f.x,P.y-f.y)<60){f.got=true;CMP.files.push(f.id);SFX.ui(true);toast('🗄️ '+TL('พบแฟ้มลับ: ','File recovered: ')+TL(CMP_FILES[f.id].n[0],CMP_FILES[f.id].n[1]));}}}
+function cmpDrawFiles(){var F=CMP.fileObj;if(!F)return;for(var i=0;i<F.length;i++){var f=F[i];if(f.got)continue;var x=f.x-cam.x,y=f.y-cam.y,p=.6+.4*Math.sin(G.t*4);
+ cx.fillStyle='rgba(255,210,110,'+(.18*p)+')';cx.beginPath();cx.arc(x,y,34,0,6.283);cx.fill();cx.fillStyle='#d9c28a';cx.fillRect(x-9,y-12,18,24);cx.fillStyle='#8a6a3a';cx.fillRect(x-6,y-7,12,2);cx.fillRect(x-6,y-2,12,2);cx.fillRect(x-6,y+3,8,2);}}
+/* ── ตัวช่วยสร้างฉาก ── */
+function cmpZone(k,x,y,w,h){var z={k:k,x:x,y:y,w:w,h:h};CMP.zones.push(z);return z;}
+function cmpTank(ch,x,y,a,team,c){var st=histStat(ch),t=mkTank(x,y,st,team,{a:a||0});t.ta=t.a;for(var k in t.ammo)t.ammo[k]=0;t.ammo.ap=st.ammoCap;tanks.push(t);if(c)c.sp.push(t);return t;}
+function cmpNest(x,y,kind,c){var g=kind==='gun',s={k:'turret',cmp:kind,team:1,x:x,y:y,w:g?58:46,h:g?58:46,hp:g?420:240,mhp:g?420:240,solid:1,ar:g?14:10,dead:false,ta:Math.PI,cd:rnd(.5,2.5),
+  n:g?TL('ปืนใหญ่สนาม','Field gun'):TL('รังปืนกล','MG nest'),gdmg:g?170:24,gpen:g?46:11,gcd:g?5.5:1.15,grng:g?1150:880,gcal:g?77:8,gv:g?15:22};structs.push(s);if(c)c.sp.push(s);return s;}
+function cmpBox(x,y,w,h,c1,c2){obst.push({t:'r',x:x,y:y,w:w,h:h,col:c1||'#3a3328',col2:c2||'#5a4e3a',blockShot:1});}
+function cmpRock(x,y,r){obst.push({t:'c',x:x,y:y,r:r,col:'#3a3428',col2:'#544a38',blockShot:1});}
+function cmpAlive(L){return L.filter(function(t){return !t.dead;}).length;}
+function cmpAt(x,y,r){return P&&!P.dead&&hyp(P.x-x,P.y-y)<(r||120);}
+function cmpWP(c,x,y,r){c.wp={x:x,y:y,r:r||130};return cmpAt(x,y,r||130);}
+function cmpDrawWP(w,h){var c=CMP.c;if(!c||!c.wp||CMP.cut)return;var x=c.wp.x-cam.x,y=c.wp.y-cam.y,r=c.wp.r,t=G.t;
+ if(x<-r||x>w+r||y<-r||y>h+r){var a=Math.atan2(y-h/2,x-w/2),ex=clamp(w/2+Math.cos(a)*w,40,w-40),ey=clamp(h/2+Math.sin(a)*h,70,h-60);cx.save();cx.translate(ex,ey);cx.rotate(a);cx.fillStyle='#e6d29a';cx.beginPath();cx.moveTo(16,0);cx.lineTo(-10,-11);cx.lineTo(-10,11);cx.closePath();cx.fill();cx.restore();return;}
+ cx.strokeStyle='#e6d29a';cx.lineWidth=3;cx.setLineDash([10,8]);cx.globalAlpha=.55+.3*Math.sin(t*4);cx.beginPath();cx.arc(x,y,r,0,6.283);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;}
+function cmpDrawTargets(w,h){var c=CMP.c;if(!c||!c.tg||CMP.cut)return;c.tg.forEach(function(o){if(o.dead)return;var x=o.x-cam.x,y=o.y-cam.y;if(x<-60||x>w+60||y<-60||y>h+60)return;cx.strokeStyle='#ff8a5a';cx.lineWidth=2;cx.globalAlpha=.6+.3*Math.sin(G.t*5);cx.beginPath();cx.arc(x,y,(o.w||60)*.75,0,6.283);cx.stroke();cx.globalAlpha=1;});}
+function cmpDraw(w,h){cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
+function cmpHit(t,sh,r){if(t===P&&r&&r.dmg>0&&CMP.M&&CMP.M.dmgIn&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*(1-CMP.M.dmgIn));if(t.boss==='tsar'&&sh===P&&r&&r.type!=='ric'){var da=Math.abs(angD(t.a+Math.PI,Math.atan2(sh.y-t.y,sh.x-t.x)));if(da<.95){t.hp-=r.dmg*2.2;pop(t.x,t.y-60,TL('⚙ ล้อหลัง!','⚙ Rear wheel!'),'#ffd27a',15);}}}
+function cmpDrawStruct(s,x,y,hr){if(s.cmp==='gen'){cx.fillStyle=s.dead?'#221e18':'#3c3a30';cx.fillRect(x-s.w/2,y-s.h/2,s.w,s.h);if(!s.dead){cx.fillStyle='#ffd25a';cx.font='700 22px sans-serif';cx.textAlign='center';cx.fillText('⚡',x,y+8);cx.textAlign='left';cx.fillStyle='#e05a3c';cx.fillRect(x-30,y-s.h/2-10,60*hr,4);}return;}var g=s.cmp==='gun';if(s.dead){cx.fillStyle='#221e18';cx.beginPath();cx.arc(x,y,g?26:20,0,6.283);cx.fill();return;}
+ cx.fillStyle='#5a4c34';for(var i=0;i<10;i++){var a=i/10*6.283;cx.beginPath();cx.ellipse(x+Math.cos(a)*(g?24:18),y+Math.sin(a)*(g?24:18)-4,7,5,a,0,6.283);cx.fill();}
+ cx.fillStyle='#2a2a24';cx.save();cx.translate(x,y-8);cx.rotate(s.ta);cx.fillRect(0,-(g?3:1.5),g?38:24,g?6:3);if(g){cx.fillStyle='#3d3f34';cx.fillRect(-10,-12,14,24);}cx.restore();
+ cx.fillStyle='#00000090';cx.fillRect(x-20,y-(g?40:34),40,4);cx.fillStyle='#e05a3c';cx.fillRect(x-20,y-(g?40:34),40*hr,4);}
+
+/* ═══════ ภารกิจแคมเปญ C1 (WWI) ═══════ */
+function cmpHunt(L){L.forEach(function(t){if(t&&!t.k){t.hunt=P;t.huntT=9999;}});return L;}
+function cmpFrz(t){t.tut='dummy';return t;}
+function cmpRel(L){L.forEach(function(t){if(t&&!t.dead)delete t.tut;});}
+function cmpFig(team,x,y,a){var s=mkSoldier(team,'rifle');s.x=x;s.y=y;s.a=a||0;inf.push(s);return s;}
+function cmpFired(c){var f=P&&P.rl>(c.lrl||0)+.5;c.lrl=P?P.rl:0;return f;}
+var CMP_M={
+/* ───────────── บทนำ · นัดแรก ───────────── */
+p0:{id:'p0',dmgIn:.45,n:['นัดแรก','The First Shot'],place:['สันเขาแอชฟอลล์','Ashfall Ridge'],year:'1916',era:'ww1',tod:'day',theme:'field',veh:['MK4'],rew:6000,start:[-2150,0,0],
+ brief:['<b>แฟ้ม 7/R-01 · ปลดชั้นความลับ 2031</b><br><br>กองพันยานเกราะที่ 7 ของ AES ได้รับรถถังรุ่นแรกเพียงสามคัน ภารกิจคือลาดตระเวนแนวชายแดนที่สันเขาแอชฟอลล์ ซึ่ง AES กับ RCNK อ้างสิทธิ์ทับกันมาสามสิบปีแต่ไม่เคยยิงกัน<br><br>มีผู้สังเกตการณ์พลเรือนจากกลุ่มบริษัท Ashfall ร่วมเดินทางไปด้วย<br><br><i>รถ Mk IV ช้าและเครื่องร้อนง่าย ดูเกจความร้อนเครื่องที่กล่องเป้าหมาย</i>',
+  '<b>File 7/R-01 · Declassified 2031</b><br><br>The AES 7th Armored Detachment has just received its first three tanks. Orders: patrol the border at Ashfall Ridge, land the AES and the RCNK have disputed for thirty years without a single shot fired.<br><br>A civilian observer from the Ashfall Consortium will ride along.<br><br><i>The Mk IV is slow and overheats easily. Watch the engine heat gauge under your objective.</i>'],
+ after:['หนังสือพิมพ์ทุกฉบับพาดหัวเหมือนกัน: <b>"RCNK ซุ่มโจมตีที่แอชฟอลล์ — ประกาศสงคราม"</b><br>จ่า Thomas Kade ได้รับเหรียญกล้าหาญ เขาไม่เคยใส่มันเลย','Every newspaper ran the same headline: <b>"RCNK AMBUSH AT ASHFALL. WAR DECLARED."</b><br>Sgt. Thomas Kade was decorated for bravery. He never wore the medal.'],
+ field:function(){AX=2600;AY=1500;
+  cmpZone('wire',-1880,0,34,2700);cmpZone('trench',-1760,0,74,2700);
+  for(var i=0;i<22;i++)cmpZone('mud',rnd(-1350,700),rnd(-1200,1200),rnd(90,200),rnd(60,140));
+  for(var i=0;i<26;i++)cmpRock(rnd(-1400,800),rnd(-1300,1300),rnd(14,30));
+  cmpBox(-250,-260,160,40);cmpBox(-380,320,40,170);
+  for(var y=-1350;y<=1350;y+=150)if(Math.abs(y)>200)cmpRock(1050+rnd(-40,40),y,rnd(40,64));
+  cmpZone('marker',980,-40,10,10);cmpZone('trench',2150,0,74,2700);
+  for(var a=0;a<40;a++){var t=a/40*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
+ setup:function(S){S.al=[cmpFrz(cmpTank('MK4',-2300,-280,0,2)),cmpFrz(cmpTank('MK4',-2300,300,0,2))];cmpFile('f_manifest',-330,430);
+  for(var i=0;i<6;i++)cmpFig(0,-1730+rnd(-14,14),-500+i*190,0);},
+ intro:[{cam:[0,0],t:['ทุกสงครามมีนัดแรก คนส่วนใหญ่ไม่เคยรู้ว่าใครเป็นคนยิง','Every war has a first shot. Most people never learn who fired it.'],sp:'arch',d:4.5},
+  {cam:[1100,0],t:['สันเขาแอชฟอลล์ ปี 1916 · AES กับ RCNK เถียงกันเรื่องเส้นเขตแดนนี้มาสามสิบปี แต่ยังไม่เคยมีใครส่งรถถังมา','Ashfall Ridge, 1916. The AES and the RCNK had argued over this border for thirty years. Neither had ever sent tanks.'],sp:'arch',d:6},
+  {cam:[-2150,0],t:['จ่า Thomas Kade ขับหนึ่งในรถถังคันแรก ๆ ของโลก เขาคิดว่านี่เป็นแค่การลาดตระเวน','Sergeant Thomas Kade drove one of the first tanks ever built. He thought this was a patrol.'],sp:'arch',d:5},
+  {t:['อรุณสวัสดิ์ จ่า ผม Ezra Vane ผู้สังเกตการณ์จากกลุ่มบริษัท ทำเหมือนผมไม่ได้อยู่ตรงนี้ก็พอ','Morning, Sergeant. Ezra Vane, Consortium observer. Pretend I\'m not here.'],sp:'vane'},
+  {t:['พลเรือนไม่ค่อยนั่งรถถังนะครับ คุณ Vane','Civilians don\'t usually ride in tanks, Mr. Vane.'],sp:'thomas'},
+  {t:['งั้นคิดว่าผมเป็นน้ำหนักถ่วงก็แล้วกัน','Then think of me as ballast.'],sp:'vane',d:3}],
+ steps:[
+  {o:['ข้ามแนวเพลาะของเรา','Cross our trench line'],radio:[['ward','คูเพลาะข้างหน้า Mk IV สร้างมาเพื่อสิ่งนี้แหละจ่า ขับตรง ๆ ไว้','Trench ahead. The Mk IV was built for this, Sarge. Just keep her straight.'],['hq','กดคันเร่งค้าง เดินหน้า · ระวังเครื่องร้อน','Hold the throttle and drive. Mind the engine heat.']],
+   tick:function(S,c){return cmpWP(c,-1300,0,160);},goal:function(){return [[TL('ไปยังวงเส้นประ','Reach the dashed circle'),false]];},cp:1,cpAt:[-1300,0,0]},
+  {o:['เคลื่อนไปที่จุดสังเกตการณ์','Advance to the observation post'],radio:[['hq','Kade ไปที่จุดสังเกตการณ์ แล้วรอคำสั่ง','Kade, move up to the observation post and await orders.']],
+   tick:function(S,c){return cmpWP(c,-250,0,150);},goal:function(){return [];}},
+  {o:['ยิงนัดสัญญาณใส่หลักหมุดบนสันเขา','Fire the signal shot at the ridge marker'],
+   radio:[['vane','จ่าครับ หน่วยปืนใหญ่ของเราต้องการวัดระยะ ช่วยยิงหนึ่งนัดใส่หลักหมุดสีขาวบนสันเขาที','Sergeant, our artillery needs the range. One round at the white marker post on the ridge, if you\'d be so kind.'],['ward','หลักหมุดอยู่บนสันเขานั่น เห็นป้ายขาว ๆ ไหม หมอกหนาจัง','The marker\'s up on the ridge, the white board. Hard to see in this fog.']],
+   init:function(S,c){c.lrl=P.rl;c.tg=[{x:980,y:-40,w:40}];},
+   tick:function(S,c,dt){if(cmpFired(c)){var a=Math.atan2(-40-P.y,980-P.x);if(Math.abs(angD(P.ta,a))<.12)return true;if(!c.mT||G.t-c.mT>6){c.mT=G.t;cmpRadio('vane','ที่หลักหมุดครับจ่า ป้ายสีขาว','At the marker, Sergeant. The white board.');}}},
+   goal:function(){return [[TL('เล็งที่ป้ายขาวบนสันเขา แล้วยิง','Aim at the white board on the ridge, then fire'),false]];},
+   end:function(S){setTimeout(function(){if(CMP.on)explodeAt(1500,-90,120,0,1.1);},900);}, delay:2.6},
+  {o:['รอดจากการซุ่มโจมตี: ทำลายรถ RCNK','Survive the ambush: destroy the RCNK armor'],
+   init:function(S,c){c.tg=[cmpTank('PUTL',1750,-380,Math.PI,1,c),cmpTank('PUTL',1800,360,Math.PI,1,c),cmpTank('BAST',2000,0,Math.PI,1,c)];c.tg[2].hp=c.tg[2].mhp=600;cmpHunt(c.tg);S.al.forEach(function(a,i){if(!a.dead){a.x=P.x-160;a.y=P.y+(i?260:-260);}});cmpRel(S.al);
+    cmpRadio('ward','มีรถมา! ยานเกราะข้ามสันเขามา!','Contact! Armor coming over the ridge!');cmpRadio('vane','อืม ดูเหมือนพวกเขารอเราอยู่แล้วนะ','Well. It seems they were waiting for us.');
+    cmpRadio('rcnk','...ใครยิง?! ใครยิงก่อน?! ตอบมา!','...Who fired?! Who fired first?! Answer me!');cmpRadio('hq','ทุกหน่วย อนุญาตให้ยิงตอบโต้ ซ้ำ ยิงตอบโต้!','All units, you are cleared to engage. Repeat, engage!');},
+   tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('ทำลายรถ RCNK','Destroy RCNK vehicles')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-300,0,0]},
+  {o:['ถอยกลับไปที่แนวเพลาะ','Fall back to the trench line'],radio:[['hq','Kade ถอยกลับ กระทรวงสงครามจะต้องการรายงานของคุณ','Kade, fall back. The War Office will want your report.']],
+   tick:function(S,c){return cmpWP(c,-1950,0,170);},goal:function(){return [];}}],
+ outro:[{t:['ยอดเยี่ยมมากครับ จ่า','Excellent work, Sergeant.'],sp:'vane'},
+  {t:['คุณ Vane... ระเบิดหลังสันเขาตอนนั้น นั่นปืนใหญ่ของเราใช่ไหมครับ','Mr. Vane... that explosion past the ridge. Was that our artillery?'],sp:'thomas'},
+  {t:['ตอนนี้ใช่แล้วล่ะ จ่า','It is now, Sergeant.'],sp:'vane',d:3.5},
+  {t:['สองวันต่อมา สงครามที่จะกินเวลาร้อยปีก็เริ่มขึ้น','Two days later, a war that would last a hundred years began.'],sp:'arch',d:4.5}]},
+/* ───────────── บทที่ 1-1 · ฝ่าแนว ───────────── */
+m11:{id:'m11',dmgIn:.7,n:['ฝ่าแนว','Breakthrough'],place:['แนวรบเวลมาร์','The Velmar Front'],year:'1918',era:'ww1',tod:'day',theme:'field',veh:['MK4','WHIP'],rew:9000,start:[-2950,0,0],
+ brief:['<b>แฟ้ม 7/R-04 · 1918</b><br><br>สองปีในโคลน ทั้งสองฝ่ายขุดเพลาะลึกจนไม่มีใครขยับได้ คืนนี้ AES จะบุกครั้งใหญ่ โดยให้รถถังนำหน้าทหารราบเป็นครั้งแรก<br><br>เป้าหมาย: ทำลายรังปืนกลบนแนวเพลาะ RCNK ทีละชั้น<br><br><i>Mk IV ปืนใหญ่ เจาะรถเกราะได้ · Whippet เร็วแต่มีแค่ปืนกล เจาะรถถัง RCNK ไม่ได้ แต่กวาดรังปืนกลได้เร็ว</i>',
+  '<b>File 7/R-04 · 1918</b><br><br>Two years in the mud. Both sides are dug in so deep that nobody can move. Tonight the AES attacks with tanks leading the infantry for the first time.<br><br>Goal: destroy the RCNK machine-gun nests, one trench line at a time.<br><br><i>The Mk IV\'s 6-pounders can pierce armor. The Whippet is fast but carries only machine guns: it cannot hurt RCNK tanks, but it clears nests quickly.</i>'],
+ after:['การรุกที่เวลมาร์ฝ่าแนวได้ลึกที่สุดนับตั้งแต่สงครามเริ่ม แต่คำสั่งให้หยุดมาจากหน่วยที่ไม่มีใครรู้จัก','The Velmar offensive broke through deeper than any attack of the war. Then an order to halt arrived from a unit nobody had heard of.'],
+ field:function(){AX=3400;AY=1500;
+  cmpZone('trench',-2700,0,70,2700);
+  [-1500,-300,1100].forEach(function(x,i){cmpZone('wire',x-130,0,34,2700);cmpZone('trench',x,0,78,2700);});
+  for(var i=0;i<38;i++)cmpZone('mud',rnd(-2500,2600),rnd(-1250,1250),rnd(90,220),rnd(60,150));
+  for(var i=0;i<34;i++)cmpRock(rnd(-2500,2800),rnd(-1300,1300),rnd(14,34));
+  cmpBox(500,-760,180,120,'#3e3428','#5e5038');cmpBox(700,-640,90,160,'#3e3428','#5e5038');cmpBox(1300,640,140,90,'#3a3026','#584a36');
+  for(var a=0;a<46;a++){var t=a/46*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
+ setup:function(S){S.al=[cmpFrz(cmpTank('MK4',-3100,-320,0,2)),cmpFrz(cmpTank('MK4',-3100,330,0,2)),cmpFrz(cmpTank('WHIP',-3200,0,0,2))];
+  cmpFile('f_order',1250,700);for(var i=0;i<8;i++)cmpFig(0,-2690+rnd(-12,12),-700+i*190,0);},
+ intro:[{cam:[-1500,0],t:['เวลมาร์ ปี 1918 · ระหว่างแนวเพลาะสองฝั่งคือ "ดินแดนไร้เจ้าของ" ที่ไม่มีใครข้ามได้มาสองปี','Velmar, 1918. Between the trenches lies no-man\'s-land. Nobody has crossed it in two years.'],sp:'arch',d:5.5},
+  {cam:[-2950,0],t:['เสียงนกหวีดตอน 05:40 · รถถังนำ ทหารราบตาม · ไปเลย Kade','Whistles at 0540. Tanks lead, infantry follows. Go, Kade.'],sp:'hq',d:4},
+  {t:['อีกสิบไมล์ของโคลน ระหว่างเรากับอาหารเช้าจ่า','Ten miles of mud between us and breakfast, Sarge.'],sp:'ward',d:3.5}],
+ steps:[
+  {o:['ฝ่าแนวที่ 1: ทำลายรังปืนกล','Break the first line: destroy the MG nests'],
+   init:function(S,c){cmpRel(S.al);c.tg=[cmpNest(-1430,-520,'mg',c),cmpNest(-1430,40,'mg',c),cmpNest(-1430,600,'mg',c)];cmpTank('PUTL',-1200,-200,Math.PI,1,c);},
+   tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกล','MG nests')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-1700,0,0]},
+  {o:['ฝ่าแนวที่ 2: รังปืนกลและปืนใหญ่สนาม','Break the second line: MG nests and the field gun'],
+   init:function(S,c){c.tg=[cmpNest(-230,-380,'mg',c),cmpNest(-230,470,'mg',c),cmpNest(-120,40,'gun',c)];c.tg[2].ar=12;cmpTank('BAST',150,-300,Math.PI,1,c);cmpTank('PUTL',200,420,Math.PI,1,c);
+    cmpRadio('hq','แนวแรกแตกแล้ว! รักษาแรงไว้ แนวที่สองมีปืนใหญ่สนาม','First line broken! Keep moving: the second line has a field gun.');c.bk=CHASSIS[CMP.veh].ovh?18:-1;},
+   tick:function(S,c,dt){if(c.bk>0){c.bk-=dt;if(c.bk<=0){CMP.stall=7;CMP.heat=1;pop(P.x,P.y-40,TL('⚙ เกียร์ติด!','⚙ Gearbox jammed!'),'#ff8a5a',15);cmpRadio('ward','เกียร์ติด! อีกนิดเดียว... รอแป๊บ','Gearbox has jammed! Hang on... nearly there.');}}return cmpAlive(c.tg)===0;},
+   goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกลและปืนใหญ่','Nests and gun')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-450,0,0]},
+  {o:['หยุด "ซาร์" รถถังล้อยักษ์','Stop the "Tsar" wheel tank'],
+   init:function(S,c){var t=cmpTank('TSAR',800,-120,Math.PI,1,c);t.boss='tsar';c.tg=cmpHunt([t]);
+    cmpRadio('ward','พระเจ้า... นั่นมันอะไรกัน?!','Sweet mother of... what IS that?!');cmpRadio('hq','หน่วยข่าวเรียกมันว่า "ซาร์" ล้อสูงเท่าบ้าน จุดอ่อนคือล้อหลังเล็ก ๆ อ้อมไปยิงข้างหลัง!','Intelligence calls it the Tsar. Wheels as tall as a house. Its weak spot is the small rear wheel: get behind it!');},
+   tick:function(S,c){return c.tg[0].dead;},goal:function(S,c){var t=c.tg[0];return [[TL('ยิงจากด้านหลังได้ดาเมจมากกว่า','Hits from behind deal much more damage')+' · HP '+Math.max(0,Math.round(t.hp/t.mhp*100))+'%',t.dead]];},cp:1,cpAt:[200,0,0]},
+  {o:['รุกไปที่แนวที่ 3','Push to the third line'],
+   init:function(S,c){cmpNest(1120,-520,'mg',c);cmpNest(1120,520,'mg',c);cmpRadio('hq','ทุกหน่วย รุกต่อไปที่แนวที่สาม!','All units, push on to the third line!');},
+   tick:function(S,c){return cmpWP(c,980,0,170);},goal:function(){return [];}},
+  {o:['รักษาตำแหน่งที่แนวที่ 3','Hold at the third line'],
+   init:function(S,c){c.h=0;cmpRadio('hq','Kade คำสั่งใหม่: หยุดที่แนวที่สาม ห้ามรุกต่อ · ลงนาม... ANVIL','Kade, new orders: halt at the third line. Do not advance further. Signed... Anvil.');
+    cmpRadio('thomas','ANVIL? ใครคือ ANVIL?','Anvil? Who the hell is Anvil?');cmpRadio('ward','ไม่เคยได้ยินชื่อหน่วยนี้เลยจ่า','Never heard of that unit, Sarge.');},
+   tick:function(S,c,dt){if(cmpAt(980,0,320))c.h+=dt;return c.h>=20;},goal:function(S,c){return [[TL('อยู่ในวงเส้นประ','Stay inside the dashed circle')+' '+Math.min(20,Math.floor(c.h))+'/20s',c.h>=20]];},
+   init2:0,cpAt:[980,0,0]}],
+ outro:[{t:['หน่วยรถถังทั้งหมด หยุดปฏิบัติการ กำลังมีการเจรจาสงบศึก','All tank units, stand down. An armistice is being negotiated.'],sp:'hq'},
+  {t:['เราฝ่าแนวพวกมันได้แล้ว อีกไม่กี่วันก็ถึงเมืองหลวงพวกมัน','We broke them. We could\'ve been in their capital by Sunday.'],sp:'thomas'},
+  {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
+  {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
+/* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
+m12:{id:'m12',dmgIn:.6,n:['โรงหลอมเหล็ก','The Steel Works'],place:['โรงงาน SteelForge Works','SteelForge Works'],year:'1918',era:'ww1',tod:'storm',theme:'field',veh:['FT'],rew:9000,start:[-2000,0,0],
+ brief:['<b>แฟ้ม 7/R-06 · 1918 · คืนก่อนการสงบศึก</b><br><br>หน่วยลาดตระเวนรายงานว่ารถถัง RCNK ออกมาจากโรงงานเดียวกันทุกสัปดาห์ ที่นี่คือ SteelForge Works ของกลุ่มบริษัท Ashfall<br><br>เป้าหมาย: แทรกซึมเข้าไปตอนกลางคืนด้วยรถถังเบา FT ที่เงียบที่สุด <b>ห้ามให้ไฟส่องจับตัวได้</b><br><br><i>แสงสีแดง = กำลังถูกมองเห็น · หลบหลังกำแพงเพื่อตัดแนวสายตา</i>',
+  '<b>File 7/R-06 · 1918 · The night before the armistice</b><br><br>Scouts report that RCNK tanks roll out of the same factory every week: SteelForge Works, property of the Ashfall Consortium.<br><br>Goal: slip inside at night in the quiet FT light tank. <b>Do not get caught in a searchlight.</b><br><br><i>Red light = you are being seen. Walls block their line of sight.</i>'],
+ after:['คืนนั้นไม่เคยถูกบันทึกในประวัติศาสตร์ทางการของทั้งสองฝ่าย วันรุ่งขึ้น สนธิสัญญาสงบศึกได้ขีดเส้นชายแดนใหม่ ชื่อของมันคือ <b>"Forge Line"</b>','That night appears in neither side\'s official history. The next morning, the armistice drew a new border. It was called <b>the Forge Line</b>.'],
+ field:function(){AX=2600;AY=1600;
+  cmpBox(750,-1300,2900,40);cmpBox(750,1300,2900,40);cmpBox(2200,0,40,2600);cmpBox(-700,-730,40,1140);cmpBox(-700,730,40,1140);
+  cmpBox(1400,-500,1000,36,'#2e3236','#464c50');cmpBox(1400,500,1000,36,'#2e3236','#464c50');cmpBox(1900,0,36,1000,'#2e3236','#464c50');cmpBox(900,-310,36,380,'#2e3236','#464c50');cmpBox(900,310,36,380,'#2e3236','#464c50');
+  [[100,-950,160,90],[400,850,220,70],[-100,500,80,200],[600,-150,120,120],[1500,-950,260,80],[1500,950,260,80]].forEach(function(b){cmpBox(b[0],b[1],b[2],b[3],'#33363a','#4c5156');});
+  for(var i=0;i<30;i++)cmpRock(rnd(-2450,-900),rnd(-1450,1450),rnd(26,60));
+  for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
+ setup:function(S){var L=CMP.lights;function LT(x,y,a0,sw,sp,r){L.push({x:x,y:y,a0:a0,a:a0,sw:sw,sp:sp,ph:rnd(0,6),r:r||560,fov:.32,see:false,off:false});}
+  LT(-760,-520,Math.PI*.92,.75,.55);LT(-760,520,Math.PI*1.08,.75,.62);LT(150,-300,Math.PI*.8,.9,.5,520);LT(300,700,Math.PI*1.15,.8,.58,520);LT(-300,-1200,Math.PI*.5,.7,.45,520);
+  S.gen={k:'cx',cmp:'gen',team:1,x:250,y:-860,w:90,h:70,hp:320,mhp:320,solid:1,ar:6,dead:false,n:TL('เครื่องปั่นไฟ','Generator')};structs.push(S.gen);},
+ intro:[{cam:[-2000,0],t:['คืนก่อนการสงบศึก · ฝนตกหนัก · โรงงาน SteelForge Works ยังเปิดไฟทำงานทั้งคืน','The night before the armistice. Heavy rain. SteelForge Works still running its lights all night.'],sp:'arch',d:5},
+  {cam:[-700,0],t:['ไฟส่องบนหอ อยู่ในที่มืดไว้นะจ่า ถ้าโดนไฟจับ ทั้งโรงงานจะรู้ตัว','Lights on the towers. Stay in the dark, Sarge. If a beam catches us, the whole works will know.'],sp:'ward',d:5},
+  {cam:[-2000,0],t:['FT ตัวเล็กและเงียบ เข้าไปให้ได้ แล้วดูว่าพวกมันสร้างอะไร','The FT is small and quiet. Get inside and see what they\'re building.'],sp:'hq',d:4}],
+ steps:[
+  {o:['เข้าประตูโรงงานโดยไม่ถูกพบ','Reach the factory gate unseen'],
+   init:function(S,c){c.det=0;},tick:function(S,c,dt){var r=cmpDet(c,dt);if(r)return r;return cmpWP(c,-520,0,120);},goal:function(S,c){return [[TL('ถูกมองเห็น','Detection')+' '+Math.round(c.det*100)+'%',false]];},cp:1,cpAt:[-520,0,0]},
+  {o:['ทำลายเครื่องปั่นไฟ เพื่อดับไฟทั้งโรงงาน','Destroy the generator to kill the lights'],
+   init:function(S,c){c.det=0;c.tg=[S.gen];cmpRadio('ward','เครื่องปั่นไฟอยู่ทางเหนือ ยิงมันทีเดียว ไฟจะดับหมด','The generator\'s to the north. One shot and every light goes dark.');},
+   tick:function(S,c,dt){if(S.gen.dead)return true;var r=cmpDet(c,dt);if(r)return r;},goal:function(S,c){return [[TL('ถูกมองเห็น','Detection')+' '+Math.round(c.det*100)+'%',false]];},
+   end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');}},
+  {o:['จัดการทหารยามรถหุ้มเกราะ','Deal with the armored-car guards'],
+   init:function(S,c){c.tg=cmpHunt([cmpTank('PUTL',1700,-950,Math.PI,1,c),cmpTank('PUTL',1700,950,Math.PI,1,c)]);cmpRadio('rcnk','ไฟดับ! มีคนบุกรุก! รถยามไปที่ลานกลาง!','Lights are down! Intruders! Guard cars to the yard!');},
+   tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=2-cmpAlive(c.tg);return [[TL('รถยาม','Guard cars')+' ('+n+'/2)',n>=2]];},cp:1,cpAt:[300,0,0]},
+  {o:['เข้าไปในโรงประกอบรถ','Enter the assembly hall'],radio:[['ward','ประตูโรงใหญ่อยู่ทางตะวันออก','The big hall door is to the east.']],
+   tick:function(S,c){return cmpWP(c,1120,0,130);},goal:function(){return [];}}],
+ outro:[{act:function(S){CMP.files.push('f_diary');var a=cmpFrz(cmpTank('MK4',1450,-260,Math.PI/2,0));a.team=2;cmpFrz(cmpTank('BAST',1450,250,Math.PI/2,1));
+   S.vane=cmpFig(0,1620,0,Math.PI);S.g1=cmpFig(0,1240,-70,0);S.g2=cmpFig(0,1240,70,0);S.wren=cmpFig(0,1180,0,0);P.x=1050;P.y=0;P.a=0;P.thr=0;P.spd=0;},cam:[1400,0],t:['นั่นของเรา... และนั่นของพวกมัน สายการผลิตเดียวกัน หมุดย้ำเหมือนกัน','Those are ours... and those are theirs. Same line. Same rivets.'],sp:'thomas',d:5},
+  {act:function(){pop(1450,-300,'SFW','#e8d8a8',18);pop(1450,210,'SFW','#e8d8a8',18);},t:['จ่า... ดูแผ่นเกราะสิ ตราประทับเดียวกันทั้งสองคัน "SFW"','Sarge... the plates. They\'ve both got the same stamp. "SFW".'],sp:'ward',d:4.5},
+  {cam:[1600,0],t:['SteelForge Works จ่า เราไม่เลือกข้าง การเลือกข้างไม่ดีต่อธุรกิจ','SteelForge Works, Sergeant. We don\'t take sides. Sides are bad for business.'],sp:'vane',d:5},
+  {cam:[1300,0],t:['คุณ Vane ธุรกิจของคุณจบแล้ว','Mr. Vane. Your business is concluded.'],sp:'wren',d:3},
+  {act:function(S){muzzle({x:S.g1.x,y:S.g1.y},0,20,6,'#ffd08a');muzzle({x:S.g2.x,y:S.g2.y},0,20,6,'#ffd08a');SFX.at(1300,0).cannon(.3,200);S.vane.hp=0;infKill(S.vane,null);},noSkipAct:0,t:['นายพล Wren?! ท่านเพิ่ง—','General Wren?! You just—'],sp:'thomas',d:3},
+  {act:function(S){S.sev=cmpFig(1,1780,0,Math.PI);},cam:[1700,0],t:['นายพล กลุ่มบริษัทจบสิ้นแล้วหรือ','General. Is the Consortium finished?'],sp:'sev',d:3.5},
+  {t:['ไม่ Pyotr มันแค่ได้เจ้าของใหม่','No, Pyotr. It has new owners.'],sp:'wren',d:3.5},
+  {cam:[1150,0],t:['คุณไม่ได้เห็นอะไรทั้งนั้น จ่า สงครามจบแล้ว','You saw nothing, Sergeant. The war is over.'],sp:'wren',d:4},
+  {t:['...และมันจะไม่มีวันจบ','...and it will never end.'],sp:'wren',d:3.5},
+  {t:['Thomas Kade กลับบ้านในเดือนพฤศจิกายน 1918 เขาเขียนบันทึกไว้เล่มหนึ่ง และไม่เคยเผยแพร่มัน','Thomas Kade went home in November 1918. He kept a diary. He never published it.'],sp:'arch',d:5}]}};
+function cmpDet(c,dt){var s=CMP.lights.some(function(l){return l.see;});c.det=clamp(c.det+(s?dt*1.15:-dt*.4),0,1);if(s&&!c.dw){c.dw=1;SFX.ui(false);}if(!s)c.dw=0;
+ if(c.det>=1)return TL('ไฟส่องจับตัวได้ ทั้งโรงงานรู้ตัวแล้ว','Caught in a searchlight. The whole works is awake.');}
 
 /* ═══════ เมนูย่อย: โหมดอื่น ๆ ═══════ */
 function moreModes(){SFX.ui(true);modal('<h2 style="margin:0 0 10px">'+TL('🗂️ โหมดอื่น ๆ','🗂️ More modes')+'</h2>'+
