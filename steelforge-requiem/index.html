@@ -760,7 +760,6 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
   <canvas id="mTank" width="1040" height="360" style="width:100%;max-width:560px;display:block;margin:4px auto 8px"></canvas>
   <div class="topbar"><div class="res" id="resMenu"></div><button class="btn sm" style="width:auto;margin-left:auto" onclick="setLang(I18N.lang==='en'?'th':'en')" id="langBtn">🌐 EN / ไทย</button></div>
   <div class="grid g2" style="margin-top:8px">
-    <button class="btn dan twMB" onclick="show('scCamp')">👑 CONQUEST <small>· ยุทธการพิชิตดินแดน</small></button>
     <button class="btn pri" onclick="show('scGarage')">🔧 โรงประกอบรถถัง</button>
     <button class="btn grn" onclick="show('scFront')">🌲 FRONTLINE (แนวรบ)</button>
     <button class="btn grn" onclick="show('scFrontier')">🌊 FRONTIER (ยกพลขึ้นบก)</button>
@@ -772,6 +771,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn" onclick="show('scHelp')">❓ วิธีเล่น</button>
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
+    <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
@@ -2180,7 +2180,7 @@ Object.assign(I18N.dict,{'ยุทธการพิชิตดินแดน
  'ยอดดำ':'Blackspire','ป่าดำ':'Darkwood','ประตูเถ้า':'Ashgate','หุบฝุ่น':'Dustvale','ช่องกา':'Raven Pass','ทุ่งไถ':'Harrow Fields','คลังภาพลวง':'Mirage Depot',
  'ช่องอินทรี':'Eagle Gap','สี่แยกกลาง':'Crossroads','ท่าข้ามแล้ง':'Dry Ford'});
 /* Phase 3 — CONQUEST battle (การรบเรียลไทม์) */
-Object.assign(I18N.dict,{'ทัวร์โรงประกอบ':'Garage tour','แสดงคำอธิบายโหมดอีกครั้ง':'Show mode guides again','แสดงคำอธิบายโหมดอีกครั้งแล้ว':'Mode guides will show again','อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
+Object.assign(I18N.dict,{'โหมดอื่น ๆ':'More modes','ทัวร์โรงประกอบ':'Garage tour','แสดงคำอธิบายโหมดอีกครั้ง':'Show mode guides again','แสดงคำอธิบายโหมดอีกครั้งแล้ว':'Mode guides will show again','อธิบายโหมด':'Mode guides','ฝึกพื้นฐาน':'Basic training','ฝึกพื้นฐาน (เล่นซ้ำ)':'Basic training (replay)','ฝึกส่วนเสริม':'Advanced drills','เล่นซ้ำ':'replay','สนามฝึก':'Training ground','เข้าสู่สนามฝึก':'Entered the training ground','ฝึก':'drill',
  'เริ่มรบ':'BEGIN','ลากกองร้อยของเราไปวางในเขตสีฟ้า แล้วกดเริ่มรบ':'Drag our companies inside the blue zone, then press BEGIN','เลื่อนกล้อง':'pan the camera',
  'เลือกหรือลากกรอบเลือก':'select, or drag a box','เดินทัพหรือโจมตี':'move or attack','ลากเพื่อกำหนดทิศหน้า':'drag to set facing','ตั้งรับอยู่กับที่':'hold position',
  'สลับหน้ากระดานกับแถวตอน':'line / column','หยุดเกมเพื่อวางแผน':'tactical pause','เข้าไปขับรถคันหนึ่ง':'drive a tank','กลับไปสั่งการ':'back to command','เลือกกองร้อย':'select a company',
@@ -11392,6 +11392,11 @@ function gtUI(){var L=gtSteps(),s=L[GT.i];if(!s){gtEnd();return;}
 function gtEnd(){GT.on=false;var sp=$('gtSpot'),cd=$('gtCard');if(sp)sp.className='';if(cd)cd.className='';if(SV.tut&&!SV.tut.gar){SV.tut.gar=1;save();}
  var tb=document.querySelector('.gNav .tab');if(tb)gtab('t1',tb);}
 
+/* ═══════ เมนูย่อย: โหมดอื่น ๆ ═══════ */
+function moreModes(){SFX.ui(true);modal('<h2 style="margin:0 0 10px">'+TL('🗂️ โหมดอื่น ๆ','🗂️ More modes')+'</h2>'+
+ '<button class="btn dan twMB" style="width:100%" onclick="closeModal();show(\'scCamp\')">👑 CONQUEST <small>· '+TL('ยุทธการพิชิตดินแดน','turn-based war for territory')+'</small></button>'+
+ '<p class="sub" style="margin:8px 2px 10px;line-height:1.6">'+TL('แผนที่ยุทธศาสตร์แบบเทิร์น + การรบสั่งกองทัพพร้อมขวัญกำลังใจ','Turn-based strategy map plus army-command battles with morale')+'</p>'+
+ '<button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
  try{portalInit();setGfx(SV.gfx);setPlat(SV.plat);setHud(SV.hudZ||1);drawAutoGfx();var le=$('s_'+I18N.lang);if(le)le.classList.add('sel');}finally{SFX.ui=u;}tutBoot();})();
