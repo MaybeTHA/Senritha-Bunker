@@ -800,7 +800,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
     <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.9 · build 2026.12.04-b</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.10 · build 2026.12.04-c</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -12242,6 +12242,7 @@ function cmpDet(c,dt){var s=CMP.lights.some(function(l){return l.see;});c.det=cl
 function moreModes(){SFX.ui(true);modal('<h2 style="margin:0 0 10px">'+TL('🗂️ โหมดอื่น ๆ','🗂️ More modes')+'</h2>'+
  '<button class="btn dan twMB" style="width:100%" onclick="closeModal();show(\'scCamp\')">👑 CONQUEST <small>· '+TL('ยุทธการพิชิตดินแดน','turn-based war for territory')+'</small></button>'+
  '<p class="sub" style="margin:8px 2px 10px;line-height:1.6">'+TL('แผนที่ยุทธศาสตร์แบบเทิร์น + การรบสั่งกองทัพพร้อมขวัญกำลังใจ','Turn-based strategy map plus army-command battles with morale')+'</p>'+
+ (BUILD.portal?'':'<button class="btn" style="width:100%;margin-bottom:6px" onclick="location.href=\'legacy/v5.html\'">📼 '+TL('เล่นภาค OG (v5)','Play the OG (v5)')+' <small>· '+TL('เซฟแยก ไม่กระทบเซฟปัจจุบัน','separate save')+'</small></button>')+
  '<button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
