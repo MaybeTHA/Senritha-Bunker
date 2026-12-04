@@ -762,7 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 <!-- BOOT -->
 <div class="screen on" id="scBoot"><div class="wrap center"><div style="width:100%">
   <h1>STEELFORGE REQUIEM</h1>
-  <p class="sub">v11.13 · CAMPAIGN · FRONTLINE · FRONTIER</p>
+  <p class="sub">v11.14 · CAMPAIGN · FRONTLINE · FRONTIER</p>
   <h2>เลือกแพลตฟอร์ม</h2>
   <div class="grid g2">
     <div class="card" id="pfPC" onclick="setPlat('pc')"><div class="nm">🖥️ คอมพิวเตอร์</div>
@@ -814,7 +814,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.13 · build 2026.12.04-f</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.14 · build 2026.12.04-g</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -11863,17 +11863,20 @@ function drawCmp(){var el=$('cmpList');if(!el)return;$('cmpSubT').textContent=TL
  CMP_CH.forEach(function(C,i){var av=cmpChAvail(i),done=C.m&&C.m.every(function(m){return D.done[m];});
   h+='<div class="cmpF'+(av?'':' lk')+(done?' dn':'')+'"><div class="cmpTab">'+(i===0?'00':'0'+i)+'</div><div class="cmpFb"><div class="cmpY">'+C.y+(C.era?' · '+TL(CMP_ERA[C.era].n[0],CMP_ERA[C.era].n[1]):'')+'</div><div class="cmpN">'+TL(C.n[0],C.n[1])+'</div>';
   if(C.soon)h+='<div class="cmpSt">'+TL('🔒 อัปเดตถัดไป','🔒 Coming in a future update')+'</div>';
-  else{h+='<div class="cmpMs">';C.m.forEach(function(m,k){var M=CMP_M[m],ok=cmpMAvail(m);h+='<button class="btn sm'+(D.done[m]?' grn':ok?' pri':'')+'" '+(ok?'onclick="cmpBrief(\''+m+'\')"':'disabled')+'>'+(D.done[m]?'✔ ':ok?'▶ ':'🔒 ')+TL(M.n[0],M.n[1])+'</button>';});h+='</div>';}
+  else{h+='<div class="cmpMs">';C.m.forEach(function(m,k){var M=CMP_M[m],ok=cmpMAvail(m);h+='<button class="btn sm'+(D.done[m]?' grn':ok?' pri':'')+'" '+(ok?'onclick="cmpBrief(\''+m+'\')"':'disabled')+'>'+(D.done[m]?'✔ ':ok?'▶ ':'🔒 ')+TL(M.n[0],M.n[1])+(ok&&cmpCpOf(m)?' · 💾':'')+'</button>';});h+='</div>';}
   h+='</div>'+(done?'<div class="cmpStamp">'+TL('ปิดแฟ้ม','CLOSED')+'</div>':'')+'</div>';});
  el.innerHTML=h;var nf=Object.keys(D.files||{}).length;$('cmpArcB').textContent=TL('🗄️ แฟ้มลับที่พบ ','🗄️ Recovered files ')+nf+'/'+Object.keys(CMP_FILES).length;}
 function cmpArchive(){var D=cmpSave(),h='<h2 style="margin:0 0 8px">'+TL('🗄️ แฟ้มลับที่พบ','🗄️ Recovered files')+'</h2>';var n=0;
  for(var k in CMP_FILES){var f=CMP_FILES[k];if(D.files[k]){n++;h+='<div class="cmpDoc"><b>'+TL(f.n[0],f.n[1])+'</b><p>'+TL(f.t[0],f.t[1])+'</p></div>';}else h+='<div class="cmpDoc lk">'+TL('▒▒▒ ยังไม่พบ ▒▒▒','▒▒▒ not yet found ▒▒▒')+'</div>';}
  modal(h+'<p class="sub">'+TL('แฟ้มซ่อนอยู่ในภารกิจ ขับรถไปเก็บเมื่อเห็นแสงสีทอง','Files are hidden in missions: drive over the golden glow to collect them.')+'</p><button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
 /* ── บรีฟก่อนภารกิจ + เลือกรถ ── */
+function cmpCpOf(id){var c=cmpSave().cp;return c&&c.id===id&&c.cp>0&&CMP_M[id]&&CHASSIS[c.v]&&c.cp<CMP_M[id].steps.length?c:null;}
+function cmpCpN(id){var St=CMP_M[id].steps,c=cmpCpOf(id);return St.slice(0,c.cp).filter(function(s){return s.cp;}).length+'/'+St.filter(function(s){return s.cp;}).length;}
 function cmpBrief(id){var M=CMP_M[id];CMP.pick=M.veh[0];
  var h='<div class="cmpBr"><div class="cmpBrL"><div class="cmpY">'+TL(M.place[0],M.place[1])+' · '+(M.date?TL(M.date[0],M.date[1]).split(' · ')[0]+' ':'')+M.year+'</div><h2>'+TL(M.n[0],M.n[1])+'</h2><div class="cmpTxt">'+TL(M.brief[0],M.brief[1])+'</div></div>'+
   '<div class="cmpBrR"><div class="cmpY">'+TL('เลือกรถ','Choose your vehicle')+'</div><div id="cmpVeh"></div></div></div>'+
-  '<div class="grid g2" style="margin-top:10px"><button class="btn" onclick="closeModal()">'+TL('← กลับ','← Back')+'</button><button class="btn pri" onclick="closeModal();cmpStart(\''+id+'\',CMP.pick)">'+TL('⚔ เริ่มภารกิจ','⚔ Begin mission')+'</button></div>';
+  (cmpCpOf(id)?'<button class="btn grn" style="width:100%;margin-top:10px" onclick="closeModal();cmpStart(\''+id+'\',cmpCpOf(\''+id+'\').v,cmpCpOf(\''+id+'\').cp)">'+TL('▶ เล่นต่อจากจุดเซฟ','▶ Continue from checkpoint')+' ('+cmpCpN(id)+') · '+CHASSIS[cmpCpOf(id).v].n+'</button>':'')+
+  '<div class="grid g2" style="margin-top:10px"><button class="btn" onclick="closeModal()">'+TL('← กลับ','← Back')+'</button><button class="btn pri" onclick="closeModal();cmpStart(\''+id+'\',CMP.pick)">'+(cmpCpOf(id)?TL('⚔ เริ่มใหม่ตั้งแต่ต้น','⚔ Restart from the beginning'):TL('⚔ เริ่มภารกิจ','⚔ Begin mission'))+'</button></div>';
  modal(h);$('mbox').classList.add('cmpWide');cmpVehUI(M);}
 function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
  M.veh.forEach(function(k){var C=CHASSIS[k],s=histStat(k);h+='<div class="card'+(CMP.pick===k?' sel':'')+'" onclick="CMP.pick=\''+k+'\';cmpVehUI(CMP_M[\''+M.id+'\'])"><canvas class="cmpPv" data-ch="'+k+'" width="220" height="110"></canvas><div class="nm">'+C.n+'</div>'+
@@ -11881,7 +11884,7 @@ function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
  el.innerHTML=h;[].forEach.call(el.querySelectorAll('.cmpPv'),function(cv){histPrev(cv,cv.getAttribute('data-ch'),0);});}
 /* ── เริ่ม/จบภารกิจ ── */
 function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CMP.id=id;CMP.veh=veh||M.veh[0];CMP.i=0;CMP.S={};CMP.rq=[];CMP.rcur=null;CMP.cut=null;CMP.zones=[];CMP.lights=[];CMP.files=[];CMP.fail='';CMP.over=false;
- CMP.tod=M.tod||'day';CMP.props=[];CMP.ambT=4;CMP.heat=0;CMP.stall=0;CMP.cp=cp||0;CMP.ev={};
+ CMP.tod=M.tod||'day';CMP.props=[];CMP.ambT=4;CMP.heat=0;CMP.stall=0;CMP.cp=cp||0;CMP.ev={};if(!CMP.cp&&cmpSave().cp&&cmpSave().cp.id===id){delete cmpSave().cp;save();}
  FL.on=false;FR.on=false;G.map=M.theme||'field';commonStart('cmp');
  tanks=[];var st=histStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;for(var k in P.ammo)P.ammo[k]=0;P.ammo.ap=st.ammoCap;tanks.push(P);aSel='ap';wSel=0;
  cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
@@ -11893,7 +11896,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CM
  CMP.rq=[];CMP.i=CMP.cp-1;CMP.cpSave=CMP.cp;cmpUI();
  if(!CMP.cp&&M.intro)cmpCut(M.intro,function(){cmpTitle(M);cmpNext();});else{cmpTitle(M);cmpNext();}}
 function cmpSkipStep(c){(c.sp||[]).forEach(function(o){if(o.inf){o.dead=true;o.gone=true;}else if(o.k){o.hp=0;o.dead=true;o.solid=0;}else{o.dead=true;o.gone=true;o.hp=0;}});}
-function cmpNext(){var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.end)try{s0.end(CMP.S,c);}catch(e){}if(s0&&s0.cp)CMP.cpSave=CMP.i+1;}
+function cmpNext(){var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.end)try{s0.end(CMP.S,c);}catch(e){}if(s0&&s0.cp){CMP.cpSave=CMP.i+1;cmpSave().cp={id:CMP.id,v:CMP.veh,cp:CMP.cpSave};save();}}
  CMP.i++;CMP.c={ev:{},sp:[],t:0};var s=CMP.steps[CMP.i];if(!s){cmpWin();return;}
  if(s.init)try{s.init(CMP.S,CMP.c);}catch(e){console.error(e);}
  if(s.radio)s.radio.forEach(function(r){cmpRadio(r[0],r[1],r[2],r[3]);});cmpUI(true);}
@@ -11922,7 +11925,7 @@ function cmpFailNow(why){if(CMP.over)return;CMP.over=true;CMP.fail=why;SFX.lose(
    (cp?'<button class="btn pri" onclick="closeModal();cmpRestart(\''+id+'\',\''+v+'\','+cp+')">'+TL('↺ เริ่มจากจุดเซฟ','↺ Retry from checkpoint')+'</button>':'')+
    '<button class="btn'+(cp?'':' pri')+'" onclick="closeModal();cmpRestart(\''+id+'\',\''+v+'\',0)">'+TL('↺ เริ่มภารกิจใหม่','↺ Restart mission')+'</button><button class="btn" onclick="closeModal();quitBattle()">'+TL('ออกไปแฟ้มบท','Back to chapters')+'</button></div>');G.pmenu=true;},1200);}
 function cmpRestart(id,v,cp){G.pmenu=false;var keep=cp;cmpOff();G.run=false;cmpStart(id,v,keep);}
-function cmpWin(){CMP.over=true;var M=CMP.M,D=cmpSave(),first=!D.done[M.id];D.done[M.id]=1;var cr=first?M.rew:Math.round(M.rew*.2);SV.cr+=cr;
+function cmpWin(){CMP.over=true;var M=CMP.M,D=cmpSave(),first=!D.done[M.id];D.done[M.id]=1;var cr=first?M.rew:Math.round(M.rew*.2);SV.cr+=cr;if(D.cp&&D.cp.id===M.id)delete D.cp;
  var C=CMP_CH.filter(function(c){return c.m&&c.m.indexOf(M.id)>=0;})[0],chDone=C&&C.m.every(function(m){return D.done[m];}),sk=null;
  if(first&&chDone&&C.skin&&SKINS[C.skin]){SV.own.skin=SV.own.skin||{};if(!SV.own.skin[C.skin]){SV.own.skin[C.skin]=1;sk=C.skin;}}
  save();CMP.res={id:M.id,cr:cr,sk:sk,files:[],chDone:chDone};
