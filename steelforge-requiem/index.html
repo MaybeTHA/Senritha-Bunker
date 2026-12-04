@@ -269,6 +269,12 @@ body.pifv #bPax{display:flex}
 #modal.on{display:flex}
 .mbox{background:linear-gradient(160deg,#2a321f,#12160e);border:1px solid #f0b429;border-radius:13px;padding:16px;max-width:560px;width:100%;text-align:center;box-shadow:0 0 40px #000;max-height:92vh;overflow-y:auto}
 .hint{font-size:clamp(9.5px,2vw,11.5px);color:#7c876a;line-height:1.65;margin-top:5px}
+.qpBtn{width:100%;font-size:clamp(17px,3.6vw,22px)!important;padding:14px 10px!important;letter-spacing:2px;margin-top:6px}
+.qpBtn small{display:block;font-size:11px;letter-spacing:0;opacity:.85;font-weight:600}
+.mSec{font-size:11px;letter-spacing:2px;color:#8f977c;margin:12px 2px 5px;text-transform:uppercase}
+.pgBox{border:1px solid #3a4030;background:rgba(20,22,16,.7);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12px;line-height:1.55;text-align:left}
+.pgBar{height:5px;background:#2a2e24;border-radius:3px;overflow:hidden;margin:3px 0 5px}.pgBar>i{display:block;height:100%;background:linear-gradient(90deg,#c88a14,#ffd166)}
+.pgRow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pgRow b{color:#ffd27a}.pgDone{color:#7fe08a}
 .center{display:flex;align-items:center;justify-content:center;min-height:100%}
 .lay{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
 .slot{background:#1a2014;border:1px solid #364229;border-radius:7px;padding:7px 4px;text-align:center;font-size:10px;cursor:pointer;color:#93a181;line-height:1.4}
@@ -756,7 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 <!-- BOOT -->
 <div class="screen on" id="scBoot"><div class="wrap center"><div style="width:100%">
   <h1>STEELFORGE REQUIEM</h1>
-  <p class="sub">v5 · FRONTLINE · MBT · IFV · APS</p>
+  <p class="sub">v11.11 · CAMPAIGN · FRONTLINE · FRONTIER</p>
   <h2>เลือกแพลตฟอร์ม</h2>
   <div class="grid g2">
     <div class="card" id="pfPC" onclick="setPlat('pc')"><div class="nm">🖥️ คอมพิวเตอร์</div>
@@ -785,22 +791,30 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
   <h1>STEELFORGE REQUIEM</h1>
   <canvas id="mTank" width="1040" height="360" style="width:100%;max-width:560px;display:block;margin:4px auto 8px"></canvas>
   <div class="topbar"><div class="res" id="resMenu"></div><button class="btn sm" style="width:auto;margin-left:auto" onclick="setLang(I18N.lang==='en'?'th':'en')" id="langBtn">🌐 EN / ไทย</button></div>
+  <button class="btn pri qpBtn" id="qpBtn" onclick="quickPlay()">▶ PLAY</button>
+  <div id="mProg"></div>
   <div class="grid g2" style="margin-top:8px">
-    <button class="btn dan twMB" onclick="cmpOpen()">📜 CAMPAIGN <small>· แฟ้มเรเควียม</small></button>
+    <button class="btn dan twMB" style="grid-column:auto" onclick="cmpOpen()">📜 CAMPAIGN <small>· แฟ้มเรเควียม</small></button>
     <button class="btn pri" onclick="show('scGarage')">🔧 โรงประกอบรถถัง</button>
+  </div>
+  <div class="mSec" id="mSecA"></div>
+  <div class="grid g2">
     <button class="btn grn" onclick="show('scFront')">🌲 FRONTLINE (แนวรบ)</button>
     <button class="btn grn" onclick="show('scFrontier')">🌊 FRONTIER (ยกพลขึ้นบก)</button>
     <button class="btn dan" onclick="show('scDuel')">🎯 ดวล (Duel)</button>
     <button class="btn blu" onclick="show('scBattle')">⚔️ ยึดจุด / เดธแมตช์</button>
     <button class="btn blu" onclick="show('scInf')">♾️ โหมด Infinity</button>
     <button class="btn grn" id="coopBtn" onclick="coOpen()">🤝 เล่นกับเพื่อน (Co-op)</button>
-    <button class="btn" onclick="show('scBox')">🎁 กล่องสุ่ม</button>
-    <button class="btn" onclick="show('scSet')">⚙️ ตั้งค่า</button>
-    <button class="btn" onclick="show('scHelp')">❓ วิธีเล่น</button>
-    <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
-    <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.10 · build 2026.12.04-c</div>
+  <div class="mSec" id="mSecB"></div>
+  <div class="grid g3">
+    <button class="btn sm" onclick="show('scBox')">🎁 กล่องสุ่ม</button>
+    <button class="btn sm" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
+    <button class="btn sm" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
+    <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
+    <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
+  </div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.11 · build 2026.12.04-d</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -2147,7 +2161,7 @@ function defSave(){
   tune:tune,crew:crew,ammoMix:mix,ammoDev:dev,
   lay:{r1:40,r2:35,r3:25,crewL:'bal'},keys:keys,
   vol:{m:80,s:100,e:55,u:70,a:60,mus:50},mob:{assist:1,autofire:1,haptic:1},gfx:'med',autoGfx:false,lang:'en',hudZ:1,plat:(/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)?'mb':'pc'),
-  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null,tut:{core:0,adv:0,m:{},tip:{},gar:0,tips:1}};}
+  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null,mast:{},ctr:{l:[],done:0},qp:{lvl:3},tut:{core:0,adv:0,m:{},tip:{},gar:0,tips:1}};}
 function loadSave(){
  var d=defSave(),raw=null;
  try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){raw=null;}
@@ -2404,7 +2418,7 @@ function resStr(){return '<span>💰 '+fmt(SV.cr)+'</span><span>🔧 จูน '
  (SV.boxes.c+SV.boxes.r+SV.boxes.e+SV.boxes.l)+'</span>';}
 function refreshAll(){['resMenu','resG','resD','resI','resB','resBt','resF'].forEach(function(i){
  if($(i))$(i).innerHTML=resStr();});}
-function drawMenu(){refreshAll();var s=calc();
+function drawMenu(){refreshAll();var s=calc();progMenu();
  $('mHint').innerHTML='รถปัจจุบัน: <b style="color:#f0b429">'+esc(s.name)+'</b> · '+s.hp+' HP · เกราะหน้า '+
   s.ar.hf+'mm · เจาะ '+s.pen+'mm<br>ชนะ '+SV.stat.wins+' · ทำลาย '+SV.stat.kills+' คัน · Frontline ชนะ '+SV.stat.flWins;}
 
@@ -6187,7 +6201,7 @@ function predictShot(sh,tg,am){var A=AMMOT[am]||AMMOT.ap,s=sh.st,dx=Math.cos(sh.
  var c=ric?'#7fc8ff':r>1.12?'#7ee04a':r>.9?'#f0c43a':'#e0503c',txt=ric?'แฉลบ':r>1.12?'เจาะได้':r>.9?'อาจเจาะ':'ไม่เจาะ';
  return{c:c,t:txt+' · '+Math.round(pen)+'/'+Math.round(pe.eff)+'mm'+(pe.ws?' ⚡':''),g:g};}
 /* ── ข้อความลอยตรงจุดกระทบ ── */
-function pop(x,y,txt,col,sz){if(typeof RC!=='undefined'&&RC){humOutbox('pop',txt,col);return;}GX.pops=GX.pops||[];GX.pops.push({x:x,y:y,t:txt,c:col,l:1.3,ml:1.3,s:sz||13});if(GX.pops.length>24)GX.pops.shift();}
+function pop(x,y,txt,col,sz){if(typeof RC!=='undefined'&&RC){humOutbox('pop',txt,col);return;}GX.pops=GX.pops||[];for(var i=GX.pops.length-1;i>=0;i--){var q=GX.pops[i];if(q.ml-q.l<.45&&Math.abs(q.x-x)<44&&Math.abs(q.y-y)<14)GX.pops.splice(i,1);}GX.pops.push({x:x,y:y,t:txt,c:col,l:1.3,ml:1.3,s:sz||13});if(GX.pops.length>14)GX.pops.shift();}
 function hitPop(R,mine){var c={pen:'#ffa040',ric:'#8fd0ff',nopen:'#b8b8b0',trk:'#c8d0d8',dud:'#c8b080',spall:'#ffb070'}[R.type]||'#fff',
  t={pen:'เจาะ!',ric:'แฉลบ!',nopen:'ไม่เจาะ',trk:'โดนสายพาน',dud:'ไม่ระเบิด',spall:'สะเก็ด HESH'}[R.type]||'';
  if(R.ws&&R.type==='pen')t='⚡ จุดอ่อน! '+t;if(R.det)t='💥 แร็คระเบิด!';if(R.era)t='ERA · '+t;
@@ -6893,7 +6907,7 @@ function nearEngines(){var L=[],px=P&&!P.dead?P.x:cam.x+innerWidth/2,py=P&&!P.de
  for(var i=0;i<tanks.length;i++){var t=tanks[i];if(t===P||t.dead||t.gone)continue;var d=hyp(t.x-px,t.y-py);if(d>1100)continue;
   L.push({x:t.x,y:t.y,d:d,sp:Math.abs(t.spd)/Math.max(t.st.sp,.1)*.8+Math.abs(t.thr||0)*.3,k:1.25-Math.min((t.st.W||30)/80,.6)});}
  L.sort(function(a,b){return a.d-b.d;});return L.slice(0,3);}
-function commonStart(mode){try{PORTAL.start();}catch(e){}tipReset();if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='cmp'&&CMP.on)cmpOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
+function commonStart(mode){try{PORTAL.start();}catch(e){}tipReset();chReset();G.qp=0;if(mode!=='tut'&&TUT.on)tutOff();if(mode!=='cmp'&&CMP.on)cmpOff();if(mode!=='tw'&&TWB.on){TWB.on=false;document.body.classList.remove('twb','twbd','twbend','twbp','twbdep');}
  SFX.init();SFX.resume();if(typeof HUMS!=='undefined')HUMS.forEach(function(h){h.tank=null;h.acts=[];h.out=[];h.ctx={wSel:0,aSel:'ap',lock:null,scanning:false,scan:0,pRespawn:0,bUsed:{}};h.spawned=0;h.deaths=0;h.kills=0;});
  var s=document.querySelectorAll('.screen');
  for(var i=0;i<s.length;i++)s[i].classList.remove('on');
@@ -7215,7 +7229,7 @@ function update(dt){
     if((s.own.team===0||s.own.team===2)&&(t.team===0||t.team===2))continue;
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
-    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on)tipHit(t,s.own,r);if(CMP.on)cmpHit(t,s.own,r);
+    var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on){tipHit(t,s.own,r);chHit(t,s.own,r);}if(CMP.on)cmpHit(t,s.own,r);
     if(((s.own===P||t===P)&&s.kind!==1&&!(s.own.mg&&r.type!=='pen'))||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
@@ -7352,7 +7366,7 @@ function endGame(victory){
    if(G.wave>=5){box=G.wave>=15?'l':G.wave>=10?'e':'r';SV.boxes[box]++;}
    h='<h1 style="font-size:24px">♾️ จบเกม</h1><p class="sub">ไปถึงเวฟ <b style="color:#f0b429">'+
     G.wave+'</b></p>';}
-  var spv=SPEC.used&&SPEC.on;
+  var spv=SPEC.used&&SPEC.on;var pgH=spv?'':progEnd(victory);
   if(SPEC.used){var rw=spv?0:clamp(SPEC.played/Math.max(G.t,1),0,1),lost=cr-Math.round(cr*rw);SV.cr-=lost;cr-=lost;
    if(box&&rw<.5){SV.boxes[box]--;box=null;}
    if(spv)h=specSummary(victory);else h+='<div class="hint">เล่นเอง '+Math.round(rw*100)+'% ของเกม — รางวัลตามสัดส่วน</div>';}
@@ -7360,8 +7374,8 @@ function endGame(victory){
    'ทำลายศัตรู: <b>'+G.kills+'</b> คัน<br>ดาเมจรวม: <b>'+fmt(G.dmgDone)+'</b><br>'+
    'เครดิต: <b style="color:#f0b429">'+fmt(cr)+'</b>'+
    (box?'<br>กล่องสุ่ม: <b style="color:#f0b429">'+{c:'ธรรมดา',r:'หายาก',e:'Epic',l:'ตำนาน'}[box]+' ×1</b>':'')+
-   '</div></div>';
-  var again=G.mode==='duel'?'startDuel()':G.mode==='inf'?'startInf()':
+   '</div></div>'+pgH;
+  var again=G.qp?'quickPlay()':G.mode==='duel'?'startDuel()':G.mode==='inf'?'startInf()':
    G.mode==='fl'?(FR.on?'startFrontier()':'startFrontline()'):'startBattle()';
   var fnS=G.mode==='duel'?'startDuel':G.mode==='inf'?'startInf':G.mode==='fl'?(FR.on?'startFrontier':'startFrontline'):'startBattle';
   h+='<div class="row" style="margin-top:12px">'+(SPEC.used?'<button class="btn blu" onclick="closeModal();specStart(\''+fnS+'\')">👁️ ดูอีกครั้ง</button>':'')+
@@ -12244,6 +12258,52 @@ function moreModes(){SFX.ui(true);modal('<h2 style="margin:0 0 10px">'+TL('🗂�
  '<p class="sub" style="margin:8px 2px 10px;line-height:1.6">'+TL('แผนที่ยุทธศาสตร์แบบเทิร์น + การรบสั่งกองทัพพร้อมขวัญกำลังใจ','Turn-based strategy map plus army-command battles with morale')+'</p>'+
  (BUILD.portal?'':'<button class="btn" style="width:100%;margin-bottom:6px" onclick="location.href=\'legacy/v5.html\'">📼 '+TL('เล่นภาค OG (v5)','Play the OG (v5)')+' <small>· '+TL('เซฟแยก ไม่กระทบเซฟปัจจุบัน','separate save')+'</small></button>')+
  '<button class="btn" style="width:100%" onclick="closeModal()">'+TL('ปิด','Close')+'</button>');}
+/* ═══════ PROGRESSION: เล่นเลย · เลเวลรถ (mastery) · สัญญาภารกิจ ═══════ */
+var MLV=[0,400,1000,1800,2900,4300,6000,8000,10500,13500];
+function mastLv(xp){var l=1;for(var i=1;i<MLV.length;i++)if(xp>=MLV[i])l=i+1;return l;}
+function mastRew(l){return l===5?{box:'e'}:l===10?{box:'l'}:{cr:1500*l};}
+function mastRewTxt(r){return r.box?TL('กล่อง ','Crate: ')+{r:TL('หายาก','Rare'),e:'Epic',l:TL('ตำนาน','Legendary')}[r.box]:'💰 '+fmt(r.cr);}
+function mastBar(xp){var l=mastLv(xp);if(l>=MLV.length)return {l:l,f:1,nx:0};var a=MLV[l-1],b=MLV[l];return {l:l,f:(xp-a)/(b-a),nx:b-xp};}
+var MATCH={k:0,side:0,bounce:0,dmg:0,mods:0,win:0};
+function chReset(){MATCH={k:0,side:0,bounce:0,dmg:0,mods:0,win:0};}
+function chHit(t,sh,r){if(!P||!r||CMP.on&&CMP.cut)return;
+ if(sh===P&&t.team!==P.team){if(r.type==='pen'||r.type==='spall'){MATCH.dmg+=r.dmg||0;if(/ข้าง|หลัง/.test(r.zone||''))MATCH.side++;if((r.mods&&r.mods.length)||(r.crew&&r.crew.length))MATCH.mods++;}
+  if(t.hp<=0&&!t.chK){t.chK=1;MATCH.k++;}}
+ if(t===P&&(r.type==='ric'||r.type==='nopen'))MATCH.bounce++;}
+var CTRT=[{k:'k',n:['ทำลายรถศัตรู {n} คัน','Destroy {n} enemy vehicles'],a:[3,6,10],r:2500},
+ {k:'side',n:['เจาะเกราะข้างหรือหลัง {n} ครั้ง','Penetrate side or rear armor {n} times'],a:[4,8,14],r:2200},
+ {k:'bounce',n:['ให้เกราะกันกระสุนศัตรู {n} นัด','Bounce {n} enemy shells off your armor'],a:[5,10,18],r:2000},
+ {k:'dmg',n:['สร้างความเสียหายรวม {n}','Deal {n} damage'],a:[3000,7000,12000],r:2400},
+ {k:'mods',n:['ยิงโดนโมดูลหรือลูกเรือ {n} ครั้ง','Hit modules or crew {n} times'],a:[4,8,14],r:2200},
+ {k:'win',n:['ชนะ {n} แมตช์','Win {n} match(es)'],a:[1,2,3],r:3000}];
+function ctrDef(k){for(var i=0;i<CTRT.length;i++)if(CTRT[i].k===k)return CTRT[i];return CTRT[0];}
+function ctrNew(ex){var pool=CTRT.filter(function(c){return ex.indexOf(c.k)<0;}),c=pick(pool.length?pool:CTRT),mx=Math.min(2,Math.floor((SV.ctr.done||0)/4)),tier=Math.floor(Math.random()*(mx+1));
+ return {k:c.k,n:c.a[tier],p:0,r:Math.round(c.r*(1+tier*.9)/100)*100};}
+function ctrFill(){if(!SV.ctr||!SV.ctr.l)SV.ctr={l:[],done:0};var L=SV.ctr.l;for(var i=L.length-1;i>=0;i--)if(!L[i]||!L[i].k)L.splice(i,1);
+ while(L.length<3)L.push(ctrNew(L.map(function(c){return c.k;})));}
+function ctrTxt(c){var d=ctrDef(c.k);return TL(d.n[0],d.n[1]).replace('{n}',fmt(c.n));}
+function ctrRow(c,done){var f=Math.min(1,c.p/c.n);return '<div class="pgRow"><span'+(done?' class="pgDone"':'')+'>'+(done?'✅ ':'▫️ ')+esc(ctrTxt(c))+'</span><b>'+(done?'+':'')+'💰 '+fmt(c.r)+'</b></div>'+
+ '<div class="pgBar"><i style="width:'+Math.round(f*100)+'%"></i></div>';}
+function progMenu(){ctrFill();var ch=SV.build.ch,c=CHASSIS[ch],xp=(SV.mast||{})[ch]||0,m=mastBar(xp);
+ var qb=$('qpBtn');if(qb)qb.innerHTML='▶ '+TL('เล่นเลย','PLAY NOW')+'<small>'+TL('ยึดจุด 5v5 · แผนที่สุ่ม · ความยากปรับตามฝีมือ','5v5 capture · random map · difficulty adapts to you')+' ('+(SV.qp?SV.qp.lvl:3)+')</small>';
+ var a=$('mSecA');if(a)a.textContent=TL('โหมดรบ','Battle modes');var b=$('mSecB');if(b)b.textContent=TL('อื่น ๆ','Other');
+ var h='<div class="pgBox"><div class="pgRow"><span>⭐ <b>'+esc(c?c.n:ch)+'</b> · '+TL('เลเวล','Level')+' '+m.l+(m.l>=10?' · MAX':'')+'</span><span style="color:#8f977c">'+(m.nx?fmt(m.nx)+' XP → Lv '+(m.l+1)+' : '+mastRewTxt(mastRew(m.l+1)):TL('มาสเตอร์แล้ว','Mastered'))+'</span></div>'+
+  '<div class="pgBar"><i style="width:'+Math.round(m.f*100)+'%"></i></div>'+
+  '<div style="color:#8f977c;font-size:11px;margin:4px 0 2px">📋 '+TL('สัญญาภารกิจ (ทำได้ทุกโหมด)','Contracts (any mode)')+'</div>';
+ SV.ctr.l.forEach(function(x){h+=ctrRow(x,false);});
+ var mp=$('mProg');if(mp)mp.innerHTML=h+'</div>';}
+function progEnd(v){ctrFill();MATCH.win=v?1:0;var h='',ch=SV.build.ch,c=CHASSIS[ch];
+ var xp=Math.round(MATCH.k*120+MATCH.dmg*.08+MATCH.side*15+MATCH.mods*10+(v?300:80));
+ SV.mast=SV.mast||{};var o=SV.mast[ch]||0,l0=mastLv(o),n=o+xp,l1=mastLv(n);SV.mast[ch]=n;var m=mastBar(n);
+ h+='<div class="pgRow"><span>⭐ <b>'+esc(c?c.n:ch)+'</b> Lv '+l1+'</span><b>+'+fmt(xp)+' XP</b></div><div class="pgBar"><i style="width:'+Math.round(m.f*100)+'%"></i></div>';
+ for(var l=l0+1;l<=l1;l++){var r=mastRew(l);if(r.cr)SV.cr+=r.cr;if(r.box)SV.boxes[r.box]++;h+='<div class="pgDone">🎖️ '+TL('เลเวลอัป','Level up')+' Lv '+l+' · '+mastRewTxt(r)+'</div>';}
+ var L=SV.ctr.l,keep=[];
+ L.forEach(function(x){x.p+=MATCH[x.k]||0;if(x.p>=x.n){SV.cr+=x.r;SV.ctr.done=(SV.ctr.done||0)+1;h+=ctrRow(x,true);}else{keep.push(x);h+=ctrRow(x,false);}});
+ SV.ctr.l=keep;ctrFill();
+ if(G.qp&&SV.qp){var ol=SV.qp.lvl;SV.qp.lvl=clamp(ol+(v?1:-1),2,9);h+='<div style="color:#8f977c;font-size:11px;margin-top:4px">'+TL('ความยาก "เล่นเลย" รอบหน้า: ','Next PLAY NOW difficulty: ')+ol+' → '+SV.qp.lvl+'</div>';}
+ return '<div class="pgBox">'+h+'</div>';}
+function quickPlay(){if(typeof tutGate==='function'&&tutGate('scBattle'))return;SV.qp=SV.qp||{lvl:3};var maps=Object.keys(MAPS).filter(function(k){return k!=='nord'&&k!=='coast';});
+ btSel.key='cap5';btSel.mode='cap';btSel.size=5;btSel.map=pick(maps);btSel.lvl=SV.qp.lvl;SFX.ui(true);startBattle();G.qp=1;}
 /* ═══════ STARTUP: ใช้ค่าจากเซฟ ═══════ */
 (function(){var u=SFX.ui;SFX.ui=function(){};
  try{portalInit();setGfx(SV.gfx);setPlat(SV.plat);setHud(SV.hudZ||1);drawAutoGfx();var le=$('s_'+I18N.lang);if(le)le.classList.add('sel');}finally{SFX.ui=u;}tutBoot();})();
