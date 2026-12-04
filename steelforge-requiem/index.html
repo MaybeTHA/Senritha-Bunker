@@ -800,7 +800,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn" onclick="tutStart()">🎓 ฝึกพื้นฐาน</button>
     <button class="btn" onclick="moreModes()">🗂️ โหมดอื่น ๆ</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.03-d</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">build 2026.12.04-a</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -5904,7 +5904,7 @@ function fire(t,kind){
   var am='ap';
   if(isP||FL.on){am=isP?aSel:'ap';
    if(!t.ammo[am]||t.ammo[am]<=0){var f=null;for(var k in t.ammo)if(t.ammo[k]>0){f=k;break;}
-    if(!f){if(isP){addLog('กระสุนหมด! กลับไปเติมที่ปั๊ม Zone 4','r');SFX.ui(false);}return;}
+    if(!f){if(isP){if(CMP.on){if(!t.amLog||G.t-t.amLog>6){t.amLog=G.t;addLog(TL('กระสุนหมด — ลูกเรือกำลังขนกระสุนสำรอง','Out of ammo: the crew is bringing up spare rounds'),'r');}}else addLog('กระสุนหมด! กลับไปเติมที่ปั๊ม Zone 4','r');SFX.ui(false);}return;}
     am=f;if(isP)aSel=f;}
    takeShell(t,am);}
   var A=AMMOT[am],dsp=curDisp(t)*(isP?1:1.15)*(t.hkN>0&&!s.mag?.35:1);
@@ -6572,7 +6572,7 @@ function updTurrets(dt){
   s.ta+=clamp(angD(s.ta,aim),-1.5*dt,1.5*dt);
   if(Math.abs(angD(s.ta,aim))<.05&&s.cd<=0){
    if(s.cmp==='mg'){s.bn=(s.bn||0)+1;s.cd=s.bn%5?.11:(s.gcd||1.4);}else s.cd=s.gcd||3.4;
-   var own={team:s.team===0?2:1,x:s.x,y:s.y,dead:false,isTurret:1,
+   var own={team:s.team===0?2:1,x:s.x,y:s.y,dead:false,isTurret:1,mg:s.cmp==='mg'?1:0,
     b:{atgm:'aNone'},st:{cls:'heavy'}};
    var a=s.ta+rnd(-(s.gsp||.012),s.gsp||.012);
    shots.push({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,a:a,
@@ -7216,7 +7216,7 @@ function update(dt){
     if(s.own.team===1&&t.team===1)continue;
     if(Math.abs(s.x-t.x)>62||Math.abs(s.y-t.y)>62)continue;
     var r=hitTank(s,t);if(!r)continue;specHit(s,t,r);if(TWB.on)twbHit(t,s.own,r);if(TUT.on)tutHit(t,s.own,r);else if(!SPEC.on)tipHit(t,s.own,r);if(CMP.on)cmpHit(t,s.own,r);
-    if((s.own===P||t===P)&&s.kind!==1||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
+    if(((s.own===P||t===P)&&s.kind!==1&&!(s.own.mg&&r.type!=='pen'))||r.type==='pen'&&(s.own===P||t===P))hitPop(r,s.own===P);
     if(t.team===1&&s.own===P){
      if(r.type==='pen'||r.type==='spall'){$('hSub').textContent=(r.ws?'⚡ จุดอ่อน! ':'')+'เจาะ'+r.zone+' −'+r.dmg+(r.mods.length?' · '+r.mods.join(', '):'');
       if(runBuff.life>0&&P&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*runBuff.life);
@@ -11440,7 +11440,7 @@ function gtEnd(){GT.on=false;var sp=$('gtSpot'),cd=$('gtCard');if(sp)sp.classNam
 var HGUNS={
  w57:{n:'6-pdr 57mm',type:'cannon',cal:57,dmg:160,pen:44,rel:4.4,dsp:.05,v:520,w:1.5,cost:0,cls:['hist'],d:''},
  w37:{n:'37mm Puteaux',type:'cannon',cal:37,dmg:96,pen:30,rel:2.4,dsp:.045,v:480,w:.6,cost:0,cls:['hist'],d:''},
- wmg:{n:'Hotchkiss MG',type:'auto',cal:8,dmg:11,pen:14,rof:.11,mag:30,rel:3.2,dsp:.06,v:700,w:.3,cost:0,cls:['hist'],d:''}};
+ wmg:{n:'Hotchkiss MG',type:'auto',cal:8,dmg:11,pen:12.5,rof:.11,mag:30,rel:3.2,dsp:.06,v:700,w:.3,cost:0,cls:['hist'],d:''}};
 Object.assign(CHASSIS,{
  MK4 :{n:'Mk IV "Landship"',cls:'hist',role:'heavy',sty:'mk4',hist:1,hp:720,w:28,crew:8,ammo:60,ar:{hf:14,hs:12,hr:8,tf:14,ts:12,tr:8},
    sp:.40,tv:.55,prof:1.3,cost:0,dim:[50,25,8],ht:32,ovh:1,gunFix:'w57',col:'#6b6440',colE:'#5d6455',
@@ -11742,6 +11742,7 @@ function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
  cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);cmpAmbTick(dt);cmpStormTick(dt);
  if(CMP.cut){cmpCutTick(dt);return;}
  if(CMP.over)return;
+ if(!P.dead&&P.ammo&&ammoTotal(P)<6){CMP.amT=(CMP.amT||0)+dt;if(CMP.amT>4){CMP.amT=0;P.ammo.ap=(P.ammo.ap||0)+2;}}
  if(P.dead){CMP.deadT=(CMP.deadT||0)+dt;if(CMP.deadT>2.2)cmpFailNow(TL('รถของคุณถูกทำลาย','Your tank was destroyed'));return;}CMP.deadT=0;
  if(P.fire>0){if(CMP.M&&CMP.M.dmgIn)P.hp=Math.min(P.mhp,P.hp+dt*P.mhp*.016*(1-CMP.M.dmgIn));CMP.fT=(CMP.fT||0)+dt;if(CMP.fT>3.5){P.fire=0;CMP.fT=0;cmpRadio('ward','ไฟดับแล้วจ่า! ผมเอาเสื้อตบจนมอด','Fire\'s out, Sarge! Beat it down with my coat.');}}else CMP.fT=0;
  if(!s)return;CMP.c.t+=dt;
@@ -11908,7 +11909,7 @@ function cmpDrawRoof(w,h){var R=CMP.M&&CMP.M.roof;if(!R)return;var inn=P&&P.x>R[
  cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=2;for(var u=8;u<W;u+=18){cx.beginPath();cx.moveTo(x0+u,y0);cx.lineTo(x0+u,y0+H);cx.stroke();}cx.fillStyle='rgba(255,255,255,.05)';cx.fillRect(x0,y0+H*.48,W,H*.04);
  cx.fillStyle='rgba(220,200,150,.55)';cx.font='700 120px Teko,sans-serif';cx.textAlign='center';cx.fillText('SFW',x0+W/2,y0+H/2+42);cx.textAlign='left';cx.strokeStyle='#1c1e20';cx.lineWidth=4;cx.strokeRect(x0,y0,W,H);cx.restore();}
 function cmpDraw(w,h){cmpDrawRoof(w,h);cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
-function cmpHit(t,sh,r){if(t===P&&r&&r.dmg>0&&CMP.M&&CMP.M.dmgIn&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*(1-CMP.M.dmgIn));if(t.boss==='tsar'&&sh===P&&r&&r.type!=='ric'){var da=Math.abs(angD(t.a+Math.PI,Math.atan2(sh.y-t.y,sh.x-t.x)));if(da<.95){t.hp-=r.dmg*2.2;pop(t.x,t.y-60,TL('⚙ ล้อหลัง!','⚙ Rear wheel!'),'#ffd27a',15);}}}
+function cmpHit(t,sh,r){if(t===P&&r&&r.dmg>0&&CMP.M&&CMP.M.dmgIn&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*(1-CMP.M.dmgIn));if(t!==P&&t.cmpDI&&r&&r.dmg>0&&!t.dead)t.hp=Math.min(t.mhp,t.hp+r.dmg*(1-t.cmpDI));if(t.boss==='tsar'&&sh===P&&r&&r.type!=='ric'){var da=Math.abs(angD(t.a+Math.PI,Math.atan2(sh.y-t.y,sh.x-t.x)));if(da<.95){t.hp-=r.dmg*2.2;pop(t.x,t.y-60,TL('⚙ ล้อหลัง!','⚙ Rear wheel!'),'#ffd27a',15);}}}
 function cmpDrawStruct(s,x,y,hr){if(s.cmp==='gen'){cx.fillStyle=s.dead?'#221e18':'#3c3a30';cx.fillRect(x-s.w/2,y-s.h/2,s.w,s.h);if(!s.dead){cx.fillStyle='#ffd25a';cx.font='700 22px sans-serif';cx.textAlign='center';cx.fillText('⚡',x,y+8);cx.textAlign='left';cx.fillStyle='#e05a3c';cx.fillRect(x-30,y-s.h/2-10,60*hr,4);}return;}var g=s.cmp==='gun';if(s.dead){cx.fillStyle='#221e18';cx.beginPath();cx.arc(x,y,g?26:20,0,6.283);cx.fill();return;}
  cx.fillStyle='#5a4c34';for(var i=0;i<10;i++){var a=i/10*6.283;cx.beginPath();cx.ellipse(x+Math.cos(a)*(g?24:18),y+Math.sin(a)*(g?24:18)-4,7,5,a,0,6.283);cx.fill();}
  cx.fillStyle='#2a2a24';cx.save();cx.translate(x,y-8);cx.rotate(s.ta);cx.fillRect(0,-(g?3:1.5),g?38:24,g?6:3);if(g){cx.fillStyle='#3d3f34';cx.fillRect(-10,-12,14,24);}cx.restore();
@@ -11999,7 +12000,7 @@ m11:{id:'m11',date:['8 สิงหาคม · 05:40 น.','8 AUGUST · 05:40']
    init:function(S,c){cmpRel(S.al);c.tg=[cmpNest(-1430,-520,'mg',c),cmpNest(-1430,40,'mg',c),cmpNest(-1430,600,'mg',c)];cmpTank('PUTL',-1200,-200,Math.PI,1,c);},
    tick:function(S,c){return cmpAlive(c.tg)===0;},goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกล','MG nests')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-1750,0,0]},
   {o:['ฝ่าแนวที่ 2: รังปืนกลและปืนใหญ่สนาม','Break the second line: MG nests and the field gun'],
-   init:function(S,c){c.tg=[cmpNest(-230,-380,'mg',c),cmpNest(-230,470,'mg',c),cmpNest(-120,40,'gun',c)];c.tg[2].ar=12;c.tg[2].gdmg=105;c.tg[2].gcd=9;c.tg[2].grng=1000;c.tg[2].gsp=.06;c.tg[2].gv=12;[cmpTank('BAST',520,-300,Math.PI,1,c),cmpTank('PUTL',560,420,Math.PI,1,c)].forEach(function(t){t.st.rel*=1.7;t.st.disp*=1.6;});S.al.forEach(function(a,i){if(!a.dead){a.x=P.x-120;a.y=P.y+(i-1)*230;}});
+   init:function(S,c){c.tg=[cmpNest(-230,-380,'mg',c),cmpNest(-230,470,'mg',c),cmpNest(-120,40,'gun',c)];c.tg[2].ar=12;c.tg[2].gdmg=80;c.tg[2].gcd=11;c.tg[2].hp=c.tg[2].mhp=340;c.tg[2].grng=1000;c.tg[2].gsp=.06;c.tg[2].gv=12;[cmpTank('BAST',520,-300,Math.PI,1,c),cmpTank('PUTL',560,420,Math.PI,1,c)].forEach(function(t){t.st.rel*=1.7;t.st.disp*=1.6;});S.al.forEach(function(a,i){if(!a.dead){a.x=P.x-120;a.y=P.y+(i-1)*230;}});
     cmpRadio('hq','แนวแรกแตกแล้ว! รักษาแรงไว้ แนวที่สองมีปืนใหญ่สนาม','First line broken! Keep moving: the second line has a field gun.');c.bk=CHASSIS[CMP.veh].ovh?18:-1;},
    tick:function(S,c,dt){if(c.bk>0){c.bk-=dt;if(c.bk<=0){CMP.stall=7;CMP.heat=1;pop(P.x,P.y-40,TL('⚙ เกียร์ติด!','⚙ Gearbox jammed!'),'#ff8a5a',15);cmpRadio('ward','เกียร์ติด! อีกนิดเดียว... รอแป๊บ','Gearbox has jammed! Hang on... nearly there.');}}return cmpAlive(c.tg)===0;},
    goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('รังปืนกลและปืนใหญ่','Nests and gun')+' ('+n+'/3)',n>=3]];},cp:1,cpAt:[-450,0,0]},
@@ -12145,7 +12146,7 @@ m22:{id:'m22',date:['14 กรกฎาคม · 19:30 น.','14 JULY · 19:30']
   for(var i=0;i<14;i++)cmpRock(rnd(-1800,2600),rnd(-1400,1400),rnd(20,40));for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
  dress:function(){cmpTrees(16,-2900,-1700,-1450,-300);cmpTrees(14,-2900,-1700,300,1450);cmpTrees(10,350,450,-1450,-200);cmpTrees(10,750,850,200,1450);roads.push({y:0,w:120,x0:-3000,x1:3000});
   cmpCraters(36,-1600,2800,-1500,1500);for(var i=0;i<8;i++)cmpProp('hay',rnd(-1500,200),rnd(-1300,1300));},
- setup:function(S){S.eng=cmpTank('PZ4',-2500,150,0,2);S.eng.tut='escort';S.eng.esc=null;S.eng.st.name=TL('รถวิศวกร','Engineer vehicle');S.eng.hp=S.eng.mhp=S.eng.mhp*1.6;S.T=260;
+ setup:function(S){S.eng=cmpTank('PZ4',-2500,150,0,2);S.eng.tut='escort';S.eng.esc=null;S.eng.st.name=TL('รถวิศวกร','Engineer vehicle');S.eng.hp=S.eng.mhp=S.eng.mhp*1.6;S.T=420;
   S.al=[cmpFrz(cmpTank('PZ4',-2550,-260,0,2))];},
  intro:[{cam:[600,0],t:['สะพานแม่น้ำโอรา · ถ้ามันพัง การรุกทั้งหมดจะหยุดอยู่ที่ฝั่งนี้','The Ora bridge. If it falls, the whole offensive stops on this bank.'],sp:'arch',d:5},
   {cam:[-2300,0],t:['ทีมวิศวกรพร้อมแล้ว พวกเขาต้องการเวลาห้านาทีที่สะพาน ห้านาทีที่ไม่มีใครยิงใส่','The engineers are ready. They need five minutes on the bridge. Five minutes nobody shoots at them.'],sp:'hq'},
@@ -12168,7 +12169,7 @@ m22:{id:'m22',date:['14 กรกฎาคม · 19:30 น.','14 JULY · 19:30']
     return !!S.choice;},goal:function(){return [];},delay:.2},
   {o:['(ทางที่เลือก)','(Your choice)'],
    init:function(S,c){if(S.choice==='obey'){c.mode='obey';setTimeout(function(){if(CMP.on){explodeAt(600,0,220,0,2.2);explodeAt(560,40,160,0,1.8);if(!S.eng.dead){S.eng.hp=0;}}},6000);}
-    else{c.mode='hold';c.h=0;c.tg=cmpHunt([cmpTank('T34',2200,-400,Math.PI,1,c),cmpTank('T34',2300,400,Math.PI,1,c),cmpTank('KV1',2500,0,Math.PI,1,c)]);}},
+    else{c.mode='hold';c.h=0;if(!S.eng.dead){S.eng.hp=S.eng.mhp;S.eng.fire=0;}S.eng.cmpDI=.4;c.tg=cmpHunt([cmpTank('T34',2200,-400,Math.PI,1,c),cmpTank('T34',2300,400,Math.PI,1,c),cmpTank('KV1',2500,0,Math.PI,1,c)]);}},
    tick:function(S,c,dt){if(c.mode==='obey')return cmpWP(c,-2300,0,200);if(S.eng.dead)return TL('รถวิศวกรถูกทำลาย','The engineer vehicle was destroyed.');c.h+=dt;return c.h>=70&&cmpAlive(c.tg)===0||c.h>=110;},
    goal:function(S,c){if(c.mode==='obey')return [[TL('ถอยกลับฝั่งตะวันตก','Fall back to the west'),false]];return [[TL('ยึดสะพานจนวิศวกรตัดสายชนวนเสร็จ ','Hold until the fuses are cut ')+Math.min(70,Math.floor(c.h))+'/70s',c.h>=70],[TL('รถศัตรู','Enemy tanks')+' ('+(3-cmpAlive(c.tg))+'/3)',cmpAlive(c.tg)===0]];}}],
  outro:[{act:function(S){CMP.files.push('f_letter');},t:['...ร้อยโท! ปืนใหญ่! มันวัดระยะเรามาตลอด!','...Lieutenant! Artillery! They\'ve had our range the whole time!'],sp:'pike'},
@@ -12180,7 +12181,7 @@ m31:{id:'m31',date:['16 เมษายน · 07:00 น.','16 APRIL · 07:00'],d
  brief:['<b>แฟ้ม RCNK/M-45 · ยึดได้จากหอจดหมายเหตุ</b><br><br>ตอนนี้คุณคือ <b>ร้อยเอก Mikhail Severin</b> แห่งกองพลรักษาพระองค์ที่ 1 "โมโลต" ของ RCNK ลูกชายของนายพล Pyotr Severin<br><br>ปี 1945 สงครามกำลังจะจบ AES ตั้งรับในเมืองป้อมปราการออสต์การ์ด<br><br>เป้าหมาย: บุกเข้าเมือง ทำลายแนวป้องกันทีละเขต<br><br><i>IS-2 ปืน 122 มม. ยิงนัดเดียวพังได้แต่บรรจุช้ามาก · T-34-85 คล่องและยิงเร็วกว่า</i>',
   '<b>File RCNK/M-45 · captured archive</b><br><br>You are now <b>Capt. Mikhail Severin</b> of the RCNK 1st Guards "Molot" division, son of General Pyotr Severin.<br><br>1945. The war is nearly over. The AES are dug in at the fortress city of Ostgard.<br><br>Goal: break into the city and clear its defenses district by district.<br><br><i>The IS-2\'s 122 mm can wreck a tank in one hit but reloads very slowly. The T-34-85 is nimbler and fires faster.</i>'],
  after:['กองพลโมโลตหยุดที่แม่น้ำตามคำสั่ง ทั้งที่เมืองหลวงของ AES อยู่ห่างไปแค่สองวัน สามวันต่อมา มีการประกาศสนธิสัญญา Forge Line ฉบับใหม่','Molot halted at the river as ordered, two days from the AES capital. Three days later, a new Forge Line treaty was announced.'],
- field:function(){AX=3000;AY=1600;cmpTown(-1300,2300,-1300,1300,330,function(x,y){return Math.abs(y)<170||Math.abs(x-500)<200&&Math.abs(y-500)<200||Math.abs(x-1500)<220&&Math.abs(y+450)<220||Math.abs(y+650)<120;});
+ field:function(){AX=3000;AY=1600;cmpTown(-1300,2300,-1300,1300,330,function(x,y){return Math.abs(y)<170||hyp(x+1250,y+420)<230||hyp(x+1250,y-380)<230||hyp(x+900,y+1100)<230||Math.abs(x-500)<200&&Math.abs(y-500)<200||Math.abs(x-1500)<220&&Math.abs(y+450)<220||Math.abs(y+650)<120;});
   cmpWater(2750,0,300,3200);for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
  dress:function(){roads.push({y:0,w:200,x0:-3000,x1:2600,dirt:2});roads.push({y:-650,w:130,x0:-1400,x1:2600,dirt:2});cmpCraters(60,-2800,2500,-1500,1500);for(var i=0;i<30;i++)cmpProp('plank',rnd(-1300,2500),rnd(-1400,1400));
   for(var i=0;i<14;i++)cmpProp('rubble',rnd(-1300,2500),rnd(-1400,1400),{l:rnd(60,120)});cmpProp('rail',1500,-450,{l:420});cmpTrees(12,-2900,-1700,-1500,1500);},
