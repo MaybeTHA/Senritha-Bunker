@@ -6035,7 +6035,8 @@ function modTick(t,dt){var m=t.mods;if(!m)return;var ch=false,al=crewAlive(t),
   if(t.swapT>4){t.swapT=0;var need=!crewUp(t,'gun')?'gun':'drv',order=need==='gun'?['cmd','ldr','rad']:['rad','ldr','cmd'];
    for(var j=0;j<order.length;j++){var sp=crewOf(t,order[j]),dead=crewOf(t,need);
     if(sp&&sp.h>0&&dead){var k0=sp.k;sp.k=need;dead.k=k0;ch=true;
-     if(t.team===0)addLog('🔁 '+CREWN[k0]+' ย้ายไปเป็น'+CREWN[need],'b');break;}}}}
+     if(t.team===0)addLog('🔁 '+CREWN[k0]+' ย้ายไปเป็น'+CREWN[need],'b');break;}}
+   if(CMP.on&&t===P&&!crewUp(t,need)){var dd=crewOf(t,need);if(dd){dd.h=35;ch=true;addLog(TL('🩹 ลูกเรือบาดเจ็บลุกกลับมาประจำตำแหน่ง','🩹 A wounded crewman is back at his post'),'b');}}}}
  else t.swapT=0;
  if(t.ext.cd>0)t.ext.cd-=dt;
  if(t.fire>0)fireTick(t,dt);
