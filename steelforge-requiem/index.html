@@ -11895,7 +11895,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CM
  cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}
  CMP.steps=M.steps;
  for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
- if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;}
+ if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;if(M.era==='mod')(CMP.S.al||[]).forEach(function(a,i){if(a.dead||a.cwGone||a.c4in||a.tut==='escort')return;a.x=cpp[0]-140-(i>>1)*110;a.y=cpp[1]+(i%2?1:-1)*(120+(i>>1)*30);a.a=a.ta=cpp[2]||0;});}
  CMP.rq=[];CMP.i=CMP.cp-1;CMP.cpSave=CMP.cp;cmpUI();
  if(!CMP.cp&&M.intro)cmpCut(M.intro,function(){cmpTitle(M);cmpNext();});else{cmpTitle(M);cmpNext();}}
 function cmpSkipStep(c){(c.sp||[]).forEach(function(o){if(o.inf){o.dead=true;o.gone=true;}else if(o.k){o.hp=0;o.dead=true;o.solid=0;}else{o.dead=true;o.gone=true;o.hp=0;}});}
