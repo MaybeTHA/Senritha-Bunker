@@ -762,7 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 <!-- BOOT -->
 <div class="screen on" id="scBoot"><div class="wrap center"><div style="width:100%">
   <h1>STEELFORGE REQUIEM</h1>
-  <p class="sub">v11.12 · CAMPAIGN · FRONTLINE · FRONTIER</p>
+  <p class="sub">v11.13 · CAMPAIGN · FRONTLINE · FRONTIER</p>
   <h2>เลือกแพลตฟอร์ม</h2>
   <div class="grid g2">
     <div class="card" id="pfPC" onclick="setPlat('pc')"><div class="nm">🖥️ คอมพิวเตอร์</div>
@@ -814,7 +814,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.12 · build 2026.12.04-e</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.13 · build 2026.12.04-f</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -2161,7 +2161,7 @@ function defSave(){
   tune:tune,crew:crew,ammoMix:mix,ammoDev:dev,
   lay:{r1:40,r2:35,r3:25,crewL:'bal'},keys:keys,
   vol:{m:80,s:100,e:55,u:70,a:60,mus:50},mob:{assist:1,autofire:1,haptic:1},gfx:'med',autoGfx:false,lang:'en',hudZ:1,plat:(/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)?'mb':'pc'),
-  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null,mast:{},ctr:{l:[],done:0},qp:{lvl:3},tut:{core:0,adv:0,m:{},tip:{},gar:0,tips:1}};}
+  stat:{wins:0,kills:0,games:0,best:0,caps:0,flWins:0},camp:null,cmp:null,mast:{},ctr:{l:[],done:0},qp:{lvl:3},tut:{core:0,adv:0,m:{},tip:{},gar:0,tips:1}};}
 function loadSave(){
  var d=defSave(),raw=null;
  try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){raw=null;}
