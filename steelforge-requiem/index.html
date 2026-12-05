@@ -762,7 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 <!-- BOOT -->
 <div class="screen on" id="scBoot"><div class="wrap center"><div style="width:100%">
   <h1>STEELFORGE REQUIEM</h1>
-  <p class="sub">v11.15 · CAMPAIGN · FRONTLINE · FRONTIER</p>
+  <p class="sub">v11.16 · CAMPAIGN · FRONTLINE · FRONTIER</p>
   <h2>เลือกแพลตฟอร์ม</h2>
   <div class="grid g2">
     <div class="card" id="pfPC" onclick="setPlat('pc')"><div class="nm">🖥️ คอมพิวเตอร์</div>
@@ -814,7 +814,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.15 · build 2026.12.04-k</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.16 · build 2026.12.05-a</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -4999,7 +4999,7 @@ function navAstar(s,t,maxN){var W=NAV.W,Hh=NAV.H,p=NAV.p,g=NAV.g,f=NAV.f,par=NAV
 function navSmooth(cells){var C=NAV.C,W=NAV.W,P2=cells.map(function(i){return{x:NAV.x0+(i%W+.5)*C,y:NAV.y0+(((i/W)|0)+.5)*C};});if(P2.length<=2)return P2.slice(1);
  var out=[],a=0;while(a<P2.length-1){var b=Math.min(P2.length-1,a+45);while(b>a+1&&!navLOS(P2[a].x,P2[a].y,P2[b].x,P2[b].y))b--;out.push(P2[b]);a=b;}return out;}
 /* ขอจุดนำทางถัดไป · null = วิ่งตรงไปเป้าหมายได้เลย (หรือกำลังรอคิว) */
-function navNext(e,gx,gy){if(!NAV.on||!(FR.on||TWB.on))return null;var nv=e.nav,inf=!!e.inf,arr=inf?55:110;
+function navNext(e,gx,gy){if(!NAV.on||!(FR.on||TWB.on||CMP.on))return null;var nv=e.nav,inf=!!e.inf,arr=inf?55:110;
  if(nv&&Math.abs(nv.gx-gx)<260&&Math.abs(nv.gy-gy)<260&&G.t-nv.t<(inf?14:9)){
   if(nv.direct){if(G.t-nv.ct<1.5)return null;nv.ct=G.t;if(navLOS(e.x,e.y,gx,gy))return null;nv.direct=false;nv.t=-99;}
   else if(nv.pts){var P2=nv.pts;while(nv.k<P2.length-1&&hyp(P2[nv.k].x-e.x,P2[nv.k].y-e.y)<arr)nv.k++;
@@ -6470,7 +6470,7 @@ function ai(e,dt){
  if(e.huntT>0){e.huntT-=dt;if(e.huntT<=0)e.hunt=null;}
  if(e.hunt&&e.hunt.dead)e.hunt=null;
  var tgt=(e.see&&e.seeT&&!e.seeT.dead)?e.seeT:null,cls=e.st.cls;
- e.aiT-=dt;if(e.aiT<=0){e.aiT=rnd(1.4,3);e.aiS=pick([-1,1]);if(Math.random()<.35)e.angS=-(e.angS||1);}
+ e.aiT-=dt;if(e.aiT<=0){e.aiT=rnd(1.4,3);e.aiS=pick([-1,1]);if(Math.random()<(CMP.on?.12:.35))e.angS=-(e.angS||1);}
  if(!e.angS)e.angS=e.seed%2?1:-1;
  if(e.hp/e.mhp<.35&&e.st.smkAuto&&e.smkCd<=0&&e.smkN>0&&Math.random()<dt*.4)deploySmoke(e,true);
  flock(e);
@@ -6500,9 +6500,9 @@ function ai(e,dt){
    gx=e.srch.x;gy=e.srch.y;thr=.85;}
   else{gx=e.lastKX;gy=e.lastKY;}
   gx+=e.sepX*.7;gy+=e.sepY*.7;
-  var d=hyp(gx-e.x,gy-e.y),wpN=FR.on&&d>200?navNext(e,gx,gy):null,aim=wpN?Math.atan2(wpN.y-e.y,wpN.x-e.x):Math.atan2(gy-e.y,gx-e.x);
+  var d=hyp(gx-e.x,gy-e.y),wpN=(FR.on||CMP.on)&&d>200?navNext(e,gx,gy):null,aim=wpN?Math.atan2(wpN.y-e.y,wpN.x-e.x):Math.atan2(gy-e.y,gx-e.x);
   var hold=typeof ff==='number'&&d<260;e.ta+=clamp(angD(e.ta,(hold?ff:aim)+Math.sin(G.t*1.2+e.seed)*0.45),-e.st.tvel*dt,e.st.tvel*dt);
-  if(d>130)steerTo(e,aim,thr,dt);else if(hold){e.steer=0;e.thr=0;}else{e.steer=e.aiS*.3;e.thr=thr<.3?0:.15;}
+  if(d>130)steerTo(e,aim,thr,dt);else if(hold||CMP.on){e.steer=0;e.thr=0;}else{e.steer=e.aiS*.3;e.thr=thr<.3?0:.15;}
   if(e.noMove){e.thr=0;e.steer=0;}
   return;}
  /* ── โจมตีโครงสร้าง (เป็นกลุ่ม) ── */
@@ -6539,11 +6539,11 @@ function ai(e,dt){
  else if(chg){if(FR.on&&frBelow(e)){var fgp=frGoalPt(e),fw=navNext(e,fgp.x,fgp.y);if(fw)fgp=fw;desired=Math.atan2(fgp.y-e.y,fgp.x-e.x);}else desired=bodyAim+e.aiS*.28;thr=1;}                /* บุกทั้งแนว: พุ่งเข้าหา ยิงขณะวิ่ง */
  else if(cls==='light'||cls==='ifv'){
   var flank=bodyAim+side*1.18;
-  if(d>FAR)desired=bodyAim;else if(d<(cls==='ifv'?520:400))desired=bodyAim+Math.PI*.75*e.aiS;
+  if(d>FAR)desired=bodyAim;else if(d<(cls==='ifv'?520:400)){if(CMP.on){desired=bodyAim;thr=-.7;}else desired=bodyAim+Math.PI*.75*e.aiS;}   /* แคมเปญ: ถอยหลังหันหน้าเข้าหา แทนวนเป็นวงกลม */
   else if(cls==='light'){var fa=tgt.a+side*2.2,fx=tgt.x+Math.cos(fa)*480,fy=tgt.y+Math.sin(fa)*480;   /* รถเบา: อ้อมไปด้านข้าง/ท้ายเป้า */
    desired=hyp(fx-e.x,fy-e.y)>170?Math.atan2(fy-e.y,fx-e.x):flank+e.aiS*.3;thr=Math.max(thr,.95);}
   else desired=flank+e.aiS*.3;
-  if(canPen&&!reloading&&e.rl<=.2&&d<1100&&Math.random()<.5)thr=.3;}
+  if(thr>0&&canPen&&!reloading&&e.rl<=.2&&d<1100&&Math.random()<.5)thr=.3;}
  else if(cls==='medium'){
   if(d>FAR*.95||!los){desired=bodyAim+e.angS*.3;thr=.92;}
   else if(!canPen){desired=bodyAim+side*1.3;thr=.92;}           /* โอบข้างหาจุดเจาะได้ */
@@ -6555,16 +6555,18 @@ function ai(e,dt){
  /* หลบหลังที่กำบังระหว่างบรรจุ (ปืนบรรจุช้า) หรือหมู่สั่งตั้งรับ */
  if(!e.retreat&&!chg&&cls!=='light'&&cls!=='ifv'&&los&&d<1500&&(reloading||(sq&&sq.mode==='hold'))){
   e.covT=(e.covT||0)-dt;if(e.covT<=0){e.covT=1.4;e.cov=findCover(e,tgt);}
-  if(e.cov){var cd=hyp(e.cov.x-e.x,e.cov.y-e.y);if(cd>40){desired=Math.atan2(e.cov.y-e.y,e.cov.x-e.x);thr=.85;}else{desired=bodyAim+e.angS*.48;thr=0;}}}
+  if(e.cov){var cd=hyp(e.cov.x-e.x,e.cov.y-e.y),ca2=Math.atan2(e.cov.y-e.y,e.cov.x-e.x);if(cd>(e.covIn?75:45)){e.covIn=0;   /* ที่กำบังอยู่ด้านหลัง+ใกล้ → ถอยหลังเข้า ไม่กลับลำ 180° แล้วหมุนกลับ */
+    if(cd<420&&Math.abs(angD(e.a,ca2))>1.9){desired=ca2+Math.PI;thr=-.75;e.covRv=1;}else{desired=ca2;thr=.85;e.covRv=0;}}else{e.covIn=1;desired=bodyAim+e.angS*.48;thr=0;}}}
  if((e.sepX||e.sepY)&&thr>0){var sa=Math.atan2(e.sepY,e.sepX);desired=desired+clamp(angD(desired,sa),-.5,.5)*.4;}
- if(!los&&d>250&&!e.retreat){desired=bodyAim+e.aiS*.9;thr=1;}
+ if(!los&&d>250&&!e.retreat){var wL=CMP.on?navNext(e,tgt.x,tgt.y):null;desired=wL?Math.atan2(wL.y-e.y,wL.x-e.x):bodyAim+e.aiS*(CMP.on?.25:.9);thr=1;}   /* แคมเปญ: อ้อมผ่านเส้นทาง A* แทนส่ายซ้ายขวาชนกำแพง */
  var off=Math.abs(angD(e.ta,lead)),dsp=curDisp(e),spread=dsp*d;
  var wantShoot=los&&off<0.1&&d<2500&&e.rl<=0.35&&(canPen||e.penR>.75);
  var onMove=chg||(d<700&&(cls==='light'||cls==='medium'||cls==='ifv'));
  if(wantShoot&&spread>36&&!e.st.mag&&thr>0&&!onMove){thr*=0.06;e.brakeT=.4;}
  else if(e.brakeT>0){e.brakeT-=dt;thr*=0.2;}
  if(e.brakeT>0&&Math.abs(angD(e.a,desired))<.7)desired=e.a;     /* หยุดเล็ง: ไม่หมุนตัวรถ ให้ศูนย์รวม */
- if(thr>0)steerTo(e,desired,thr,dt);else steerTo(e,desired,0,dt);
+ if(thr>0)steerTo(e,desired,thr,dt);else{steerTo(e,desired,0,dt);
+  if(thr<0&&!(e.unT>0)&&!e.noMove){e.thr=thr*(Math.abs(angD(e.a,desired))<.8?1:.3);e.covRvT=Math.abs(e.spd)<.06?(e.covRvT||0)+dt:0;if(e.covRvT>1.5){e.cov=null;e.covRvT=0;}}}   /* ถอยเข้าที่กำบัง · ถอยไม่ได้ 1.5 วิ → ทิ้งจุดนั้น */
  if(los&&off<0.12&&d<2400){e.lasing+=dt;if(e.lasing>0.45){e.lasing=0;triggerLWS(tgt,e.x,e.y,0);}}
  else e.lasing=0;
  var acc=cls==='light'?.055:cls==='medium'?.045:.04,try2=e.penR>.72&&e.aim>.8&&Math.random()<.3;
@@ -8100,6 +8102,7 @@ function drawLightMap(w,h){var T=curTod();if(!T.dark)return;
  function hole(x,y,r,a){x=(x-cam.x)*k;y=(y-cam.y)*k;r*=k;if(x<-r||y<-r||x>W+r||y>H+r||a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(hs,x-r,y-r,r*2,r*2);}
  function coneHole(t,dk){var hl=nlHead(t),x=(hl.x-cam.x)*k,y=(hl.y-cam.y)*k,Ln=440*k,Wd=300*k;if(x<-Ln||y<-Ln||x>W+Ln||y>H+Ln)return;g.save();g.translate(x,y);g.rotate(t.a);g.globalAlpha=Math.min(1,.55+dk*.4);g.drawImage(coneSpr('#ffffff'),0,-Wd/2,Ln,Wd);g.restore();}
  for(i=0;i<GX.lights.length;i++){var L=GX.lights[i];hole(L.x,L.y,L.r*1.7,L.l/L.ml*1.3);}
+ if(CMP.on&&GX.st)for(i=0;i<GX.st.length;i++){var Ls=GX.st[i];hole(Ls.x,Ls.y,Ls.r*1.7,Ls.a);}
  for(i=0;i<parts.length;i++){var p=parts[i];if(p.wreck&&p.l>60)hole(p.x,p.y,190,(p.l-60)/30*(.75+Math.random()*.15));else if(!lo&&p.t==='f'&&i%3===0)hole(p.x,p.y,70,.35);}
  for(i=0;i<tanks.length;i++){var t=tanks[i];if(t.dead)continue;
   if(t.fire>0)hole(t.x,t.y,230,.9);
@@ -8153,6 +8156,7 @@ function xBloom(w,h,time){var XG=TW_CFG.gfx.extreme,k=TW_ART.bloomRes,W=Math.cei
  function gl(px,py,r,col,al){if(n>=nMx||al<=.02||px<-r||px>w+r||py<-r||py>h+r)return;g.globalAlpha=Math.min(1,al);g.drawImage(glowSpr(col),px-r,py-r,r*2,r*2);n++;
   if(px-r<X0)X0=px-r;if(py-r<Y0)Y0=py-r;if(px+r>X1)X1=px+r;if(py+r>Y1)Y1=py+r;}
  for(i=GX.lights.length-1,L=0;i>=0;i--){var Lg=GX.lights[i];if(Lg.l<=0)continue;if(++L>lMx)break;gl(Lg.x-cam.x,Lg.y-cam.y,Lg.r*.8,Lg.c||'#ffb060',clamp(Lg.l/Lg.ml,0,1)*.8);}
+ if(CMP.on&&GX.st)for(i=0;i<GX.st.length;i++){var Ss=GX.st[i];gl(Ss.x-cam.x,Ss.y-cam.y,Ss.r*.45,Ss.c,.22);}
  var nf=0;for(i=0;i<parts.length;i++){p=parts[i];if(p.wreck){if(p.l>60)gl(p.x-cam.x,p.y-cam.y,110,'#ff8a30',clamp((p.l-60)/30,0,1)*.7);continue;}
   if(p.t==='f'&&(nf++)%(AP.lv>=1?4:2)===0)gl(p.x-cam.x,p.y-cam.y,p.r*2.2,'#ff9a3a',clamp(p.l/p.ml,0,1)*.55);}
  for(i=0;i<tanks.length;i++){t=tanks[i];if(t.dead||t.gone)continue;var tx=t.x-cam.x,ty=t.y-cam.y;if(tx<-150||tx>w+150||ty<-150||ty>h+150)continue;if(t.fire>0)gl(tx,ty,90,'#ff7a2a',.6);
@@ -11905,6 +11909,8 @@ function cmpNext(){var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.en
  if(s.init)try{s.init(CMP.S,CMP.c);}catch(e){console.error(e);}
  if(s.radio)s.radio.forEach(function(r){cmpRadio(r[0],r[1],r[2],r[3]);});cmpUI(true);}
 function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
+ /* ตารางเส้นทาง A* ของแคมเปญ: สร้างใหม่เมื่อด่าน/จำนวนสิ่งกีดขวางเปลี่ยน */
+ var nk=CMP.id+':'+obst.length+':'+AX+':'+AY;if(!NAV.on||NAV.ck!==nk){navBuild();NAV.ck=nk;tanks.forEach(function(t){t.nav=null;t.navQ=0;});}navTick(dt);
  var gr=$('cmpGrain');if(gr&&gr.style.display!=='none')gr.style.backgroundPosition=(Math.random()*160|0)+'px '+(Math.random()*160|0)+'px';
  cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);cmpAmbTick(dt);cmpStormTick(dt);
  if(CMP.cut){cmpCutTick(dt);return;}
@@ -12238,7 +12244,7 @@ m12:{id:'m12',date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER 
   {t:['Thomas Kade กลับบ้านในเดือนพฤศจิกายน 1918 เขาเขียนบันทึกไว้เล่มหนึ่ง และไม่เคยเผยแพร่มัน','Thomas Kade went home in November 1918. He kept a diary. He never published it.'],sp:'arch',d:5}]}};
 /* ═══════ แคมเปญ C2: ระบบเสริม (คุ้มกัน · ทางเลือก · พื้นที่ยึด · น้ำ/สะพาน/ทุ่งข้าว) ═══════ */
 function cmpEscortAI(e,dt){var w=e.esc;e.steer=0;e.thr=0;if(!w||e.dead)return;var d=hyp(w.x-e.x,w.y-e.y);if(d<w.r){e.spd*=.85;return;}
- var a=Math.atan2(w.y-e.y,w.x-e.x),df=angD(e.a,a);e.steer=clamp(df*2.2,-1,1);e.thr=Math.abs(df)<1?.75:.25;e.ta=a;}
+ var nw=d>220?navNext(e,w.x,w.y):null,a=nw?Math.atan2(nw.y-e.y,nw.x-e.x):Math.atan2(w.y-e.y,w.x-e.x);steerTo(e,a,.75,dt);e.ta=Math.atan2(w.y-e.y,w.x-e.x);}
 function cmpChoice(title,txt,opts){G.pmenu=true;CMP.chOpts=opts;var h='<h2 style="margin:0 0 6px">'+title+'</h2><p class="sub" style="line-height:1.7">'+txt+'</p><div class="grid g2" style="margin-top:10px">';
  opts.forEach(function(o,i){h+='<button class="btn'+(i?' pri':'')+'" onclick="cmpPick('+i+')">'+TL(o.t[0],o.t[1])+'</button>';});modal(h+'</div>');}
 function cmpPick(i){var o=CMP.chOpts&&CMP.chOpts[i];closeModal();G.pmenu=false;G.last=performance.now();if(o){var D=cmpSave();D.ch=D.ch||{};if(o.k)D.ch[o.k[0]]=o.k[1];save();o.fn();}}
@@ -12435,7 +12441,12 @@ function cwGun(e,dt){e.gT=(e.gT||0)-dt;if(e.gT<=0){e.gT=.4;var best=null,bd=e.gR
  if(Math.abs(df)<.05&&e.rl<=0){e.gcd=(e.gcd||rnd(.4,1.2))-dt;if(e.gcd<=0){e.gcd=rnd(.4,1.4);e.ammo.ap=Math.max(e.ammo.ap||0,5);fire(e,0);}}}
 function cwFollow(e,dt){cwGun(e,dt);if(e.cwRegen)e.hp=Math.min(e.mhp,e.hp+dt*e.mhp*e.cwRegen);var tg=P;if(!tg||tg.dead){e.thr=0;e.steer=0;e.spd*=.9;return;}var d=hyp(tg.x-e.x,tg.y-e.y);
  if(d>1100&&Math.abs(e.x-cam.x-innerWidth/2)>innerWidth*.6){var bx=tg.x-Math.cos(tg.a)*230,by=tg.y-Math.sin(tg.a)*230;if(!blocked(bx,by)){e.x=bx;e.y=by;e.a=tg.a;return;}}
- if(d>380){var a=Math.atan2(tg.y-e.y,tg.x-e.x),df=angD(e.a,a);e.steer=clamp(df*2.2,-1,1);e.thr=Math.abs(df)<1?.8:.25;}else{e.thr=0;e.steer=0;e.spd*=.9;}}
+ /* ขับเข้าช่องขบวนหลังผู้เล่น (ซ้าย/ขวา แถว 1-2) ผ่าน A* + หลบสิ่งกีดขวาง · มีช่วงหน่วง (ออกตัว >300 หยุด <110) ไม่ให้เดิน-หยุดกระตุก */
+ if(!e.fSl)e.fSl=(CMP.fSl=(CMP.fSl||0)+1);var sd=e.fSl%2?1:-1,rk=1+((e.fSl-1)>>1)%2,ca=Math.cos(tg.a),sa=Math.sin(tg.a),gx=tg.x-ca*170*rk-sa*sd*120,gy=tg.y-sa*170*rk+ca*sd*120;
+ if(blocked(gx,gy)){gx=tg.x-ca*200;gy=tg.y-sa*200;}var ds=hyp(gx-e.x,gy-e.y);
+ if(e.fMv){if(ds<110||d<230)e.fMv=0;}else if(ds>300&&d>300)e.fMv=1;
+ if(!e.fMv){e.thr=0;e.steer=0;e.spd*=.9;return;}
+ var w=navNext(e,gx,gy),a=w?Math.atan2(w.y-e.y,w.x-e.x):Math.atan2(gy-e.y,gx-e.x);steerTo(e,a,ds>650?.95:clamp(.35+ds/900,.35,.8),dt);}
 var _cwTut=tutAI;tutAI=function(e,dt){if(e.tut==='hold'){e.thr=0;e.steer=0;e.spd*=.9;cwGun(e,dt);return;}if(e.tut==='follow'){cwFollow(e,dt);return;}_cwTut(e,dt);};
 /* รถสีดำของโรงหลอม (ไม่มีเครื่องหมาย) */
 function cwBlack(ch,x,y,a,c){var t=cmpTank(ch,x,y,a,1,c);t.paint='#1c1d1b';t.st.name=TL('ไม่ทราบสังกัด','Unmarked');return t;}
@@ -12857,10 +12868,11 @@ function c4DrawCraft(w,h){var C=CMP.S&&CMP.S.crafts;if(!C)return;for(var i=0;i<C
 /* ── ไฟไหม้ · ไฟเพดาน (แสงจริงในความมืด) ── */
 function c4Fire(x,y,s){(CMP.S.fires=CMP.S.fires||[]).push({x:x,y:y,s:s||1,ph:rnd(0,9)});}
 function c4Lamp(x,y,r,col){(CMP.S.lamps=CMP.S.lamps||[]).push({x:x,y:y,r:r||240,c:col||'#ffd890',on:1});}
-function c4LightTick(dt){var S=CMP.S;if(!S)return;var n=0,w=innerWidth,h=innerHeight;
- (S.fires||[]).forEach(function(f){var x=f.x-cam.x,y=f.y-cam.y;if(x<-300||y<-300||x>w+300||y>h+300)return;if(n++<14)GX.lights.push({x:f.x,y:f.y,r:110*f.s*(.9+.15*Math.sin(G.t*9+f.ph)),l:.018,ml:.018,c:'#ff8a3a'});
+/* ไฟคงที่ (ตะเกียง/กองไฟ/บอส) → GX.st สร้างใหม่ทุก tick ไม่สะสมตามรีเฟรชเรต · เจาะความมืดอย่างเดียว + bloom อ่อน 1 ชั้น (ไม่เข้า glow แสงระเบิด) */
+function c4LightTick(dt){var S=CMP.S;GX.st=[];if(!S)return;var n=0,w=innerWidth,h=innerHeight;
+ (S.fires||[]).forEach(function(f){var x=f.x-cam.x,y=f.y-cam.y;if(x<-300||y<-300||x>w+300||y>h+300)return;if(n++<14)GX.st.push({x:f.x,y:f.y,r:110*f.s*(.9+.15*Math.sin(G.t*9+f.ph)),a:.9,c:'#ff8a3a'});
   if(Math.random()<dt*7*f.s&&parts.length<500)parts.push({x:f.x+rnd(-12,12)*f.s,y:f.y,vx:rnd(-.3,.3)+.25,vy:rnd(-1.2,-.6),l:rnd(1.4,2.6),ml:2.6,c:Math.random()<.35?'#ff9a40':'#2a2622',r:rnd(4,9)*f.s});});
- (S.lamps||[]).forEach(function(l){if(!l.on)return;var x=l.x-cam.x,y=l.y-cam.y;if(x<-400||y<-400||x>w+400||y>h+400)return;if(n++<22)GX.lights.push({x:l.x,y:l.y,r:l.r*.55,l:.018,ml:.018,c:l.c});});}
+ (S.lamps||[]).forEach(function(l){if(!l.on)return;var x=l.x-cam.x,y=l.y-cam.y;if(x<-400||y<-400||x>w+400||y>h+400)return;if(n++<22)GX.st.push({x:l.x,y:l.y,r:l.r*.55,a:.85,c:l.c});});}
 function c4DrawFires(w,h){var S=CMP.S;if(!S||!S.fires)return;cx.save();cx.globalCompositeOperation='lighter';S.fires.forEach(function(f){var x=f.x-cam.x,y=f.y-cam.y;if(x<-120||y<-120||x>w+120||y>h+120)return;
   for(var k=0;k<5;k++){var fl=.6+.4*Math.sin(G.t*(7+k*2)+f.ph+k),r=(10+k*5)*f.s*fl;cx.fillStyle=k<2?'rgba(255,220,120,.35)':'rgba(255,110,30,.2)';cx.beginPath();cx.ellipse(x+Math.sin(G.t*3+k)*4*f.s,y-k*7*f.s,r*.7,r,0,0,6.283);cx.fill();}});cx.restore();}
 /* ── เครื่องบินเจ็ต (บินผ่าน + ทิ้งระเบิด) ── */
@@ -12895,7 +12907,7 @@ function c4Boss(x,y,a,c){var t=cmpTank('OB195',x,y,a,1,c),s=t.st;t.b.sc=1.85;t._
 function c4PodsAlive(t){return t&&t.pods?t.pods.filter(function(p){return !p.dead;}).length:0;}
 function c4BossTick(t,dt,S){if(!t)return;var M=mdl(t.b),c=Math.cos(t.a),s=Math.sin(t.a);
  t.pods.forEach(function(p){var al=p.o[0]*M.L,sd=p.o[1]*(M.W+14);p.x=t.x+c*al-s*sd;p.y=t.y+s*al+c*sd;if(t.dead&&!p.dead){p.dead=true;p.hp=0;}});
- if(t.dead)return;if(t.apsF>0)t.apsF-=dt;GX.lights.push({x:t.x,y:t.y,r:300,l:.018,ml:.018,c:t.ph>=3?'#ff4a3a':'#ffb48a'});
+ if(t.dead)return;if(t.apsF>0)t.apsF-=dt;(GX.st=GX.st||[]).push({x:t.x,y:t.y,r:300,a:.7,c:t.ph>=3?'#ff4a3a':'#ffb48a'});
  if(t.ph===1&&!c4PodsAlive(t)){t.ph=2;t.hT=0;cwBoom(t.x,t.y,1.6);if(t.onPh)t.onPh(2);}
  if(t.ph<=2&&!t.tut){t.hT=(t.hT||0)-dt;if(t.hT<=0){var k=S&&S.kat;t.hunt=(t.hunt===P&&k&&!k.dead&&!k.cwGone)?k:P;t.hT=t.hunt===P?8:6;t.huntT=9999;}}
  if(t.ph===2&&t.hp<t.mhp*.4){t.ph=3;t.hunt=P;if(t.onPh)t.onPh(3);}
