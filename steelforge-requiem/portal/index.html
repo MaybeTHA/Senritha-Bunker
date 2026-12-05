@@ -814,7 +814,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.15 · build 2026.12.04-h</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.15 · build 2026.12.04-k</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -6035,7 +6035,8 @@ function modTick(t,dt){var m=t.mods;if(!m)return;var ch=false,al=crewAlive(t),
   if(t.swapT>4){t.swapT=0;var need=!crewUp(t,'gun')?'gun':'drv',order=need==='gun'?['cmd','ldr','rad']:['rad','ldr','cmd'];
    for(var j=0;j<order.length;j++){var sp=crewOf(t,order[j]),dead=crewOf(t,need);
     if(sp&&sp.h>0&&dead){var k0=sp.k;sp.k=need;dead.k=k0;ch=true;
-     if(t.team===0)addLog('🔁 '+CREWN[k0]+' ย้ายไปเป็น'+CREWN[need],'b');break;}}}}
+     if(t.team===0)addLog('🔁 '+CREWN[k0]+' ย้ายไปเป็น'+CREWN[need],'b');break;}}
+   if(CMP.on&&t===P&&!crewUp(t,need)){var dd=crewOf(t,need);if(dd){dd.h=35;ch=true;addLog(TL('🩹 ลูกเรือบาดเจ็บลุกกลับมาประจำตำแหน่ง','🩹 A wounded crewman is back at his post'),'b');}}}}
  else t.swapT=0;
  if(t.ext.cd>0)t.ext.cd-=dt;
  if(t.fire>0)fireTick(t,dt);
@@ -11895,7 +11896,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.on=true;CMP.M=M;CM
  cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}
  CMP.steps=M.steps;
  for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
- if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;}
+ if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;if(M.era==='mod')(CMP.S.al||[]).forEach(function(a,i){if(a.dead||a.cwGone||a.c4in||a.tut==='escort')return;a.x=cpp[0]-140-(i>>1)*110;a.y=cpp[1]+(i%2?1:-1)*(120+(i>>1)*30);a.a=a.ta=cpp[2]||0;});}
  CMP.rq=[];CMP.i=CMP.cp-1;CMP.cpSave=CMP.cp;cmpUI();
  if(!CMP.cp&&M.intro)cmpCut(M.intro,function(){cmpTitle(M);cmpNext();});else{cmpTitle(M);cmpNext();}}
 function cmpSkipStep(c){(c.sp||[]).forEach(function(o){if(o.inf){o.dead=true;o.gone=true;}else if(o.k){o.hp=0;o.dead=true;o.solid=0;}else{o.dead=true;o.gone=true;o.hp=0;}});}
@@ -12932,7 +12933,7 @@ function c4DrawBox(s,x,y,hr){var w=s.w,h=s.h,k=s.ck;cx.save();cx.translate(x,y);
  else{cx.fillStyle='#4a4a44';cx.fillRect(-w/2,-h/2,w,h);cx.fillStyle='#5e5e56';cx.fillRect(-w/2,-h/2,w,8);cx.fillStyle='#1c1c1a';cx.fillRect(w/2-10,-8,26,16);}
  cx.fillStyle='#00000090';cx.fillRect(-30,-h/2-14,60,4);cx.fillStyle='#e05a3c';cx.fillRect(-30,-h/2-14,60*hr,4);cx.restore();}
 /* ── ลูปรวมของยุคใหม่ ── */
-function c4Tick(dt){if(!CMP.S)return;c4CraftTick(dt);c4LightTick(dt);if(CMP.cut)return;c4JetTick(dt);c4StrikeTick(dt);c4DroneTick(dt);if(CMP.S.boss)c4BossTick(CMP.S.boss,dt,CMP.S);if(CMP.M&&CMP.M.era==='mod'&&!CMP.over)c4Fight(dt);}
+function c4Tick(dt){if(!CMP.S)return;if(CMP.M&&CMP.M.era==='mod'&&P&&!P.dead&&CMP.S.lastI!==CMP.i){if(CMP.S.lastI!==undefined&&!CHASSIS[CMP.veh].hist){var cap=cmpPStat(CMP.veh).ammoCap,a=Math.max(P.ammo.apfsds||0,Math.round(cap*.65));P.ammo.apfsds=a;P.ammo.he=Math.max(P.ammo.he||0,cap-a);addLog(TL('📦 เติมกระสุนแล้ว','📦 Ammo resupplied'),'g');}CMP.S.lastI=CMP.i;}c4CraftTick(dt);c4LightTick(dt);if(CMP.cut)return;c4JetTick(dt);c4StrikeTick(dt);c4DroneTick(dt);if(CMP.S.boss)c4BossTick(CMP.S.boss,dt,CMP.S);if(CMP.M&&CMP.M.era==='mod'&&!CMP.over)c4Fight(dt);}
 var _c4tk=cmpTick;cmpTick=function(dt){if(CMP.on&&P)try{c4Tick(dt);}catch(e){console.error(e);}_c4tk(dt);};
 var _c4dr=cmpDraw;cmpDraw=function(w,h){c4DrawFires(w,h);c4DrawShield(w,h);c4DrawStrikes(w,h);c4DrawJets(w,h);_c4dr(w,h);};
 var _c4off=cmpOff;cmpOff=function(){var J=CMP.S&&CMP.S.jets;if(J)J.forEach(function(j){if(j.snd)try{SFX.loopStop(j.snd);}catch(e){}});c4ReelOff();_c4off();};
@@ -13004,7 +13005,7 @@ function c4DrawCG(s,x,y,hr){cx.save();cx.translate(x,y);if(s.dead){cx.fillStyle=
 var _c4ds2=cmpDrawStruct;cmpDrawStruct=function(s,x,y,hr){if(s.cg){c4DrawCG(s,x,y,hr);return;}_c4ds2(s,x,y,hr);};
 function c4Med(t){return t?Math.round(Math.max(0,t.hp)/t.mhp*100)+'%':'-';}
 function c4Esc(e,c,dt,R){if(!e||e.dead)return false;c.ri=c.ri||0;var w=R[Math.min(c.ri,R.length-1)];e.tut='escort';e.esc={x:w[0],y:w[1],r:90};
- if(hyp(e.x-w[0],e.y-w[1])<150&&c.ri<R.length-1)c.ri++;var nearP=P&&hyp(P.x-e.x,P.y-e.y)<700;if(!nearP){e.esc=null;e.spd*=.9;}cwUnstick(e,c,dt);return c.ri>=R.length-1&&hyp(e.x-w[0],e.y-w[1])<170;}
+ if(hyp(e.x-w[0],e.y-w[1])<150&&c.ri<R.length-1)c.ri++;var f=R[R.length-1],nearP=P&&(hyp(P.x-e.x,P.y-e.y)<700||hyp(P.x-f[0],P.y-f[1])<hyp(e.x-f[0],e.y-f[1]));if(!nearP){e.esc=null;e.spd*=.9;}cwUnstick(e,c,dt);return c.ri>=R.length-1&&hyp(e.x-w[0],e.y-w[1])<170;}
 Object.assign(CMP_M,{
 /* ───────────── บทที่ 7-1 · ยกพลขึ้นบก (Noah Kade · AES) ───────────── */
 m71:{id:'m71',date:['14 มิถุนายน · 05:20 น.','14 JUNE · 05:20'],dmgIn:.4,lvl:5,amb:[6,12],n:['ยกพลขึ้นบก','Requiem Landing'],place:['ชายฝั่งเรเควียม','The Requiem Coast'],year:'2031',era:'mod',tod:'dawn',theme:'coast',veh:['LEO','ABX','KF51','K2','CV4','PUMA'],rew:28000,start:[-3400,0,0],
@@ -13084,7 +13085,7 @@ m81:{id:'m81',date:['16 มิถุนายน · 23:10 น.','16 JUNE · 23:1
   [[-2200,-400,1.2],[-1300,180,1],[-600,-250,1.3],[400,-180,.9],[900,180,1.2],[1700,-220,1],[2400,200,1.3],[-1700,700,1.1],[1200,-900,1.2],[2200,900,1]].forEach(function(f){c4Fire(f[0],f[1],f[2]);});
   cmpFile('f_protocol',2950,-1150);},
  setup:function(S){S.bat=[['LEO',-2550,-420],['K2',-2350,-480],['CV4',-2300,420],['ABX',-2550,450],['LEO',-2800,-300]].map(function(q){var t=c4Ally(q[0],q[1],q[2],0);t.tut='hold';return t;});
-  var m=S.med=cmpTank('PUMA',-2450,160,0,2);m.st.name=TL('Puma · ผู้บาดเจ็บ','Puma · wounded');m.tut='hold';m.hp=m.mhp*.6;m.cmpDI=.22;m.cwRegen=0;S.medR=[[-1850,0],[-1100,0],[-450,0],[150,0],[150,300],[300,320]];},
+  var m=S.med=cmpTank('PUMA',-2450,160,0,2);m.st.name=TL('Puma · ผู้บาดเจ็บ','Puma · wounded');m.tut='hold';m.hp=m.mhp*.6;m.cmpDI=.12;m.cwRegen=0;S.medR=[[-1850,0],[-1100,0],[-450,0],[150,0],[150,300],[300,320]];},
  intro:[{cam:[-2550,0],t:['เวสต์ฮาเวน คืนวันที่ 16 มิถุนายน ฝนตกหนักจนไฟไหม้ทั้งเมืองยังไม่ดับ','Westhaven, the night of 16 June. The rain fell so hard, and still the city would not stop burning.'],sp:'arch',d:5},
   {t:['Requiem ทุกหน่วย ที่นี่ Hale ANVIL Actual ส่งคำสั่ง: พิธีเรเควียม','All Requiem units, Hale here. ANVIL Actual sends: Requiem Protocol.'],sp:'colhale'},
   {t:['พิธีเรเควียม? ไม่มีในคู่มือเล่มไหนเลยค่ะ ผู้พัน','Requiem Protocol? That is not in any manual, Colonel.'],sp:'lena'},
@@ -13103,7 +13104,7 @@ m81:{id:'m81',date:['16 มิถุนายน · 23:10 น.','16 JUNE · 23:1
    skip:function(S){S.bat.forEach(function(t){t.hp=-1;t.dead=true;});},cp:1,cpAt:[-1880,-420,0]},
   {o:['คุ้มกันรถผู้บาดเจ็บไปจัตุรัสโบสถ์','Escort the wounded vehicle to the church square'],init:function(S,c){c.ri=0;
     var h=[c4Foe('LEO',1700,-120,Math.PI,c,'AES · '+TL('หน่วยล่าของ Hale','Hale\'s hunters'))];cmpHunt(h);h[0].st.rel*=1.3;h[0].st.disp*=1.25;c.h2=45;
-    var r=[c4Foe('BMP3',150,-1250,Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners')),c4Foe('BMP3',-700,1250,-Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners'))];r.forEach(function(t){t.hunt=S.med;t.huntT=9999;});
+    var r=[c4Foe('BMP3',150,-1250,Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners')),c4Foe('BMP3',-700,1250,-Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners'))];r.forEach(function(t){t.hunt=P;t.huntT=9999;t.st.rel*=1.2;});
     cmpRadio('lena','รถ AES ไล่ตามเรา... ไฟหน้าเครื่องหมายเดียวกับเรา','AES tanks hunting us... same markings as ours.');cmpRadio('noah','และ RCNK ด้วย ทุกคนอยากให้เราตาย','RCNK too. Everybody wants us dead.');},
    tick:function(S,c,dt){if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');
     if(c.h2>0){c.h2-=dt;if(c.h2<=0){var l=c4Foe('LEO',2200,150,Math.PI,c,'AES · '+TL('หน่วยล่าของ Hale','Hale\'s hunters'));cmpHunt([l]);l.st.rel*=1.3;l.st.disp*=1.25;cmpRadio('lena','อีกคันกำลังมาจากทางตะวันออก!','Another one coming from the east!');}}
@@ -13111,12 +13112,13 @@ m81:{id:'m81',date:['16 มิถุนายน · 23:10 น.','16 JUNE · 23:1
    goal:function(S,c){return [[TL('Puma ถึงจัตุรัสโบสถ์','Puma reaches the church square'),false],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead],[P&&hyp(P.x-S.med.x,P.y-S.med.y)>700?TL('⚠ อยู่ใกล้ Puma ไว้ (มันจะหยุดรอ)','⚠ Stay close to the Puma (it waits for you)'):TL('อยู่ใกล้ Puma','Stay near the Puma'),P&&hyp(P.x-S.med.x,P.y-S.med.y)<=700]];},
    end:function(S){S.med.tut='hold';S.med.esc=null;},
    skip:function(S){S.med.x=300;S.med.y=320;S.med.tut='hold';},cp:1,cpAt:[-1880,0,0]},
-  {o:['ทำลายหน่วยล่าของ Hale','Destroy Hale\'s hunter team'],init:function(S,c){S.med.tut='hold';
+  {o:['ทำลายหน่วยล่าของ Hale','Destroy Hale\'s hunter team'],init:function(S,c){S.med.tut='hold';S.med.cmpDI=.06;
     var k=S.kat=cmpTank('T14',1400,700,Math.PI,2);k.st.name='Katya Severina · T-14';k.tut='follow';k.cmpDI=.22;k.cwRegen=.015;k.hp=k.mhp=k.mhp*1.5;k.gR=1400;
     cmpRadio('katya','รถ AES หยุดยิง! เราไม่ใช่ศัตรูของนาย คืนนี้ไม่ใช่','AES tank, hold your fire! We are not your enemy. Not tonight.');cmpRadio('katya','Nakovalnya สั่งให้กำจัดหน่วยของฉันเหมือนกัน ฉันชื่อ Katya Severina','Nakovalnya ordered my unit wiped out too. My name is Katya Severina.');
     cmpRadio('noah','Severina... T-14 ที่ชายฝั่ง','Severina... The T-14 on the coast.');cmpRadio('katya','ใช่ แล้วตอนนี้เรามีศัตรูคนเดียวกัน','Yes. And now we have the same enemy.');
-    c.tg=[c4Foe('ABX',2700,-250,Math.PI,c,TL('ผู้นำหน่วยล่า','Hunter lead')+' · AbramsX'),c4Foe('LEO',2850,200,Math.PI,c,'AES · '+TL('หน่วยล่าของ Hale','Hale\'s hunters')),c4Foe('T90',2400,-950,Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners'))];cmpHunt(c.tg);},
+    c.tg=[c4Foe('ABX',2700,-250,Math.PI,c,TL('ผู้นำหน่วยล่า','Hunter lead')+' · AbramsX'),c4Foe('LEO',2850,200,Math.PI,c,'AES · '+TL('หน่วยล่าของ Hale','Hale\'s hunters')),c4Foe('T90',2400,-950,Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners'))];cmpHunt([c.tg[0],c.tg[2]]);c.tg.forEach(function(t){t.st.rel*=1.3;t.st.disp*=1.25;});c.tg[1].tut='hold';c.lw=25;},
    tick:function(S,c,dt){if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');
+    if(c.lw>0){c.lw-=dt;if(c.lw<=0&&!c.tg[1].dead){delete c.tg[1].tut;cmpHunt([c.tg[1]]);}}
     if(!c.ld&&cmpAlive(c.tg)<=1&&!CMP.cut){c.ld=1;var px=P.x,py=P.y;cmpCut([{act:function(){cwBoom(px+30,py-20,1.5);P.hp=Math.max(P.mhp*.35,P.hp-P.mhp*.25);P.fire=0;addShake(18,1);CINE.cam={x:px,y:py};},t:['ATGM! จากบนหลังคา—','ATGM! From the rooftop—'],sp:'lena',d:2.2},
      {t:['Lena! Lena โดนหรือเปล่า!','Lena! Lena, are you hit?'],sp:'noah',d:2.4},{t:['...ไม่เป็นไรค่ะ กัปตัน ...แค่หนาวนิดหน่อย','...I\'m fine, Captain. ...Just a little cold.'],sp:'lena',d:3.5},
      {t:['อยู่กับผมไว้ Lena! Katya ต้องการหน่วยแพทย์!','Stay with me, Lena! Katya, I need a medic!'],sp:'noah',d:2.8},{t:['บอกแม่นายด้วย... ว่าเราไม่ได้แพ้','Tell your mother... we didn\'t lose.'],sp:'lena',d:4.5},
@@ -13124,11 +13126,11 @@ m81:{id:'m81',date:['16 มิถุนายน · 23:10 น.','16 JUNE · 23:1
      {act:function(){CMP.files.push('f_lena');},t:['จ่า Lena Osei เสียชีวิตในรถของ Noah Kade ห้าวินาทีหลังพูดประโยคนั้น','Sgt. Lena Osei died in Noah Kade\'s tank, five seconds after saying it.'],sp:'arch',d:5.5}]);}
     return cmpAlive(c.tg)===0;},goal:function(S,c){var n=c.tg.length-cmpAlive(c.tg);return [[TL('หน่วยล่า','Hunter team')+' ('+n+'/'+c.tg.length+')',n>=c.tg.length],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];},
    skip:function(S){S.kat.x=500;S.kat.y=380;CMP.files.push('f_lena');},cp:1,cpAt:[300,0,0]},
-  {o:['ไปยังจุดนัดพบที่ลานรถไฟ','Reach the rendezvous at the rail yard'],init:function(S,c){c.ri=0;c.R=[[300,320],[150,0],[1500,0],[1500,-1050],[2900,-1100]];
+  {o:['ไปยังจุดนัดพบที่ลานรถไฟ','Reach the rendezvous at the rail yard'],init:function(S,c){c.ri=0;S.med.cmpDI=.12;c.R=[[300,320],[150,0],[1500,0],[1500,-1050],[2900,-1100]];
     cmpRadio('katya','จุดนัดพบอยู่ที่ลานรถไฟทางเหนือ คนของฉันรออยู่','The rendezvous is the rail yard to the north. My people are waiting.');
     cmpHunt([c4Foe('T90',2900,-300,-Math.PI/2,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners')),c4Foe('BMP3',3100,-500,Math.PI,c,'RCNK · '+TL('ฝ่ายแข็งกร้าว','Hardliners'))]);},
    tick:function(S,c,dt){if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');var ok=c4Esc(S.med,c,dt,c.R);c.wp={x:2900,y:-1100,r:200};return ok&&cmpAt(2900,-1100,260);},
-   goal:function(S){return [[TL('Puma และคุณถึงลานรถไฟ','You and the Puma reach the rail yard'),false],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];}}],
+   goal:function(S){return [[TL('Puma และคุณถึงลานรถไฟ','You and the Puma reach the rail yard'),false],[P&&hyp(P.x-S.med.x,P.y-S.med.y)>700?TL('⚠ อยู่ใกล้ Puma ไว้','⚠ Stay close to the Puma'):TL('อยู่ใกล้ Puma','Stay near the Puma'),P&&hyp(P.x-S.med.x,P.y-S.med.y)<=700],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];}}],
  outro:[{cam:[2900,-1100],t:['ฝนหยุดตอนตีสี่ ลานรถไฟเงียบจนได้ยินเสียงเครื่องยนต์สองคันดับพร้อมกัน','The rain stopped at four. The rail yard was so quiet you could hear two engines die at once.'],sp:'arch',d:5},
   {t:['ฉันได้ไฟล์เดียวกับนาย ไม่มีชื่อผู้ส่งเหมือนกัน','I received the same file as you. No sender either.'],sp:'katya'},
   {t:['สองคำสั่ง ต้นทางเดียวกัน โรงงาน SteelForge Works','Two orders. One origin. The SteelForge Works.'],sp:'noah'},
@@ -13172,12 +13174,12 @@ m91:{id:'m91',date:['18 มิถุนายน · 19:40 น.','18 JUNE · 19:4
    end:function(S){CMP.tod='under';cmpRadio('noah','มืดมาก... ไฟเพดานยังทำงาน','Dark down here... the ceiling lights still work.');cmpRadio('katya','อุโมงค์เก่าของโรงงาน ตั้งแต่สงครามโลกครั้งแรก','The old works tunnels. From the first world war.');},
    skip:function(S){CMP.tod='under';}},
   {o:['ฝ่าอุโมงค์: ทำลายประตูกันระเบิด','Break through the tunnel: destroy the blast door'],init:function(S,c){S.door=c4Struct('door',1620,0,60,560,2400,TL('ประตูกันระเบิด','Blast door'));S.door.solid=1;S.door.ar=40;
-    c.tg=[c4Black('K2',600,-150,Math.PI,c),c4Black('BMP3',1000,150,Math.PI,c),c4Black('LEO',1350,-100,Math.PI,c),S.door];c.tg.slice(0,3).forEach(function(t){t.tut='hold';t.gR=1100;});c.gd=c.tg.slice(0,3);
+    c.tg=[c4Black('T90',600,-150,Math.PI,c),c4Black('BMP3',1000,150,Math.PI,c),c4Black('T90',1350,-100,Math.PI,c),S.door];c.tg.slice(0,3).forEach(function(t){t.tut='hold';t.gR=1100;});c.gd=c.tg.slice(0,3);
     cmpRadio('katya','ประตูเหล็กหนาครึ่งเมตร ยิงตรงกลาง','Half a meter of steel. Hit the middle.');},
    tick:function(S,c){cwGuard(c.gd,1000);if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');return S.door.dead&&cmpAlive(c.gd)===0;},
    goal:function(S,c){var n=3-cmpAlive(c.gd);return [[TL('ยามในอุโมงค์','Tunnel guards')+' ('+n+'/3)',n>=3],[TL('ประตูกันระเบิด','Blast door'),S.door.dead],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];},
    end:function(S){cwBoom(1620,0,2);},skip:function(S){CMP.tod='under';var d=S.door||c4Struct('door',1620,0,60,560,2400,'');d.dead=true;d.hp=0;d.solid=0;},cp:1,cpAt:[-600,0,0]},
-  {o:['เข้าสู่ห้องโถงเตาหลอม','Enter the Forge hall'],init:function(S,c){CMP.tod='under';c.tg=[c4Black('T90',3000,-350,Math.PI,c),c4Black('KF51',3150,320,Math.PI,c),c4Black('T90',2600,0,Math.PI,c)];cmpHunt(c.tg);
+  {o:['เข้าสู่ห้องโถงเตาหลอม','Enter the Forge hall'],init:function(S,c){CMP.tod='under';c.tg=[c4Black('T90',3000,-350,Math.PI,c),c4Black('K2',3150,320,Math.PI,c),c4Black('T90',2600,0,Math.PI,c)];cmpHunt(c.tg);
     cmpRadio('colhale','มาถึงจนได้นะ Noah ลงมาข้างล่างสิ ฉันจะพาไปดูสิ่งที่แม่ของนายสร้างไว้','You made it all the way, Noah. Come on down. I\'ll show you what your mother built.');},
    tick:function(S,c){if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');return cmpAlive(c.tg)===0&&cmpWP(c,3250,0,160);},
    goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('ยามห้องโถง','Hall guards')+' ('+n+'/3)',n>=3],[TL('ไปที่ประตูห้องควบคุม','Reach the control room door'),false]];},cp:1,cpAt:[1900,0,0]}],
