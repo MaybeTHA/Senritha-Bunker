@@ -205,7 +205,7 @@ body.mbl #tutBox{top:44px;font-size:11.5px;padding:6px 10px}body.mbl #tutBox .tT
 #hRight{top:6px;right:6px}
 #hLog{position:absolute;bottom:172px;left:6px;max-width:46%;background:transparent;border:0;padding:0}
 .lg{background:#0c100ab8;border-left:3px solid #f0b429;border-radius:4px;padding:3px 7px;margin-top:3px;font-size:10.5px;color:#d8dfc8}
-.lg.g{border-color:#7ec24a}.lg.r{border-color:#e0603c}.lg.b{border-color:#4fa0e0}
+.lg.g{border-color:#7ec24a}.lg.r{border-color:#e0603c}.lg.b{border-color:#4fa0e0}.lg.y{border-color:#ffcf6a}
 #hAmmo{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:96vw}
 .ab{background:#191f13;border:1px solid #384a2c;border-radius:7px;padding:5px 8px;font-size:10px;color:#a9b795;cursor:pointer;min-width:46px;text-align:center;line-height:1.35}
 .ab.on{border-color:#f0b429;color:#ffd07a;background:#33290e}
@@ -8028,7 +8028,7 @@ function drawWorld(w,h,time){var L=[],i,o,s,x,y;
  var px=P&&!P.dead?P.x:1e9,py=P&&!P.dead?P.y:1e9;
  for(i=0;i<L.length;i++){var e=L[i];o=e.o;
   if(e.t===0){s=o.spr;if(s)cx.drawImage(s.c,e.x,e.y,s.w,s.h);
-   else{cx.fillStyle=o.col2;if(o.t==='c'){cx.beginPath();cx.arc(o.x-cam.x,o.y-cam.y,o.r,0,6.2832);cx.fill();}else cx.fillRect(o.x-o.w/2-cam.x,o.y-o.h/2-cam.y,o.w,o.h);}}
+   else if(o.gate)cmpDrawGate(o);else{cx.fillStyle=o.col2;if(o.t==='c'){cx.beginPath();cx.arc(o.x-cam.x,o.y-cam.y,o.r,0,6.2832);cx.fill();}else cx.fillRect(o.x-o.w/2-cam.x,o.y-o.h/2-cam.y,o.w,o.h);}}
   else if(e.t===1){s=o.spr;if(!s)continue;var k=o.vr/s.R;
    cx.globalAlpha=hyp(o.x-px,o.y-py)<o.r+30?.45:1;cx.drawImage(s.c,o.x-cam.x-s.ax*k,o.y-cam.y-s.ay*k,s.w*k,s.h*k);cx.globalAlpha=1;}
   else if(e.t===2)drawStruct25(o,time);
@@ -11893,6 +11893,31 @@ function cmpVehUI(M){var el=$('cmpVeh');if(!el)return;var h='';
 /* ── เริ่ม/จบภารกิจ ── */
 /* ═══ สถานะภารกิจ: ทุกรอบที่เล่นมีเลข run · ตัวจับเวลาของภารกิจเป็น "เวลาในเกม" ผูกกับ run
    (หยุดตอนพักเกม ถูกยกเลิกเมื่อรีสตาร์ท/ออก) → ไม่มีตัวจับเวลาค้างจากรอบก่อนมาข้ามขั้นหรือระเบิดในรอบใหม่ ═══ */
+/* ── ประตูกั้นพื้นที่ภารกิจ: กันผู้เล่นเข้าพื้นที่ก่อนถึงขั้น เปิดเองเมื่อ CMP.i ถึง open (โหลดเช็คพอยต์ก็เปิดถูก) ── */
+function cmpGates(M){CMP.gates=[];CMP.gWarn=0;(M.gates||[]).forEach(function(g){if(CMP.cp>=g.open)return;var o={t:'r',x:g.x,y:g.y,w:g.w,h:g.h,col:'#3a3226',col2:'#5a4a30',blockShot:1,gate:g,kind:'gate'};obst.push(o);gridAdd(o);CMP.gates.push(o);});}
+function cmpGateTick(dt){var L=CMP.gates;if(!L||!L.length)return;
+ for(var i=L.length-1;i>=0;i--){var o=L[i];if(CMP.i<o.gate.open)continue;L.splice(i,1);var j=obst.indexOf(o);if(j>=0)obst.splice(j,1);gridDel(o);
+  if(dt>=0){burst(o.x,o.y,18,'#ffb060');addShake(3,.3);var m=o.gate.om;pop(o.x,o.y-70,m?TL(m[0],m[1]):TL('🔓 ทางเปิดแล้ว','🔓 Path open'),'#9fe08a',14);SFX.radio&&SFX.radio('click');}}
+ if(!dt||!P||P.dead||CMP.cut)return;CMP.gWarn-=dt;if(CMP.gWarn>0)return;
+ for(i=0;i<L.length;i++){o=L[i];var dx=Math.max(Math.abs(P.x-o.x)-o.w/2,0),dy=Math.max(Math.abs(P.y-o.y)-o.h/2,0);if(dx*dx+dy*dy<150*150){CMP.gWarn=5;var w=o.gate.msg;
+  addLog(w?TL(w[0],w[1]):TL('🔒 พื้นที่นี้ยังปิดอยู่ · ทำเป้าหมายปัจจุบันให้เสร็จก่อน','🔒 This area is still locked · finish the current objective first'),'y');pop(P.x,P.y-70,'🔒','#ffcf6a',18);break;}}}
+function cmpDrawGate(o){var x=o.x-o.w/2-cam.x,y=o.y-o.h/2-cam.y,w=o.w,h=o.h,H=24,p=.5+.5*Math.sin(G.t*4);
+ if(x>innerWidth+40||y>innerHeight+60||x+w<-40||y+h<-60)return;cx.save();
+ cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(x+6,y+8,w,h);
+ cx.fillStyle='#4a4134';cx.fillRect(x,y-H,w,h);cx.fillStyle='#24201a';cx.fillRect(x,y+h-H,w,H);
+ cx.beginPath();cx.rect(x,y-H,w,h+H);cx.clip();cx.strokeStyle='#d8a828';cx.lineWidth=7;cx.beginPath();
+ for(var k=-h-w;k<w+h+H;k+=22){cx.moveTo(x+k,y-H);cx.lineTo(x+k+h+H,y+h);}cx.globalAlpha=.55;cx.stroke();cx.globalAlpha=1;cx.restore();cx.save();
+ cx.strokeStyle='#1a1712';cx.lineWidth=2;cx.strokeRect(x+.5,y-H+.5,w-1,h-1);
+ var n=Math.max(1,Math.round(Math.max(w,h)/140));for(var q=0;q<n;q++){var f=(q+.5)/n,lx=w>h?x+w*f:x+w/2,ly=w>h?y-H+h/2:y-H+h*f;
+  cx.fillStyle='rgba(255,60,40,'+(.35+.6*p)+')';cx.beginPath();cx.arc(lx,ly,4,0,6.283);cx.fill();cx.fillStyle='rgba(255,80,50,'+(.12*p)+')';cx.beginPath();cx.arc(lx,ly,14,0,6.283);cx.fill();}
+ cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('🔒',x+w/2,y-H+h/2-(w>h?0:Math.min(60,h*.25))+6);cx.restore();}
+/* ── เกิดอย่างปลอดภัย: ดันผู้เล่นออกจากสิ่งก่อสร้างที่เพิ่งเกิด และขยับศัตรูที่เกิดชิดผู้เล่นเกินไป ── */
+function cmpSafe(c){if(!P||P.dead)return;CMP.safeN=CMP.safeN||0;var R=28;
+ for(var i=0;i<structs.length;i++){var s=structs[i];if(s.dead||!s.solid)continue;var ox=s.w/2+R-Math.abs(P.x-s.x),oy=s.h/2+R-Math.abs(P.y-s.y);if(ox<=0||oy<=0)continue;
+  if(ox<oy)P.x+=(P.x<s.x?-ox:ox);else P.y+=(P.y<s.y?-oy:oy);CMP.safeN++;}
+ (c.sp||[]).forEach(function(o){if(!o||o.dead||!o.st||o.team===P.team||o.wreck)return;var d=hyp(o.x-P.x,o.y-P.y);if(d>=240)return;var a=d>1?Math.atan2(o.y-P.y,o.x-P.x):o.a+Math.PI;
+  for(var r=320;r<=620;r+=60)for(var da=0;da<=1.2;da+=.4)for(var sg=-1;sg<=1;sg+=2){var b=a+da*sg,nx=P.x+Math.cos(b)*r,ny=P.y+Math.sin(b)*r;
+   if(Math.abs(nx)>AX-80||Math.abs(ny)>AY-80||blocked(nx,ny)||blocked(nx+30,ny)||blocked(nx-30,ny)||blocked(nx,ny+30)||blocked(nx,ny-30))continue;o.x=nx;o.y=ny;CMP.safeN++;return;}});}
 function cmpLater(fn,sec){if(!CMP.on)return;(CMP.q=CMP.q||[]).push({t:sec,fn:fn,r:CMP.run});}
 function cmpRT(fn,ms){var r=CMP.run;return setTimeout(function(){if(CMP.on&&CMP.run===r)fn();},ms);}   /* เวลาจริง (UI) แต่ผูก run */
 function cmpQTick(dt){var Q=CMP.q;if(!Q||!Q.length)return;CMP.q=[];for(var i=0;i<Q.length;i++){var e=Q[i];if(e.r!==CMP.run)continue;e.t-=dt;if(e.t<=0){try{e.fn();}catch(x){console.error(x);}}else CMP.q.push(e);}}
@@ -11902,7 +11927,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.run=(CMP.run||0)+1
  tanks=[];var st=cmpPStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;aSel=cmpPAmmo(P,st);tanks.push(P);wSel=0;
  cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
  $('hInfo').textContent=TL(M.n[0],M.n[1]);$('hSub').textContent=TL(M.place[0],M.place[1])+' · '+(M.date?TL(M.date[0],M.date[1]).split(' · ')[0]+' ':'')+M.year;
- cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}
+ cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}cmpGates(M);
  CMP.steps=M.steps;
  for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
  if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;if(M.era==='mod')(CMP.S.al||[]).forEach(function(a,i){if(a.dead||a.cwGone||a.c4in||a.tut==='escort')return;a.x=cpp[0]-140-(i>>1)*110;a.y=cpp[1]+(i%2?1:-1)*(120+(i>>1)*30);a.a=a.ta=cpp[2]||0;});}
@@ -11910,14 +11935,14 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.run=(CMP.run||0)+1
  if(!CMP.cp&&M.intro)cmpCut(M.intro,function(){cmpTitle(M);cmpNext();});else{cmpTitle(M);cmpNext();}}
 function cmpSkipStep(c){(c.sp||[]).forEach(function(o){if(o.inf){o.dead=true;o.gone=true;}else if(o.k){o.hp=0;o.dead=true;o.solid=0;}else{o.dead=true;o.gone=true;o.hp=0;}});}
 function cmpNext(){CMP.advT=null;var c=CMP.c;if(CMP.i>=0){var s0=CMP.steps[CMP.i];if(s0&&s0.end)try{s0.end(CMP.S,c);}catch(e){}if(s0&&s0.cp){CMP.cpSave=CMP.i+1;cmpSave().cp={id:CMP.id,v:CMP.veh,cp:CMP.cpSave};save();}}
- CMP.i++;CMP.c={ev:{},sp:[],t:0};var s=CMP.steps[CMP.i];if(!s){cmpWin();return;}
- if(s.init)try{s.init(CMP.S,CMP.c);}catch(e){console.error(e);}
+ CMP.i++;CMP.c={ev:{},sp:[],t:0};var s=CMP.steps[CMP.i];if(!s){cmpWin();return;}cmpGateTick(CMP.i>CMP.cp?0:-1);
+ if(s.init)try{s.init(CMP.S,CMP.c);}catch(e){console.error(e);}try{cmpSafe(CMP.c);}catch(e){console.error(e);}
  if(s.radio)s.radio.forEach(function(r){cmpRadio(r[0],r[1],r[2],r[3]);});cmpUI(true);}
 function cmpTick(dt){var s=CMP.steps&&CMP.steps[CMP.i];if(!P)return;
  /* ตารางเส้นทาง A* ของแคมเปญ: สร้างใหม่เมื่อด่าน/จำนวนสิ่งกีดขวางเปลี่ยน */
  var nk=CMP.id+':'+obst.length+':'+AX+':'+AY;if(!NAV.on||NAV.ck!==nk){navBuild();NAV.ck=nk;tanks.forEach(function(t){t.nav=null;t.navQ=0;});}navTick(dt);
  var gr=$('cmpGrain');if(gr&&gr.style.display!=='none')gr.style.backgroundPosition=(Math.random()*160|0)+'px '+(Math.random()*160|0)+'px';
- cmpQTick(dt);cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);cmpAmbTick(dt);cmpStormTick(dt);
+ cmpQTick(dt);cmpGateTick(dt);cmpRadioTick(dt);cmpZoneTick(dt);cmpHeatTick(dt);cmpLightTick(dt);cmpFileTick();updTurrets(dt);cmpAmbTick(dt);cmpStormTick(dt);
  if(CMP.cut){cmpCutTick(dt);return;}
  if(CMP.over)return;
  if(!P.dead&&P.ammo&&ammoTotal(P)<6){CMP.amT=(CMP.amT||0)+dt;if(CMP.amT>4){CMP.amT=0;P.ammo.ap=(P.ammo.ap||0)+2;}}
@@ -12003,7 +12028,7 @@ function cmpHeatTick(dt){var ch=CHASSIS[CMP.veh];if(!ch||!ch.ovh||!P||P.dead)ret
  if(CMP.heat<.5)CMP.hw=0;}
 /* ── พื้นที่พิเศษ: คูเพลาะ (ช้ามาก) · ลวดหนาม · โคลน ── */
 function cmpZoneTick(dt){var Z=CMP.zones;if(!Z.length)return;for(var j=0;j<tanks.length;j++){var t=tanks[j];if(t.dead)continue;
- for(var i=0;i<Z.length;i++){var z=Z[i];if(Math.abs(t.x-z.x)<z.w/2&&Math.abs(t.y-z.y)<z.h/2){var ch=CHASSIS[t.b&&t.b.ch],k=z.k==='trench'?(ch&&ch.sty==='mk4'?.985:ch&&ch.sty==='bast'?.9:.95):z.k==='wire'?.975:z.k==='water'?.8:z.k==='bridge'?1:.985;t.spd*=Math.pow(k,dt*60);}}}}
+ for(var i=0;i<Z.length;i++){var z=Z[i];if(Math.abs(t.x-z.x)<z.w/2&&Math.abs(t.y-z.y)<z.h/2){var ch=CHASSIS[t.b&&t.b.ch],k=z.k==='trench'?(ch&&ch.sty==='mk4'?.985:ch&&ch.sty==='bast'?.9:.95):z.k==='wire'?.975:z.k==='water'?.8:z.k==='sea'?.97:z.k==='sand'?.994:z.k==='mud'?.985:1;if(k<1)t.spd*=Math.pow(k,dt*60);}}}}
 function cmpDrawGround(w,h){var Z=CMP.zones,i;for(i=0;i<Z.length;i++){var z=Z[i],x=z.x-cam.x-z.w/2,y=z.y-cam.y-z.h/2;if(x>w||y>h||x+z.w<0||y+z.h<0)continue;
  if(z.k==='trench'){cx.fillStyle='#1c1710';cx.fillRect(x,y,z.w,z.h);cx.fillStyle='#2b2318';var zig=z.w>z.h;
   for(var u=0;u<(zig?z.w:z.h);u+=46){if(zig)cx.fillRect(x+u,y+((u/46)%2?0:z.h*.55),26,z.h*.45);else cx.fillRect(x+((u/46)%2?0:z.w*.55),y+u,z.w*.45,26);}
@@ -12202,7 +12227,7 @@ m11:{id:'m11',date:['8 สิงหาคม · 05:40 น.','8 AUGUST · 05:40']
   {t:['มีใครข้างบนไม่อยากให้เราไปถึงล่ะมั้ง จ่า','Somebody up the chain didn\'t want us to, Sarge.'],sp:'ward'},
   {t:['คำสั่งให้หยุดมาจากกองบัญชาการที่ไม่มีอยู่จริง Thomas เก็บสำเนาไว้','The halt order came from a headquarters that did not exist. Thomas kept a copy.'],sp:'arch',d:4.5}]},
 /* ───────────── บทที่ 1-2 · โรงหลอมเหล็ก ───────────── */
-m12:{id:'m12',date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER · 23:40'],dmgIn:.5,roof:[900,1900,-500,500],
+m12:{id:'m12',gates:[{x:900,y:0,w:30,h:240,open:3,msg:['🔒 ประตูโรงประกอบล็อกอยู่ · ดับไฟและจัดการรถยามก่อน','🔒 The assembly hall door is locked · kill the lights and deal with the guards first'],om:['🔓 ประตูโรงประกอบเปิดแล้ว','🔓 Assembly hall door unlocked']}],date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER · 23:40'],dmgIn:.5,roof:[900,1900,-500,500],
  dress:function(){cmpTrees(26,-2500,-1050,-1500,1500,rnd(34,52));for(var i=0;i<10;i++)cmpProp('puddle',rnd(-600,2100),rnd(-1200,1200));
   cmpProp('rail',1380,-250,{l:900});cmpProp('rail',1380,250,{l:900});cmpProp('crane',1250,0,{l:900});cmpProp('crane',1600,0,{l:900});
   for(var i=0;i<6;i++){cmpProp('bench',1000+i*150,-430);cmpProp('bench',1000+i*150,430);}cmpProp('lamp',1150,0);cmpProp('lamp',1500,0);cmpProp('lamp',1800,0);
@@ -12214,7 +12239,7 @@ m12:{id:'m12',date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER 
  after:['คืนนั้นไม่เคยถูกบันทึกในประวัติศาสตร์ทางการของทั้งสองฝ่าย วันรุ่งขึ้น สนธิสัญญาสงบศึกได้ขีดเส้นชายแดนใหม่ ชื่อของมันคือ <b>"Forge Line"</b>','That night appears in neither side\'s official history. The next morning, the armistice drew a new border. It was called <b>the Forge Line</b>.'],
  field:function(){AX=2600;AY=1600;
   cmpBox(750,-1300,2900,40);cmpBox(750,1300,2900,40);cmpBox(2200,0,40,2600);cmpBox(-700,-730,40,1140);cmpBox(-700,730,40,1140);
-  cmpBox(1400,-500,1000,36,'#2e3236','#464c50');cmpBox(1400,500,1000,36,'#2e3236','#464c50');cmpBox(1900,0,36,1000,'#2e3236','#464c50');cmpBox(900,-310,36,380,'#2e3236','#464c50');cmpBox(900,310,36,380,'#2e3236','#464c50');cmpBox(900,0,30,240,'#5a4630','#7a6040');CMP.door=obst[obst.length-1];
+  cmpBox(1400,-500,1000,36,'#2e3236','#464c50');cmpBox(1400,500,1000,36,'#2e3236','#464c50');cmpBox(1900,0,36,1000,'#2e3236','#464c50');cmpBox(900,-310,36,380,'#2e3236','#464c50');cmpBox(900,310,36,380,'#2e3236','#464c50');
   [[100,-950,160,90],[400,850,220,70],[-100,500,80,200],[600,-150,120,120],[1500,-950,260,80],[1500,950,260,80]].forEach(function(b){cmpBox(b[0],b[1],b[2],b[3],'#33363a','#4c5156');});
   for(var i=0;i<30;i++)cmpRock(rnd(-2450,-900),rnd(-1450,1450),rnd(26,60));
   for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
@@ -12233,7 +12258,7 @@ m12:{id:'m12',date:['10 พฤศจิกายน · 23:40 น.','10 NOVEMBER 
   {o:['ทำลายเครื่องปั่นไฟ เพื่อดับไฟทั้งโรงงาน','Destroy the generator to kill the lights'],
    init:function(S,c){c.det=0;c.tg=[S.gen];cmpRadio('ward','เครื่องปั่นไฟอยู่ทางเหนือ ยิงมันทีเดียว ไฟจะดับหมด','The generator\'s to the north. One shot and every light goes dark.');},
    tick:function(S,c,dt){if(S.gen.dead)return true;var r=cmpDet(c,dt);if(r)return r;},goal:function(S,c){return [[TL('ถูกมองเห็น','Detection')+' '+Math.round(c.det*100)+'%',false]];},
-   end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');var i=obst.indexOf(CMP.door);if(i>=0){obst.splice(i,1);gridBuild();}pop(900,-150,TL('ประตูโรงงานเปิดแล้ว','Hall doors unlocked'),'#e6d29a',15);
+   end:function(S){CMP.lights.forEach(function(l){l.off=true;});SFX.radio&&SFX.radio('siren');
     cmpRadio('ward','ไฟดับ ประตูโรงใหญ่ปลดล็อกแล้วจ่า!','Power\'s out. The big hall doors just unlocked, Sarge!');}},
   {o:['จัดการทหารยามรถหุ้มเกราะ','Deal with the armored-car guards'],
    init:function(S,c){c.tg=cmpHunt([cmpTank('PUTL',1700,-950,Math.PI,1,c),cmpTank('PUTL',1700,950,Math.PI,1,c)]);c.tg.forEach(function(t){t.st.pen=12;});cmpRadio('rcnk','ไฟดับ! มีคนบุกรุก! รถยามไปที่ลานกลาง!','Lights are down! Intruders! Guard cars to the yard!');},
@@ -12605,7 +12630,7 @@ m41:{id:'m41',date:['27 ตุลาคม · 02:10 น.','27 OCTOBER · 02:10']
   {t:['ไม่มีใครตอบ','No one answered.'],sp:'arch',d:3},
   {t:['แต่อีกฝั่งของแม่น้ำ พลวิทยุ RCNK อายุสิบเก้าคนหนึ่งจดคำนั้นลงสมุด ชื่อของเธอคือ Anya Severina','But across the river, a nineteen-year-old RCNK radio operator wrote the word in her notebook. Her name was Anya Severina.'],sp:'arch',d:6.5}]},
 /* ───────────── บทที่ 5-1 · ฤดูหนาวสีแดง (Anya Severina · RCNK) ───────────── */
-m51:{id:'m51',date:['14 มกราคม · 06:20 น.','14 JANUARY · 06:20'],dmgIn:.34,amb:[9,16],n:['ฤดูหนาวสีแดง','Red Winter'],place:['ที่ราบสูงเวเลส','The Veles Plateau'],year:'1973',era:'cw',tod:'blizz',theme:'snow',snow:1,veh:['T64','T62'],rew:17000,start:[-2850,-150,0],
+m51:{id:'m51',gates:[{x:2370,y:0,w:36,h:600,open:3,msg:['🔒 ประตูคลังยังปิด · ทำลายแนวป้องกันคลังก่อน','🔒 The depot gate is shut · break the depot defenses first'],om:['🔓 ประตูคลังเปิดแล้ว','🔓 Depot gate open']}],date:['14 มกราคม · 06:20 น.','14 JANUARY · 06:20'],dmgIn:.34,amb:[9,16],n:['ฤดูหนาวสีแดง','Red Winter'],place:['ที่ราบสูงเวเลส','The Veles Plateau'],year:'1973',era:'cw',tod:'blizz',theme:'snow',snow:1,veh:['T64','T62'],rew:17000,start:[-2850,-150,0],
  brief:['<b>แฟ้ม 11/S-73 · 1973 · ฝ่าย RCNK</b><br><br>คำสั่งจาก NAKOVALNYA: AES ซ่อนหัวรบนิวเคลียร์ไว้ในคลังกลางที่ราบสูงเวเลส ต้องทำลายก่อนพายุหิมะจะสงบ<br><br>เป้าหมาย: ทำลายเรดาร์ คุ้มกันขบวนน้ำมัน แล้วบุกคลัง<br><br><i>พายุหิมะ ทัศนวิสัยต่ำ · ขบวนน้ำมันจะเดินเมื่อคุณอยู่ใกล้ · ต้องรอดอย่างน้อยหนึ่งคัน</i>',
   '<b>File 11/S-73 · 1973 · RCNK side</b><br><br>Orders from NAKOVALNYA: the AES is hiding nuclear warheads in a depot on the Veles Plateau. Destroy it before the blizzard lifts.<br><br>Goal: take out the radars, escort the fuel column, then assault the depot.<br><br><i>Blizzard: low visibility. The fuel column only moves while you are close. At least one carrier must survive.</i>'],
  after:['รายงานทางการของทั้งสองฝ่ายบันทึกวันนั้นว่า "ไม่มีการปะทะ" มีเพียงสองคนที่รู้ว่าเกิดอะไรขึ้นในคลังเปล่าแห่งนั้น','Both sides\' official reports logged that day as "no contact". Only two people knew what happened in that empty depot.'],
@@ -13031,7 +13056,7 @@ function c4Esc(e,c,dt,R){if(!e||e.dead)return false;c.ri=c.ri||0;var w=R[Math.mi
  if(hyp(e.x-w[0],e.y-w[1])<150&&c.ri<R.length-1)c.ri++;var f=R[R.length-1],nearP=P&&(hyp(P.x-e.x,P.y-e.y)<700||hyp(P.x-f[0],P.y-f[1])<hyp(e.x-f[0],e.y-f[1]));if(!nearP){e.esc=null;e.spd*=.9;}cwUnstick(e,c,dt);return c.ri>=R.length-1&&hyp(e.x-w[0],e.y-w[1])<170;}
 Object.assign(CMP_M,{
 /* ───────────── บทที่ 7-1 · ยกพลขึ้นบก (Noah Kade · AES) ───────────── */
-m71:{id:'m71',date:['14 มิถุนายน · 05:20 น.','14 JUNE · 05:20'],dmgIn:.4,lvl:5,amb:[6,12],n:['ยกพลขึ้นบก','Requiem Landing'],place:['ชายฝั่งเรเควียม','The Requiem Coast'],year:'2031',era:'mod',tod:'dawn',theme:'coast',veh:['LEO','ABX','KF51','K2','CV4','PUMA'],rew:28000,start:[-3400,0,0],
+m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้าผาถูกปิดด้วยเม่นเหล็ก · ยึดหาดให้ได้ก่อน','🔒 The cliff road is blocked by tank traps · take the beach first'],om:['🔓 วิศวกรเปิดถนนหน้าผาแล้ว','🔓 Engineers cleared the cliff road']}],date:['14 มิถุนายน · 05:20 น.','14 JUNE · 05:20'],dmgIn:.4,lvl:5,amb:[6,12],n:['ยกพลขึ้นบก','Requiem Landing'],place:['ชายฝั่งเรเควียม','The Requiem Coast'],year:'2031',era:'mod',tod:'dawn',theme:'coast',veh:['LEO','ABX','KF51','K2','CV4','PUMA'],rew:28000,start:[-3400,0,0],
  brief:['<b>แฟ้ม 21/R-31 · 2031</b><br><br>ปฏิบัติการเรเควียม: กองพันที่ 7 ยกพลขึ้นชายฝั่ง RCNK ก่อนรุ่งสาง คำสั่งมาจาก "ANVIL Actual" ผ่านพันเอก Victor Hale<br><br>เป้าหมาย: ขึ้นฝั่ง ทำลายปืนชายฝั่ง ฝ่าถนนหน้าผา แล้วยึดฐานบนหน้าผา<br><br><i>ร้อยเอก Noah Kade · ปืนรอง ATGM และ APS พร้อมใช้ · สลับ APFSDS/HE ด้วยปุ่มกระสุน</i>',
   '<b>File 21/R-31 · 2031</b><br><br>Operation Requiem: the 7th Battalion storms the RCNK coast before dawn. Orders come from "ANVIL Actual" through Col. Victor Hale.<br><br>Goal: land, destroy the coastal guns, break through the cliff road and take the clifftop base.<br><br><i>Capt. Noah Kade. Secondary weapon, ATGM and APS ready. Switch APFSDS/HE with the ammo key.</i>'],
  after:['ข่าวภาคค่ำของทั้งสองประเทศรายงานตรงกัน: "การปะทะที่ชายฝั่ง ฝ่ายตรงข้ามเป็นผู้เริ่ม" คืนนั้นมีไฟล์หนึ่งรอ Noah อยู่ในเครื่อง ไม่มีชื่อผู้ส่ง','Both countries\' evening news said the same thing: "Clash on the coast. The other side started it." That night, a file was waiting on Noah\'s terminal. No sender.'],
@@ -13164,6 +13189,7 @@ m81:{id:'m81',date:['16 มิถุนายน · 23:10 น.','16 JUNE · 23:1
   {t:['บัตรประจำตัวของ Lena มีลายมือหนึ่งบรรทัดอยู่ด้านหลัง ลายมือที่ Noah จะได้รู้จักในอีกสองวัน','Lena\'s ID card had one handwritten line on the back. A hand Noah would come to know two days later.'],sp:'arch',d:6}]},
 /* ───────────── บทที่ 9-1 · เตาหลอม (Noah + Katya · กองกำลังผสม) ───────────── */
 m91:{id:'m91',date:['18 มิถุนายน · 19:40 น.','18 JUNE · 19:40'],dmgIn:.34,lvl:7,amb:[7,13],n:['เตาหลอม','The Forge'],place:['ซากโรงงาน SteelForge Works','Ruins of the SteelForge Works'],year:'2031',era:'mod',tod:'dusk',theme:'base',veh:['LEO','ABX','KF51','K2'],rew:36000,start:[-3300,0,0],
+ gates:[{x:-1170,y:0,w:44,h:720,open:1,msg:['🔒 ทางลาดยังถูกปิด · กวาดล้างหน่วยรักษาการณ์ในซากโรงงานก่อน','🔒 The ramp is sealed · clear the Foundry guards in the ruins first'],om:['🔓 ประตูทางลาดเปิดแล้ว','🔓 Ramp gate open']},{x:1690,y:0,w:44,h:720,open:3,msg:['🔒 ห้องโถงเตาหลอมยังปิด · ทำลายประตูกันระเบิดก่อน','🔒 The Forge hall is sealed · destroy the blast door first'],om:['🔓 ทางเข้าห้องโถงเปิดแล้ว','🔓 Hall entrance open']}],
  brief:['<b>แฟ้ม 1/F-31 · 2031</b><br><br>โรงงาน SteelForge Works ร้างมาตั้งแต่ปี 1918 แต่สัญญาณ ANVIL และ NAKOVALNYA ยังออกมาจากใต้มัน<br><br>กองกำลังผสมของ AES ฝ่ายกบฏกับ RCNK ของ Katya บุกลงสามชั้น: ซากโรงงาน อุโมงค์ และห้องควบคุม<br><br><i>รถสีดำคือหน่วยรักษาการณ์ของเดอะ ฟาวน์ดรี</i>',
   '<b>File 1/F-31 · 2031</b><br><br>The SteelForge Works has been abandoned since 1918, yet the ANVIL and NAKOVALNYA signals still come from beneath it.<br><br>A combined force of rebel AES and Katya\'s RCNK descends three levels: the factory ruins, the tunnels and the control room.<br><br><i>Black tanks belong to the Foundry guard.</i>'],
  after:['ประตูห้องควบคุมเปิดออกเอง ราวกับมีคนรอพวกเขาอยู่','The control room door opened on its own, as if someone had been waiting for them.'],
