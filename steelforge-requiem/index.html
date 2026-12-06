@@ -762,7 +762,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
 <!-- BOOT -->
 <div class="screen on" id="scBoot"><div class="wrap center"><div style="width:100%">
   <h1>STEELFORGE REQUIEM</h1>
-  <p class="sub">v11.16 · CAMPAIGN · FRONTLINE · FRONTIER</p>
+  <p class="sub">v11.17 · CAMPAIGN · FRONTLINE · FRONTIER</p>
   <h2>เลือกแพลตฟอร์ม</h2>
   <div class="grid g2">
     <div class="card" id="pfPC" onclick="setPlat('pc')"><div class="nm">🖥️ คอมพิวเตอร์</div>
@@ -814,7 +814,7 @@ body.twb.twbend #twbRes{display:flex;position:absolute;inset:0;background:rgba(8
     <button class="btn sm" onclick="show('scSet')">⚙️ ตั้งค่า</button>
     <button class="btn sm" onclick="show('scHelp')">❓ วิธีเล่น</button>
   </div>
-  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.16 · build 2026.12.05-a</div>
+  <div style="text-align:center;font:11px 'Courier New',monospace;color:#6a6a5a;margin-top:8px">v11.17 · build 2026.12.06-a</div>
   <p class="hint" id="mHint"></p>
 </div></div></div>
 
@@ -12052,7 +12052,7 @@ function cmpHeatTick(dt){var ch=CHASSIS[CMP.veh];if(!ch||!ch.ovh||!P||P.dead)ret
  if(CMP.heat<.5)CMP.hw=0;}
 /* ── พื้นที่พิเศษ: คูเพลาะ (ช้ามาก) · ลวดหนาม · โคลน ── */
 function cmpZoneTick(dt){var Z=CMP.zones;if(!Z.length)return;for(var j=0;j<tanks.length;j++){var t=tanks[j];if(t.dead)continue;
- for(var i=0;i<Z.length;i++){var z=Z[i];if(Math.abs(t.x-z.x)<z.w/2&&Math.abs(t.y-z.y)<z.h/2){var ch=CHASSIS[t.b&&t.b.ch],k=z.k==='trench'?(ch&&ch.sty==='mk4'?.985:ch&&ch.sty==='bast'?.9:.95):z.k==='wire'?.975:z.k==='water'?.8:z.k==='sea'?.97:z.k==='sand'?.994:z.k==='mud'?.985:1;if(k<1)t.spd*=Math.pow(k,dt*60);}}}}
+ for(var i=0;i<Z.length;i++){var z=Z[i];if(Math.abs(t.x-z.x)<z.w/2&&Math.abs(t.y-z.y)<z.h/2){var ch=CHASSIS[t.b&&t.b.ch],k=z.k==='trench'?(ch&&ch.sty==='mk4'?.985:ch&&ch.sty==='bast'?.9:.95):z.k==='wire'?.975:z.k==='water'?.8:z.k==='sea'?.97:z.k==='sand'?.994:z.k==='mud'?.985:t.boss?.985:1;if(k<1)t.spd*=Math.pow(k,dt*60);}}}}
 function cmpDrawGround(w,h){var Z=CMP.zones,i;for(i=0;i<Z.length;i++){var z=Z[i],x=z.x-cam.x-z.w/2,y=z.y-cam.y-z.h/2;if(x>w||y>h||x+z.w<0||y+z.h<0)continue;
  if(z.k==='trench'){cx.fillStyle='#1c1710';cx.fillRect(x,y,z.w,z.h);cx.fillStyle='#2b2318';var zig=z.w>z.h;
   for(var u=0;u<(zig?z.w:z.h);u+=46){if(zig)cx.fillRect(x+u,y+((u/46)%2?0:z.h*.55),26,z.h*.45);else cx.fillRect(x+((u/46)%2?0:z.w*.55),y+u,z.w*.45,26);}
