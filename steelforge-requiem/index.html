@@ -11918,6 +11918,30 @@ function cmpSafe(c){if(!P||P.dead)return;CMP.safeN=CMP.safeN||0;var R=28;
  (c.sp||[]).forEach(function(o){if(!o||o.dead||!o.st||o.team===P.team||o.wreck)return;var d=hyp(o.x-P.x,o.y-P.y);if(d>=240)return;var a=d>1?Math.atan2(o.y-P.y,o.x-P.x):o.a+Math.PI;
   for(var r=320;r<=620;r+=60)for(var da=0;da<=1.2;da+=.4)for(var sg=-1;sg<=1;sg+=2){var b=a+da*sg,nx=P.x+Math.cos(b)*r,ny=P.y+Math.sin(b)*r;
    if(Math.abs(nx)>AX-80||Math.abs(ny)>AY-80||blocked(nx,ny)||blocked(nx+30,ny)||blocked(nx-30,ny)||blocked(nx,ny+30)||blocked(nx,ny-30))continue;o.x=nx;o.y=ny;CMP.safeN++;return;}});}
+/* ── แต่งฉากอัตโนมัติตามยุค: เติมพื้นที่ว่างด้วยพร็อพแบนราบ (ไม่ชน ไม่บังทริกเกอร์) ── */
+function cmpAutoDress(){var M=CMP.M;if(!M||M.noAuto)return;var e=M.era,set=e==='ww1'?['crater','crater','plank','shells','stump','puddle','cross']:e==='ww2'?['crater','rubble','crate','shells','stump','plank','puddle']:e==='cw'?['crater','crate','rubble','puddle','stump','plank']:['crater','rubble','crate','puddle','plank'];
+ if(M.snow)set=['crater','crate','stump','plank','rubble'];var n=0,cap=GFX.lo||GFX.ul?36:80,Z=CMP.zones;
+ for(var gx=-AX+220;gx<AX-220;gx+=330)for(var gy=-AY+220;gy<AY-220;gy+=330){if(n>=cap)return;if(Math.random()<.4)continue;var x=gx+rnd(-120,120),y=gy+rnd(-120,120),ok=!blocked(x,y);
+  for(var i=0;ok&&i<Z.length;i++){var z=Z[i];if(z.k!=='floor'&&z.k!=='sand'&&Math.abs(x-z.x)<z.w/2+40&&Math.abs(y-z.y)<z.h/2+40)ok=false;}
+  for(i=0;ok&&i<CMP.props.length;i++){var q=CMP.props[i];if(Math.abs(q.x-x)<160&&Math.abs(q.y-y)<160)ok=false;}
+  if(!ok)continue;var kk=pick(set);cmpProp(kk,x,y,{s:rnd(.7,1.1),l:kk==='rubble'?rnd(34,64):0});n++;}}
+/* ── บรรยากาศรายบท: อนุภาคลอยบนจอ + หมอกควันจาง (วาดบนจอ ถูก ไม่บังการเล่น) ── */
+var CATM={p:[],k:'',cx:0,cy:0,blob:null};
+function cmpAtmoKind(){var M=CMP.M;if(!M||M.snow)return '';var t=CMP.tod;if(M.id==='m92')return 'ember';if(t==='under')return 'dust';if(M.era==='ww1')return 'ash';if(M.era==='ww2')return 'ember2';if(t==='storm')return '';return t==='dusk'||t==='moon'||t==='dawn'?'mote':'dust2';}
+function cmpAtmoDraw(w,h){if(GFX.ul||CMP.cut)return;var k=cmpAtmoKind();if(!k)return;var N=GFX.lo?18:42,L=CATM.p;
+ if(CATM.k!==k||L.length!==N){CATM.k=k;L=CATM.p=[];for(var i=0;i<N;i++)L.push({x:Math.random()*w,y:Math.random()*h,r:rnd(.8,2.4),ph:rnd(0,6.28),z:rnd(.3,1)});CATM.cx=cam.x;CATM.cy=cam.y;}
+ if(!CATM.blob){var b=document.createElement('canvas');b.width=b.height=128;var g=b.getContext('2d'),gd=g.createRadialGradient(64,64,0,64,64,64);gd.addColorStop(0,'rgba(255,255,255,.5)');gd.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gd;g.fillRect(0,0,128,128);CATM.blob=b;}
+ var dx=cam.x-CATM.cx,dy=cam.y-CATM.cy;CATM.cx=cam.x;CATM.cy=cam.y;if(Math.abs(dx)>300||Math.abs(dy)>300)dx=dy=0;var t=G.t,now=performance.now(),dt=Math.min(.05,(now-(CATM.lt||now))/1000);CATM.lt=now;
+ var col=k==='ash'?'200,196,186':k==='ember'||k==='ember2'?'255,150,60':k==='dust'?'210,180,130':k==='mote'?'230,225,210':'200,190,170';
+ cx.save();if(k==='ember'||k==='ember2')cx.globalCompositeOperation='lighter';
+ for(var i=0;i<L.length;i++){var p=L[i];if(k==='ember2'&&i%3)continue;
+  var vx=k==='ash'?14:k==='dust'?4:k==='ember'?6:8,vy=k==='ash'?10:k==='ember'||k==='ember2'?-22:3;
+  p.x+=(vx*p.z+Math.sin(t*.7+p.ph)*6)*dt-dx*p.z;p.y+=(vy*p.z+Math.cos(t*.5+p.ph)*4)*dt-dy*p.z;
+  if(p.x<-10)p.x+=w+20;else if(p.x>w+10)p.x-=w+20;if(p.y<-10)p.y+=h+20;else if(p.y>h+10)p.y-=h+20;
+  var a=(k==='ember'||k==='ember2'?.35+.35*Math.sin(t*6+p.ph):k==='ash'?.32:.22)*p.z;cx.fillStyle='rgba('+col+','+a.toFixed(3)+')';cx.fillRect(p.x,p.y,p.r*(k==='ash'?1.6:1),p.r);}
+ if(k==='ash'||k==='dust'||k==='ember'){cx.globalCompositeOperation='source-over';cx.globalAlpha=k==='dust'?.07:.06;var tint=k==='ash'?0:1;
+  for(var j=0;j<3;j++){var bx=((j*w*.42+t*(8+j*3)-cam.x*.15)%(w+600)+w+600)%(w+600)-300,by=h*(.25+j*.27)+Math.sin(t*.2+j)*30,S=380+j*90;cx.drawImage(CATM.blob,bx-S/2,by-S/3,S,S*.66);}cx.globalAlpha=1;}
+ cx.restore();}
 function cmpLater(fn,sec){if(!CMP.on)return;(CMP.q=CMP.q||[]).push({t:sec,fn:fn,r:CMP.run});}
 function cmpRT(fn,ms){var r=CMP.run;return setTimeout(function(){if(CMP.on&&CMP.run===r)fn();},ms);}   /* เวลาจริง (UI) แต่ผูก run */
 function cmpQTick(dt){var Q=CMP.q;if(!Q||!Q.length)return;CMP.q=[];for(var i=0;i<Q.length;i++){var e=Q[i];if(e.r!==CMP.run)continue;e.t-=dt;if(e.t<=0){try{e.fn();}catch(x){console.error(x);}}else CMP.q.push(e);}}
@@ -11927,7 +11951,7 @@ function cmpStart(id,veh,cp){var M=CMP_M[id];if(!M)return;CMP.run=(CMP.run||0)+1
  tanks=[];var st=cmpPStat(CMP.veh),sp=M.start;P=mkTank(sp[0],sp[1],st,0,{a:sp[2]||0});P.ta=P.a;aSel=cmpPAmmo(P,st);tanks.push(P);wSel=0;
  cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;updAmmoUI();
  $('hInfo').textContent=TL(M.n[0],M.n[1]);$('hSub').textContent=TL(M.place[0],M.place[1])+' · '+(M.date?TL(M.date[0],M.date[1]).split(' · ')[0]+' ':'')+M.year;
- cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}cmpGates(M);
+ cmpEra(M.era);try{M.setup(CMP.S);}catch(e){console.error(e);}try{cmpAutoDress();}catch(e){console.error(e);}cmpGates(M);
  CMP.steps=M.steps;
  for(var i=0;i<CMP.cp;i++){CMP.c={ev:{},sp:[]};try{CMP.steps[i].init&&CMP.steps[i].init(CMP.S,CMP.c);}catch(e){}cmpSkipStep(CMP.c);if(CMP.steps[i].skip)try{CMP.steps[i].skip(CMP.S);}catch(e){}}
  if(CMP.cp>0){var cpp=CMP.steps[CMP.cp-1].cpAt||M.start;P.x=cpp[0];P.y=cpp[1];P.a=cpp[2]||0;P.ta=P.a;cam.x=P.x-innerWidth/2;cam.y=P.y-innerHeight/2;if(M.era==='mod')(CMP.S.al||[]).forEach(function(a,i){if(a.dead||a.cwGone||a.c4in||a.tut==='escort')return;a.x=cpp[0]-140-(i>>1)*110;a.y=cpp[1]+(i%2?1:-1)*(120+(i>>1)*30);a.a=a.ta=cpp[2]||0;});}
@@ -12114,7 +12138,7 @@ function cmpDrawRoof(w,h){var R=CMP.M&&CMP.M.roof;if(!R)return;var inn=P&&P.x>R[
  var x0=R[0]-cam.x,y0=R[2]-cam.y-28,W=R[1]-R[0],H=R[3]-R[2];if(x0>w||y0>h||x0+W<0||y0+H<0)return;cx.save();cx.globalAlpha=CMP.roofA;cx.fillStyle='#34373a';cx.fillRect(x0,y0,W,H);
  cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=2;for(var u=8;u<W;u+=18){cx.beginPath();cx.moveTo(x0+u,y0);cx.lineTo(x0+u,y0+H);cx.stroke();}cx.fillStyle='rgba(255,255,255,.05)';cx.fillRect(x0,y0+H*.48,W,H*.04);
  cx.fillStyle='rgba(220,200,150,.55)';cx.font='700 120px Teko,sans-serif';cx.textAlign='center';cx.fillText('SFW',x0+W/2,y0+H/2+42);cx.textAlign='left';cx.strokeStyle='#1c1e20';cx.lineWidth=4;cx.strokeRect(x0,y0,W,H);cx.restore();}
-function cmpDraw(w,h){cmpDrawRoof(w,h);cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
+function cmpDraw(w,h){cmpAtmoDraw(w,h);cmpDrawRoof(w,h);cmpDrawLights(w,h);cmpDrawWP(w,h);cmpDrawTargets(w,h);}
 function cmpHit(t,sh,r){if(t===P&&r&&r.dmg>0&&CMP.M&&CMP.M.dmgIn&&!P.dead)P.hp=Math.min(P.mhp,P.hp+r.dmg*(1-CMP.M.dmgIn));if(t!==P&&t.cmpDI&&r&&r.dmg>0&&!t.dead)t.hp=Math.min(t.mhp,t.hp+r.dmg*(1-t.cmpDI));if(t.boss==='tsar'&&sh===P&&r&&r.type!=='ric'){var da=Math.abs(angD(t.a+Math.PI,Math.atan2(sh.y-t.y,sh.x-t.x)));if(da<.95){t.hp-=r.dmg*2.2;pop(t.x,t.y-60,TL('⚙ ล้อหลัง!','⚙ Rear wheel!'),'#ffd27a',15);}}}
 function cmpDrawStruct(s,x,y,hr){if(s.cmp==='gen'){cx.fillStyle=s.dead?'#221e18':'#3c3a30';cx.fillRect(x-s.w/2,y-s.h/2,s.w,s.h);if(!s.dead){cx.fillStyle='#ffd25a';cx.font='700 22px sans-serif';cx.textAlign='center';cx.fillText('⚡',x,y+8);cx.textAlign='left';cx.fillStyle='#e05a3c';cx.fillRect(x-30,y-s.h/2-10,60*hr,4);}return;}var g=s.cmp==='gun';if(s.dead){cx.fillStyle='#221e18';cx.beginPath();cx.arc(x,y,g?26:20,0,6.283);cx.fill();return;}
  cx.fillStyle='#5a4c34';for(var i=0;i<10;i++){var a=i/10*6.283;cx.beginPath();cx.ellipse(x+Math.cos(a)*(g?24:18),y+Math.sin(a)*(g?24:18)-4,7,5,a,0,6.283);cx.fill();}
@@ -12876,6 +12900,11 @@ function c4DrawDec(w,h){var L=CMP.S&&CMP.S.dec;if(!L)return;for(var i=0;i<L.leng
  else if(d.k==='crater'){cx.fillStyle='rgba(16,14,12,.55)';cx.beginPath();cx.ellipse(0,0,34,26,0,0,6.283);cx.fill();cx.strokeStyle='rgba(90,80,64,.4)';cx.lineWidth=3;cx.stroke();}
  else if(d.k==='core'){var p=.5+.5*Math.sin(G.t*2.4);cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(-76,-38,160,86);cx.fillStyle='#2a2522';cx.fillRect(-80,-44,160,88);cx.strokeStyle='#5a4a3a';cx.lineWidth=4;cx.strokeRect(-72,-36,144,72);cx.fillStyle='rgba(255,'+(70+60*p|0)+',40,.9)';cx.beginPath();cx.arc(0,0,22,0,6.283);cx.fill();cx.fillStyle='#e8e0d0';cx.font='700 10px monospace';cx.textAlign='center';cx.fillText('LAST REQUIEM',0,34);cx.textAlign='left';}
  else if(d.k==='glass'){cx.fillStyle='rgba(170,200,210,.25)';for(var g2=0;g2<7;g2++){cx.beginPath();cx.moveTo(g2*9-30,(g2%3)*7-8);cx.lineTo(g2*9-24,(g2%3)*7-12);cx.lineTo(g2*9-22,(g2%3)*7-4);cx.fill();}}
+ else if(d.k==='cable'){cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(-140,-4,280,14);cx.fillStyle='#1d1f20';cx.fillRect(-140,-7,280,4);cx.fillStyle='#2a2420';cx.fillRect(-140,-1,280,3);cx.fillStyle='#1a2422';cx.fillRect(-140,4,280,3);cx.fillStyle='#4a4c4e';for(var u3=-130;u3<140;u3+=52)cx.fillRect(u3,-9,5,18);}
+ else if(d.k==='grate'){cx.fillStyle='#17181a';cx.fillRect(-24,-24,48,48);cx.fillStyle='#2e3134';for(var g3=-20;g3<20;g3+=8)cx.fillRect(-20,g3,40,4);cx.strokeStyle='#3c4044';cx.lineWidth=2;cx.strokeRect(-24,-24,48,48);}
+ else if(d.k==='vent'){var pv=.55+.45*Math.sin(G.t*2.2+d.x*.01);cx.fillStyle='#141414';cx.fillRect(-22,-22,44,44);cx.fillStyle='rgba(255,'+(90+50*pv|0)+',30,'+(.35+.4*pv).toFixed(3)+')';for(var v3=-16;v3<16;v3+=8)cx.fillRect(-16,v3,32,4);cx.strokeStyle='#38302a';cx.lineWidth=3;cx.strokeRect(-22,-22,44,44);}
+ else if(d.k==='stripe'){cx.save();cx.beginPath();cx.rect(-120,-9,240,18);cx.clip();cx.fillStyle='rgba(20,18,14,.75)';cx.fillRect(-120,-9,240,18);cx.fillStyle='rgba(205,160,40,.5)';for(var q3=-130;q3<130;q3+=24){cx.beginPath();cx.moveTo(q3,9);cx.lineTo(q3+12,9);cx.lineTo(q3+24,-9);cx.lineTo(q3+12,-9);cx.fill();}cx.restore();}
+ else if(d.k==='oil'){cx.fillStyle='rgba(8,8,10,.5)';cx.beginPath();cx.ellipse(0,0,30,18,0,0,6.283);cx.fill();cx.fillStyle='rgba(90,110,140,.12)';cx.beginPath();cx.ellipse(-6,-4,14,6,0,0,6.283);cx.fill();}
  cx.restore();}}
 /* ── เรือยกพล (แคมเปญ) ── */
 function c4Craft(x,y,x1,v,n){var c={x:x,y:y,x1:x1,v:v||120,L:120,W:72,ramp:0,st:'sail',pax:[],n:n||7,t:0};(CMP.S.crafts=CMP.S.crafts||[]).push(c);return c;}
@@ -13205,7 +13234,10 @@ m91:{id:'m91',date:['18 มิถุนายน · 19:40 น.','18 JUNE · 19:4
   cmpWreck('MK4',-2750,-150,.4);cmpWreck('MK4',-1950,380,2.8);cmpWreck('FT',-2400,-560,1.2);cmpProp('shells',-2200,500);cmpProp('crate',-2230,560);
   cmpTrees(10,-3500,-2900,-1250,-950);cmpTrees(10,-3500,-2900,950,1250);
   for(var x=-1000;x<=1600;x+=330)c4Lamp(x,0,300);for(var x2=2000;x2<=3400;x2+=420){c4Lamp(x2,-300,280);c4Lamp(x2,300,280);}
-  c4Dec('screens',3300,-480,0,1);c4Dec('screens',3300,480,Math.PI,1);cmpFile('f_reel',-2950,1050);},
+  c4Dec('screens',3300,-480,0,1);c4Dec('screens',3300,480,Math.PI,1);for(var cx2=-1000;cx2<=1550;cx2+=290){c4Dec('cable',cx2,-284,0);c4Dec('cable',cx2+140,284,Math.PI);}[-1000,-450,150,650,1150,1500].forEach(function(gx,i){c4Dec('grate',gx,i%2?-190:190,0);c4Dec('oil',gx+180,rnd(-150,150));});
+  [-220,0,220].forEach(function(y){c4Dec('stripe',-1110,y,Math.PI/2,.95);c4Dec('stripe',1630,y,Math.PI/2,.95);});[[2100,-420],[2100,420],[2900,-420],[2900,420],[3350,0]].forEach(function(v){c4Dec('vent',v[0],v[1],0);c4Lamp(v[0],v[1],120,'#ff7a30');});
+  for(var g4=0;g4<8;g4++)c4Dec('grate',rnd(1900,3400),rnd(-460,460),0);for(var c5=2000;c5<=3300;c5+=320){c4Dec('cable',c5,-530,0);c4Dec('cable',c5,530,0);}
+  cmpFile('f_reel',-2950,1050);},
  setup:function(S){var k=S.kat=cmpTank('T14',-3350,-250,0,2);k.st.name='Katya Severina · T-14';k.tut='follow';k.cmpDI=.22;k.cwRegen=.015;k.hp=k.mhp=k.mhp*1.5;k.gR=1400;
   c4Ally('K2',-3450,260,0,TL('AES กบฏ','Rebel AES')+' · K2');c4Ally('CV4',-3550,-500,0,TL('AES กบฏ','Rebel AES')+' · CV90');c4Ally('T90',-3550,520,0,'RCNK · '+TL('หน่วยของ Katya','Katya\'s unit'));},
  intro:[{cam:[-2400,0],t:['SteelForge Works ร้อยสิบห้าปีหลังรถถังคันแรกออกจากประตูนี้ หลังคาพังหมดแล้ว แต่ไฟใต้ดินยังติดอยู่','The SteelForge Works. A hundred and fifteen years after the first tank rolled out of these gates. The roof is gone. The lights underground are still on.'],sp:'arch',d:6},
@@ -13246,7 +13278,10 @@ m92:{id:'m92',date:['18 มิถุนายน · 23:58 น.','18 JUNE · 23:5
   cmpBox(-1700,-420,40,240,'#3a3632','#524c46');cmpBox(-1700,420,40,240,'#3a3632','#524c46');cmpBox(1900,-900,300,40,'#3a3632','#524c46');cmpBox(1900,900,300,40,'#3a3632','#524c46');
   cmpBox(0,-1300,1600,60,w1,w2);cmpZone('floor',0,0,5200,3000);cmpZone('haz',0,-1180,1500,50);},
  dress:function(){for(var x=-2200;x<=2200;x+=550){c4Lamp(x,-900,330);c4Lamp(x,900,330);}c4Lamp(0,0,420,'#ffb070');
-  for(var i=-3;i<=3;i++)if(i)c4Dec('screens',i*190,-1240,0,1);c4Dec('core',0,-1150,0,1);c4Dec('pipe',-1900,1300,0);c4Dec('pipe',1900,1300,0);c4Dec('pipe',-1900,-1300,0);cmpFile('f_lastreq',2350,-1200);},
+  for(var i=-3;i<=3;i++)if(i)c4Dec('screens',i*190,-1240,0,1);c4Dec('core',0,-1150,0,1);c4Dec('pipe',-1900,1300,0);c4Dec('pipe',1900,1300,0);c4Dec('pipe',-1900,-1300,0);
+  for(var x3=-2300;x3<=2300;x3+=290){c4Dec('cable',x3,-1440,0);c4Dec('cable',x3,1440,0);}[[-1400,-300],[-1400,300],[-300,-1000],[-300,1000],[700,-1000],[700,1000],[2000,-400],[2000,400]].forEach(function(v){c4Dec('vent',v[0],v[1],0);c4Lamp(v[0],v[1],110,'#ff7a30');});
+  for(var g5=0;g5<16;g5++)c4Dec('grate',rnd(-2400,2400),rnd(-1300,1300),0);for(var o5=0;o5<10;o5++)c4Dec('oil',rnd(-2300,2300),rnd(-1300,1300));[-500,-250,0,250,500].forEach(function(x){c4Dec('stripe',x,-1100,0);});[-150,0,150].forEach(function(y){c4Dec('stripe',-1640,y,Math.PI/2,.8);});
+  cmpFile('f_lastreq',2350,-1200);},
  setup:function(S){var k=S.kat=cmpTank('T14',-2300,-300,0,2);k.st.name='Katya Severina · T-14';k.tut='follow';k.cmpDI=.2;k.cwRegen=.02;k.hp=k.mhp=k.mhp*1.6;k.gR=1500;
   var b=S.boss=c4Boss(1000,0,Math.PI);b.tut='hold';
   b.onPh=function(n){if(n===2){cmpRadio('katya','ป้อมรองหมดแล้ว! แผ่นเกราะข้างมันเปิดออก อ้อมไปยิงด้านข้าง!','The turrets are down! Its side plates are opening. Go around and hit the sides!');cmpRadio('colhale','ฉลาดเหมือนแม่ แต่ไม่พอหรอก','Clever, like your mother. Not clever enough.');}
