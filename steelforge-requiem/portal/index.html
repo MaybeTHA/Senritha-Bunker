@@ -12341,7 +12341,7 @@ m21:{id:'m21',date:['12 กรกฎาคม 09:15 น.','12 JULY 09:15'],dmgIn
   cmpCraters(40,-1300,2600,-1500,1500);for(var y=-1300;y<1300;y+=180)cmpSandbags(-1420,y,110,Math.PI/2);for(var i=0;i<8;i++)cmpProp('cross',-2700+(i%4)*32,-1250+Math.floor(i/4)*40);},
  setup:function(S){S.al=[cmpFrz(cmpTank('PZ4',-1750,-520,0,2)),cmpFrz(cmpTank('PZ4',-1750,520,0,2))];S.at=[cmpNest(-1330,-900,'gun',null,0),cmpNest(-1330,900,'gun',null,0)];cmpFile('f_nak',450,-470);
   for(var i=0;i<6;i++)cmpFig(0,-1440+rnd(-10,10),-1000+i*400,0);},
- intro:[{cam:[600,0],t:['ปี 1943 ยี่สิบห้าปีหลังจากที่ปู่ของเขาสาบานว่าจะไม่มีสงครามอีก','1943. Twenty-five years after his father swore there would never be another war.'],sp:'arch',d:5},
+ intro:[{cam:[600,0],t:['ปี 1943 ยี่สิบห้าปีหลังจากที่พ่อของเขาสาบานว่าจะไม่มีสงครามอีก','1943. Twenty-five years after his father swore there would never be another war.'],sp:'arch',d:5},
   {cam:[-1900,0],t:['Tiger พร้อมครับ ร้อยโท เกราะหน้าหนึ่งร้อยมิล ให้มันหันเข้าหาพวกนั้นไว้ แล้วพวกมันจะฟันหักเอง','Tiger\'s ready, Lieutenant. A hundred millimetres up front. Keep it facing them and they\'ll break their teeth.'],sp:'kurt'},
   {t:['พ่อผมสู้ในรถที่ช้ากว่านี้สิบเท่า เราไม่มีข้ออ้างแล้วล่ะ','My father fought in something ten times slower. We\'ve got no excuses.'],sp:'daniel'},
   {t:['ผมเคยเห็นรูปรถพ่อคุณในพิพิธภัณฑ์ มันดูเหมือนโลงศพมีสายพาน','I saw your dad\'s tank in a museum once. Looked like a coffin on tracks.'],sp:'pike',d:3.5}],
@@ -12363,14 +12363,14 @@ m21:{id:'m21',date:['12 กรกฎาคม 09:15 น.','12 JULY 09:15'],dmgIn
    tick:function(S,c){if(S.at[0].dead&&S.at[1].dead)return TL('ปืนต่อสู้รถถังถูกทำลายหมด แนวแตก','Both AT guns lost. The line has broken.');return cmpAlive(c.tg)===0;},
    goal:function(S,c){var n=3-cmpAlive(c.tg),g=S.at.filter(function(q){return !q.dead;}).length;return [[TL('รถที่ตีปีก','Flankers')+' ('+n+'/3)',n>=3],[TL('ปืนต่อสู้รถถังที่เหลือ','AT guns remaining')+' '+g+'/2',g>0]];}}],
  outro:[{t:['กองร้อยเรเควียม การบุกของ RCNK แตกแล้ว เตรียมเคลื่อนไปที่แม่น้ำตอนรุ่งสาง','Requiem, the RCNK attack is broken. Prepare to move to the river at dawn.'],sp:'hq'},
-  {cam:[-1460,-60],t:['ร้อยโท... ผมเจอนี่ในหมู่บ้าน จดหมายของพ่อคุณใช่ไหม ติดอยู่ในหนังสือคู่มือรถ','Lieutenant... found this in your manual. Your father\'s letter?'],sp:'pike'},
+  {cam:[-1460,-60],t:['ร้อยโท... ผมเจอนี่ติดอยู่ในคู่มือรถ จดหมายของพ่อคุณใช่ไหม','Lieutenant... found this in your manual. Your father\'s letter?'],sp:'pike'},
   {t:['"Danny ถ้าวันหนึ่งลูกได้ยินคำว่า ทั่ง ทางวิทยุ อย่าเชื่อมัน..."','"Danny, if you ever hear the word anvil on the radio, don\'t trust it..."'],sp:'daniel',d:5},
   {t:['ที่เหลือหมึกหมดครับ','The rest is just... ink running out.'],sp:'pike',d:3.5}]},
 /* ───────────── บทที่ 2-2 สะพานแห่งเดียว ───────────── */
 m22:{id:'m22',date:['14 กรกฎาคม 19:30 น.','14 JULY 19:30'],dmgIn:.5,amb:[6,12],n:['สะพานแห่งเดียว','The Only Bridge'],place:['แม่น้ำโอรา','The Ora River'],year:'1943',era:'ww2',tod:'dusk',theme:'field',veh:['TIGER'],rew:12000,start:[-2300,0,0],
  brief:['<b>แฟ้ม 7/R-23 1943</b><br><br>สะพานข้ามแม่น้ำโอราเป็นเส้นทางเดียวที่รถหนักข้ามได้ RCNK วางระเบิดไว้ใต้สะพานแล้ว<br><br>เป้าหมาย: เคลียร์ฝั่งตะวันตก แล้วคุ้มกันรถวิศวกรให้ไปตัดสายชนวนก่อนสะพานระเบิด<br><br><i>รถวิศวกรต้องรอด แม่น้ำลึก ข้ามได้ทางสะพานเท่านั้น</i>',
   '<b>File 7/R-23 1943</b><br><br>The Ora bridge is the only crossing heavy tanks can use, and the RCNK have wired it with charges.<br><br>Goal: clear the west bank, then escort the engineers to cut the fuses before the bridge blows.<br><br><i>The engineer vehicle must survive. The river is deep: the bridge is the only way across.</i>'],
- after:['เย็นวันนั้น Tiger ของ Daniel ถูกปืนใหญ่ยิงจนพัง ลูกเรือทั้งหมดถูกจับเป็นเชลย ในกระเป๋าเสื้อของเขามีจดหมายที่เขียนไม่จบของพ่อ','That evening Daniel\'s Tiger was knocked out by artillery and the crew taken prisoner. In his pocket: his father\'s unfinished letter.'],
+ after:['เย็นวันนั้น Tiger ของ Daniel ถูกปืนใหญ่ยิงจนพัง ลูกเรือทั้งหมดถูกจับเป็นเชลย ในรองเท้าของเขามีจดหมายที่เขียนไม่จบของพ่อ','That evening Daniel\'s Tiger was knocked out by artillery and the crew taken prisoner. In his boot: his father\'s unfinished letter.'],
  field:function(){AX=3000;AY=1500;cmpWater(600,-790,300,1420);cmpWater(600,790,300,1420);cmpZone('bridge',600,0,320,170);
   cmpHouse(-900,-700,150,110);cmpRuin(-700,620,170,140);cmpHouse(1500,-650,160,120);cmpHouse(1700,500,140,140);cmpRuin(1300,900,150,120);
   for(var i=0;i<14;i++)cmpRock(rnd(-1800,2600),rnd(-1400,1400),rnd(20,40));for(var a=0;a<44;a++){var t=a/44*6.283;cmpRock(Math.cos(t)*AX*.99,Math.sin(t)*AY*.99,55);}},
@@ -12404,7 +12404,7 @@ m22:{id:'m22',date:['14 กรกฎาคม 19:30 น.','14 JULY 19:30'],dmgIn
    goal:function(S,c){if(c.mode==='obey')return [[TL('ถอยกลับฝั่งตะวันตก','Fall back to the west'),false]];return [[TL('ยึดสะพานจนวิศวกรตัดสายชนวนเสร็จ ','Hold until the fuses are cut ')+Math.min(70,Math.floor(c.h))+'/70s',c.h>=70],[TL('รถศัตรู','Enemy tanks')+' ('+(3-cmpAlive(c.tg))+'/3)',cmpAlive(c.tg)===0]];}}],
  outro:[{act:function(S){CMP.files.push('f_letter');},t:['...ร้อยโท! ปืนใหญ่! มันวัดระยะเรามาตลอด!','...Lieutenant! Artillery! They\'ve had our range the whole time!'],sp:'pike'},
   {act:function(){explodeAt(P.x+60,P.y-30,140,0,2);explodeAt(P.x-80,P.y+40,120,0,1.8);P.fire=8;},t:['ออกจากรถ! ทุกคนออก!','Bail out! Everyone out!'],sp:'daniel',d:3},
-  {t:['รอยไหม้บนแผนที่ของ ANVIL ตรงกับจุดที่ปืนใหญ่ RCNK ยิงพอดี','The burn mark on ANVIL\'s map matched exactly where the RCNK guns had fired.'],sp:'arch',d:5},
+  {t:['จะยึดหรือจะถอย ทุกตำแหน่งที่คำสั่งของ ANVIL พาไป ปืนใหญ่ RCNK วัดระยะไว้ล่วงหน้าหมดแล้ว','Hold or withdraw, every position ANVIL\'s orders left them in had already been ranged by RCNK guns.'],sp:'arch',d:5},
   {t:['Daniel Kade ถูกจับเป็นเชลย เขาเก็บจดหมายของพ่อไว้ในรองเท้า','Daniel Kade was taken prisoner. He kept his father\'s letter in his boot.'],sp:'arch',d:5}]},
 /* ───────────── บทที่ 3-1 เมืองป้อมปราการ (เล่นเป็น RCNK) ───────────── */
 m31:{id:'m31',date:['16 เมษายน 07:00 น.','16 APRIL 07:00'],dmgIn:.42,amb:[4,9],n:['เมืองป้อมปราการ','Fortress City'],place:['เมืองออสต์การ์ด','Ostgard'],year:'1945',era:'ww2',tod:'day',theme:'town',veh:['IS2','T3485'],rew:14000,start:[-2500,0,0],
@@ -12436,7 +12436,7 @@ m31:{id:'m31',date:['16 เมษายน 07:00 น.','16 APRIL 07:00'],dmgIn:.
    tick:function(S,c){return cmpWP(c,2450,0,170);},goal:function(){return [];}}],
  outro:[{t:['เสียงนั้น... ทุกครั้งที่ NAKOVALNYA พูด มันฟังเหมือนคนที่ไม่เคยอยู่ในสนามรบ','That voice... every time Nakovalnya speaks, it sounds like someone who has never seen a battlefield.'],sp:'mikhail',d:5},
   {t:['พ่อของคุณก็เคยพูดอย่างนั้น ก่อนที่เขาจะเลิกพูด','Your father used to say that too. Before he stopped saying anything.'],sp:'orlova',d:4.5},
-  {t:['มีรายงานว่ามี Tiger คันหนึ่งหนีออกจากค่ายเชลยฝั่งเรา มันยังซ่อนอยู่ในเมือง','Report: one Tiger crew escaped a prison camp on our side. They\'re still hiding in the city.'],sp:'lyosha',d:4.5}]},
+  {t:['มีรายงานว่าลูกเรือ Tiger ชุดหนึ่งหนีออกจากค่ายเชลยฝั่งเรา มันยังซ่อนอยู่ในเมือง','Report: one Tiger crew escaped a prison camp on our side. They\'re still hiding in the city.'],sp:'lyosha',d:4.5}]},
 /* ───────────── บทที่ 3-2 ดวล ───────────── */
 m32:{id:'m32',date:['17 เมษายน 18:45 น.','17 APRIL 18:45'],dmgIn:.38,n:['ดวล','The Duel'],place:['ซากเมืองออสต์การ์ด','Ruins of Ostgard'],year:'1945',era:'ww2',tod:'dusk',theme:'town',veh:['IS2','T3485'],rew:16000,start:[-1800,-200,0],
  brief:['<b>แฟ้ม RCNK/M-46</b><br><br>เมืองเงียบลงแล้ว เหลือ Tiger คันเดียวที่ยังสู้อยู่ในซากเมือง<br><br>รายงานบอกว่าผู้บังคับรถคือนายทหาร AES ที่หนีออกจากค่ายเชลย<br><br>เป้าหมาย: หาและหยุด Tiger คันสุดท้าย<br><br><i>อย่าดวลหน้าตรงกับปืน 8.8 ใช้ตึกบัง อ้อมไปยิงข้างหรือท้าย</i>',
@@ -12582,7 +12582,7 @@ Object.assign(CMP_FILES,{
  f_radar73:{n:['บันทึกเรดาร์ AES 1973','AES radar log 1973'],t:['"แจ้งเตือนจาก ANVIL: RCNK จะบุกคลังเวเลสเช้าวันที่ 14 ส่งหน่วยของ Kade ไปรอ" หมายเหตุ: คลังเวเลสถูกปลดประจำการตั้งแต่ปี 1971','"Warning from ANVIL: the RCNK will hit the Veles depot on the morning of the 14th. Send Kade\'s unit to wait." Note: the Veles depot was decommissioned in 1971.']},
  f_depot73:{n:['คำสั่ง NAKOVALNYA 1973','NAKOVALNYA order 1973'],t:['"ถึงร้อยเอก A. Severina: คลังเวเลสมีหัวรบนิวเคลียร์ ทำลายให้สิ้น ▲" คลังนั้นว่างเปล่ามาสองปีแล้ว','"To Capt. A. Severina: the Veles depot holds nuclear warheads. Destroy it. ▲" The depot had been empty for two years.']},
  f_bell:{n:['ระฆัง สถานีถ่ายทอดโคโลคอล','The Bell Kolokol relay station'],t:['เครื่องส่งเครื่องเดียว สองสัญญาณเรียกขาน: ANVIL สำหรับ AES และ NAKOVALNYA สำหรับ RCNK ในภาษาของ RCNK คำว่า Nakovalnya แปลว่า "ทั่ง"','One transmitter, two call signs: ANVIL for the AES and NAKOVALNYA for the RCNK. In the RCNK tongue, Nakovalnya means "anvil".']},
- f_rose83:{n:['พันตรี Rose Kade','Major Rose Kade'],t:['สถานะ: เสียชีวิตในหน้าที่ 10 พฤศจิกายน 1983 ไม่พบร่าง ของส่วนตัวที่ส่งคืนครอบครัว: ไฟแช็กทองเหลืองหนึ่งอัน สลัก "T.K. — Ashfall 1916" (ไม่ทราบผู้ส่ง)','Status: killed in action, 10 November 1983. Body not recovered. Personal effects returned to family: one brass lighter, engraved "T.K. — Ashfall 1916" (sender unknown).']}});
+ f_rose83:{n:['พันตรี Rose Kade','Major Rose Kade'],t:['สถานะ: เสียชีวิตในหน้าที่ 10 พฤศจิกายน 1983 ไม่พบร่าง ของส่วนตัวที่ส่งคืนครอบครัว: ป้ายชื่อทหารหนึ่งชุด (ไม่ทราบผู้ส่ง)','Status: killed in action, 10 November 1983. Body not recovered. Personal effects returned to family: one set of dog tags (sender unknown).']}});
 CMP_CH[4]={n:['บทที่ 4: แนวเตาหลอม','Chapter 4: The Forge Line'],y:'1962',era:'cw',m:['m41']};
 CMP_CH[5]={n:['บทที่ 5: ฤดูหนาวสีแดง','Chapter 5: Red Winter'],y:'1973',era:'cw',m:['m51']};
 CMP_CH[6]={n:['บทที่ 6: แนวกระจก','Chapter 6: Glass Line'],y:'1983',era:'cw',m:['m61','m62']};
@@ -12597,7 +12597,7 @@ Object.assign(CMP_M,{
 m41:{id:'m41',date:['27 ตุลาคม 02:10 น.','27 OCTOBER 02:10'],dmgIn:.45,n:['ลาดตระเวนกลางคืน','Night Watch'],place:['ชายแดนแนวเตาหลอม','The Forge Line border'],year:'1962',era:'cw',tod:'moon',theme:'nord',veh:['M48','LEO1'],rew:15000,start:[-2700,300,0],
  brief:['<b>แฟ้ม 9/K-62 1962</b><br><br>ภาพถ่ายทางอากาศชี้ว่า RCNK ขนขีปนาวุธนิวเคลียร์มาประชิดแนวเตาหลอม ทั้งโลกกำลังกลั้นหายใจ<br><br>เป้าหมาย: ข้ามชายแดนตอนกลางคืน ถ่ายภาพขบวนขีปนาวุธ 3 จุด แล้วกลับมาให้ได้<br><br><i>ห้ามยิงจนกว่าจะได้รับอนุญาต แสงไฟสีแดง = ถูกเห็น ซ่อนในป่าสนได้ ถ้าถูกพบ ให้หนีเข้าป่าจนพวกมันคลาดสายตา</i>',
   '<b>File 9/K-62 1962</b><br><br>Aerial photos suggest the RCNK has moved nuclear missiles up to the Forge Line. The whole world is holding its breath.<br><br>Goal: cross the border at night, photograph 3 missile convoys and get back alive.<br><br><i>Do not fire until cleared. Red beam = you are seen. The pine forest hides you. If spotted, get into the trees until they lose you.</i>'],
- after:['รายงานของร้อยโท Kade ถึงกองบัญชาการก่อนรุ่งสาง สิบเอ็ดวันต่อมา วิกฤตการณ์จบลงโดยไม่มีใครยิงนัดแรก และไม่มีใครอธิบายได้ว่าทำไม','Lt. Kade\'s report reached Command before dawn. Eleven days later the crisis ended without a first shot, and nobody could explain why.'],
+ after:['รายงานของร้อยโท Kade ถึงกองบัญชาการก่อนรุ่งสาง สิบเอ็ดวันต่อมา วิกฤตการณ์จบลงโดยที่สงครามไม่ปะทุ และไม่มีใครอธิบายได้ว่าทำไม','Lt. Kade\'s report reached Command before dawn. Eleven days later the crisis ended without a war, and nobody could explain why.'],
  field:function(){AX=3000;AY=1700;cwRim(48,AX,AY,60);
   [[-2000,-1100,70],[-1300,1250,60],[-200,-300,55],[400,-1350,65],[1400,420,60],[2600,1150,70],[1600,-1250,50],[-900,450,45]].forEach(function(r){cmpRock(r[0],r[1],r[2]);cmpRock(r[0]+70,r[1]+40,r[2]*.6);});
   cmpHouse(-450,-520,120,90);cmpHouse(820,540,130,90);cmpHouse(2550,-80,140,100);},
@@ -12802,12 +12802,12 @@ m62:{id:'m62',date:['10 พฤศจิกายน 04:50 น.','10 NOVEMBER 04:
   {t:['ฉันรู้ Hale ...ฉันรู้','I know, Hale. ...I know.'],sp:'rose',d:3},
   {act:function(){P.fire=6;cwBoom(P.x+150,P.y-120,1.6);},t:['Anya ไฟแช็กนั่น เก็บไว้ให้ดีนะ','Anya. That lighter. Keep it safe.'],sp:'rose'},
   {t:['Kade—!','Kade—!'],sp:'anya',d:2},
-  {act:function(){CMP.files.push('f_rose83');},t:['ANVIL นี่เคด...','ANVIL, this is Kade...'],sp:'rose',d:3},
+  {act:function(){CMP.files.push('f_rose83');},t:['ANVIL นี่ Kade...','ANVIL, this is Kade...'],sp:'rose',d:3},
   {t:['...เราจบกันที่นี่','...we end this here.'],sp:'rose',d:3.5},
   {act:function(){cwDeath();},noSkipAct:1,d:3.2},
   {act:function(){cwWhite(1,1.5);},noSkipAct:1,d:2.4},
   {t:['พันตรี Rose Kade — เสียชีวิตในหน้าที่ ไม่พบร่าง','Major Rose Kade. Killed in action. Body not recovered.'],sp:'arch',d:6},
-  {t:['สามสัปดาห์ต่อมา ไฟแช็กทองเหลืองถูกส่งถึงบ้านตระกูล Kade โดยไม่มีชื่อผู้ส่ง','Three weeks later, a brass lighter arrived at the Kade family home. No sender\'s name.'],sp:'arch',d:6.5}]}});
+  {t:['สามสัปดาห์ต่อมา ป้ายชื่อทหารของเธอถูกส่งถึงบ้านตระกูล Kade โดยไม่มีชื่อผู้ส่ง','Three weeks later, her dog tags arrived at the Kade family home. No sender\'s name.'],sp:'arch',d:6.5}]}});
 /* ฉากรถของ Rose ถูกระเบิดจนแหลก */
 function cwDeath(){if(!P)return;var x=P.x,y=P.y;CINE.cam={x:x,y:y};
  [0,180,360,520].forEach(function(d,i){cmpRT(function(){cwBoom(x+rnd(-90,90),y+rnd(-70,70),1.6+i*.2);},d);});
@@ -12842,7 +12842,7 @@ SKINS.requiem={n:'เรเควียม 🎖️',base:'#36363c',dk:'#151518',
 Object.assign(I18N.dict,{'ทั่ง 🎖️':'Anvil 🎖️','เรเควียม 🎖️':'Requiem 🎖️','ปลดล็อกจากแคมเปญ':'Unlocked in the campaign'});
 /* ── ตัวละคร + แฟ้ม ── */
 Object.assign(CMP_P,{
- noah:{n:['ร้อยเอก Noah Kade','Capt. Noah Kade'],c:'#8cc8e8',i:'NK',v:{f:176,ty:'square',cps:26,j:.05,d:.05,v:.07,ev:2}},
+ noah:{n:['พันตรี Noah Kade','Maj. Noah Kade'],c:'#8cc8e8',i:'NK',v:{f:176,ty:'square',cps:26,j:.05,d:.05,v:.07,ev:2}},
  lena:{n:['จ่า Lena Osei (พลยิง)','Sgt. Lena Osei (gunner)'],c:'#e8b07e',i:'LO',v:{f:268,ty:'triangle',cps:29,j:.06,d:.045,v:.075,ev:2}},
  katya:{n:['ร้อยเอก Katya Severina','Capt. Katya Severina'],c:'#f08a7a',i:'KS',v:{f:242,ty:'triangle',cps:27,j:.04,d:.05,v:.08,ev:2}},
  colhale:{n:['พันเอก Victor Hale','Col. Victor Hale'],c:'#9fb0c4',i:'MH',v:{f:138,ty:'sawtooth',cps:21,j:.03,d:.07,v:.064,ev:2}},
@@ -13086,8 +13086,8 @@ function c4Esc(e,c,dt,R){if(!e||e.dead)return false;c.ri=c.ri||0;var w=R[Math.mi
 Object.assign(CMP_M,{
 /* ───────────── บทที่ 7-1 ยกพลขึ้นบก (Noah Kade AES) ───────────── */
 m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้าผาถูกปิดด้วยเม่นเหล็ก ยึดหาดให้ได้ก่อน','🔒 The cliff road is blocked by tank traps take the beach first'],om:['🔓 วิศวกรเปิดถนนหน้าผาแล้ว','🔓 Engineers cleared the cliff road']}],date:['14 มิถุนายน 05:20 น.','14 JUNE 05:20'],dmgIn:.4,lvl:5,amb:[6,12],n:['ยกพลขึ้นบก','Requiem Landing'],place:['ชายฝั่งเรเควียม','The Requiem Coast'],year:'2031',era:'mod',tod:'dawn',theme:'coast',veh:['LEO','ABX','KF51','K2','CV4','PUMA'],rew:28000,start:[-3400,0,0],
- brief:['<b>แฟ้ม 21/R-31 2031</b><br><br>ปฏิบัติการเรเควียม: กองพันที่ 7 ยกพลขึ้นชายฝั่ง RCNK ก่อนรุ่งสาง คำสั่งมาจาก "ANVIL Actual" ผ่านพันเอก Victor Hale<br><br>เป้าหมาย: ขึ้นฝั่ง ทำลายปืนชายฝั่ง ฝ่าถนนหน้าผา แล้วยึดฐานบนหน้าผา<br><br><i>ร้อยเอก Noah Kade ปืนรอง ATGM และ APS พร้อมใช้ สลับ APFSDS/HE ด้วยปุ่มกระสุน</i>',
-  '<b>File 21/R-31 2031</b><br><br>Operation Requiem: the 7th Battalion storms the RCNK coast before dawn. Orders come from "ANVIL Actual" through Col. Victor Hale.<br><br>Goal: land, destroy the coastal guns, break through the cliff road and take the clifftop base.<br><br><i>Capt. Noah Kade. Secondary weapon, ATGM and APS ready. Switch APFSDS/HE with the ammo key.</i>'],
+ brief:['<b>แฟ้ม 21/R-31 2031</b><br><br>ปฏิบัติการเรเควียม: กองพันที่ 7 ยกพลขึ้นชายฝั่ง RCNK ก่อนรุ่งสาง คำสั่งมาจาก "ANVIL Actual" ผ่านพันเอก Victor Hale<br><br>เป้าหมาย: ขึ้นฝั่ง ทำลายปืนชายฝั่ง ฝ่าถนนหน้าผา แล้วยึดฐานบนหน้าผา<br><br><i>พันตรี Noah Kade ปืนรอง ATGM และ APS พร้อมใช้ สลับ APFSDS/HE ด้วยปุ่มกระสุน</i>',
+  '<b>File 21/R-31 2031</b><br><br>Operation Requiem: the 7th Battalion storms the RCNK coast before dawn. Orders come from "ANVIL Actual" through Col. Victor Hale.<br><br>Goal: land, destroy the coastal guns, break through the cliff road and take the clifftop base.<br><br><i>Maj. Noah Kade. Secondary weapon, ATGM and APS ready. Switch APFSDS/HE with the ammo key.</i>'],
  after:['ข่าวภาคค่ำของทั้งสองประเทศรายงานตรงกัน: "การปะทะที่ชายฝั่ง ฝ่ายตรงข้ามเป็นผู้เริ่ม" คืนนั้นมีไฟล์หนึ่งรอ Noah อยู่ในเครื่อง ไม่มีชื่อผู้ส่ง','Both countries\' evening news said the same thing: "Clash on the coast. The other side started it." That night, a file was waiting on Noah\'s terminal. No sender.'],
  field:function(){AX=3800;AY=1500;cwRim(50,AX,AY,60);
   cmpZone('sea',-3050,0,1500,3200);cmpZone('sand',-1825,0,950,3000);
@@ -13107,11 +13107,11 @@ m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้�
   var c1=c4Ally('ABX',0,0,0,'AbramsX Requiem 3-1'),c2=c4Ally('PUMA',0,0,0,'Puma Requiem 3-2');c4Board(C,c1,0,-38);c4Board(C,c2,0,38);
   S.cg=[c4CG(-1150,-760),c4CG(-1150,0),c4CG(-1150,760)];S.mg=[cmpNest(-1260,-420,'mg'),cmpNest(-1260,420,'mg'),cmpNest(-1260,1150,'mg')];
   S.bd=[c4Foe('BMP3',-850,-300,Math.PI),c4Foe('BMP3',-850,300,Math.PI),c4Foe('T90',-560,-560,Math.PI),c4Foe('T90',-560,560,Math.PI)];S.bd.forEach(function(t){t.tut='hold';t.gR=1250;});},
- intro:[{cam:[-2600,0],t:['ปี 2031 ร้อยปีหลังนัดแรกที่แอชฟอลล์ กองพันที่ 7 ยังใช้ชื่อเดิม เรเควียม','2031. A hundred years after the first shot at Ashfall, the 7th Battalion still bears the same name. Requiem.'],sp:'arch',d:5.5},
+ intro:[{cam:[-2600,0],t:['ปี 2031 ร้อยสิบห้าปีหลังนัดแรกที่แอชฟอลล์ กองพันที่ 7 ยังใช้ชื่อเดิม เรเควียม','2031. A hundred and fifteen years after the first shot at Ashfall, the 7th Battalion still bears the same name. Requiem.'],sp:'arch',d:5.5},
   {cam:[-3300,0],t:['Requiem ทุกหน่วย ที่นี่ Hale คำสั่งจาก ANVIL Actual ยึดชายฝั่ง ยึดหน้าผา ห้ามถอย','All Requiem units, Hale here. Orders from ANVIL Actual: take the beach, take the cliffs, no retreat.'],sp:'colhale'},
-  {t:['Kade พ่อผมเคยขี่รถคันเดียวกับแม่คุณ ทำให้เธอภูมิใจนะ','Kade. My father rode in the same tank as your mother. Make her proud.'],sp:'colhale'},
+  {t:['Kade พ่อฉันเคยนั่งรถถังคันเดียวกับแม่คุณ ทำให้เธอภูมิใจนะ','Kade. My father rode in the same tank as your mother. Make her proud.'],sp:'colhale'},
   {t:['รับทราบครับ ผู้พัน','Copy, Colonel.'],sp:'noah',d:2.5},
-  {t:['กัปตัน ทุกครั้งที่เขาพูดถึงแม่คุณ คุณกำพวงมาลัยแน่นทุกที','Captain, every time he mentions your mother, you grip the controls.'],sp:'lena'},
+  {t:['พันตรี ทุกครั้งที่เขาพูดถึงแม่คุณ คุณกำคันบังคับแน่นทุกที','Major, every time he mentions your mother, you grip the controls.'],sp:'lena'},
   {t:['เล็งให้ดีก็พอ Lena','Just aim well, Lena.'],sp:'noah',d:2.5},
   {cam:[-1150,0],t:['ปืนชายฝั่งสามกระบอกบนหาด หน้าผาข้างหลัง ฐานทัพอยู่ข้างบน ทางขึ้นมีทางเดียว','Three coastal guns on the beach. Cliffs behind. The base is on top, and there is one road up.'],sp:'lena',d:4}],
  steps:[
@@ -13135,7 +13135,7 @@ m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้�
   {o:['ทำลายเรดาร์และศูนย์บัญชาการ','Destroy the radar and command post'],init:function(S,c){S.rd=c4Struct('radar',2650,-820,90,90,1100,TL('เรดาร์ชายฝั่ง','Coastal radar'));S.cmd=c4Struct('cmd',2950,330,170,120,1500,TL('ศูนย์บัญชาการ','Command post'));c.tg=[S.rd,S.cmd];
     var g=[c4Foe('T90',2300,-500,Math.PI,c),c4Foe('BMP3',2500,600,Math.PI,c),c4Foe('T90',3200,0,Math.PI,c)];g.forEach(function(t){t.tut='hold';t.gR=1250;t.st.rel*=1.3;t.st.disp*=1.25;});c.gd=g;
     var k=S.kat=c4Foe('T14',3300,-300,Math.PI,c,'Katya Severina T-14');k.cmpDI=.12;k.tut='hold';k.gR=1500;k.st.dmg=Math.round(k.st.dmg*.6);k.st.rel*=1.2;
-    cmpRadio('lena','T-14 Armata! ตัวนั้นไม่ใช่รถธรรมดา','A T-14 Armata! That one is no ordinary crew.');},
+    cmpRadio('lena','T-14 Armata! ตัวนั้นไม่ใช่รถธรรมดา','A T-14 Armata! That is no ordinary tank.');},
    tick:function(S,c,dt){cwGuard(c.gd,1200);var k=S.kat;if(!k.dead&&!k.cwGone&&k.tut==='hold'&&P&&hyp(P.x-k.x,P.y-k.y)<1300){delete k.tut;k.hunt=P;k.huntT=9999;}
     if(!k.cwGone&&!c.kr&&(k.hp<k.mhp*.6||c.t>50)&&P&&hyp(P.x-k.x,P.y-k.y)<1500){c.kr=1;k.hp=Math.max(k.hp,k.mhp*.5);cmpRadio('katya','รถ AES! เราถูกหลอก! Nakovalnya ส่งเรามาที่นี่ด้วย!','AES tanks! We were set up! Nakovalnya sent us here too!');cmpRadio('noah','...อะไรนะ ใครส่ง?','...What? Who sent you?');cmpRadio('katya','ถอย! ทุกคันถอยไปทางตะวันออก!','Fall back! All units, east!');cwLeave(k,3700,-1300);}
     return S.rd.dead&&S.cmd.dead;},goal:function(S){return [[TL('เรดาร์','Radar'),S.rd.dead],[TL('ศูนย์บัญชาการ','Command post'),S.cmd.dead]];},
@@ -13147,7 +13147,7 @@ m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้�
   {t:['...มือนิ่ง ใจเหล็ก แม่ผมเคยพูดแบบนี้ ยายเล่าให้ฟัง','...Steady hands, iron hearts. My mother used to say that. Grandma told me.'],sp:'noah'},
   {t:['คำพูดของคนตายมาออกจากวิทยุของ ANVIL ได้ยังไงคะ','Then how do a dead woman\'s words come out of ANVIL\'s radio?'],sp:'lena'},
   {t:['...','...'],sp:'noah',d:2},
-  {act:function(){CMP.files.push('f_intercept');},t:['กัปตัน มีไฟล์เข้ามาในเครื่องคุณ ไม่มีชื่อผู้ส่ง','Captain, a file just landed on your terminal. No sender.'],sp:'lena'},
+  {act:function(){CMP.files.push('f_intercept');},t:['พันตรี มีไฟล์เข้ามาในเครื่องคุณ ไม่มีชื่อผู้ส่ง','Major, a file just landed on your terminal. No sender.'],sp:'lena'},
   {t:['เสียงสองเสียง ANVIL กับ NAKOVALNYA สั่งการในวินาทีเดียวกัน จากที่เดียวกัน','Two voices. ANVIL and NAKOVALNYA, giving orders in the same second. From the same place.'],sp:'arch',d:5.5}]},
 /* ───────────── บทที่ 8-1 การหักหลัง (Noah Kade + Katya Severina) ───────────── */
 m81:{id:'m81',date:['16 มิถุนายน 23:10 น.','16 JUNE 23:10'],dmgIn:.36,lvl:6,amb:[5,10],n:['การหักหลัง','Betrayal'],place:['เมืองท่าเวสต์ฮาเวน','Westhaven port city'],year:'2031',era:'mod',tod:'storm',theme:'town',veh:['LEO','ABX','KF51','K2'],rew:32000,start:[-2700,0,0],
@@ -13163,7 +13163,7 @@ m81:{id:'m81',date:['16 มิถุนายน 23:10 น.','16 JUNE 23:10'],dm
   cmpFile('f_protocol',2950,-1150);},
  setup:function(S){S.bat=[['LEO',-2550,-420],['K2',-2350,-480],['CV4',-2300,420],['ABX',-2550,450],['LEO',-2800,-300]].map(function(q){var t=c4Ally(q[0],q[1],q[2],0);t.tut='hold';return t;});
   var m=S.med=cmpTank('PUMA',-2450,160,0,2);m.st.name=TL('Puma ผู้บาดเจ็บ','Puma wounded');m.tut='hold';m.hp=m.mhp*.6;m.cmpDI=.12;m.cwRegen=0;S.medR=[[-1850,0],[-1100,0],[-450,0],[150,0],[150,300],[300,320]];},
- intro:[{cam:[-2550,0],t:['เวสต์ฮาเวน คืนวันที่ 16 มิถุนายน ฝนตกหนักจนไฟไหม้ทั้งเมืองยังไม่ดับ','Westhaven, the night of 16 June. The rain fell so hard, and still the city would not stop burning.'],sp:'arch',d:5},
+ intro:[{cam:[-2550,0],t:['เวสต์ฮาเวน คืนวันที่ 16 มิถุนายน ฝนตกหนัก แต่ไฟที่ไหม้ทั้งเมืองก็ยังไม่ดับ','Westhaven, the night of 16 June. The rain fell so hard, and still the city would not stop burning.'],sp:'arch',d:5},
   {t:['Requiem ทุกหน่วย ที่นี่ Hale ANVIL Actual ส่งคำสั่ง: พิธีเรเควียม','All Requiem units, Hale here. ANVIL Actual sends: Requiem Protocol.'],sp:'colhale'},
   {t:['พิธีเรเควียม? ไม่มีในคู่มือเล่มไหนเลยค่ะ ผู้พัน','Requiem Protocol? That is not in any manual, Colonel.'],sp:'lena'},
   {t:['ผู้พัน ขอยืนยันคำสั่ง—','Colonel, confirm the order—'],sp:'noah',d:2.5},
@@ -13177,12 +13177,12 @@ m81:{id:'m81',date:['16 มิถุนายน 23:10 น.','16 JUNE 23:10'],dm
    tick:function(S,c,dt){c.w+=dt;c.bt=(c.bt||2.5)-dt;if(c.bt<=0&&P){c.bt=rnd(2.2,3.2);c4Jet(P.x-2600,P.y+rnd(-120,120),0,[{x:P.x+rnd(-140,140)+Math.cos(P.a)*P.spd*30,y:P.y+rnd(-120,120),r:110,dmg:200}]);}
     if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');return cmpWP(c,-1880,-420,120);},
    goal:function(S){return [[TL('เข้าตรอกทางเหนือ','Get into the north alley'),false],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead]];},
-   end:function(S){S.bat.forEach(function(t){if(!t.dead){t.hp=-1;killTank(t);}});cmpRadio('lena','...ทั้งกองพัน กัปตัน ทั้งกองพันเลย','...The whole battalion, Captain. The whole battalion.');cmpRadio('noah','Puma ยังอยู่ไหม! ตอบมา!','Puma, are you still with us? Answer!');cmpRadio('lena','ยังรอดค่ะ แต่มีคนเจ็บสามคน','Still alive. Three wounded inside.');},
+   end:function(S){S.bat.forEach(function(t){if(!t.dead){t.hp=-1;killTank(t);}});cmpRadio('lena','...ทั้งกองพัน พันตรี ทั้งกองพันเลย','...The whole battalion, Major. The whole battalion.');cmpRadio('noah','Puma ยังอยู่ไหม! ตอบมา!','Puma, are you still with us? Answer!');cmpRadio('lena','ยังรอดค่ะ แต่มีคนเจ็บสามคน','Still alive. Three wounded inside.');},
    skip:function(S){S.bat.forEach(function(t){t.hp=-1;t.dead=true;});},cp:1,cpAt:[-1880,-420,0]},
   {o:['คุ้มกันรถผู้บาดเจ็บไปจัตุรัสโบสถ์','Escort the wounded vehicle to the church square'],init:function(S,c){c.ri=0;
     var h=[c4Foe('LEO',1700,-120,Math.PI,c,'AES '+TL('หน่วยล่าของ Hale','Hale\'s hunters'))];cmpHunt(h);h[0].st.rel*=1.3;h[0].st.disp*=1.25;c.h2=45;
     var r=[c4Foe('BMP3',150,-1250,Math.PI/2,c,'RCNK '+TL('ฝ่ายแข็งกร้าว','Hardliners')),c4Foe('BMP3',-700,1250,-Math.PI/2,c,'RCNK '+TL('ฝ่ายแข็งกร้าว','Hardliners'))];r.forEach(function(t){t.hunt=P;t.huntT=9999;t.st.rel*=1.2;});
-    cmpRadio('lena','รถ AES ไล่ตามเรา... ไฟหน้าเครื่องหมายเดียวกับเรา','AES tanks hunting us... same markings as ours.');cmpRadio('noah','และ RCNK ด้วย ทุกคนอยากให้เราตาย','RCNK too. Everybody wants us dead.');},
+    cmpRadio('lena','รถ AES ไล่ตามเรา... ติดเครื่องหมายเดียวกับเรา','AES tanks hunting us... same markings as ours.');cmpRadio('noah','และ RCNK ด้วย ทุกคนอยากให้เราตาย','RCNK too. Everybody wants us dead.');},
    tick:function(S,c,dt){if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');
     if(c.h2>0){c.h2-=dt;if(c.h2<=0){var l=c4Foe('LEO',2200,150,Math.PI,c,'AES '+TL('หน่วยล่าของ Hale','Hale\'s hunters'));cmpHunt([l]);l.st.rel*=1.3;l.st.disp*=1.25;cmpRadio('lena','อีกคันกำลังมาจากทางตะวันออก!','Another one coming from the east!');}}
     return c4Esc(S.med,c,dt,S.medR);},
@@ -13197,8 +13197,8 @@ m81:{id:'m81',date:['16 มิถุนายน 23:10 น.','16 JUNE 23:10'],dm
    tick:function(S,c,dt){if(S.med.dead)return TL('รถผู้บาดเจ็บถูกทำลาย','The wounded vehicle was destroyed.');if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');
     if(c.lw>0){c.lw-=dt;if(c.lw<=0&&!c.tg[1].dead){delete c.tg[1].tut;cmpHunt([c.tg[1]]);}}
     if(!c.ld&&cmpAlive(c.tg)<=1&&!CMP.cut){c.ld=1;var px=P.x,py=P.y;cmpCut([{act:function(){cwBoom(px+30,py-20,1.5);P.hp=Math.max(P.mhp*.35,P.hp-P.mhp*.25);P.fire=0;addShake(18,1);CINE.cam={x:px,y:py};},t:['ATGM! จากบนหลังคา—','ATGM! From the rooftop—'],sp:'lena',d:2.2},
-     {t:['Lena! Lena โดนหรือเปล่า!','Lena! Lena, are you hit?'],sp:'noah',d:2.4},{t:['...ไม่เป็นไรค่ะ กัปตัน ...แค่หนาวนิดหน่อย','...I\'m fine, Captain. ...Just a little cold.'],sp:'lena',d:3.5},
-     {t:['อยู่กับผมไว้ Lena! Katya ต้องการหน่วยแพทย์!','Stay with me, Lena! Katya, I need a medic!'],sp:'noah',d:2.8},{t:['บอกแม่นายด้วย... ว่าเราไม่ได้แพ้','Tell your mother... we didn\'t lose.'],sp:'lena',d:4.5},
+     {t:['Lena! Lena โดนหรือเปล่า!','Lena! Lena, are you hit?'],sp:'noah',d:2.4},{t:['...ไม่เป็นไรค่ะ พันตรี ...แค่หนาวนิดหน่อย','...I\'m fine, Major. ...Just a little cold.'],sp:'lena',d:3.5},
+     {t:['อยู่กับผมไว้ Lena! Katya ต้องการหน่วยแพทย์!','Stay with me, Lena! Katya, I need a medic!'],sp:'noah',d:2.8},{t:['บอกแม่คุณด้วย... ว่าเราไม่ได้แพ้','Tell your mother... we didn\'t lose.'],sp:'lena',d:4.5},
      {t:['...แม่ผม? Lena แม่ผมตายแล้ว Lena—','...My mother? Lena, my mother is dead. Lena—'],sp:'noah',d:3.5},
      {act:function(){CMP.files.push('f_lena');},t:['จ่า Lena Osei เสียชีวิตในรถของ Noah Kade ห้าวินาทีหลังพูดประโยคนั้น','Sgt. Lena Osei died in Noah Kade\'s tank, five seconds after saying it.'],sp:'arch',d:5.5}]);}
     return cmpAlive(c.tg)===0;},goal:function(S,c){var n=c.tg.length-cmpAlive(c.tg);return [[TL('หน่วยล่า','Hunter team')+' ('+n+'/'+c.tg.length+')',n>=c.tg.length],[TL('รถผู้บาดเจ็บ HP ','Wounded vehicle HP ')+c4Med(S.med),!S.med.dead],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];},
@@ -13252,7 +13252,7 @@ m91:{id:'m91',date:['18 มิถุนายน 19:40 น.','18 JUNE 19:40'],dm
    goal:function(S,c){var n=c.tg.length-cmpAlive(c.tg);return [[TL('หน่วยรักษาการณ์','Foundry guards')+' ('+n+'/'+c.tg.length+')',n>=c.tg.length],[TL('Katya HP ','Katya HP ')+c4Med(S.kat),!S.kat.dead]];},cp:1,cpAt:[-1700,0,0]},
   {o:['ลงทางลาดสู่ใต้ดิน','Take the ramp underground'],radio:[['katya','ทางลาดอยู่หลังกำแพงนั่น ไปก่อนเลย ฉันจะคุมท้าย','The ramp is behind that wall. You lead, I\'ll cover the rear.']],
    tick:function(S,c){return cmpWP(c,-1050,0,150);},goal:function(){return [];},
-   end:function(S){CMP.tod='under';cmpRadio('noah','มืดมาก... ไฟเพดานยังทำงาน','Dark down here... the ceiling lights still work.');cmpRadio('katya','อุโมงค์เก่าของโรงงาน ตั้งแต่สงครามโลกครั้งแรก','The old works tunnels. From the first world war.');},
+   end:function(S){CMP.tod='under';cmpRadio('noah','มืดมาก... ไฟเพดานยังทำงาน','Dark down here... the ceiling lights still work.');cmpRadio('katya','อุโมงค์เก่าของโรงงาน ตั้งแต่มหาสงคราม','The old works tunnels. From the Great War.');},
    skip:function(S){CMP.tod='under';}},
   {o:['ฝ่าอุโมงค์: ทำลายประตูกันระเบิด','Break through the tunnel: destroy the blast door'],init:function(S,c){S.door=c4Struct('door',1620,0,60,560,2400,TL('ประตูกันระเบิด','Blast door'));S.door.solid=1;S.door.ar=40;
     c.tg=[c4Black('T90',600,-150,Math.PI,c),c4Black('BMP3',1000,150,Math.PI,c),c4Black('T90',1350,-100,Math.PI,c),S.door];c.tg.slice(0,3).forEach(function(t){t.tut='hold';t.gR=1100;});c.gd=c.tg.slice(0,3);
@@ -13264,7 +13264,7 @@ m91:{id:'m91',date:['18 มิถุนายน 19:40 น.','18 JUNE 19:40'],dm
     cmpRadio('colhale','มาถึงจนได้นะ Noah ลงมาข้างล่างสิ ฉันจะพาไปดูสิ่งที่แม่ของนายสร้างไว้','You made it all the way, Noah. Come on down. I\'ll show you what your mother built.');},
    tick:function(S,c){if(S.kat.dead)return TL('Katya Severina ถูกทำลาย','Katya Severina was destroyed.');return cmpAlive(c.tg)===0&&cmpWP(c,3250,0,160);},
    goal:function(S,c){var n=3-cmpAlive(c.tg);return [[TL('ยามห้องโถง','Hall guards')+' ('+n+'/3)',n>=3],[TL('ไปที่ประตูห้องควบคุม','Reach the control room door'),false]];},cp:1,cpAt:[1900,0,0]}],
- outro:[{cam:[3300,0],t:['สิ่งที่แม่ฉันสร้าง...?','What my mother built...?'],sp:'noah'},
+ outro:[{cam:[3300,0],t:['สิ่งที่แม่ผมสร้าง...?','What my mother built...?'],sp:'noah'},
   {t:['เขาพูดถึงแม่นายเหมือนเธอยังมีชีวิต','He talks about your mother as if she were alive.'],sp:'katya'},
   {t:['ใต้ห้องโถงคือห้องควบคุม และรถที่ไม่เคยมีในทะเบียนของกองทัพไหนเลย','Below the hall lay the control room. And a tank no army had ever registered.'],sp:'arch',d:5},
   {t:['พวกเขาเรียกมันว่า Requiem','They called it Requiem.'],sp:'arch',d:3.5}]},
@@ -13306,16 +13306,16 @@ m92:{id:'m92',date:['18 มิถุนายน 23:58 น.','18 JUNE 23:58'],dm
     cmpRadio('colhale','...พ่อฉันบอกว่า... เธอจะไม่มีวันยอมแพ้...','...My father said... she would never give up...');},delay:2.5},
   {o:['ห้องควบคุม','The control room'],init:function(S,c){c.go=0;S.kat.tut='hold';
     cmpCut([{act:function(){P.x=0;P.y=-650;P.a=P.ta=-Math.PI/2;P.spd=0;P.thr=0;S.kat.x=-260;S.kat.y=-600;S.kat.a=S.kat.ta=-Math.PI/2;},cam:[0,-1000],t:['จอเก่าทั้งผนังสว่างขึ้นพร้อมกัน เสียงที่ดังออกจากลำโพงคือเสียงที่เล่าเรื่องนี้มาตั้งแต่แฟ้มแรก','The whole wall of old screens lit up at once. The voice from the speakers was the one that had told this story since the very first file.'],sp:'arch',d:6},
-     {t:['ทุกแฟ้มที่นายอ่าน... แม่เขียนให้นาย Noah','Every file you have read... I wrote for you, Noah.'],sp:'arch',d:4.5},
+     {t:['ทุกแฟ้มที่ลูกอ่าน... แม่เขียนให้ลูกนะ Noah','Every file you have read... I wrote for you, Noah.'],sp:'arch',d:4.5},
      {act:function(){S.rose=cmpFig(2,0,-1060,Math.PI/2);},t:['...แม่?','...Mom?'],sp:'noah',d:2.6},
      {t:['ผมขาวไปหมดแล้ว แต่ยังจำทางขึ้นรถถังได้','My hair has gone white. I still remember how to climb onto a tank.'],sp:'roseo'},
-     {t:['แม่ตายปี 1983 ...ไฟแช็กถูกส่งมาที่บ้าน','You died in 1983. ...The lighter came to our house.'],sp:'noah'},
+     {t:['แม่ตายปี 1983 ...ป้ายชื่อของแม่ถูกส่งมาที่บ้าน','You died in 1983. ...Your dog tags came to our house.'],sp:'noah'},
      {t:['Marcus Hale ลากแม่ออกมาจากกองไฟ แล้วส่งแม่ให้ฟาวน์ดรี พวกเขาให้แม่เลือก ตาย หรือนั่งเก้าอี้ ANVIL','Marcus Hale dragged me out of the fire, then handed me to the Foundry. They gave me a choice. Die, or take the ANVIL chair.'],sp:'roseo'},
      {t:['แม่เลือกเก้าอี้ เพื่อหยุดมันจากข้างใน สี่สิบแปดปี...','I took the chair, to stop it from inside. Forty-eight years...'],sp:'roseo'},
      {t:['มันไม่เคยจบ Noah มันแค่เปลี่ยนมือ','It never ended, Noah. It only changed hands.'],sp:'roseo',d:4},
      {t:['...ยายฉันพูดถึงคุณทุกคืน','...My grandmother talks about you every night.'],sp:'katya'},
-     {t:['Anya... ฝากบอกเธอด้วยว่าฉันเก็บไฟแช็กไว้ไม่ได้ แต่เก็บสัญญาไว้ได้','Anya... Tell her I could not keep the lighter. But I kept the promise.'],sp:'roseo'},
-     {t:['ก่อนนายจะตัดสินอะไร มีอย่างหนึ่งที่นายต้องเห็น ฟิล์มกล้องปืนปี 1916 ไม่เคยผ่านการตัดต่อ','Before you decide anything, there is one thing you must see. The 1916 gun-camera reel. Uncut.'],sp:'roseo'},
+     {t:['Anya... ฝากบอกเธอด้วยว่าไฟแช็กอยู่กับคนที่ถูกแล้ว และฉันเก็บสัญญาไว้ได้','Anya... Tell her the lighter stayed with the right person. And I kept the promise.'],sp:'roseo'},
+     {t:['ก่อนลูกจะตัดสินอะไร มีอย่างหนึ่งที่ลูกต้องเห็น ฟิล์มกล้องปืนปี 1916 ไม่เคยผ่านการตัดต่อ','Before you decide anything, there is one thing you must see. The 1916 gun-camera reel. Uncut.'],sp:'roseo'},
      {act:function(){CMP.files.push('f_reel');cmpEra('ww1');c4Reel(9.5);},noSkipAct:1,d:9.8},
      {act:function(){c4ReelOff();cmpEra('mod');},t:['ศูนย์เล็งของรถคันนั้นถูกปรับไว้ก่อน Vane ขึ้นรถ ปืนไม่เคยเล็งที่หลักหมุด มันเล็งที่แถวรถของ Severin','The sight on that tank was adjusted before Vane climbed aboard. The gun was never aimed at the marker. It was aimed at Severin\'s column.'],sp:'roseo'},
      {t:['สงครามร้อยปีเริ่มจากนัดเดียว และคนที่ลั่นไกเชื่อมาตลอดชีวิตว่าตัวเองเล็งถูกที่','A hundred-year war began with one shot. And the man who fired it believed all his life that he had aimed true.'],sp:'roseo'},
@@ -13345,7 +13345,7 @@ var C4_OUT_B=[{cam:[0,-1100],t:['ผมจะนั่งแทนแม่','I\
  {t:['พาแม่ผมออกไป ให้แม่ได้เห็นแดด','Take my mother out. Let her see the sun.'],sp:'noah',d:3.5},
  {act:function(){cwWhite(1,2.2);},noSkipAct:1,d:2.6},
  {t:['แดด... อุ่นกว่าที่แม่จำได้','The sun... warmer than I remembered.'],sp:'roseo',d:4.5},
- {t:['ใต้ดิน เครื่องพิมพ์ดีดเครื่องเก่าเริ่มเคาะอีกครั้ง หน้าแรกของแฟ้มใหม่: แฟ้ม 1/A-31','Underground, the old typewriter began to clatter again. The first page of a new file: File 1/A-31.'],sp:'katya',d:5.5},
+ {t:['ใต้ดิน เครื่องพิมพ์ดีดเครื่องเก่าเริ่มเคาะอีกครั้ง หน้าแรกของแฟ้มใหม่: แฟ้ม 1/A-31','Underground, the old typewriter began to clatter again. The first page of a new file: File 1/A-31.'],sp:'arch',d:5.5},
  {t:['ทุกสงครามมีนัดแรก คนส่วนใหญ่ไม่เคยรู้ว่าใครเป็นคนยิง','Every war has a first shot. Most people never learn who fired it.'],sp:'arch2',d:6}];
 CMP_CH[7]={n:['บทที่ 7: พิธีเรเควียม','Chapter 7: Requiem Protocol'],y:'2031',era:'mod',m:['m71']};
 CMP_CH[8]={n:['บทที่ 8: ทั่งร้าว','Chapter 8: Broken Anvil'],y:'2031',era:'mod',m:['m81'],skin:'anvil'};
