@@ -18,4 +18,5 @@ Each project lives in its own folder. Keep a project's files inside its folder.
 | [`senritha-docs/`](senritha-docs/) | Senritha's Docs: Word-style editor for .docx files, PDF text import, export to Word or PDF |
 | [`senritha-clips/`](senritha-clips/) | Senritha's Random Clips: long screen-recording sessions that save short clips at random moments |
 | [`steelforge-requiem/`](steelforge-requiem/) | Steelforge Requiem: top-down tank battle game (Frontline, duel, capture, Infinity) |
+| [`maus-restoration/`](maus-restoration/) | Maus Restoration: first-person Panzer VIII Maus cleaning and restoration simulator in three.js (PC) |
 | [`saduq/`](saduq/) | Saduq: assistant for people who care for older adults (care schedule, health log, real benefits and products with sources), Thai |
