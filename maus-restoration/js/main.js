@@ -11,6 +11,7 @@ import { DirtSystem, dirtShared } from './dirt.js';
 import { buildMaus, D } from './maus.js';
 import { buildInterior } from './interior.js';
 import { buildGarage, SUN_DIR } from './garage.js';
+import { footprint } from './access.js';
 import { Player } from './player.js';
 import { ToolSystem, TOOLS, TOOL_BY_ID } from './tools.js';
 import { Particles, buildAtmosphere } from './effects.js';
@@ -161,6 +162,8 @@ async function build() {
 	atmo = buildAtmosphere(scene, Q);
 	tools = new ToolSystem({ scene, viewScene, viewCam, camera, player, audio, particles, stations: garage.stations, colliders, paintTargets, T, ui, Q });
 	for (const p of Object.values(tools.props)) p.obj.traverse((m) => { if (m.isMesh) interactTargets.push(m); });
+	for (const it of garage.movables) for (const m of it.visuals) { interactTargets.push(m); paintTargets.push(m); }
+	buildObstacles();
 	// station equipment acts as collision too
 	// inspection tags
 	const tagTex = T.sign(['INSPECT'], { bg: '#e8892a', fg: '#1a1410', w: 128, h: 192 });
@@ -250,13 +253,15 @@ function updateInteract(dt) {
 	const hits = iray.intersectObjects(interactTargets, false);
 	// blockers: nearer world geometry hides the target
 	let h = hits[0] || null;
-	if (h) { const b = tools.hit(eye, dir, h.distance - 0.02); if (b && b.object !== h.object && !(b.object.userData.inter && b.object.userData.inter === h.object.userData.inter)) h = null; }
+	if (h) { const b = tools.hit(eye, dir, h.distance - 0.02); if (b && b.object !== h.object && !(b.object.userData.inter && b.object.userData.inter === h.object.userData.inter) && !(b.object.userData.movable && b.object.userData.movable === h.object.userData.movable)) h = null; }
 	hover = null;
 	if (h) {
 		const u = h.object.userData;
 		if (u.tool && tools.props[u.tool].state !== 'held') hover = { kind: 'tool', id: u.tool, text: `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
 		else if (u.inter) { const it = u.inter; hover = { kind: 'inter', it, text: `<kbd>E</kbd> ${it.isOpen ? 'Close' : 'Open'} ${it.label}` }; }
+		else if (u.movable && !pushing && player.mode === 'walk' && player.onGround && player.pos.y < 0.3) hover = { kind: 'move', it: u.movable, text: `<kbd>E</kbd> Push the ${u.movable.label}` };
 	}
+	if (pushing) hover = { kind: 'move', it: pushing.it, text: `Pushing the ${pushing.it.label} | <kbd>E</kbd> Let go` };
 	// ledge hint
 	let text = hover ? hover.text : '';
 	if (!text && player.mode === 'walk' && player.onGround) {
@@ -273,6 +278,70 @@ function interact() {
 	if (!hover) return;
 	if (hover.kind === 'tool') tools.pickUp(hover.id);
 	else if (hover.kind === 'inter') toggleInter(hover.it);
+	else if (hover.kind === 'move') { if (pushing) stopPush(); else startPush(hover.it); }
+}
+
+// ---------------------------------------------------------------- pushing the stairs and the scaffold
+const YAXIS = new THREE.Vector3(0, 1, 0);
+let pushing = null; let obstacles = [];
+function buildObstacles() {
+	// floor-standing static things a movable must not run into (XZ boxes)
+	const mov = new Set(); for (const it of garage.movables) for (const c of it.colliders) mov.add(c);
+	obstacles = [];
+	for (const m of [...garage.colliders, ...tools.stationColliders]) {
+		if (mov.has(m)) continue;
+		const b = new THREE.Box3().setFromObject(m); if (b.isEmpty()) continue;
+		const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z;
+		if (b.min.y > 0.5 || b.max.y < 0.12 || dx * dz > 25) continue;
+		obstacles.push([b.min.x, b.min.z, b.max.x, b.max.z]);
+	}
+}
+function inOBB(it, pos, rotY, x, z) {
+	const dx = x - pos.x, dz = z - pos.z; const c = Math.cos(rotY), s = Math.sin(rotY);
+	const lx = dx * c - dz * s - it.center.x, lz = dx * s + dz * c - it.center.z;
+	return Math.abs(lx) < it.half[0] && Math.abs(lz) < it.half[1];
+}
+function placementOk(it, pos, rotY) {
+	for (const [x, z] of footprint(it, pos, rotY)) {
+		if (Math.abs(x) > 14.4 || z < -19.4 || z > 19.4) return false;
+		if (Math.abs(x) < 1.87 && Math.abs(z) < 4.62) return false; // hull and running gear
+		if (x > -0.62 && x < 0.62 && z > -7.05 && z < 3.65) return false; // inspection pit
+		for (const o of obstacles) if (x > o[0] && x < o[2] && z > o[1] && z < o[3]) return false;
+		const p = player.pos; if (pushing && Math.hypot(x - p.x, z - p.z) < 0.2) return false;
+	}
+	for (const other of garage.movables) {
+		if (other === it) continue;
+		for (const [x, z] of footprint(it, pos, rotY)) if (inOBB(other, other.group.position, other.group.rotation.y, x, z)) return false;
+		for (const [x, z] of footprint(other)) if (inOBB(it, pos, rotY, x, z)) return false;
+	}
+	return true;
+}
+function startPush(it) {
+	const d = it.group.position.clone().sub(player.pos); d.y = 0;
+	pushing = { it, off: d.applyAxisAngle(YAXIS, -player.yaw), rel: it.group.rotation.y - player.yaw, allCols: player.colliders };
+	const own = new Set(); it.group.traverse((o) => { if (o.userData.src) own.add(o); });
+	player.colliders = player.colliders.filter((c) => !own.has(c));
+	player.speedMul = 0.55; tools.select(null, true);
+	audio.oneShot('drop', it.group.position, 'metal', 0.6);
+}
+function stopPush() {
+	if (!pushing) return;
+	player.colliders = pushing.allCols; player.speedMul = 1;
+	audio.oneShot('drop', pushing.it.group.position, 'metal', 0.5);
+	pushing = null; saveSoon();
+}
+function updatePush(prevPos, prevYaw) {
+	if (!pushing) return;
+	if (player.mode !== 'walk' || player.pos.y > 0.3) { stopPush(); return; }
+	const it = pushing.it;
+	const pos = player.pos.clone().add(pushing.off.clone().applyAxisAngle(YAXIS, player.yaw)); pos.y = 0;
+	const rot = player.yaw + pushing.rel;
+	if (placementOk(it, pos, rot)) {
+		const moved = pos.distanceTo(it.group.position) + Math.abs(rot - it.group.rotation.y);
+		it.group.position.copy(pos); it.group.rotation.y = rot; it.group.updateMatrixWorld(true);
+		pushing.roll = (pushing.roll || 0) + moved;
+		if (pushing.roll > 0.6) { pushing.roll = 0; audio.oneShot('step', it.group.position, 'grate', 0.35); }
+	} else { player.pos.copy(prevPos); player.yaw = prevYaw; player.vel.x = player.vel.z = 0; }
 }
 function toggleInter(it, silent = false) {
 	if (!silent && player.groundObj && player.groundObj.userData.inter === it) { ui.toast(`Step off the ${it.label} first`, 'warn'); return; }
@@ -319,6 +388,7 @@ async function doSave() {
 		v: 1, t: Date.now(), stage: W.stage, inspected: [...W.inspected], playTime: W.playTime, complete: W.complete,
 		player: { pos: player.pos.toArray(), yaw: player.yaw, pitch: player.pitch },
 		tools: tools.serialize(), inter: Object.fromEntries(maus.inter.map((i) => [i.id, i.isOpen])),
+		movables: Object.fromEntries(garage.movables.map((it) => [it.id, [it.group.position.x, it.group.position.z, it.group.rotation.y]])),
 		comps: Object.fromEntries(sys.comps.map((c) => [c.id, c.serialize()])), heavy0,
 	};
 	const ok = await saveGame(data); saving = false;
@@ -329,6 +399,7 @@ function applySave(d) {
 	for (const c of sys.comps) if (d.comps && d.comps[c.id]) c.load(d.comps[c.id]);
 	if (d.player) { player.pos.fromArray(d.player.pos); player.yaw = d.player.yaw; player.pitch = d.player.pitch; }
 	tools.load(d.tools);
+	for (const it of garage.movables) { const m = d.movables && d.movables[it.id]; if (m) { it.group.position.set(m[0], 0, m[1]); it.group.rotation.y = m[2]; it.group.updateMatrixWorld(true); } }
 	for (const it of maus.inter) if (d.inter && d.inter[it.id]) { it.isOpen = true; it.t = 1; it.pivot.rotation[it.axis] = it.open; }
 	for (const tg of inspectTags) if (W.inspected.has(tg.id)) { tg.tag.material.color.set(0x7fbf6a); tg.tag.material.emissive.set(0x0f2a08); }
 	if (W.complete) { for (const l of garage.lampSpots) l.intensity *= 1.15; }
@@ -345,7 +416,7 @@ document.addEventListener('pointerlockchange', () => {
 	if (locked) { $('menu').hidden = true; $('guide').hidden = true; }
 });
 document.addEventListener('mousemove', (e) => { if (!W.playing) return; player.look(e.movementX, e.movementY); input._mAcc += Math.hypot(e.movementX, e.movementY); });
-document.addEventListener('mousedown', (e) => { if (!W.playing) return; if (e.button === 0) input.use = true; });
+document.addEventListener('mousedown', (e) => { if (!W.playing) return; if (e.button === 0 && !pushing) input.use = true; });
 document.addEventListener('mouseup', (e) => { if (e.button === 0) input.use = false; });
 document.addEventListener('wheel', (e) => {
 	if (!W.playing) return;
@@ -421,7 +492,9 @@ function frame() {
 		if (W.playing) {
 			W.playTime += dt;
 			input.mouseSpeed = input._mAcc / Math.max(dt, 1e-3); input._mAcc = 0;
+			const prevPos = player.pos.clone(), prevYaw = player.yaw;
 			player.update(dt, input);
+			updatePush(prevPos, prevYaw);
 			updateInteract(dt);
 			updateInspection(dt);
 			tools.update(dt, input, time);
@@ -467,4 +540,4 @@ function frame() {
 		$('loadText').textContent = 'Could not start: ' + (e && e.message ? e.message : e);
 	}
 })();
-window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer };
+window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; } }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer };

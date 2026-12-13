@@ -55,6 +55,8 @@ export class Player {
 	}
 
 	tryMantle() {
+		// standing right under an open hatch: climb out rather than onto nearby kit
+		if (this.tryHatchExit(0.05)) return true;
 		const f = this.forward();
 		const eye = this.eye();
 		for (const d of [0.42, 0.62, 0.85]) {
@@ -83,13 +85,13 @@ export class Player {
 	}
 
 	// Climb up and out through an open hatch or engine cover directly above.
-	tryHatchExit() {
+	tryHatchExit(reach = 0.35) {
 		if (!this.openings) return false;
 		const f = this.forward();
 		for (const op of this.openings()) {
 			const dh = Math.hypot(op.x - this.pos.x, op.z - this.pos.z);
 			const rise = op.y - this.pos.y;
-			if (dh > op.r + 0.35 || rise < 0.5 || rise > 2.6) continue;
+			if (dh > op.r + reach || rise < 0.5 || rise > 2.6) continue;
 			// the way up must be clear
 			const below = new THREE.Vector3(op.x, this.pos.y + 0.3, op.z);
 			if (this.cast(below, UP, rise - 0.2)) continue;
@@ -110,8 +112,17 @@ export class Player {
 		return false;
 	}
 
+	nearLadderTop() {
+		for (const L of this.ladders) {
+			const d = Math.hypot(L.exit.x - this.pos.x, L.exit.z - this.pos.z);
+			if (d < 0.6 && Math.abs(L.exit.y - this.pos.y) < 0.35) return L;
+		}
+		return null;
+	}
+
 	nearLadder() {
 		for (const L of this.ladders) {
+			if (this.pos.y > L.top.y - 0.6) continue; // standing at the top: not from here
 			const ab = new THREE.Vector3().subVectors(L.top, L.bottom); const ap = new THREE.Vector3().subVectors(this.pos, L.bottom);
 			const t = clamp(ap.dot(ab) / ab.lengthSq());
 			const c = L.bottom.clone().addScaledVector(ab, t);
@@ -140,6 +151,14 @@ export class Player {
 		if (input.f && this.onGround) {
 			const nl = this.nearLadder();
 			if (nl && f.dot(nl.L.dir) > 0.3) { this.mode = 'ladder'; this.ladder = nl.L; this.ladderT = nl.t; this.vel.set(0, 0, 0); return; }
+			// from the top: walk back onto the ladder facing away from it
+			const tl = this.nearLadderTop();
+			if (tl && f.dot(tl.dir) < -0.3) {
+				this.mode = 'climb'; this.vel.set(0, 0, 0); this.ladderDown = tl;
+				const hang = tl.top.clone().addScaledVector(tl.dir, -0.38);
+				this.anim = { pts: [this.pos.clone(), tl.top.clone().add(new THREE.Vector3(0, 0.15, 0)), hang], t: 0, dur: 0.8, h0: this.height };
+				return;
+			}
 		}
 
 		// ---- horizontal move with collision, in substeps
@@ -225,18 +244,27 @@ export class Player {
 		const [p0, p1, p2] = A.pts; const s = 0.62;
 		if (k < s) this.pos.lerpVectors(p0, p1, k / s); else this.pos.lerpVectors(p1, p2, (k - s) / (1 - s));
 		this.height = damp(this.height, CROUCH, 8, dt);
-		if (t >= 1) { this.mode = 'walk'; this.anim = null; this.onGround = true; this.vel.set(0, 0, 0); }
+		if (t >= 1) {
+			this.anim = null; this.vel.set(0, 0, 0);
+			if (this.ladderDown) { // finished swinging onto the ladder from the top
+				const L = this.ladderDown; this.ladderDown = null;
+				this.mode = 'ladder'; this.ladder = L; this.ladderT = 1; this.holdF = true;
+				this.yaw = Math.atan2(-L.dir.x, -L.dir.z);
+			} else { this.mode = 'walk'; this.onGround = true; }
+		}
 	}
 
 	updateLadder(dt, input) {
 		const L = this.ladder; const len = L.top.distanceTo(L.bottom);
-		const dir = (input.f ? 1 : 0) - (input.b ? 1 : 0);
+		if (!input.f) this.holdF = false;
+		const up = input.f && !this.holdF;
+		const dir = (up ? 1 : 0) - (input.b ? 1 : 0);
 		this.ladderT = clamp(this.ladderT + dir * dt * 1.1 / len, 0, 1);
 		const target = L.bottom.clone().lerp(L.top, this.ladderT).addScaledVector(L.dir, -0.38);
 		this.pos.lerp(target, 1 - Math.exp(-14 * dt));
 		this.height = damp(this.height, STAND, 6, dt);
 		if (dir) { this.stepAcc += dt; if (this.stepAcc > 0.42) { this.stepAcc = 0; this.audio && this.audio.oneShot('rung', this.pos, 'metal'); } }
-		if (this.ladderT >= 1 && input.f) {
+		if (this.ladderT >= 1 && up) {
 			this.mode = 'climb'; this.anim = { pts: [this.pos.clone(), L.top.clone().add(new THREE.Vector3(0, 0.15, 0)), L.exit.clone()], t: 0, dur: 0.8 }; this.ladder = null;
 		} else if ((this.ladderT <= 0 && input.b) || input.jump) {
 			input.jump = false; this.mode = 'walk'; this.ladder = null; this.pos.addScaledVector(L.dir, -0.25);

@@ -97,7 +97,7 @@ export function buildMaus(sys, T) {
 		hull.add(P(plateXZ(s > 0 ? [[1.45, 0.69], [TOPW, 0.69], [TOPW, D.OPEN1], [1.45, D.OPEN1]] : [[-TOPW, 0.69], [-1.45, 0.69], [-1.45, D.OPEN1], [-TOPW, D.OPEN1]], [], DECK)));
 		hull.add(P(plateXZ(s > 0 ? [[1.53, -3.81], [TOPW, -3.81], [TOPW, 0.69], [1.53, 0.69]] : [[-TOPW, -3.81], [-1.53, -3.81], [-1.53, 0.69], [-TOPW, 0.69]], [], DECK)));
 	}
-	hull.add(P(plateXZ([[-1.45, 0.69], [1.45, 0.69], [1.45, D.OPEN1], [-1.45, D.OPEN1]], [], DECK)));
+	hull.add(P(plateXZ([[-1.45, 0.69], [1.45, 0.69], [1.45, D.OPEN0], [-1.45, D.OPEN0]], [], DECK)));
 	hull.add(P(plateXZ([[-1.53, -3.81], [1.53, -3.81], [1.53, D.T_REAR_B], [-1.53, D.T_REAR_B]], [], DECK)));
 	// engine opening rim (inside lip), visible when panels are open
 	for (const [x0, z0, x1, z1] of [[-1.45, D.OPEN0, 1.45, D.OPEN0 + 0.04], [-1.45, D.OPEN1 - 0.04, 1.45, D.OPEN1]]) hull.add(P(boxMM(x0, DECK - 0.12, z0, x1, DECK, z1), COL.paintDark), { track: false });
@@ -208,9 +208,16 @@ export function buildMaus(sys, T) {
 		const hw = turretHW(tTopY);
 		turret.add(P(plateXZ([[-hw, D.T_REAR_T], [hw, D.T_REAR_T], [hw, arc[arc.length - 1][0]], [-hw, arc[arc.length - 1][0]]], [{ x: -0.7, z: -1.85, r: 0.32 }, { x: 0.45, z: -1.85, r: 0.32 }], tTopY)));
 	}
-	turret.add(P(profileSlab(tProf, (y) => -turretHW(y), (y) => turretHW(y), { sides: false, skip: tProf.map((_, i) => i).filter((i) => i !== 0) }), COL.paintDark), { track: false });
-	// turret ring skirt (closes the gap to the deck)
-	turret.add(P(profileLoft([[D.T_REAR_B + 0.08, DECK], [0.6, DECK], [0.6, D.T_BOT], [D.T_REAR_B + 0.08, D.T_BOT]], () => 1.48), COL.paintDark), { track: false });
+	// turret underside: a frame around the ring opening, so the fighting compartment stays open below
+	{
+		const zR = D.T_REAR_B, zF = arc[0][0], yF = arc[0][1], hx = turretHW(D.T_BOT), ix = turretHW(DECK) - 0.15, iz0 = -3.45, iz1 = 0.48;
+		const yAt = (z) => D.T_BOT + (z - zR) / (zF - zR) * (yF - D.T_BOT);
+		const strip = (x0, x1, z0, z1) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([x0, yAt(z0), z0, x1, yAt(z1), z1, x0, yAt(z1), z1, x0, yAt(z0), z0, x1, yAt(z0), z0, x1, yAt(z1), z1], 3)); g.computeVertexNormals(); return g; };
+		const under = [strip(-hx, -ix, zR, zF), strip(ix, hx, zR, zF), strip(-ix, ix, zR, iz0), strip(-ix, ix, iz1, zF)];
+		turret.add(P(mergePainted(under.map((g) => P(g, COL.paintDark))), COL.paintDark), { track: false });
+	}
+	// turret ring skirt (closes the gap to the deck; outer faces only)
+	turret.add(P(profileLoft([[D.T_REAR_B + 0.08, DECK], [0.6, DECK], [0.6, D.T_BOT], [D.T_REAR_B + 0.08, D.T_BOT]], () => 1.48, { skip: [0, 2] }), COL.paintDark), { track: false });
 	// rangefinder armoured ends ("ears")
 	const tdet = [];
 	for (const s of [1, -1]) {
@@ -364,7 +371,7 @@ export function buildMaus(sys, T) {
 
 	// ------------------------------------------------------------------ inspection points (checklist for stage 1)
 	const inspect = [
-		{ id: 'plate', label: 'Hull front plate and tow shackles', pos: new THREE.Vector3(1.35, 1.1, HL + 0.2) },
+		{ id: 'plate', label: 'Hull front plate and tow shackles', pos: new THREE.Vector3(1.62, 1.1, HL + 0.2) },
 		{ id: 'tracks', label: 'Left track tension and links', pos: new THREE.Vector3(HW + 0.05, 0.25, -0.5) },
 		{ id: 'sprocket', label: 'Right drive sprocket', pos: new THREE.Vector3(-HW - 0.05, 0.45, -3.92) },
 		{ id: 'mantlet', label: 'Gun mantlet and bolts', pos: new THREE.Vector3(0.0, D.GUN_Y + 0.45, 1.0) },

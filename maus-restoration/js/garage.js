@@ -278,15 +278,6 @@ export function buildGarage(sys, T, Q) {
 	// ------------------------------------------------------------------ props: benches, cabinets, shelves, parts, hydraulics
 	const props = [];
 	const box = (x0, y0, z0, x1, y1, z1, mat, col = true, surface = 'metal') => { const m = new THREE.Mesh(boxMM(x0, y0, z0, x1, y1, z1), mat); add(m, { col, surface }); return m; };
-	// workbench along the west wall
-	{
-		box(-14.4, 0.86, 3.4, -13.3, 0.92, 8.6, mats.wood, true, 'wood');
-		for (const [x, z] of [[-14.3, 3.5], [-14.3, 8.5], [-13.4, 3.5], [-13.4, 8.5]]) box(x - 0.04, 0, z - 0.04, x + 0.04, 0.86, z + 0.04, mats.frame, false);
-		box(-14.35, 0.25, 3.5, -13.35, 0.28, 8.5, mats.frame, false);
-		box(-13.55, 0.92, 7.6, -13.3, 1.08, 7.9, mats.blue, false);
-		const peg = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.4), M({ color: 0x6b5a44, roughness: 0.9 })); peg.rotation.y = Math.PI / 2; peg.position.set(-14.93, 1.75, 6); add(peg, { cast: false });
-		for (let i = 0; i < 12; i++) { const t = new THREE.Mesh(boxMM(-0.02, -0.25, -0.03, 0.02, 0.15, 0.03), mats.steel); t.position.set(-14.88, 1.75 + (i % 2) * 0.35, 4 + i * 0.35); add(t, { cast: false }); }
-	}
 	// red tool cabinets
 	for (const z of [9.4, 10.4]) {
 		box(-14.6, 0, z - 0.45, -13.85, 1.05, z + 0.45, mats.red);
@@ -315,28 +306,8 @@ export function buildGarage(sys, T, Q) {
 	}
 	// wooden crates
 	for (const [x, z, y, s] of [[-12, -16, 0, 1.1], [-10.7, -16.2, 0, 1.0], [-11.5, -16.1, 1.1, 0.9], [-12.2, -14.6, 0, 0.8]]) box(x - s / 2, y, z - s / 2, x + s / 2, y + s, z + s / 2, mats.wood, true, 'wood');
-	// spare road wheels and track links
-	{
-		const wl = lathe([[0, -0.06], [0.24, -0.06], [0.24, 0.06], [0, 0.06]], 24);
-		for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(wl.clone().translate(11.5, 0.06 + i * 0.125, -8.5), mats.olive); add(m, { col: i === 0, surface: 'metal' }); }
-		for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(wl.clone().translate(12.2, 0.06 + i * 0.125, -9.2), mats.olive); add(m, { col: i === 0, surface: 'metal' }); }
-		const links = []; const r = rng(12);
-		for (let i = 0; i < 14; i++) { const g = boxMM(-0.53, 0, -0.09, 0.53, 0.07, 0.09); g.rotateY(r() * 0.4 - 0.2); g.translate(12.0 + r() * 0.3, (i % 4) * 0.075, -11.4 + Math.floor(i / 4) * 0.2); links.push(g); }
-		add(new THREE.Mesh(mergeGeo(links), M({ color: 0x4a3c30, roughness: 0.7, metalness: 0.7 })), { col: false });
-		box(11.4, 0, -11.6, 12.6, 0.3, -10.6, new THREE.MeshBasicMaterial({ visible: false }));
-	}
-	// engine hoist (mobile crane)
-	{
-		const g = [boxMM(7.4, 0.05, 5.0, 7.5, 0.15, 7.0), boxMM(8.4, 0.05, 5.0, 8.5, 0.15, 7.0), boxMM(7.4, 0.05, 6.9, 8.5, 0.15, 7.0), boxMM(7.9, 0.15, 6.85, 8.0, 2.0, 6.95)];
-		const boom = boxMM(-0.05, -0.06, 0, 0.05, 0.06, 1.9); boom.rotateX(-0.35); boom.translate(7.95, 1.9, 6.9 - 0.0); boom.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI)); boom.translate(15.9, 0, 13.8);
-		g.push(boom);
-		add(new THREE.Mesh(mergeGeo(g), mats.red));
-		add(new THREE.Mesh(cyl(0.035, 0.035, 0.8, 10).translate(7.95, 1.2, 6.6), mats.steel));
-		box(7.35, 0, 4.95, 8.55, 2.0, 7.05, new THREE.MeshBasicMaterial({ visible: false }));
-		const ch = new THREE.Mesh(cyl(0.012, 0.012, 1.1, 4).translate(7.95, 1.75, 5.15), mats.steel); add(ch, { cast: false });
-	}
 	// hydraulic bottle jacks and a lift table
-	for (const [x, z] of [[2.6, -3.0], [2.6, 2.6], [-2.6, 0.2]]) {
+	for (const [x, z] of [[2.6, -3.0], [-2.6, 2.6], [-2.6, 0.2]]) {
 		const m = new THREE.Mesh(mergeGeo([cyl(0.14, 0.14, 0.45, 16).translate(x, 0.225, z), cyl(0.07, 0.07, 0.3, 12).translate(x, 0.6, z), boxMM(x - 0.2, 0, z - 0.14, x + 0.2, 0.06, z + 0.14), cyl(0.012, 0.012, 0.6, 6, 'x').translate(x + 0.4, 0.1, z)]), mats.red);
 		add(m, { col: true, surface: 'metal' });
 	}
@@ -347,7 +318,7 @@ export function buildGarage(sys, T, Q) {
 		add(new THREE.Mesh(boxMM(5.7, 0.6, -3.1, 6.5, 0.85, -2.5), mats.olive), { col: true, surface: 'metal' });
 	}
 	// buckets near the tank
-	for (const [x, z, c] of [[-2.9, 4.6, 0x3a6ab0], [3.4, -5.2, 0xd8a21c], [-2.3, -6.6, 0x8a8f90]]) {
+	for (const [x, z, c] of [[-2.9, 3.9, 0x3a6ab0], [3.4, -5.2, 0xd8a21c], [-2.3, -6.6, 0x8a8f90]]) {
 		const m = new THREE.Mesh(lathe([[0, 0], [0.14, 0], [0.17, 0.32], [0.16, 0.32], [0.13, 0.02], [0, 0.02]], 18).translate(x, 0, z), M({ color: c, roughness: 0.55, metalness: 0.2, side: THREE.DoubleSide })); add(m, { col: true, surface: 'metal' });
 	}
 	// signs
@@ -364,48 +335,9 @@ export function buildGarage(sys, T, Q) {
 	// ------------------------------------------------------------------ access equipment: mobile stairs (left side), gun scaffold (front), rear ladder
 	const access = new THREE.Group(); group.add(access);
 	const ladders = [];
-	{
-		// mobile stairs on the tank's left (+x) side, platform level with the hull deck
-		const top = 2.06, px0 = 1.98, px1 = 3.05, pz0 = -1.6, pz1 = 0.5;
-		const plat = new THREE.Mesh(boxMM(px0, top - 0.06, pz0, px1, top, pz1), mats.tread); add(plat, { col: true, surface: 'grate' });
-		const steps = 11, run = 0.3; const rise = top / (steps + 1);
-		const sg = [];
-		for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const za = pz1 + i * run; sg.push(boxMM(px0 + 0.05, y - 0.04, za, px1 - 0.05, y, za + run)); }
-		const stairs = new THREE.Mesh(mergeGeo(sg), mats.tread); add(stairs, { col: true, surface: 'grate' });
-		const fr = [];
-		for (const x of [px0 + 0.02, px1 - 0.02]) {
-			fr.push(boxMM(x - 0.03, 0, pz0, x + 0.03, top - 0.06, pz0 + 0.06), boxMM(x - 0.03, 0, pz1 - 0.06, x + 0.03, top - 0.06, pz1));
-			const str = boxMM(-0.03, -0.12, 0, 0.03, 0.0, Math.hypot(steps * run, top)); str.rotateX(Math.atan2(top, steps * run)); str.translate(x, top, pz1); fr.push(str);
-		}
-		for (const z of [pz0, pz1]) fr.push(boxMM(px0, 0, z - 0.02, px1, 0.08, z + 0.02));
-		add(new THREE.Mesh(mergeGeo(fr), mats.yellow));
-		// handrails (outer side and rear)
-		const hr = [];
-		hr.push(tube([[px1 - 0.02, top + 1.0, pz0], [px1 - 0.02, top + 1.0, pz1], [px1 - 0.02, 0.95, pz1 + steps * run]], 0.025, 6, 24));
-		hr.push(tube([[px0 + 0.02, top + 1.0, pz1], [px0 + 0.02, 0.95, pz1 + steps * run]], 0.025, 6, 12));
-		hr.push(tube([[px0, top + 1.0, pz0], [px1, top + 1.0, pz0]], 0.025, 6, 4));
-		for (const [x, z] of [[px1 - 0.02, pz0], [px1 - 0.02, pz1], [px0 + 0.02, pz0]]) hr.push(cyl(0.022, 0.022, 1.0, 8).translate(x, top + 0.5, z));
-		const rail = new THREE.Mesh(mergeGeo(hr), mats.yellow); add(rail);
-		const railCol = new THREE.Mesh(mergeGeo([boxMM(px1 - 0.06, top, pz0, px1, top + 1.0, pz1), boxMM(px0, top, pz0 - 0.03, px1, top + 1.0, pz0)]), new THREE.MeshBasicMaterial({ visible: false })); group.add(railCol); solid(railCol, 'metal');
-		for (const [x, z] of [[px0 + 0.08, pz0 + 0.08], [px1 - 0.08, pz0 + 0.08], [px0 + 0.08, pz1 + steps * run - 0.1], [px1 - 0.08, pz1 + steps * run - 0.1]]) add(new THREE.Mesh(cyl(0.06, 0.06, 0.06, 10, 'x').translate(x, 0.06, z), mats.rubber), { cast: false });
-	}
-	{
-		// gun scaffold in front of the tank: platform at 1.95 m with stairs down to the right
-		const top = 1.95, x0 = -1.45, x1 = 1.45, sz0 = 4.78, sz1 = 6.25;
-		add(new THREE.Mesh(boxMM(x0, top - 0.06, sz0, x1, top, sz1), mats.tread), { col: true, surface: 'grate' });
-		const fr = [];
-		for (const [x, z] of [[x0, sz0], [x1, sz0], [x0, sz1], [x1, sz1]]) fr.push(boxMM(x - 0.04, 0, z - 0.04, x + 0.04, top - 0.06, z + 0.04));
-		for (const y of [0.4, 1.2]) { fr.push(boxMM(x0, y, sz0 - 0.02, x1, y + 0.05, sz0 + 0.02), boxMM(x0, y, sz1 - 0.02, x1, y + 0.05, sz1 + 0.02)); }
-		const steps = 10, run = 0.3, rise = top / (steps + 1), wz0 = sz0 + 0.2, wz1 = sz0 + 1.15;
-		const sg = []; for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const xa = x0 - (i + 1) * run; sg.push(boxMM(xa, y - 0.04, wz0, xa + run, y, wz1)); }
-		add(new THREE.Mesh(mergeGeo(sg), mats.tread), { col: true, surface: 'grate' });
-		add(new THREE.Mesh(mergeGeo(fr), mats.yellow), { col: false });
-		const hr = [tube([[x0, top + 1.0, sz1], [x1, top + 1.0, sz1], [x1, top + 1.0, sz0 + 0.3]], 0.025, 6, 20), tube([[x0, top + 1.0, wz1 + 0.05], [x0 - steps * run, 0.95, wz1 + 0.05]], 0.025, 6, 10)];
-		for (const [x, z] of [[x0, sz1], [x1, sz1], [x1, sz0 + 0.3]]) hr.push(cyl(0.022, 0.022, 1.0, 8).translate(x, top + 0.5, z));
-		add(new THREE.Mesh(mergeGeo(hr), mats.yellow));
-		const railCol = new THREE.Mesh(mergeGeo([boxMM(x0, top, sz1 - 0.04, x1, top + 1.0, sz1), boxMM(x1 - 0.04, top, sz0, x1, top + 1, sz1), boxMM(x0, top, wz1 + 0.02, x0 + 0.04, top + 1, sz1), boxMM(x0 - steps * run, 0, wz1 + 0.02, x0, 1.9, wz1 + 0.08)]), new THREE.MeshBasicMaterial({ visible: false })); group.add(railCol); solid(railCol, 'metal');
-		const cols = new THREE.Mesh(mergeGeo([[x0, sz0], [x1, sz0], [x0, sz1], [x1, sz1]].map(([x, z]) => boxMM(x - 0.05, 0, z - 0.05, x + 0.05, top - 0.06, z + 0.05))), new THREE.MeshBasicMaterial({ visible: false })); group.add(cols); solid(cols, 'metal');
-	}
+	buildDressing(group, colliders, T);
+	const movables = buildAccess(mats, T);
+	for (const it of movables) { group.add(it.group); for (const c of it.colliders) colliders.push(c); }
 	{
 		// tall ladder leaning on the turret rear, reaching the turret roof
 		const bx = -1.1, z0 = -5.4, z1 = -3.5, y1 = 3.5;
@@ -420,12 +352,7 @@ export function buildGarage(sys, T, Q) {
 	// ------------------------------------------------------------------ tool stations (positions where each tool rests)
 	const stations = {};
 	{
-		// flashlight on a small table near the doors
-		add(new THREE.Mesh(boxMM(2.1, 0.78, 11.6, 3.1, 0.82, 12.3), mats.steel), { col: true });
-		for (const [x, z] of [[2.15, 11.65], [3.05, 11.65], [2.15, 12.25], [3.05, 12.25]]) add(new THREE.Mesh(boxMM(x - 0.025, 0, z - 0.025, x + 0.025, 0.78, z + 0.025), mats.frame), { cast: true });
-		box(2.1, 0, 11.6, 3.1, 0.82, 12.3, new THREE.MeshBasicMaterial({ visible: false }));
-		const clip = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: T.sign(['WORK ORDER', 'PZ VIII MAUS'], { bg: '#e8e4d8', fg: '#22282b', w: 256, h: 320 }), roughness: 0.8 }));
-		clip.position.set(2.85, 0.825, 12.0); clip.rotation.y = 0.2; add(clip, { cast: false });
+		// flashlight on the inspection desk near the doors (desk built in props.js)
 		stations.flashlight = { pos: new THREE.Vector3(2.45, 0.86, 11.95), rotY: 0.6 };
 		// pressure washer cart, front left of the tank
 		stations.washerCart = { pos: new THREE.Vector3(3.4, 0, 7.0) };
@@ -434,9 +361,9 @@ export function buildGarage(sys, T, Q) {
 		stations.hoseReel = { pos: new THREE.Vector3(-14.8, 1.3, -5.5) };
 		stations.hose = { pos: new THREE.Vector3(-14.55, 0.95, -5.0), rotY: 0 };
 		// cleaning trolley with foam sprayer and degreaser
-		stations.trolley = { pos: new THREE.Vector3(-3.6, 0, 6.6) };
-		stations.foam = { pos: new THREE.Vector3(-3.75, 0.98, 6.45), rotY: 0 };
-		stations.degreaser = { pos: new THREE.Vector3(-3.45, 0.98, 6.75), rotY: 0 };
+		stations.trolley = { pos: new THREE.Vector3(-3.6, 0, 7.6) };
+		stations.foam = { pos: new THREE.Vector3(-3.75, 0.98, 7.45), rotY: 0 };
+		stations.degreaser = { pos: new THREE.Vector3(-3.45, 0.98, 7.75), rotY: 0 };
 		// workbench: brushes, cloth, polish
 		stations.brushL = { pos: new THREE.Vector3(-13.8, 0.95, 4.2), rotY: 0.3 };
 		stations.brushS = { pos: new THREE.Vector3(-13.75, 0.94, 5.0), rotY: -0.2 };
@@ -447,7 +374,7 @@ export function buildGarage(sys, T, Q) {
 		stations.vacuum = { pos: new THREE.Vector3(-3.4, 0.95, -5.85), rotY: 0 };
 	}
 
-	return { group, colliders, fans, lampSpots, stations, ladders, floor, motesBox, mats, pitLight };
+	return { group, colliders, fans, lampSpots, stations, ladders, floor, motesBox, mats, pitLight, movables };
 }
 
 function mergeGeo(list) {
@@ -455,3 +382,5 @@ function mergeGeo(list) {
 	return mergeGeometries(out, false);
 }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildAccess } from './access.js';
+import { buildDressing } from './props.js';

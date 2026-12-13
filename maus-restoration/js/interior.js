@@ -145,7 +145,79 @@ export function buildInterior(sys, T, roofY) {
 		eq.push(paint(boxMM(-0.45, 1.25, FIRE, -0.15, 1.55, FIRE + 0.15), [0.3, 0.3, 0.28], 0.6, 0.2));
 		eq.push(st(tube([[-1.5, 1.3, FIRE + 0.05], [-0.6, 1.88, FIRE + 0.05], [0.6, 1.88, FIRE + 0.05], [1.5, 1.3, FIRE + 0.05]], 0.015, 6, 20), [0.1, 0.1, 0.1]));
 		eq.push(iv(cyl(0.07, 0.08, 0.05, 14).translate(0, roof - 0.025, 3.25), 0.4));
+		// ---- full-scale detail: panel switches, conduits, stowage, crew kit
+		const olive = [0.24, 0.26, 0.2], fgrey = [0.36, 0.37, 0.35], rubber = [0.06, 0.06, 0.06], canvas = [0.34, 0.31, 0.22], steel = [0.45, 0.46, 0.45];
+		// driver panel: switch row, rotary switches, bolts, cable entry
+		for (let i = 0; i < 6; i++) { const x = 0.62 + i * 0.075; eq.push(st(boxMM(x - 0.015, 1.48, 3.585, x + 0.015, 1.52, 3.6), steel)); eq.push(dk(cyl(0.005, 0.005, 0.04, 6, 'z').translate(x, 1.5, 3.57), rubber, 0.4)); }
+		for (const x of [1.32, 1.4]) eq.push(dk(cyl(0.022, 0.022, 0.025, 12, 'z').translate(x, 1.5, 3.588), rubber, 0.4));
+		for (const [x, y] of [[0.57, 1.47], [1.43, 1.47], [0.57, 1.7], [1.43, 1.7]]) eq.push(st(cyl(0.008, 0.008, 0.012, 6, 'z').translate(x, y, 3.595), steel));
+		eq.push(dk(tube([[1.0, 1.45, 3.66], [1.0, 1.3, 3.7], [1.15, 1.18, 3.85], [1.5, 1.18, 3.9]], 0.02, 6, 16)));
+		// electric drive controller box with handle beside the driver
+		eq.push(paint(boxMM(1.25, SH, 3.38, 1.56, SH + 0.34, 3.72), olive, 0.55, 0.3));
+		eq.push(st(boxMM(1.24, SH + 0.3, 3.4, 1.25, SH + 0.32, 3.7), steel));
+		eq.push(st(tube([[1.35, SH + 0.34, 3.5], [1.35, SH + 0.5, 3.48], [1.33, SH + 0.62, 3.45]], 0.012, 6, 8)));
+		eq.push(dk(cyl(0.025, 0.025, 0.05, 10).translate(1.33, SH + 0.65, 3.45)));
+		for (let i = 0; i < 4; i++) eq.push(st(boxMM(1.555, SH + 0.05 + i * 0.07, 3.42, 1.56, SH + 0.08 + i * 0.07, 3.68), [0.2, 0.2, 0.2]));
+		// gear / direction selector between the seats
+		eq.push(st(boxMM(0.58, SH, 3.3, 0.7, SH + 0.08, 3.55), fgrey));
+		eq.push(st(tube([[0.64, SH + 0.08, 3.42], [0.64, SH + 0.3, 3.38], [0.62, SH + 0.44, 3.34]], 0.01, 6, 8), steel));
+		eq.push(dk(cyl(0.022, 0.022, 0.04, 10).translate(0.62, SH + 0.46, 3.34)));
+		// conduits and junction boxes along both side walls and the roof
+		for (const s of [1, -1]) {
+			const wx = s * 1.575;
+			eq.push(st(tube([[wx, 1.82, FIRE + 0.05], [wx, 1.82, 3.35], [wx, 1.72, 3.75]], 0.014, 6, 16), [0.12, 0.12, 0.12]));
+			eq.push(st(tube([[wx, 1.76, FIRE + 0.05], [wx, 1.76, 3.3]], 0.01, 6, 8), [0.5, 0.36, 0.2]));
+			for (const z of [3.0, 3.3]) eq.push(st(boxMM(wx - s * 0.02, 1.74, z - 0.015, wx + s * 0.005, 1.85, z + 0.015), steel));
+			eq.push(paint(boxMM(Math.min(wx, wx - s * 0.08), 1.6, 2.95, Math.max(wx, wx - s * 0.08), 1.72, 3.1), fgrey, 0.5, 0.4));
+			eq.push(st(cyl(0.012, 0.012, 0.09, 8, 'x').translate(wx - s * 0.04, 1.66, 3.025), steel));
+		}
+		eq.push(st(tube([[-1.4, roof - 0.03, 3.0], [-0.3, roof - 0.03, 3.0], [0, roof - 0.03, 3.2]], 0.01, 6, 12), [0.12, 0.12, 0.12]));
+		eq.push(st(tube([[1.4, roof - 0.03, 3.0], [0.3, roof - 0.03, 3.0], [0.06, roof - 0.03, 3.2]], 0.01, 6, 12), [0.12, 0.12, 0.12]));
+		// grab handles beside the hatches
+		for (const x of [0.85, -0.85]) for (const dz of [-0.42, 0.42]) eq.push(st(tube([[x - 0.12, roof, 3.15 + dz], [x - 0.12, roof - 0.06, 3.15 + dz], [x + 0.12, roof - 0.06, 3.15 + dz], [x + 0.12, roof, 3.15 + dz]], 0.01, 6, 12), steel));
+		// intercom boxes with headset cords, headsets hanging on hooks
+		for (const [x, s] of [[1.2, 1], [-0.62, -1]]) {
+			eq.push(paint(boxMM(x - 0.06, 1.55, FIRE + 0.01, x + 0.06, 1.7, FIRE + 0.07), [0.12, 0.13, 0.12], 0.5, 0.3));
+			eq.push(dk(cyl(0.014, 0.014, 0.03, 8, 'z').translate(x, 1.65, FIRE + 0.085), rubber));
+			eq.push(dk(tube([[x, 1.58, FIRE + 0.07], [x + s * 0.04, 1.35, FIRE + 0.12], [x + s * 0.12, 1.32, FIRE + 0.08], [x + s * 0.16, 1.5, FIRE + 0.04]], 0.005, 5, 16), rubber));
+			const band = new THREE.TorusGeometry(0.085, 0.008, 6, 16, Math.PI); place(band, x + s * 0.16, 1.47, FIRE + 0.05, 0, 0, 0); eq.push(dk(band, [0.15, 0.13, 0.1]));
+			for (const dx of [-0.085, 0.085]) eq.push(dk(cyl(0.035, 0.035, 0.03, 12, 'x').translate(x + s * 0.16 + dx, 1.47, FIRE + 0.05), rubber));
+		}
+		// steel helmets on wall hooks
+		for (const [x, z] of [[-1.5, 2.92], [1.5, 2.92]]) {
+			const h = new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); place(h, x, 1.42, z, Math.sign(x) * -1.2, 0, 0);
+			eq.push(paint(h, [0.27, 0.29, 0.25], 0.6, 0.3));
+		}
+		// MP 40 magazine pouches and map case on the radio side
+		for (let i = 0; i < 3; i++) eq.push(paint(boxMM(-1.58, 1.15, 3.85 + i * 0.09, -1.54, 1.38, 3.93 + i * 0.09), canvas, 0.85, 0));
+		eq.push(paint(boxMM(-1.58, 1.62, 2.95, -1.55, 1.92, 3.28), [0.3, 0.2, 0.12], 0.8, 0));
+		// batteries under the radio operator's shelf, with terminals and straps
+		for (let i = 0; i < 2; i++) {
+			const x0 = -1.58 + i * 0.2;
+			eq.push(paint(boxMM(x0, SH, 3.82, x0 + 0.18, SH + 0.24, 4.15), [0.1, 0.1, 0.1], 0.55, 0.1));
+			for (const dz of [0.06, 0.27]) eq.push(paint(cyl(0.015, 0.015, 0.03, 8).translate(x0 + 0.09, SH + 0.255, 3.82 + dz), [0.6, 0.5, 0.3], 0.3, 0.9));
+		}
+		eq.push(st(boxMM(-1.59, SH + 0.24, 3.97, -1.18, SH + 0.25, 4.0), steel));
+		// spare fuel and oil cans strapped to the firewall
+		eq.push(paint(boxMM(-1.2, SH, FIRE + 0.01, -0.95, SH + 0.36, FIRE + 0.16), [0.28, 0.3, 0.24], 0.6, 0.2));
+		eq.push(st(boxMM(-1.21, SH + 0.24, FIRE + 0.15, -0.94, SH + 0.27, FIRE + 0.17), steel));
+		// floor escape hatch in the well with its release lever
+		eq.push(st(cyl(0.3, 0.3, 0.012, 28).translate(0, WL + 0.012, 3.55), [0.38, 0.38, 0.36]));
+		for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; eq.push(st(cyl(0.014, 0.014, 0.012, 6).translate(Math.cos(a) * 0.27, WL + 0.022, 3.55 + Math.sin(a) * 0.27), steel)); }
+		eq.push(st(tube([[-0.12, WL + 0.02, 3.55], [-0.12, WL + 0.06, 3.55], [0.12, WL + 0.06, 3.55], [0.12, WL + 0.02, 3.55]], 0.01, 6, 10), steel));
+		// ventilator fan on the firewall with guard
+		eq.push(paint(cyl(0.14, 0.14, 0.08, 20, 'z').translate(0, 1.72, FIRE + 0.04), fgrey, 0.5, 0.4));
+		for (let i = 0; i < 4; i++) { const r = new THREE.TorusGeometry(0.04 + i * 0.03, 0.004, 4, 20); place(r, 0, 1.72, FIRE + 0.085); eq.push(st(r, steel)); }
+		eq.push(dk(tube([[0, 1.86, FIRE + 0.04], [0, roof - 0.02, FIRE + 0.04]], 0.012, 6, 4)));
+		// dome lamp housings and caged lamp over the radio
+		eq.push(st(cyl(0.05, 0.05, 0.06, 12, 'x').translate(-1.555, 1.88, 3.4), fgrey));
+		for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; eq.push(st(tube([[-1.53, 1.88 + Math.cos(a) * 0.045, 3.4 + Math.sin(a) * 0.045], [-1.47, 1.88 + Math.cos(a) * 0.04, 3.4 + Math.sin(a) * 0.04], [-1.45, 1.88, 3.4]], 0.003, 4, 6), steel)); }
 		frontEq.add(mergePainted(eq));
+		// lamp lenses and panel warning lights (emissive, non-colliding)
+		const lensM = new THREE.MeshStandardMaterial({ color: 0x333333, emissive: 0xffd9a0, emissiveIntensity: 2.2, roughness: 0.3 });
+		const dome = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lensM); dome.position.set(0, roof - 0.05, 3.25); decals.add(dome);
+		const cage = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), lensM); cage.position.set(-1.49, 1.88, 3.4); decals.add(cage);
+		for (const [x, c] of [[1.35, 0xff3a22], [1.39, 0x44ff55], [1.43, 0xffb020]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: c, emissiveIntensity: 1.6 })); m.position.set(x, 1.69, 3.596); m.rotation.y = Math.PI; decals.add(m); }
 		// instrument faces
 		const gauges = [['RPM', 0.72], ['OEL', 0.98], ['V', 1.24]];
 		for (const [lbl, x] of gauges) {
@@ -207,7 +279,7 @@ export function buildInterior(sys, T, roofY) {
 		eq.push(dk(boxMM(0.37, tRoof - 0.45, -0.66, 0.53, tRoof - 0.33, -0.5)));
 		// ammunition: 12.8 cm projectiles in the turret bustle, cases in the sponsons, 7.5 cm rack
 		for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) {
-			const z = -3.3 + r * 0.17, y = 1.35 + i * 0.0;
+			const z = -3.39, y = 1.35;
 			const x = -1.2 + i * 0.4;
 			eq.push(paint(cyl(0.064, 0.064, 0.45, 14, 'z').translate(x, y + r * 0.15, z + 0.22), [0.3, 0.3, 0.27], 0.5, 0.5));
 			eq.push(paint(lathe([[0.064, 0], [0.05, 0.12], [0.0, 0.22]], 14, 'z').translate(x, y + r * 0.15, z + 0.45), [0.55, 0.45, 0.25], 0.4, 0.7));
@@ -220,10 +292,6 @@ export function buildInterior(sys, T, roofY) {
 		}
 		for (let i = 0; i < 5; i++) eq.push(paint(cyl(0.045, 0.045, 0.5, 12, 'x').translate(-1.25, 2.3 + i * 0.1, -0.2), brass, 0.3, 0.9));
 		eq.push(iv(boxMM(-1.55, 2.22, -0.45, -1.48, 2.78, 0.05)));
-		// steps under both roof hatches
-		eq.push(iv(boxMM(-1.15, SH, -2.3, -0.3, 1.82, -1.45)));
-		eq.push(iv(boxMM(0.15, SH, -2.3, 0.8, 1.82, -1.6)));
-		for (const [x0, x1] of [[-1.15, -0.3], [0.15, 0.8]]) eq.push(st(boxMM(x0, 1.82, -2.3, x1, 1.84, -1.5), [0.4, 0.4, 0.38]));
 		// traverse motor, ventilator, intercom, junction boxes, lights
 		eq.push(paint(cyl(0.14, 0.14, 0.4, 18, 'z').translate(-1.15, 1.55, 0.2), [0.25, 0.27, 0.25], 0.5, 0.4));
 		eq.push(iv(cyl(0.16, 0.16, 0.12, 20).translate(-0.35, tRoof - 0.06, -0.15)));
@@ -231,7 +299,107 @@ export function buildInterior(sys, T, roofY) {
 		eq.push(paint(boxMM(-1.42, 2.3, -2.6, -1.3, 2.5, -2.3), black, 0.5, 0.2));
 		eq.push(st(tube([[1.45, 2.4, -3.0], [1.4, 2.9, -2.0], [1.3, 3.05, -1.0], [1.2, 3.05, 0.1]], 0.015, 6, 24), [0.1, 0.1, 0.1]));
 		eq.push(iv(cyl(0.07, 0.08, 0.05, 14).translate(0.0, tRoof - 0.025, -2.4), 0.4));
+		// ---- full-scale detail: gun mechanism, traverse, sights, stowage, lamps
+		const steel = [0.45, 0.46, 0.45], fgrey = [0.36, 0.37, 0.35], olive = [0.24, 0.26, 0.2], rubber = [0.06, 0.06, 0.06], canvas = [0.34, 0.31, 0.22], webbing = [0.3, 0.26, 0.17], red = [0.55, 0.12, 0.08];
+		// traverse ring gear: toothed racks along the turret opening edges, roller brackets
+		const ox = ihw(DECK) - 0.02, zA = -3.4, zB = arc[0][0];
+		for (const s of [1, -1]) {
+			eq.push(st(boxMM(Math.min(s * ox, s * (ox + 0.08)), DECK - 0.09, zA, Math.max(s * ox, s * (ox + 0.08)), DECK - 0.01, zB), [0.28, 0.28, 0.27]));
+			for (let z = zA + 0.03; z < zB - 0.02; z += 0.06) eq.push(st(boxMM(Math.min(s * ox, s * (ox - 0.025)), DECK - 0.085, z, Math.max(s * ox, s * (ox - 0.025)), DECK - 0.035, z + 0.03), [0.32, 0.32, 0.31]));
+			for (let z = zA + 0.3; z < zB; z += 0.9) eq.push(st(cyl(0.035, 0.035, 0.05, 12, 'x').translate(s * (ox + 0.1), DECK - 0.06, z), steel));
+		}
+		// slip ring and cable bundle at the centre of the turret floor
+		eq.push(paint(cyl(0.12, 0.14, 0.16, 20).translate(-0.05, SH + 0.08, -1.0), [0.2, 0.2, 0.2], 0.5, 0.5));
+		eq.push(paint(cyl(0.08, 0.08, 0.03, 20).translate(-0.05, SH + 0.175, -1.0), [0.6, 0.42, 0.25], 0.35, 0.9));
+		eq.push(dk(tube([[-0.05, SH + 0.18, -1.0], [-0.05, SH + 0.25, -1.08], [0.1, SH + 0.32, -1.6], [0.2, SH + 0.5, -1.95]], 0.018, 6, 16)));
+		// breech: wedge slot, operating handle, firing lever, spent case guard frame
+		eq.push(dk(boxMM(-0.24, gy - 0.05, -1.086, 0.24, gy + 0.05, -1.08), [0.08, 0.08, 0.08], 0.4));
+		eq.push(st(boxMM(-0.25, gy - 0.29, -1.08, 0.25, gy - 0.26, -0.56), [0.4, 0.4, 0.38]));
+		eq.push(st(tube([[0.3, gy - 0.1, -0.7], [0.48, gy - 0.18, -0.75], [0.6, gy - 0.35, -0.78], [0.62, gy - 0.5, -0.76]], 0.018, 6, 14), steel));
+		eq.push(dk(cyl(0.028, 0.028, 0.12, 10).translate(0.62, gy - 0.56, -0.76)));
+		eq.push(st(tube([[-0.3, gy + 0.1, -0.7], [-0.4, gy + 0.05, -0.6], [-0.42, gy - 0.05, -0.45]], 0.012, 6, 10), steel));
+		for (const s of [1, -1]) eq.push(st(tube([[s * 0.32, gy - 0.3, -1.1], [s * 0.32, gy - 0.88, -1.12], [s * 0.32, gy - 0.88, -1.92], [s * 0.32, gy - 0.3, -1.92]], 0.012, 6, 20), steel));
+		for (let i = 0; i < 4; i++) eq.push(paint(boxMM(-0.305, gy - 0.86, -1.85 + i * 0.2, 0.305, gy - 0.84, -1.83 + i * 0.2), [0.24, 0.22, 0.16], 0.85, 0));
+		// elevation arc with teeth and the gunner's elevation gearbox
+		{
+			const cx = -0.27, cy = gy, cz = 0.25, R0 = 0.5;
+			const pts = []; for (let i = 0; i <= 16; i++) { const a = THREE.MathUtils.degToRad(200 + i * 6); pts.push([cx, cy + Math.sin(a) * R0, cz + Math.cos(a) * R0]); }
+			eq.push(st(tube(pts, 0.022, 6, 32), [0.3, 0.3, 0.29]));
+			for (let i = 0; i < 24; i++) { const a = THREE.MathUtils.degToRad(202 + i * 3.9); const t = boxMM(-0.012, -0.012, -0.03, 0.012, 0.012, 0.0); place(t, cx, cy + Math.sin(a) * (R0 + 0.025), cz + Math.cos(a) * (R0 + 0.025), -a + Math.PI / 2, 0, 0); eq.push(st(t, [0.35, 0.35, 0.34])); }
+			eq.push(paint(boxMM(0.36, 2.1, -0.25, 0.56, 2.3, -0.05), olive, 0.55, 0.3));
+			eq.push(st(tube([[0.45, 2.2, -0.05], [0.4, 2.25, 0.1], [0.05, 2.35, 0.2], [cx + 0.02, 2.3, 0.18]], 0.014, 6, 14), steel));
+		}
+		// gunner's sight: brow pad, eyepiece guard, reticle lamp box, range drum
+		eq.push(paint(boxMM(0.47, 2.92, -0.5, 0.63, 2.97, -0.44), [0.15, 0.1, 0.06], 0.8, 0));
+		eq.push(dk(cyl(0.055, 0.055, 0.04, 16, 'z').translate(0.55, 2.86, -0.48), rubber));
+		eq.push(paint(boxMM(0.62, 2.78, -0.3, 0.72, 2.9, -0.15), fgrey, 0.5, 0.4));
+		eq.push(st(cyl(0.06, 0.06, 0.05, 18, 'x').translate(0.66, 2.98, -0.1), [0.55, 0.52, 0.45]));
+		// commander's cupola: vision block housings around the hatch, intercom, map case
+		for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3; eq.push(dk(boxMM(-0.05, -0.04, -0.015, 0.05, 0.04, 0.015).applyMatrix4(new THREE.Matrix4().makeRotationY(-a)).translate(0.45 + Math.cos(a) * 0.36, tRoof - 0.05, -1.85 + Math.sin(a) * 0.36), [0.12, 0.12, 0.12], 0.3)); }
+		eq.push(paint(boxMM(ihw(2.75) - 0.07, 2.45, -1.5, ihw(2.75) - 0.01, 2.75, -1.1), [0.3, 0.2, 0.12], 0.8, 0));
+		// hydraulic traverse unit: pump, reservoir, pipes to the ring, handwheel
+		eq.push(paint(boxMM(-1.42, SH, 0.0, -1.0, SH + 0.4, 0.5), olive, 0.55, 0.3));
+		eq.push(paint(cyl(0.09, 0.09, 0.3, 16).translate(-1.48, SH + 0.55, 0.1), [0.3, 0.32, 0.28], 0.5, 0.4));
+		eq.push(st(cyl(0.03, 0.03, 0.03, 10).translate(-1.48, SH + 0.715, 0.1), [0.6, 0.5, 0.3]));
+		for (const [dy, c] of [[0.2, [0.5, 0.36, 0.2]], [0.3, [0.12, 0.12, 0.12]]]) eq.push(st(tube([[-1.1, SH + dy, 0.0], [-1.1, SH + dy + 0.3, -0.3], [-1.25, DECK - 0.15, -0.6], [-1.35, DECK - 0.07, -0.9]], 0.014, 6, 20), c));
+		const thw = new THREE.TorusGeometry(0.12, 0.014, 8, 24); place(thw, -0.98, 1.75, 0.2, 0, Math.PI / 2, 0); eq.push(st(thw, [0.1, 0.1, 0.1]));
+		eq.push(dk(cyl(0.012, 0.012, 0.1, 8, 'x').translate(-0.92, 1.75, 0.27)));
+		// ventilator duct from the roof fan to the rear wall
+		eq.push(st(tube([[-0.35, tRoof - 0.12, -0.15], [-0.2, tRoof - 0.12, -0.7], [-0.2, tRoof - 0.12, -2.6], [-0.3, tRoof - 0.3, -2.95]], 0.06, 10, 24), fgrey));
+		for (const z of [-1.0, -2.2]) eq.push(st(boxMM(-0.25, tRoof - 0.18, z - 0.01, -0.15, tRoof, z + 0.01), steel));
+		// ammunition straps over the sponson racks and the bustle projectiles
+		for (const s of [1, -1]) for (let i = 0; i < 3; i++) {
+			const z = -2.45 + i * 0.75, xa = Math.min(s * 1.21, s * 1.59), xb = Math.max(s * 1.21, s * 1.59);
+			eq.push(paint(boxMM(xa, SH + 0.255, z - 0.03, xb, SH + 0.265, z + 0.03), webbing, 0.85, 0));
+			eq.push(st(boxMM(s > 0 ? xa - 0.01 : xb, SH + 0.2, z - 0.035, s > 0 ? xa : xb + 0.01, SH + 0.27, z + 0.035), steel));
+		}
+		for (let i = 0; i < 4; i++) eq.push(paint(boxMM(-1.42 + i * 0.8, 1.22, -3.3, -1.38 + i * 0.8, 1.66, -2.75), webbing, 0.85, 0));
+		eq.push(st(boxMM(-1.45, 1.66, -3.4, 1.45, 1.69, -2.75), [0.3, 0.3, 0.28]));
+		// 7.5 cm ready rack on the right turret wall
+		{
+			const wx = ihw(2.4) - 0.02;
+			eq.push(iv(boxMM(wx - 0.22, 2.2, -2.75, wx, 2.24, -2.0)));
+			for (const [dx, y] of [[0.06, 2.29], [0.16, 2.29], [0.08, 2.38], [0.17, 2.38]]) eq.push(paint(cyl(0.045, 0.045, 0.55, 12, 'z').translate(wx - dx, y, -2.375), [0.72, 0.56, 0.28], 0.3, 0.9));
+			eq.push(paint(boxMM(wx - 0.22, 2.43, -2.4, wx - 0.03, 2.45, -2.35), webbing, 0.85, 0));
+		}
+		// MG belt bags, steel helmets, headsets, fire extinguisher, first aid box
+		for (let i = 0; i < 3; i++) eq.push(paint(boxMM(-1.58, 1.3, -0.4 + i * 0.12, -1.48, 1.48, -0.3 + i * 0.12), canvas, 0.85, 0));
+		for (const [x, y, z, s] of [[-1.5, 1.5, -1.25, -1], [1.5, 1.5, -0.35, 1]]) { const h = new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); place(h, x, y, z, 0, 0, s * 1.2); eq.push(paint(h, [0.27, 0.29, 0.25], 0.6, 0.3)); }
+		for (const [x, z, s] of [[1.57, -1.95, 1], [-1.57, -2.35, -1]]) {
+			const band = new THREE.TorusGeometry(0.085, 0.008, 6, 16, Math.PI); place(band, x - s * 0.03, 1.7, z, 0, Math.PI / 2, 0); eq.push(dk(band, [0.15, 0.13, 0.1]));
+			for (const dz of [-0.085, 0.085]) eq.push(dk(cyl(0.035, 0.035, 0.03, 12, 'x').translate(x - s * 0.03, 1.7, z + dz), rubber));
+			eq.push(dk(tube([[x, 1.84, z - 0.12], [x - s * 0.03, 1.6, z], [x - s * 0.02, 1.45, z + 0.1], [x, 1.84, z + 0.2]], 0.005, 5, 16), rubber));
+		}
+		eq.push(paint(cyl(0.07, 0.07, 0.45, 16).translate(1.5, 1.35, 0.4), red, 0.45, 0.2));
+		eq.push(st(boxMM(1.43, 1.5, 0.33, 1.58, 1.53, 0.47), steel));
+		eq.push(paint(boxMM(-1.0, 1.75, -3.44, -0.72, 1.98, -3.34), [0.42, 0.4, 0.34], 0.7, 0.1));
+		// pistol port plugs with chains on both turret walls
+		for (const s of [1, -1]) {
+			const y = 2.55, wx = s * (ihw(y) - 0.01);
+			eq.push(st(cyl(0.07, 0.07, 0.03, 18, 'x').translate(wx - s * 0.015, y, -2.25), [0.35, 0.35, 0.33]));
+			eq.push(st(cyl(0.02, 0.02, 0.06, 8, 'x').translate(wx - s * 0.05, y, -2.25), steel));
+			eq.push(st(tube([[wx - s * 0.03, y - 0.05, -2.25], [wx - s * 0.02, y - 0.2, -2.18], [wx - s * 0.01, y - 0.15, -2.05]], 0.004, 4, 10), steel));
+		}
+		// grab handles beside the roof hatches
+		for (const x of [-0.7, 0.45]) for (const dz of [-0.45, 0.45]) eq.push(st(tube([[x - 0.12, tRoof, -1.85 + dz], [x - 0.12, tRoof - 0.06, -1.85 + dz], [x + 0.12, tRoof - 0.06, -1.85 + dz], [x + 0.12, tRoof, -1.85 + dz]], 0.01, 6, 12), steel));
+		// caged wall lamps
+		for (const [x, y, z, s] of [[1.57, 1.75, -1.6, 1], [-1.57, 1.75, -1.9, -1], [-1.57, 1.75, 0.3, -1]]) {
+			eq.push(st(cyl(0.05, 0.05, 0.05, 12, 'x').translate(x, y, z), fgrey));
+			for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; eq.push(st(tube([[x - s * 0.03, y + Math.cos(a) * 0.045, z + Math.sin(a) * 0.045], [x - s * 0.09, y + Math.cos(a) * 0.04, z + Math.sin(a) * 0.04], [x - s * 0.11, y, z]], 0.003, 4, 6), steel)); }
+		}
+		// conduits along the hull walls with junction boxes
+		for (const s of [1, -1]) {
+			eq.push(st(tube([[s * 1.575, 1.95, -3.4], [s * 1.575, 1.95, 0.5]], 0.014, 6, 8), [0.12, 0.12, 0.12]));
+			eq.push(st(tube([[s * 1.575, 1.9, -3.4], [s * 1.575, 1.9, 0.5]], 0.01, 6, 8), [0.5, 0.36, 0.2]));
+			for (const z of [-2.9, -1.4, 0.1]) eq.push(paint(boxMM(Math.min(s * 1.6, s * 1.5), 1.86, z - 0.08, Math.max(s * 1.6, s * 1.5), 2.0, z + 0.08), fgrey, 0.5, 0.4));
+		}
 		fightEq.add(mergePainted(eq));
+		{
+			const lensM = new THREE.MeshStandardMaterial({ color: 0x333333, emissive: 0xffd9a0, emissiveIntensity: 2.2, roughness: 0.3 });
+			const dome = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lensM); dome.position.set(0, tRoof - 0.05, -2.4); decals.add(dome);
+			for (const [x, y, z] of [[1.49, 1.75, -1.6], [-1.49, 1.75, -1.9], [-1.49, 1.75, 0.3]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), lensM); b.position.set(x, y, z); decals.add(b); }
+			const l2 = new THREE.PointLight(0xffd9a0, 0.6, 2.6, 2); l2.position.set(-1.35, 1.85, -0.8); lights.push(l2);
+		}
 		const l = new THREE.PointLight(0xffd9a0, 1.2, 4.5, 2); l.position.set(0, tRoof - 0.15, -2.2); lights.push(l);
 	}
 

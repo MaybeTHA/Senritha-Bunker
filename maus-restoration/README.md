@@ -12,7 +12,7 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 | Shift | Run |
 | Ctrl or C | Crouch |
 | Space | Jump, climb onto ledges, climb out through an open hatch, let go of a ladder |
-| E | Pick up a tool, open or close a hatch or engine cover |
+| E | Pick up a tool, open or close a hatch or engine cover, push or let go of the mobile stairs and the gun scaffold |
 | Left mouse | Use the tool |
 | 1 to 0, mouse wheel | Select a carried tool |
 | G | Put the tool down (back on its stand when close to it) |
@@ -25,7 +25,7 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 
 - **Dirt**: every component (hull, turret, gun, both tracks, four running gear sets, engine bay, engine, four interior sections, garage floor) has its own box-projected dirt atlas with 10 layers (mud, dust, grease, oil, rust, water spots, wetness, foam, polish, degreaser). Tools paint into these atlases locally, so only the spot you clean changes. Wet surfaces darken and dry with water spots, foam and degreaser dissolve grease, the flashlight makes remaining dirt glow faintly.
 - **Tools**: pressure washer (cart, hose follows you), water hose (wall reel), foam sprayer, degreaser, large and small brushes, microfiber cloth, metal polish, industrial vacuum (canister on a hose), inspection flashlight.
-- **Access**: mobile stairs on the left side reach the deck; the turret is climbed from the deck with Space; a scaffold in front reaches the gun; a ladder at the rear reaches the turret roof; the inspection pit runs under the hull. All four crew hatches and the engine covers open with E, and you can climb inside.
+- **Access**: mobile stairs on the left side reach the deck; the turret is climbed from the deck with Space; a scaffold in front reaches the gun; a ladder at the rear reaches the turret roof; the inspection pit runs under the hull. The stairs and the scaffold roll on casters: stand next to one on the floor and press E to push it anywhere in the hall. At the top of the rear ladder, face away from the tank and press W to climb back down. All four crew hatches and the engine covers open with E, and you can climb inside.
 - **Stages**: Initial inspection, Heavy mud removal, Exterior washing, Turret and gun, Tracks and suspension, Engine compartment, Interior, Final detailing and polishing. The progress panel tracks Hull, Turret, Main gun, Tracks, Suspension, Engine bay and Interior.
 - **Saving**: progress (every dirt layer, tools, hatches, position) is saved to IndexedDB on this device every 25 seconds, after each stage and when the tab is hidden.
 - **Graphics**: High (ambient occlusion, 4K sun shadows), Medium, Low in the pause menu.
