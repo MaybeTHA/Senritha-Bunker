@@ -12174,13 +12174,13 @@ p0:{id:'p0',date:['3 สิงหาคม · 06:10 น.','3 AUGUST · 06:10'],d
  setup:function(S){S.al=[cmpFrz(cmpTank('MK4',-2300,-280,0,2)),cmpFrz(cmpTank('MK4',-2300,300,0,2))];cmpFile('f_manifest',-330,430);
   for(var i=0;i<6;i++)cmpFig(0,-1730+rnd(-14,14),-500+i*190,0);},
  intro:[{cam:[0,0],t:['ทุกสงครามมีนัดแรก คนส่วนใหญ่ไม่เคยรู้ว่าใครเป็นคนยิง','Every war has a first shot. Most people never learn who fired it.'],sp:'arch',d:4.5},
-  {cam:[1100,0],t:['สันเขาแอชฟอลล์ ปี 1916 · AES กับ RCNK เถียงกันเรื่องเส้นเขตแดนนี้มาสามสิบปี แต่ยังไม่เคยมีใครส่งรถถังมา','Ashfall Ridge, 1916. The AES and the RCNK had argued over this border for thirty years. Neither had ever sent tanks.'],sp:'arch',d:6},
+  {cam:[1100,0],t:['สันเขาแอชฟอลล์ ปี 1916 AES กับ RCNK เถียงกันเรื่องเส้นเขตแดนนี้มาสามสิบปี แต่ยังไม่เคยมีใครส่งรถถังมา','Ashfall Ridge, 1916. The AES and the RCNK had argued over this border for thirty years. Neither had ever sent tanks.'],sp:'arch',d:6},
   {cam:[-2150,0],t:['จ่า Thomas Kade ขับหนึ่งในรถถังคันแรก ๆ ของโลก เขาคิดว่านี่เป็นแค่การลาดตระเวน','Sergeant Thomas Kade drove one of the first tanks ever built. He thought this was a patrol.'],sp:'arch',d:5},
   {t:['อรุณสวัสดิ์ จ่า ผม Ezra Vane ผู้สังเกตการณ์จากกลุ่มบริษัท ทำเหมือนผมไม่ได้อยู่ตรงนี้ก็พอ','Morning, Sergeant. Ezra Vane, Consortium observer. Pretend I\'m not here.'],sp:'vane'},
   {t:['พลเรือนไม่ค่อยนั่งรถถังนะครับ คุณ Vane','Civilians don\'t usually ride in tanks, Mr. Vane.'],sp:'thomas'},
   {t:['งั้นคิดว่าผมเป็นน้ำหนักถ่วงก็แล้วกัน','Then think of me as ballast.'],sp:'vane',d:3}],
  steps:[
-  {o:['ข้ามแนวเพลาะของเรา','Cross our trench line'],radio:[['ward','คูเพลาะข้างหน้า Mk IV สร้างมาเพื่อสิ่งนี้แหละจ่า ขับตรง ๆ ไว้','Trench ahead. The Mk IV was built for this, Sarge. Just keep her straight.'],['hq','กดคันเร่งค้าง เดินหน้า · ระวังเครื่องร้อน','Hold the throttle and drive. Mind the engine heat.']],
+  {o:['ข้ามแนวเพลาะของเรา','Cross our trench line'],radio:[['ward','คูเพลาะข้างหน้า Mk IV สร้างมาเพื่อสิ่งนี้แหละจ่า ขับตรง ๆ ไว้','Trench ahead. The Mk IV was built for this, Sarge. Just keep her straight.'],['hq','กดคันเร่งค้าง เดินหน้า ระวังเครื่องร้อน','Hold the throttle and drive. Mind the engine heat.']],
    tick:function(S,c){return cmpWP(c,-1300,0,160);},goal:function(){return [[TL('ไปยังวงเส้นประ','Reach the dashed circle'),false]];},cp:1,cpAt:[-1300,0,0]},
   {o:['เคลื่อนไปที่จุดสังเกตการณ์','Advance to the observation post'],radio:[['hq','Kade ไปที่จุดสังเกตการณ์ แล้วรอคำสั่ง','Kade, move up to the observation post and await orders.']],
    tick:function(S,c){return cmpWP(c,-250,0,150);},goal:function(){return [];}},
@@ -12222,8 +12222,8 @@ m11:{id:'m11',date:['8 สิงหาคม · 05:40 น.','8 AUGUST · 05:40']
  setup:function(S){cmpWreck('MK4',-1900,-850,.4,2);cmpWreck('MK4',-650,700,-.3,2);cmpWreck('BAST',-950,-300,2.6,1);cmpWreck('WHIP',300,950,.2,2);cmpWreck('MK4',1700,-400,1.2,2);
   S.al=[cmpFrz(cmpTank('MK4',-3100,-320,0,2)),cmpFrz(cmpTank('MK4',-3100,330,0,2)),cmpFrz(cmpTank('WHIP',-3200,0,0,2))];
   cmpFile('f_order',1250,700);for(var i=0;i<8;i++)cmpFig(0,-2690+rnd(-12,12),-700+i*190,0);},
- intro:[{cam:[-1500,0],t:['เวลมาร์ ปี 1918 · ระหว่างแนวเพลาะสองฝั่งคือ "ดินแดนไร้เจ้าของ" ที่ไม่มีใครข้ามได้มาสองปี','Velmar, 1918. Between the trenches lies no-man\'s-land. Nobody has crossed it in two years.'],sp:'arch',d:5.5},
-  {cam:[-2950,0],t:['เสียงนกหวีดตอน 05:40 · รถถังนำ ทหารราบตาม · ไปเลย Kade','Whistles at 0540. Tanks lead, infantry follows. Go, Kade.'],sp:'hq',d:4},
+ intro:[{cam:[-1500,0],t:['เวลมาร์ ปี 1918 ระหว่างแนวเพลาะสองฝั่งคือ "ดินแดนไร้เจ้าของ" ที่ไม่มีใครข้ามได้มาสองปี','Velmar, 1918. Between the trenches lies no-man\'s-land. Nobody has crossed it in two years.'],sp:'arch',d:5.5},
+  {cam:[-2950,0],t:['เสียงนกหวีดตอน 05:40 รถถังนำ ทหารราบตาม ไปเลย Kade','Whistles at 0540. Tanks lead, infantry follows. Go, Kade.'],sp:'hq',d:4},
   {t:['อีกสิบไมล์ของโคลน ระหว่างเรากับอาหารเช้าจ่า','Ten miles of mud between us and breakfast, Sarge.'],sp:'ward',d:3.5}],
  steps:[
   {o:['ฝ่าแนวที่ 1: ทำลายรังปืนกล','Break the first line: destroy the MG nests'],
@@ -12242,7 +12242,7 @@ m11:{id:'m11',date:['8 สิงหาคม · 05:40 น.','8 AUGUST · 05:40']
    init:function(S,c){cmpNest(1120,-520,'mg',c);cmpNest(1120,520,'mg',c);cmpRadio('hq','ทุกหน่วย รุกต่อไปที่แนวที่สาม!','All units, push on to the third line!');},
    tick:function(S,c){return cmpWP(c,980,0,170);},goal:function(){return [];}},
   {o:['รักษาตำแหน่งที่แนวที่ 3','Hold at the third line'],
-   init:function(S,c){c.h=0;cmpRadio('hq','Kade คำสั่งใหม่: หยุดที่แนวที่สาม ห้ามรุกต่อ · ลงนาม... ANVIL','Kade, new orders: halt at the third line. Do not advance further. Signed... Anvil.');
+   init:function(S,c){c.h=0;cmpRadio('hq','Kade คำสั่งใหม่: หยุดที่แนวที่สาม ห้ามรุกต่อ ลงนาม... ANVIL','Kade, new orders: halt at the third line. Do not advance further. Signed... Anvil.');
     cmpRadio('thomas','ANVIL? ใครคือ ANVIL?','Anvil? Who the hell is Anvil?');cmpRadio('ward','ไม่เคยได้ยินชื่อหน่วยนี้เลยจ่า','Never heard of that unit, Sarge.');},
    tick:function(S,c,dt){c.wp={x:980,y:0,r:320};if(cmpAt(980,0,320))c.h+=dt;return c.h>=20;},goal:function(S,c){return [[TL('อยู่ในวงเส้นประ','Stay inside the dashed circle')+' '+Math.min(20,Math.floor(c.h))+'/20s',c.h>=20]];},
    init2:0,cpAt:[980,0,0]}],
@@ -12273,7 +12273,7 @@ m12:{id:'m12',gates:[{x:900,y:0,w:30,h:240,open:3,msg:['🔒 ประตูโ�
   S.vane=cmpFig(0,1560,-40,Math.PI);S.sev=cmpFig(1,1800,40,Math.PI);S.wren=cmpFig(0,1500,60,Math.PI);S.g1=cmpFig(0,1460,-70,0);S.g2=cmpFig(0,1460,140,0);
   [[1150,-380],[1300,380],[1500,-380],[1720,380],[1820,-150]].forEach(function(q){cmpFig(1,q[0],q[1],rnd(0,6.28));});
   S.gen={k:'cx',cmp:'gen',team:1,x:250,y:-860,w:90,h:70,hp:320,mhp:320,solid:1,ar:6,dead:false,n:TL('เครื่องปั่นไฟ','Generator')};structs.push(S.gen);},
- intro:[{cam:[-2000,0],t:['คืนก่อนการสงบศึก · ฝนตกหนัก · โรงงาน SteelForge Works ยังเปิดไฟทำงานทั้งคืน','The night before the armistice. Heavy rain. SteelForge Works still running its lights all night.'],sp:'arch',d:5},
+ intro:[{cam:[-2000,0],t:['คืนก่อนการสงบศึก ฝนตกหนัก โรงงาน SteelForge Works ยังเปิดไฟทำงานทั้งคืน','The night before the armistice. Heavy rain. SteelForge Works still running its lights all night.'],sp:'arch',d:5},
   {cam:[-700,0],t:['ไฟส่องบนหอ อยู่ในที่มืดไว้นะจ่า ถ้าโดนไฟจับ ทั้งโรงงานจะรู้ตัว','Lights on the towers. Stay in the dark, Sarge. If a beam catches us, the whole works will know.'],sp:'ward',d:5},
   {cam:[-2000,0],t:['FT ตัวเล็กและเงียบ เข้าไปให้ได้ แล้วดูว่าพวกมันสร้างอะไร','The FT is small and quiet. Get inside and see what they\'re building.'],sp:'hq',d:4}],
  steps:[
@@ -12341,7 +12341,7 @@ m21:{id:'m21',date:['12 กรกฎาคม · 09:15 น.','12 JULY · 09:15']
   cmpCraters(40,-1300,2600,-1500,1500);for(var y=-1300;y<1300;y+=180)cmpSandbags(-1420,y,110,Math.PI/2);for(var i=0;i<8;i++)cmpProp('cross',-2700+(i%4)*32,-1250+Math.floor(i/4)*40);},
  setup:function(S){S.al=[cmpFrz(cmpTank('PZ4',-1750,-520,0,2)),cmpFrz(cmpTank('PZ4',-1750,520,0,2))];S.at=[cmpNest(-1330,-900,'gun',null,0),cmpNest(-1330,900,'gun',null,0)];cmpFile('f_nak',450,-470);
   for(var i=0;i<6;i++)cmpFig(0,-1440+rnd(-10,10),-1000+i*400,0);},
- intro:[{cam:[600,0],t:['ปี 1943 · ยี่สิบห้าปีหลังจากที่ปู่ของเขาสาบานว่าจะไม่มีสงครามอีก','1943. Twenty-five years after his father swore there would never be another war.'],sp:'arch',d:5},
+ intro:[{cam:[600,0],t:['ปี 1943 ยี่สิบห้าปีหลังจากที่ปู่ของเขาสาบานว่าจะไม่มีสงครามอีก','1943. Twenty-five years after his father swore there would never be another war.'],sp:'arch',d:5},
   {cam:[-1900,0],t:['Tiger พร้อมครับ ร้อยโท เกราะหน้าหนึ่งร้อยมิล ให้มันหันเข้าหาพวกนั้นไว้ แล้วพวกมันจะฟันหักเอง','Tiger\'s ready, Lieutenant. A hundred millimetres up front. Keep it facing them and they\'ll break their teeth.'],sp:'kurt'},
   {t:['พ่อผมสู้ในรถที่ช้ากว่านี้สิบเท่า เราไม่มีข้ออ้างแล้วล่ะ','My father fought in something ten times slower. We\'ve got no excuses.'],sp:'daniel'},
   {t:['ผมเคยเห็นรูปรถพ่อคุณในพิพิธภัณฑ์ มันดูเหมือนโลงศพมีสายพาน','I saw your dad\'s tank in a museum once. Looked like a coffin on tracks.'],sp:'pike',d:3.5}],
@@ -12378,7 +12378,7 @@ m22:{id:'m22',date:['14 กรกฎาคม · 19:30 น.','14 JULY · 19:30']
   cmpCraters(36,-1600,2800,-1500,1500);for(var i=0;i<8;i++)cmpProp('hay',rnd(-1500,200),rnd(-1300,1300));},
  setup:function(S){S.eng=cmpTank('PZ4',-2500,150,0,2);S.eng.tut='escort';S.eng.esc=null;S.eng.st.name=TL('รถวิศวกร','Engineer vehicle');S.eng.hp=S.eng.mhp=S.eng.mhp*1.6;S.T=420;
   S.al=[cmpFrz(cmpTank('PZ4',-2550,-260,0,2))];},
- intro:[{cam:[600,0],t:['สะพานแม่น้ำโอรา · ถ้ามันพัง การรุกทั้งหมดจะหยุดอยู่ที่ฝั่งนี้','The Ora bridge. If it falls, the whole offensive stops on this bank.'],sp:'arch',d:5},
+ intro:[{cam:[600,0],t:['สะพานแม่น้ำโอรา ถ้ามันพัง การรุกทั้งหมดจะหยุดอยู่ที่ฝั่งนี้','The Ora bridge. If it falls, the whole offensive stops on this bank.'],sp:'arch',d:5},
   {cam:[-2300,0],t:['ทีมวิศวกรพร้อมแล้ว พวกเขาต้องการเวลาห้านาทีที่สะพาน ห้านาทีที่ไม่มีใครยิงใส่','The engineers are ready. They need five minutes on the bridge. Five minutes nobody shoots at them.'],sp:'hq'},
   {t:['ห้านาที ได้เลย','Five minutes. Done.'],sp:'daniel',d:2.5}],
  steps:[
@@ -12416,7 +12416,7 @@ m31:{id:'m31',date:['16 เมษายน · 07:00 น.','16 APRIL · 07:00'],d
  dress:function(){roads.push({y:0,w:200,x0:-3000,x1:2600,dirt:2});roads.push({y:-650,w:130,x0:-1400,x1:2600,dirt:2});cmpCraters(60,-2800,2500,-1500,1500);for(var i=0;i<30;i++)cmpProp('plank',rnd(-1300,2500),rnd(-1400,1400));
   for(var i=0;i<14;i++)cmpProp('rubble',rnd(-1300,2500),rnd(-1400,1400),{l:rnd(60,120)});cmpProp('rail',1500,-450,{l:420});cmpTrees(12,-2900,-1700,-1500,1500);},
  setup:function(S){S.al=[cmpFrz(cmpTank('T3485',-2650,-260,0,2)),cmpFrz(cmpTank('T3485',-2650,260,0,2))];cmpFile('f_halt45',1500,-560);},
- intro:[{cam:[500,0],t:['ปี 1945 · บันทึกนี้ไม่ได้มาจากหอจดหมายเหตุของ AES มันถูกยึดมาจากอีกฝั่ง','1945. This record does not come from the AES archive. It was taken from the other side.'],sp:'arch',d:5.5},
+ intro:[{cam:[500,0],t:['ปี 1945 บันทึกนี้ไม่ได้มาจากหอจดหมายเหตุของ AES มันถูกยึดมาจากอีกฝั่ง','1945. This record does not come from the AES archive. It was taken from the other side.'],sp:'arch',d:5.5},
   {cam:[-2500,0],t:['ร้อยเอก Severin กองพลต้องการเมืองนี้ก่อนค่ำ คำสั่งมาจากเบื้องบนสุด','Captain Severin, the division wants this city by nightfall. Orders from the very top.'],sp:'orlova'},
   {t:['เบื้องบนสุดคือใคร สหายผู้ตรวจการ','And who is the very top, Comrade Commissar?'],sp:'mikhail'},
   {t:['คนที่เราไม่ถามชื่อ ร้อยเอก','The kind whose name we don\'t ask, Captain.'],sp:'orlova',d:3.5}],
@@ -12611,7 +12611,7 @@ m41:{id:'m41',date:['27 ตุลาคม · 02:10 น.','27 OCTOBER · 02:10']
   S.park=[cmpFrz(cmpTank('T55',-260,-1170,Math.PI,1)),cmpFrz(cmpTank('T55',1060,1150,0,1))];
   S.crates=[0,1,2].map(function(i){return cwStruct('crate',2150+i*70,-560+i*120,92,30,150,TL('ลังขีปนาวุธ','Missile crate'));});
   S.sp=[[2800,-1350],[2800,1350],[-300,-1550],[-300,1550],[1300,-60],[-1500,-1500]];cmpFile('f_sfw62',2330,-140);},
- intro:[{cam:[-1900,150],t:['ตุลาคม 1962 · แนวเตาหลอม ชายแดนที่ปู่ของเธอเห็นมันถูกขีดขึ้นเมื่อสี่สิบสี่ปีก่อน','October 1962. The Forge Line: the border her grandfather watched being drawn forty-four years ago.'],sp:'arch',d:5},
+ intro:[{cam:[-1900,150],t:['ตุลาคม 1962 แนวเตาหลอม ชายแดนที่ปู่ของเธอเห็นมันถูกขีดขึ้นเมื่อสี่สิบสี่ปีก่อน','October 1962. The Forge Line: the border her grandfather watched being drawn forty-four years ago.'],sp:'arch',d:5},
   {cam:[-2700,300],t:['Kade ภาพถ่ายของคุณจะตัดสินว่าโลกจะมีวันพรุ่งนี้หรือไม่ ห้ามยิงไม่ว่ากรณีใด จนกว่าเราจะอนุญาต','Kade, your photos decide whether the world gets a tomorrow. Do not fire, under any circumstances, until we clear you.'],sp:'hq'},
   {cam:[-1850,150],t:['ไฟส่องบนหอ กับ BTR ลาดตระเวนติดไฟส่อง อยู่ในป่าสนไว้ครับร้อยโท','Searchlights on the towers, and a BTR patrol with a lamp. Keep to the pines, Lieutenant.'],sp:'hale'},
   {cam:[-2700,300],t:['เบาเครื่องหน่อย Hale ...มือนิ่ง ใจเหล็กนะทุกคน ไปกัน','Easy on the engine, Hale. ...Steady hands, iron hearts, everyone. Let\'s go.'],sp:'rose',d:3.5}],
@@ -12643,7 +12643,7 @@ m41:{id:'m41',date:['27 ตุลาคม · 02:10 น.','27 OCTOBER · 02:10']
     SFX.radio&&SFX.radio('siren');cmpRadio('rcnk','มีรถถังศัตรูที่จุด 3! ปิดชายแดน!','Enemy armor at site three! Seal the border!');cmpRadio('hale','พวกมันเห็นเราแล้ว ร้อยโท!','They have us, Lieutenant!');
     cmpRadio('hq','Kade คุณได้รับอนุญาตให้ยิงป้องกันตัว กลับมาให้ได้','Kade, you are cleared to fire in self-defense. Get home.');},
    tick:function(S,c){cwPatrol(S);return cmpWP(c,-2300,600,220);},goal:function(){return [[TL('ถึงฝั่ง AES','Reach the AES side'),false]];}}],
- outro:[{act:function(S){CMP.files.push('f_noref62');},cam:[-2400,600],t:['สามวันต่อมา · ฐานทัพหน้า AES','Three days later. AES forward base.'],sp:'arch',d:4},
+ outro:[{act:function(S){CMP.files.push('f_noref62');},cam:[-2400,600],t:['สามวันต่อมา ที่ฐานทัพหน้า AES','Three days later. AES forward base.'],sp:'arch',d:4},
   {t:['Hale คำสั่งของ ANVIL คืนนั้น เช็กกับกองบัญชาการแล้วหรือยัง','Hale. ANVIL\'s order that night. Did you check it with Command?'],sp:'rose'},
   {t:['เช็กแล้วครับ ไม่มีเลขอ้างอิง ไม่มีในระบบ ไม่มีใครในกองบัญชาการเคยได้ยินชื่อ ANVIL','I did, ma\'am. No reference number. Not in the system. Nobody at Command has ever heard of ANVIL.'],sp:'hale'},
   {act:function(S){this.t=cwRep(S)==='obey'?['แต่รายงานเรื่องขีปนาวุธของเรา ถูกใช้ยกระดับการเตรียมพร้อมรบเป็นขั้นสูงสุดครับ','But our missile report was used to raise the alert to the highest level, ma\'am.']:['และรายงานความจริงของเรา ถูกตีกลับมาว่า "ข้อมูลไม่ครบ" ครับ','And our true report came back stamped "incomplete", ma\'am.'];},t:['',''],sp:'hale'},
@@ -12669,7 +12669,7 @@ m51:{id:'m51',gates:[{x:2370,y:0,w:36,h:600,open:3,msg:['🔒 ประตูค
  setup:function(S){S.rad=[cwStruct('radar',-800,-1250,76,76,520,TL('เรดาร์','Radar')),cwStruct('radar',300,1250,76,76,520,TL('เรดาร์','Radar'))];
   S.trk=[0,1].map(function(i){var t=cmpTank('BTR',-2950-i*170,200,0,2);t.tut='escort';t.esc=null;t.st.name=TL('รถน้ำมัน','Fuel carrier');t.cmpDI=.7;t.hp=t.mhp=t.mhp*1.4;t.ri=0;return t;});
   S.route=[[-2300,90],[-1500,40],[-700,0],[200,0],[1100,0],[1800,0]];cmpFile('f_radar73',420,1080);},
- intro:[{cam:[-1500,0],t:['มกราคม 1973 · ที่ราบสูงเวเลส พายุหิมะลูกใหญ่ที่สุดในรอบสิบปี','January 1973. The Veles Plateau. The worst blizzard in ten years.'],sp:'arch',d:5},
+ intro:[{cam:[-1500,0],t:['มกราคม 1973 ที่ราบสูงเวเลส พายุหิมะลูกใหญ่ที่สุดในรอบสิบปี','January 1973. The Veles Plateau. The worst blizzard in ten years.'],sp:'arch',d:5},
   {cam:[-2850,-150],t:['Severina คลังของ AES อยู่หลังที่ราบนี้ NAKOVALNYA ยืนยันว่ามีหัวรบนิวเคลียร์ อย่าให้เหลือ','Severina, the AES depot is past this plateau. NAKOVALNYA confirms warheads inside. Leave nothing.'],sp:'rcmd'},
   {t:['NAKOVALNYA... ฉันเคยได้ยินคำนี้ที่ไหนสักแห่ง','NAKOVALNYA... I have heard that word somewhere before.'],sp:'anya',d:3.5},
   {t:['มองไม่เห็นอะไรเลยครับร้อยเอก หิมะหนาเกินไป','I can\'t see a thing, Captain. The snow is too thick.'],sp:'grisha'},
@@ -12722,7 +12722,7 @@ m61:{id:'m61',date:['9 พฤศจิกายน · 16:40 น.','9 NOVEMBER ·
  dress:function(){cmpTrees(34,-3100,-2100,-1600,-200);cmpTrees(34,-3100,-2100,200,1600);cmpTrees(12,600,1100,-1600,-1100);cmpTrees(12,1500,2100,1100,1600);cmpTrees(10,2400,2900,-1500,-1000);
   roads.push({y:0,w:120,x0:-3200,x1:3200});cmpCraters(40,0,2900,-1600,1600,1);[-1250,-800,-350,350,800,1250].forEach(function(y){cmpSandbags(-150,y,100,Math.PI/2);});},
  setup:function(S){S.al=[['M60A3',-1250],['M1E',-800],['M60A3',-350],['M60A3',350],['M1E',800],['M60A3',1250]].map(function(q){var t=cmpTank(q[0],-240,q[1],0,2);t.tut='hold';t.cmpDI=.55;t.gR=1500;return t;});S.T=180;S.line=100;},
- intro:[{cam:[900,0],t:['พฤศจิกายน 1983 · ช่องเขาเฮสเซล สามกองพลของ RCNK กำลังเคลื่อนเข้ามา','November 1983. The Hessel Gap. Three RCNK divisions are rolling in.'],sp:'arch',d:5},
+ intro:[{cam:[900,0],t:['พฤศจิกายน 1983 ช่องเขาเฮสเซล สามกองพลของ RCNK กำลังเคลื่อนเข้ามา','November 1983. The Hessel Gap. Three RCNK divisions are rolling in.'],sp:'arch',d:5},
   {cam:[-240,0],act:function(S){this.t=cwRep(S)==='obey'?['พันตรี Kade ANVIL ขอตัวคุณมานำแนวนี้ "จากผลงานเมื่อปี 62"','Major Kade, ANVIL asked for you to lead this line, "on the strength of your 1962 work".']:['พันตรี Kade รายงานปี 62 ของคุณยังอยู่ในแฟ้มผม ผมเป็นคนเดียวที่เชื่อมัน','Major Kade, your 1962 report is still in my file. I am the only one who believed it.'];},t:['',''],sp:'hq'},
   {act:function(S){this.t=cwRep(S)==='obey'?['ANVIL ยังจำฉันได้สินะ','So ANVIL still remembers me.']:['งั้นคืนนี้อย่าให้ฉันผิดหวังนะคะ','Then do not let me down tonight.'];},t:['',''],sp:'rose',d:3},
   {cam:[1500,0],t:['พวกมันมาแล้วครับพันตรี ทั้งกองพล','Here they come, Major. A whole division.'],sp:'hale',d:3.5}],
@@ -12763,7 +12763,7 @@ m62:{id:'m62',date:['10 พฤศจิกายน · 04:50 น.','10 NOVEMBER 
  setup:function(S){var a=S.an=cmpTank('T72',-2700,-220,0,2);a.tut='follow';a.cmpDI=.22;a.cwRegen=.02;a.hp=a.mhp=a.mhp*1.5;a.st.pen*=1.25;a.st.name='Anya Severina (T-72)';a.gR=1400;
   S.ms=[[1000,-650],[1000,650],[2150,-700],[2150,700]].map(function(q){var s=cwStruct('mast',q[0],q[1],54,54,420,TL('เสาอากาศ','Antenna mast'));return s;});
   S.xm=cwStruct('xmit',2450,0,170,130,1600,TL('เครื่องส่ง','Transmitter'));S.xm.ar=10;cmpFile('f_bell',1800,-60);},
- intro:[{cam:[300,0],t:['10 พฤศจิกายน 1983 · ยอดเขาโคโลคอล ภาษาของ RCNK แปลชื่อนี้ว่า "ระฆัง"','10 November 1983. Mount Kolokol. In the RCNK tongue, the name means "bell".'],sp:'arch',d:5},
+ intro:[{cam:[300,0],t:['10 พฤศจิกายน 1983 ยอดเขาโคโลคอล ภาษาของ RCNK แปลชื่อนี้ว่า "ระฆัง"','10 November 1983. Mount Kolokol. In the RCNK tongue, the name means "bell".'],sp:'arch',d:5},
   {cam:[-2650,-100],t:['มาช้านะ Kade','You are late, Kade.'],sp:'anya',d:2.5},
   {t:['พายุเข้า ถนนลื่น ...ดีใจที่เห็นเธอนะ Anya','Storm, slick roads. ...Good to see you, Anya.'],sp:'rose'},
   {cam:[200,0],t:['ประตูมีป้อมปืนสองฝั่ง ฉันจะดึงความสนใจ คุณยิง','Two gun emplacements at the gate. I draw their fire, you shoot.'],sp:'anya'},
@@ -12806,7 +12806,7 @@ m62:{id:'m62',date:['10 พฤศจิกายน · 04:50 น.','10 NOVEMBER 
   {t:['...เราจบกันที่นี่','...we end this here.'],sp:'rose',d:3.5},
   {act:function(){cwDeath();},noSkipAct:1,d:3.2},
   {act:function(){cwWhite(1,1.5);},noSkipAct:1,d:2.4},
-  {t:['พันตรี Rose Kade — เสียชีวิตในหน้าที่ · ไม่พบร่าง','Major Rose Kade. Killed in action. Body not recovered.'],sp:'arch',d:6},
+  {t:['พันตรี Rose Kade — เสียชีวิตในหน้าที่ ไม่พบร่าง','Major Rose Kade. Killed in action. Body not recovered.'],sp:'arch',d:6},
   {t:['สามสัปดาห์ต่อมา ไฟแช็กทองเหลืองถูกส่งถึงบ้านตระกูล Kade โดยไม่มีชื่อผู้ส่ง','Three weeks later, a brass lighter arrived at the Kade family home. No sender\'s name.'],sp:'arch',d:6.5}]}});
 /* ฉากรถของ Rose ถูกระเบิดจนแหลก */
 function cwDeath(){if(!P)return;var x=P.x,y=P.y;CINE.cam={x:x,y:y};
@@ -13107,7 +13107,7 @@ m71:{id:'m71',gates:[{x:60,y:0,w:120,h:200,open:2,msg:['🔒 ถนนหน้�
   var c1=c4Ally('ABX',0,0,0,'AbramsX · Requiem 3-1'),c2=c4Ally('PUMA',0,0,0,'Puma · Requiem 3-2');c4Board(C,c1,0,-38);c4Board(C,c2,0,38);
   S.cg=[c4CG(-1150,-760),c4CG(-1150,0),c4CG(-1150,760)];S.mg=[cmpNest(-1260,-420,'mg'),cmpNest(-1260,420,'mg'),cmpNest(-1260,1150,'mg')];
   S.bd=[c4Foe('BMP3',-850,-300,Math.PI),c4Foe('BMP3',-850,300,Math.PI),c4Foe('T90',-560,-560,Math.PI),c4Foe('T90',-560,560,Math.PI)];S.bd.forEach(function(t){t.tut='hold';t.gR=1250;});},
- intro:[{cam:[-2600,0],t:['2031 · ร้อยปีหลังนัดแรกที่แอชฟอลล์ กองพันที่ 7 ยังใช้ชื่อเดิม เรเควียม','2031. A hundred years after the first shot at Ashfall, the 7th Battalion still bears the same name. Requiem.'],sp:'arch',d:5.5},
+ intro:[{cam:[-2600,0],t:['ปี 2031 ร้อยปีหลังนัดแรกที่แอชฟอลล์ กองพันที่ 7 ยังใช้ชื่อเดิม เรเควียม','2031. A hundred years after the first shot at Ashfall, the 7th Battalion still bears the same name. Requiem.'],sp:'arch',d:5.5},
   {cam:[-3300,0],t:['Requiem ทุกหน่วย ที่นี่ Hale คำสั่งจาก ANVIL Actual ยึดชายฝั่ง ยึดหน้าผา ห้ามถอย','All Requiem units, Hale here. Orders from ANVIL Actual: take the beach, take the cliffs, no retreat.'],sp:'colhale'},
   {t:['Kade พ่อผมเคยขี่รถคันเดียวกับแม่คุณ ทำให้เธอภูมิใจนะ','Kade. My father rode in the same tank as your mother. Make her proud.'],sp:'colhale'},
   {t:['รับทราบครับ ผู้พัน','Copy, Colonel.'],sp:'noah',d:2.5},
