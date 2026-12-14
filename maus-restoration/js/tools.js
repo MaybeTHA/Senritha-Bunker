@@ -2,6 +2,7 @@
 // first-person view models with their animations, hoses back to the machines, spray particles.
 import * as THREE from 'three';
 import { cyl, boxMM, lathe, tube, clamp, damp } from './util.js';
+import { buildStations } from './props.js';
 
 // ---------------------------------------------------------------- dirt layer operations
 export const REM = { mud: 0, dust: 0, grease: 0, rust: 0, water: 0, any: 0 };
@@ -178,52 +179,6 @@ const VIEW = {
 	flashlight: { p: [0.2, -0.18, -0.36], r: [0, 0.04, 0] },
 };
 
-// ---------------------------------------------------------------- station equipment (static props)
-function stationEquipment(st, scene, colliders, T) {
-	const objs = [];
-	const addCol = (o, surface = 'metal') => { o.traverse((m) => { if (m.isMesh) { m.userData.surface = surface; colliders.push(m); } }); };
-	{ // pressure washer cart
-		const g = new THREE.Group(); g.position.copy(st.washerCart.pos);
-		g.add(mesh(boxMM(-0.35, 0.18, -0.45, 0.35, 0.24, 0.45), MAT.yellow));
-		g.add(mesh(boxMM(-0.3, 0.24, -0.35, 0.3, 0.62, 0.2), MAT.yellow));
-		g.add(mesh(boxMM(-0.22, 0.62, -0.3, 0.22, 0.8, 0.1), MAT.black));
-		g.add(mesh(cyl(0.12, 0.12, 0.3, 16, 'x'), MAT.grey).translateY(0.4).translateZ(0.32));
-		for (const x of [-0.38, 0.38]) { const w = mesh(cyl(0.17, 0.17, 0.08, 20, 'x'), MAT.black); w.position.set(x, 0.17, -0.3); g.add(w); }
-		g.add(mesh(tube([[-0.25, 0.24, 0.45], [-0.25, 1.0, 0.5], [0.25, 1.0, 0.5], [0.25, 0.24, 0.45]], 0.015, 6, 20), MAT.black));
-		g.add(mesh(lathe([[0.18, -0.12], [0.2, -0.12], [0.2, 0.12], [0.18, 0.12]], 18, 'x'), MAT.hose).translateY(0.85).translateZ(0.3));
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshStandardMaterial({ map: T.sign(['HIGH PRESSURE'], { w: 256, h: 96 }) })); sign.position.set(0.301, 0.45, -0.1); sign.rotation.y = Math.PI / 2; g.add(sign);
-		scene.add(g); addCol(g); objs.push(g);
-		st.washerCart.outlet = st.washerCart.pos.clone().add(new THREE.Vector3(0, 0.4, 0.47));
-	}
-	{ // wall hose reel
-		const g = new THREE.Group(); g.position.copy(st.hoseReel.pos);
-		g.add(mesh(boxMM(-0.18, -0.4, -0.35, -0.12, 0.4, 0.35), MAT.red));
-		g.add(mesh(cyl(0.3, 0.3, 0.22, 24, 'x'), MAT.red).translateX(0.05));
-		g.add(mesh(cyl(0.27, 0.27, 0.2, 24, 'x'), MAT.hoseGreen).translateX(0.05));
-		g.add(mesh(cyl(0.03, 0.03, 0.5, 8), MAT.steel).translateY(0.6).translateX(-0.1));
-		scene.add(g); addCol(g); objs.push(g);
-		st.hoseReel.outlet = st.hoseReel.pos.clone().add(new THREE.Vector3(0.2, -0.3, 0.2));
-	}
-	{ // cleaning trolley
-		const g = new THREE.Group(); g.position.copy(st.trolley.pos);
-		for (const y of [0.25, 0.9]) g.add(mesh(boxMM(-0.4, y - 0.03, -0.3, 0.4, y, 0.3), MAT.grey));
-		for (const [x, z] of [[-0.38, -0.28], [0.38, -0.28], [-0.38, 0.28], [0.38, 0.28]]) g.add(mesh(cyl(0.015, 0.015, 0.9, 6).translate(x, 0.45, z), MAT.steel));
-		g.add(mesh(lathe([[0, 0], [0.13, 0], [0.16, 0.28], [0.15, 0.28], [0.12, 0.02], [0, 0.02]], 16), MAT.blue).translateY(0.25).translateX(-0.2));
-		g.add(mesh(cyl(0.06, 0.06, 0.25, 12), MAT.yellow).translateY(0.375).translateX(0.15));
-		scene.add(g); addCol(g); objs.push(g);
-	}
-	{ // vacuum canister
-		const g = new THREE.Group(); g.position.copy(st.vacUnit.pos);
-		g.add(mesh(lathe([[0, 0.08], [0.28, 0.08], [0.3, 0.12], [0.3, 0.65], [0.26, 0.7], [0, 0.7]], 22), MAT.blue));
-		g.add(mesh(lathe([[0, 0.7], [0.27, 0.7], [0.22, 0.84], [0, 0.86]], 22), MAT.black));
-		g.add(mesh(tube([[-0.2, 0.84, 0], [0, 1.0, 0], [0.2, 0.84, 0]], 0.015, 6, 12), MAT.black));
-		for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; g.add(mesh(cyl(0.04, 0.04, 0.04, 10, 'x').translate(Math.cos(a) * 0.24, 0.04, Math.sin(a) * 0.24), MAT.black)); }
-		scene.add(g); addCol(g); objs.push(g);
-		st.vacUnit.outlet = st.vacUnit.pos.clone().add(new THREE.Vector3(0.3, 0.45, 0));
-	}
-	return objs;
-}
-
 // ---------------------------------------------------------------- tool system
 export class ToolSystem {
 	constructor(ctx) {
@@ -233,12 +188,12 @@ export class ToolSystem {
 		this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
 		this.phase = 0; this.useT = 0; this.swap = 0; this.mouseScrub = 0; this.lastHit = null; this.aim = null;
 		this.hoses = {}; this._hoseT = 0;
-		stationEquipment(this.stations, this.scene, this.colliders, this.T);
+		this.stationColliders = buildStations(this.scene, this.colliders, this.T, this.stations);
+		for (const m of this.stationColliders) m.geometry.computeBoundsTree && m.geometry.computeBoundsTree();
 		this.propGroup = new THREE.Group(); this.scene.add(this.propGroup);
 		for (const t of TOOLS) {
 			const s = this.stations[t.station];
-			const p = model(t.id); p.position.copy(s.pos); p.rotation.y = s.rotY || 0;
-			if (t.id === 'washer' || t.id === 'vacuum' || t.id === 'brushL') p.rotation.x = -Math.PI / 2 * 0.98;
+			const p = model(t.id); p.position.copy(s.pos); p.rotation.set(s.rotX || 0, s.rotY || 0, 0, 'YXZ');
 			p.userData.tool = t.id; p.traverse((m) => { if (m.isMesh) m.userData.tool = t.id; });
 			this.propGroup.add(p);
 			this.props[t.id] = { obj: p, state: 'station', home: { pos: p.position.clone(), rot: p.rotation.clone() } };
