@@ -67,7 +67,7 @@ export function buildAccess(mats, T) {
 		it.add(new THREE.Mesh(mergeGeo([...caster(-hw + 0.1, pz0 + 0.1), ...caster(hw - 0.1, pz0 + 0.1), ...caster(-hw + 0.1, zEnd - 0.4), ...caster(hw - 0.1, zEnd - 0.4)]), rubber), { cast: false });
 		// push handle at the back of the platform
 		it.add(new THREE.Mesh(tube([[-0.3, 0.95, pz0], [-0.3, 1.05, pz0 - 0.18], [0.3, 1.05, pz0 - 0.18], [0.3, 0.95, pz0]], 0.02, 6, 16), dark));
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), new THREE.MeshStandardMaterial({ map: T.sign(['MAX 2 PERSONS'], { w: 256, h: 112 }) })); sign.position.set(hw + 0.005, 1.2, pz0 + 1.0); sign.rotation.y = Math.PI / 2; it.add(sign, { cast: false });
+		const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), new THREE.MeshStandardMaterial({ map: T.sign(['MAX. 2 PERSONEN'], { w: 256, h: 112 }) })); sign.position.set(hw + 0.005, 1.2, pz0 + 1.0); sign.rotation.y = Math.PI / 2; it.add(sign, { cast: false });
 		// collision: solid body under the platform, ramp over the stairs, rails at the sides
 		it.add(new THREE.Mesh(boxMM(-hw, 0, pz0, hw, top, pz1), ghost), { col: true });
 		it.add(new THREE.Mesh(ramp([-hw, top, pz1], [hw, top, pz1], [hw, 0, zEnd], [-hw, 0, zEnd]), ghost), { col: true });
@@ -104,7 +104,7 @@ export function buildAccess(mats, T) {
 		it.add(new THREE.Mesh(mergeGeo(hr), yellow));
 		it.add(new THREE.Mesh(mergeGeo([...caster(x0 + 0.1, sz0 + 0.1), ...caster(x1 - 0.1, sz0 + 0.1), ...caster(x0 + 0.1, sz1 - 0.1), ...caster(x1 - 0.1, sz1 - 0.1), ...caster(xEnd + 0.4, wz0 + 0.1), ...caster(xEnd + 0.4, wz1 - 0.1)]), rubber), { cast: false });
 		it.add(new THREE.Mesh(tube([[x1, 0.95, -0.3], [x1 + 0.18, 1.05, -0.3], [x1 + 0.18, 1.05, 0.3], [x1, 0.95, 0.3]], 0.02, 6, 16), dark));
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.26), new THREE.MeshStandardMaterial({ map: T.sign(['GUN ACCESS', 'LOCK CASTERS'], { w: 256, h: 112 }) })); sign.position.set((x0 + x1) / 2, 1.0, sz1 + 0.03); it.add(sign, { cast: false });
+		const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.26), new THREE.MeshStandardMaterial({ map: T.sign(['ROHRZUGANG', 'ROLLEN FESTSTELLEN'], { w: 256, h: 112 }) })); sign.position.set((x0 + x1) / 2, 1.0, sz1 + 0.03); it.add(sign, { cast: false });
 		// collision
 		it.add(new THREE.Mesh(boxMM(x0, 0, sz0, x1, top, sz1), ghost), { col: true });
 		it.add(new THREE.Mesh(ramp([x0, top, wz0], [x0, top, wz1], [xEnd, 0, wz1], [xEnd, 0, wz0]), ghost), { col: true });

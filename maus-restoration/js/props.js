@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const M = (color, rough = 0.5, metal = 0.2, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 let P = null;
-function palette(T) {
+export function palette(T) {
 	if (P) return P;
 	P = {
 		red: M(0x9c1f17, 0.42, 0.3), redDark: M(0x5e130e, 0.5, 0.3), yellow: M(0xd9a21a, 0.42, 0.25), orange: M(0xd8681a, 0.5, 0.1),
@@ -38,7 +38,7 @@ function clean(g) {
 }
 
 // Collects geometry per material in a local frame (x, z, rotY), then merges everything into meshes.
-class Kit {
+export class Kit {
 	constructor(parent, colliders) { this.parent = parent; this.colliders = colliders; this.buckets = new Map(); this.items = []; this.m = new THREE.Matrix4(); this.noShadow = new Set(); }
 	at(x, z, rotY = 0, y = 0) { this.m.makeRotationY(rotY).setPosition(x, y, z); this.items.push({ cols: [], surface: 'metal' }); return this; }
 	add(mat, geo) { geo.applyMatrix4(this.m); let b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = [])); b.push(clean(geo)); return this; }
@@ -94,8 +94,8 @@ export function buildStations(group, colliders, T, st) {
 		k.add(P.yellow, cyl(0.27, 0.27, 0.5, 24, 'z').scale(1, 0.35, 1).translate(0, 0.62, -0.2));
 		for (let i = 0; i < 7; i++) k.box(P.black, 0.271, 0.25 + i * 0.045, -0.4, 0.278, 0.27 + i * 0.045, -0.05);
 		for (let i = 0; i < 7; i++) k.box(P.black, -0.278, 0.25 + i * 0.045, -0.4, -0.271, 0.27 + i * 0.045, -0.05);
-		k.plane(P.sign(['HIGH PRESSURE', '200 BAR'], { w: 256, h: 112 }), 0.34, 0.15, 0.2805, 0.44, -0.22, Math.PI / 2);
-		k.plane(P.sign(['HIGH PRESSURE', '200 BAR'], { w: 256, h: 112 }), 0.34, 0.15, -0.2805, 0.44, -0.22, -Math.PI / 2);
+		k.plane(P.sign(['HOCHDRUCK', '200 BAR'], { w: 256, h: 112 }), 0.34, 0.15, 0.2805, 0.44, -0.22, Math.PI / 2);
+		k.plane(P.sign(['HOCHDRUCK', '200 BAR'], { w: 256, h: 112 }), 0.34, 0.15, -0.2805, 0.44, -0.22, -Math.PI / 2);
 		// pump head, unloader valve, gauge, outlet
 		k.box(P.alu, -0.14, 0.2, 0.05, 0.14, 0.38, 0.24);
 		for (let i = 0; i < 3; i++) k.cyl(P.brass, 0.022, 0.05, -0.08 + i * 0.08, 0.4, 0.16, 'y', 10);
@@ -141,7 +141,7 @@ export function buildStations(group, colliders, T, st) {
 		k.torus(P.blue, 0.07, 0.01, -0.03, y + 0.32, -0.35, Math.PI / 2, 0, 0); k.cyl(P.brass, 0.03, 0.1, -0.12, y + 0.3, -0.35, 'y', 10);
 		// hook where the hose gun hangs
 		k.box(P.dark, -0.18, y - 0.4, 0.46, -0.15, y - 0.25, 0.56); k.tube(P.dark, [[-0.15, y - 0.3, 0.51], [0.0, y - 0.32, 0.51], [0.02, y - 0.26, 0.51]], 0.01, 6, 8);
-		k.plane(P.sign(['WATER', 'WASH POINT'], { bg: '#1d5ea8', fg: '#ffffff', w: 256, h: 128 }), 0.5, 0.25, -0.155, y + 0.62, 0, Math.PI / 2);
+		k.plane(P.sign(['WASSER', 'WASCHPLATZ'], { bg: '#1d5ea8', fg: '#ffffff', w: 256, h: 128 }), 0.5, 0.25, -0.155, y + 0.62, 0, Math.PI / 2);
 		// floor drain gully under the reel
 		k.box(P.dark, 0.0, 0.0, -0.4, 0.6, 0.012, 0.4); for (let i = 0; i < 9; i++) k.box(P.black, 0.04, 0.012, -0.36 + i * 0.09, 0.56, 0.016, -0.33 + i * 0.09);
 		k.col(-0.2, y - 0.5, -0.38, 0.4, y + 0.38, 0.38);
@@ -164,7 +164,7 @@ export function buildStations(group, colliders, T, st) {
 		for (let i = 0; i < 3; i++) { k.add([P.green, P.orange, P.white][i], lathe([[0, 0], [0.045, 0], [0.045, 0.16], [0.02, 0.2], [0.015, 0.23], [0, 0.23]], 12).translate(0.12 + i * 0.1, 0.2, 0.15)); k.cyl(P.black, 0.016, 0.03, 0.12 + i * 0.1, 0.445, 0.15, 'y', 8); }
 		// top shelf: labelled tray positions for the foam sprayer and degreaser
 		k.box(P.black, -0.3, 0.94, -0.28, 0.3, 0.95, 0.28);
-		k.plane(P.sign(['FOAM | DEGREASER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.83, 0.325, 0);
+		k.plane(P.sign(['SCHAUM | ENTFETTER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.83, 0.325, 0);
 		k.col(-0.62, 0, -0.34, 0.47, 1.0, 0.34);
 		st.foam.pos.set(x - 0.15, 1.08, z - 0.05); st.foam.rotY = 0.3;
 		st.degreaser.pos.set(x + 0.18, 1.08, z + 0.05); st.degreaser.rotY = -0.4;
@@ -187,7 +187,7 @@ export function buildStations(group, colliders, T, st) {
 		k.cyl(P.black, 0.05, 0.1, 0.3, 0.5, 0, 'x', 14);
 		coil(k, P.grey, 0.16, 0.02, 3, 0.08, 0, 0.98, 0, 'y');
 		k.torus(P.black, 0.12, 0.008, 0, 0.6, -0.36, 0, 0, 0);
-		k.plane(P.sign(['WET | DRY', 'VACUUM'], { bg: '#1d5ea8', fg: '#ffffff', w: 256, h: 128 }), 0.24, 0.12, 0, 0.45, 0.303, 0);
+		k.plane(P.sign(['NASS | TROCKEN', 'SAUGER'], { bg: '#1d5ea8', fg: '#ffffff', w: 256, h: 128 }), 0.24, 0.12, 0, 0.45, 0.303, 0);
 		k.col(-0.4, 0, -0.5, 0.4, 1.2, 0.4);
 		st.vacUnit.outlet = st.vacUnit.pos.clone().add(new THREE.Vector3(0.35, 0.5, 0));
 		st.vacuum.pos.set(x - 0.14, 1.24, z - 0.47); st.vacuum.rotY = Math.PI; st.vacuum.rotX = -Math.PI / 2;
@@ -206,7 +206,7 @@ export function buildStations(group, colliders, T, st) {
 		k.add(P.ledG, boxMM(-0.3, 0.86, -0.101, -0.28, 0.875, -0.099)); k.add(P.ledG, boxMM(-0.26, 0.86, -0.101, -0.24, 0.875, -0.099));
 		// clipboard with the work order, binder, mug, hard hat, glasses, desk lamp
 		k.box(P.woodDark, 0.05, 0.8, -0.05, 0.3, 0.808, 0.3); k.box(P.steel, 0.13, 0.808, 0.26, 0.22, 0.818, 0.29);
-		k.plane(P.sign(['WORK ORDER', 'PZ VIII MAUS'], { bg: '#e8e4d8', fg: '#22282b', w: 256, h: 320 }), 0.22, 0.3, 0.175, 0.81, 0.12, 0, -Math.PI / 2);
+		k.plane(P.sign(['ARBEITSAUFTRAG', 'PZ VIII MAUS'], { bg: '#e8e4d8', fg: '#22282b', w: 256, h: 320 }), 0.22, 0.3, 0.175, 0.81, 0.12, 0, -Math.PI / 2);
 		k.box(P.blue, 0.32, 0.8, -0.3, 0.38, 1.08, -0.06); k.box(P.red, 0.39, 0.8, -0.3, 0.45, 1.05, -0.08);
 		k.add(P.white, lathe([[0, 0], [0.04, 0], [0.042, 0.1], [0.037, 0.1], [0.035, 0.005], [0, 0.005]], 14).translate(-0.45, 0.8, 0.2)); k.torus(P.white, 0.025, 0.006, -0.405, 0.85, 0.2, 0, 0, Math.PI / 2, Math.PI);
 		k.add(P.yellow, lathe([[0, 0.17], [0.1, 0.14], [0.14, 0.06], [0.15, 0.0], [0.18, 0.0], [0.18, -0.01], [0, -0.01]], 20).translate(-0.4, 0.81, -0.2));
@@ -243,7 +243,7 @@ export function buildStations(group, colliders, T, st) {
 		k.box(P.dark, -0.5, 0.92, -2.45, -0.44, 1.5, -2.05); for (const pz of [-2.38, -2.12]) k.tube(P.chrome, [[-0.44, 1.35, pz], [-0.3, 1.36, pz], [-0.28, 1.42, pz]], 0.008, 6, 8);
 		k.box(P.grey, -0.15, 0.92, -0.38, 0.25, 0.95, 0.02); k.box(P.grey, -0.15, 0.95, -0.38, 0.25, 0.97, -0.36); k.box(P.grey, -0.15, 0.95, 0.0, 0.25, 0.97, 0.02);
 		k.box(P.black, 0.2, 0.92, 0.45, 0.45, 0.93, 0.75);
-		k.plane(P.sign(['BRUSHES | CLOTHS | POLISH'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 96 }), 1.6, 0.28, -1.035, 2.5, -0.6, Math.PI / 2);
+		k.plane(P.sign(['BÜRSTEN | TÜCHER | POLITUR'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 96 }), 1.6, 0.28, -1.035, 2.5, -0.6, Math.PI / 2);
 		k.col(-0.55, 0, -hd, 0.55, 0.92, hd, 'wood');
 		st.brushL.pos.set(bx - 0.32, 1.9, bz - 2.25); st.brushL.rotY = -Math.PI / 2; st.brushL.rotX = -Math.PI / 2 + 0.06;
 		st.brushS.pos.set(bx + 0.15, 0.96, bz - 1.05); st.brushS.rotY = -0.3;
@@ -279,7 +279,7 @@ export function buildDressing(group, colliders, T) {
 		k.box(P.dark, -0.4, 0.72, -0.2, 0.0, 0.95, 0.2); k.cyl(P.dark, 0.13, 0.35, 0.25, 0.88, 0, 'x', 18);
 		for (let i = 0; i < 6; i++) k.cyl(P.dark, 0.15, 0.015, 0.12 + i * 0.05, 0.88, 0, 'x', 18);
 		k.cyl(P.black, 0.18, 0.04, -0.45, 0.88, 0.22, 'z', 22); k.cyl(P.chrome, 0.04, 0.05, 0.05, 1.02, -0.1, 'y', 12);
-		k.cyl(P.chrome, 0.04, 0.02, -0.2, 1.0, 0.21, 'z', 16); k.plane(P.gauge('PSI'), 0.07, 0.07, -0.2, 1.0, 0.221, 0);
+		k.cyl(P.chrome, 0.04, 0.02, -0.2, 1.0, 0.21, 'z', 16); k.plane(P.gauge('BAR'), 0.07, 0.07, -0.2, 1.0, 0.221, 0);
 		k.tube(P.copper, [[-0.4, 0.85, 0.15], [-0.55, 0.8, 0.15], [-0.55, 0.62, 0.1], [-0.45, 0.6, 0.0]], 0.012, 6, 12);
 		k.tube(P.hoseR, [[0.5, 0.45, 0.25], [0.7, 0.3, 0.4], [0.6, 0.02, 0.8], [0.0, 0.015, 1.2], [-0.6, 0.015, 1.0]], 0.012, 6, 30);
 		k.col(-0.62, 0, -0.3, 0.62, 1.05, 0.3);
@@ -312,7 +312,7 @@ export function buildDressing(group, colliders, T) {
 					k.box(P.wood, px, y + 0.025, -0.42, px + 1.15, y + 0.12, 0.42);
 					const kind = (bay * 7 + p * 3 + Math.round(y)) % 4;
 					if (kind === 0) { for (let i = 0; i < 4; i++) k.box(P.card, px + 0.05 + (i % 2) * 0.55, y + 0.12 + Math.floor(i / 2) * 0.42, -0.38, px + 0.55 + (i % 2) * 0.55, y + 0.52 + Math.floor(i / 2) * 0.42, 0.38); }
-					else if (kind === 1) { k.box(P.ply, px + 0.05, y + 0.12, -0.4, px + 1.1, y + 0.95, 0.4); k.plane(P.sign(['SPARE PARTS'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 96 }), 0.6, 0.22, px + 0.57, y + 0.6, 0.405, 0); }
+					else if (kind === 1) { k.box(P.ply, px + 0.05, y + 0.12, -0.4, px + 1.1, y + 0.95, 0.4); k.plane(P.sign(['ERSATZTEILE'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 96 }), 0.6, 0.22, px + 0.57, y + 0.6, 0.405, 0); }
 					else if (kind === 2) { for (let i = 0; i < 2; i++) k.add([P.blue, P.olive][i], lathe([[0, 0], [0.28, 0], [0.29, 0.02], [0.29, 0.86], [0.28, 0.88], [0, 0.88]], 18).translate(px + 0.3 + i * 0.58, y + 0.12, 0)); }
 					else { for (let i = 0; i < 3; i++) k.cyl(P.olive, 0.24, 0.12, px + 0.57, y + 0.18 + i * 0.13, 0, 'y', 22); }
 				}
@@ -344,7 +344,7 @@ export function buildDressing(group, colliders, T) {
 		for (const [px, pz] of [[-0.55, -0.25], [0.55, -0.25], [-0.55, 0.25], [0.55, 0.25]]) k.cyl(P.stainless, 0.02, 0.85, px, 0.425, pz, 'y', 8);
 		k.tube(P.chrome, [[0, 0.9, -0.28], [0, 1.25, -0.28], [0, 1.3, -0.2], [0, 1.2, -0.05]], 0.014, 8, 12);
 		k.cyl(P.blue, 0.025, 0.03, -0.08, 0.98, -0.28, 'y', 10); k.cyl(P.red, 0.025, 0.03, 0.08, 0.98, -0.28, 'y', 10);
-		k.box(P.white, 0.3, 1.2, -0.3, 0.5, 1.45, -0.27); k.plane(P.sign(['HAND WASH'], { bg: '#2a8a3a', fg: '#ffffff', w: 256, h: 64 }), 0.5, 0.12, 0, 1.6, -0.29, 0);
+		k.box(P.white, 0.3, 1.2, -0.3, 0.5, 1.45, -0.27); k.plane(P.sign(['HÄNDE WASCHEN'], { bg: '#2a8a3a', fg: '#ffffff', w: 256, h: 64 }), 0.5, 0.12, 0, 1.6, -0.29, 0);
 		k.col(-0.6, 0, -0.3, 0.6, 0.9, 0.3);
 	}
 
@@ -384,9 +384,9 @@ export function buildDressing(group, colliders, T) {
 		for (const s of [-1, 1]) { k.cyl(P.yellow, 0.025, 0.9, s * 0.9, 0.45, -7.6, 'y', 8); }
 		const links = []; for (let i = 0; i <= 12; i++) { const t = i / 12; links.push([-0.9 + 1.8 * t, 0.85 - Math.sin(t * Math.PI) * 0.15, -7.6]); }
 		k.tube(P.yellow, links, 0.012, 6, 30); k.tube(P.red, links.map(([x, y, z]) => [x, y - 0.002, z + 0.004]), 0.0125, 6, 30);
-		const fire = (x, z, ry) => { k.at(x, z, ry); k.box(P.red, -0.3, 1.5, -0.05, 0.3, 2.1, 0.0); k.plane(P.sign(['FIRE POINT'], { bg: '#b01c14', fg: '#ffffff', w: 256, h: 96 }), 0.5, 0.18, 0, 1.85, 0.005, 0); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(-0.12, 0.85, 0.12)); k.cyl(P.black, 0.02, 0.08, -0.12, 1.45, 0.12, 'y', 8); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(0.12, 0.85, 0.12)); k.box(P.dark, -0.25, 0.8, 0.0, 0.25, 0.85, 0.22); k.col(-0.3, 0.8, 0, 0.3, 1.45, 0.25); };
+		const fire = (x, z, ry) => { k.at(x, z, ry); k.box(P.red, -0.3, 1.5, -0.05, 0.3, 2.1, 0.0); k.plane(P.sign(['FEUERLÖSCHER'], { bg: '#b01c14', fg: '#ffffff', w: 256, h: 96 }), 0.5, 0.18, 0, 1.85, 0.005, 0); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(-0.12, 0.85, 0.12)); k.cyl(P.black, 0.02, 0.08, -0.12, 1.45, 0.12, 'y', 8); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(0.12, 0.85, 0.12)); k.box(P.dark, -0.25, 0.8, 0.0, 0.25, 0.85, 0.22); k.col(-0.3, 0.8, 0, 0.3, 1.45, 0.25); };
 		fire(14.9, -4.0, -Math.PI / 2); fire(-14.9, 2.0, Math.PI / 2); fire(-4.0, -19.9, 0);
-		k.at(10.0, -18.9, 0); k.box(P.yellow, -0.45, 0, -0.35, 0.45, 0.8, 0.35); k.box(P.dark, -0.47, 0.8, -0.37, 0.47, 0.84, 0.37); k.plane(P.sign(['SPILL KIT'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 96 }), 0.5, 0.18, 0, 0.55, 0.355, 0); k.col(-0.47, 0, -0.37, 0.47, 0.84, 0.37);
+		k.at(10.0, -18.9, 0); k.box(P.yellow, -0.45, 0, -0.35, 0.45, 0.8, 0.35); k.box(P.dark, -0.47, 0.8, -0.37, 0.47, 0.84, 0.37); k.plane(P.sign(['ÖLBINDER'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 96 }), 0.5, 0.18, 0, 0.55, 0.355, 0); k.col(-0.47, 0, -0.37, 0.47, 0.84, 0.37);
 		for (const [x, z, c] of [[-13.6, -12.5, P.green], [-13.6, -13.4, P.blue], [9.0, 14.2, P.dark]]) { k.at(x, z, 0); k.add(c, lathe([[0, 0], [0.26, 0], [0.29, 0.95], [0.3, 0.97], [0, 0.97]], 18)); k.add(c, lathe([[0, 0.97], [0.31, 0.97], [0.3, 1.02], [0, 1.03]], 18)); k.col(-0.3, 0, -0.3, 0.3, 1.03, 0.3); }
 		k.at(-14.93, 4.5 - 7.4, Math.PI / 2); k.box(P.white, -0.2, 1.6, -0.03, 0.2, 1.9, 0.0); k.plane(P.sign(['+'], { bg: '#2a8a3a', fg: '#ffffff', w: 64, h: 64 }), 0.12, 0.12, 0, 1.75, 0.003, 0);
 		k.at(0, -19.95, 0); k.cyl(P.white, 0.25, 0.05, 0, 6.2, 0, 'z', 28); k.cyl(P.black, 0.27, 0.04, 0, 6.2, -0.01, 'z', 28); k.box(P.black, -0.01, 6.2, 0.03, 0.01, 6.38, 0.035); k.box(P.black, -0.012, 6.2, 0.035, 0.11, 6.215, 0.04);
@@ -403,7 +403,7 @@ export function buildDressing(group, colliders, T) {
 		k.at(-11.8, -6.2, Math.PI / 2);
 		k.box(P.red, -0.5, 0, -0.35, 0.5, 0.75, 0.35); k.add(P.stainless, boxMM(-0.48, 0.75, -0.33, 0.48, 0.95, 0.33));
 		k.box(P.red, -0.5, 0.95, 0.3, 0.5, 1.5, 0.36); k.tube(P.chrome, [[0.3, 0.95, 0.2], [0.3, 1.3, 0.1], [0.1, 1.35, 0.0]], 0.012, 6, 10);
-		k.plane(P.sign(['PARTS WASHER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.55, -0.355, Math.PI);
+		k.plane(P.sign(['TEILEWASCHER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.55, -0.355, Math.PI);
 		k.col(-0.5, 0, -0.35, 0.5, 1.5, 0.36);
 		// air line along the east wall to the compressor
 		k.at(0, 0, 0); k.tube(P.hoseR, [[13.5, 0.015, 2.8], [12.6, 0.015, 1.5], [12.2, 0.015, -1.0], [12.8, 0.015, -2.4]], 0.012, 6, 40);

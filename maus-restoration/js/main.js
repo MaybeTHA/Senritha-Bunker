@@ -5,10 +5,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { buildTextures } from './textures.js';
-import { DirtSystem, dirtShared } from './dirt.js';
-import { buildMaus, D } from './maus.js';
+import { DirtSystem, dirtShared, setBaseCoat } from './dirt.js';
+import { buildMaus, D, COL } from './maus.js';
 import { buildInterior } from './interior.js';
 import { buildGarage, SUN_DIR } from './garage.js';
 import { footprint } from './access.js';
@@ -30,13 +31,16 @@ const store = {
 	set(k, v) { try { localStorage.setItem('maus.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 const QUALITY = {
-	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 520, flashShadow: true, tex: 1024 },
-	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 320, flashShadow: false, tex: 1024 },
+	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 900, flashShadow: true, tex: 1024 },
+	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 480, flashShadow: false, tex: 1024 },
 	low: { pr: 0.8, msaa: 0, sun: 1024, spotShadows: false, spotShadowSize: 256, ao: false, bloom: false, motes: 160, flashShadow: false, tex: 512 },
 };
 const qName = new URLSearchParams(location.search).get('q') || store.get('quality', 'high');
 const Q = QUALITY[qName] || QUALITY.high;
-const settings = { sens: store.get('sens', 1), fov: store.get('fov', 72), vol: store.get('vol', 0.8) };
+const settings = { sens: store.get('sens', 1), fov: store.get('fov', 72), vol: store.get('vol', 0.8), coat: store.get('coat', 'grey') };
+// base coat: the model is built in Dunkelgelb; the shader swaps it for Panzer Grey unless the player picks the sand colour
+const COATS = { grey: [0.21, 0.225, 0.24], yellow: COL.paint };
+setBaseCoat(COL.paint, COATS[settings.coat] || COATS.grey);
 
 const STAGES = [
 	{ id: 'inspect', name: 'Initial inspection', desc: 'Take the inspection flashlight from the work table by the doors. Walk around the Maus and hold the beam on each orange inspection tag.' },
@@ -55,6 +59,7 @@ const GROUPS = [
 const STATIONS_TEXT = {
 	flashlight: 'Work table by the main doors', washer: 'Pressure washer cart, front left of the tank', hose: 'Hose reel on the west wall', foam: 'Cleaning trolley, front right of the tank',
 	degreaser: 'Cleaning trolley, front right of the tank', brushL: 'Workbench on the west wall', brushS: 'Workbench on the west wall', cloth: 'Workbench on the west wall', polish: 'Workbench on the west wall', vacuum: 'Vacuum unit behind the tank, right side',
+	paint: 'Paint corner, south west of the hall', stickers: 'Paint corner, table by the west wall',
 };
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -64,24 +69,44 @@ const setLoad = async (p, text) => { $('loadBar').style.width = Math.round(p * 1
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.pr); renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 $('stage').appendChild(renderer.domElement);
 
-const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xaeb3b2, 0.006);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xb4a48a, 0.0065);
 const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.03, 400); scene.add(camera);
 const viewScene = new THREE.Scene(); const viewCam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.01, 10);
 viewScene.add(new THREE.HemisphereLight(0xe8e4dc, 0x45403a, 1.4)); { const d = new THREE.DirectionalLight(0xfff0e0, 1.6); d.position.set(1, 2, 1); viewScene.add(d); }
 
-let composer, bloom;
+let composer, bloom, grade;
+// colour grade after tone mapping: warm highlights, cool lifted shadows, gentle contrast, vignette, film grain
+const GradeShader = {
+	uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0 }, uVig: { value: 0.32 } },
+	vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+	fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig; varying vec2 vUv;
+		float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+		void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
+			float l = dot(col, vec3(0.299, 0.587, 0.114));
+			col = mix(col, col * vec3(1.06, 1.0, 0.9), smoothstep(0.35, 1.0, l));
+			col = mix(col, col * vec3(0.94, 0.98, 1.06) + vec3(0.004, 0.006, 0.01), 1.0 - smoothstep(0.0, 0.35, l));
+			col = mix(vec3(l), col, 1.06);
+			col = (col - 0.5) * 1.05 + 0.5;
+			vec2 d = vUv - 0.5; col *= 1.0 - uVig * dot(d, d) * 2.2;
+			col += (h(vUv * 1000.0 + fract(uTime * 7.3)) - 0.5) * uGrain;
+			gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }`,
+};
 function setupComposer() {
 	const rt = new THREE.WebGLRenderTarget(innerWidth * Q.pr, innerHeight * Q.pr, { type: THREE.HalfFloatType, samples: Q.msaa });
 	composer = new EffectComposer(renderer, rt); composer.setPixelRatio(Q.pr); composer.setSize(innerWidth, innerHeight);
 	composer.addPass(new RenderPass(scene, camera));
-	if (Q.ao) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = 0.85; ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 }); composer.addPass(ao); }
+	if (Q.ao) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = 0.85; ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 });
+		// light shafts, glass and other see-through surfaces must not darken the AO
+		const ov = ao.overrideVisibility.bind(ao); ao.overrideVisibility = () => { ov(); scene.traverse((o) => { if (o.material && o.material.transparent && !o.material.depthWrite) o.visible = false; }); };
+		composer.addPass(ao); }
 	const vp = new RenderPass(viewScene, viewCam); vp.clear = false; vp.clearDepth = true; composer.addPass(vp);
-	if (Q.bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.45, 0.92); composer.addPass(bloom); }
+	if (Q.bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.5, 0.88); composer.addPass(bloom); }
 	composer.addPass(new OutputPass());
+	grade = new ShaderPass(GradeShader); grade.uniforms.uGrain.value = Q.ao ? 0.035 : Q.bloom ? 0.025 : 0.0; composer.addPass(grade);
 }
 
 function buildEnvMap(r) {
@@ -137,7 +162,7 @@ async function build() {
 	for (const it of maus.inter) { const mesh = it.pivot.children[0]; it.mesh = mesh; it.t = 0; it.isOpen = false; mesh.userData.inter = it; mesh.userData.proxy.userData.inter = it; interactTargets.push(mesh); }
 
 	await setLoad(0.82, 'Lighting');
-	sun = new THREE.DirectionalLight(0xffe7c4, 3.4);
+	sun = new THREE.DirectionalLight(0xffd29a, 3.9);
 	sun.position.copy(new THREE.Vector3(4, 0, 0).addScaledVector(SUN_DIR, -40)); sun.target.position.set(4, 0, 0);
 	sun.castShadow = true; sun.shadow.mapSize.set(Q.sun, Q.sun);
 	Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix();
@@ -160,13 +185,14 @@ async function build() {
 		if (performance.now() - dripT > 140 && Math.random() < 0.3) { dripT = performance.now(); audio.oneShot('drip', new THREE.Vector3(x, y, z), 'concrete', 0.6); }
 	};
 	atmo = buildAtmosphere(scene, Q);
-	tools = new ToolSystem({ scene, viewScene, viewCam, camera, player, audio, particles, stations: garage.stations, colliders, paintTargets, T, ui, Q });
+	tools = new ToolSystem({ scene, viewScene, viewCam, camera, player, audio, particles, stations: garage.stations, colliders, paintTargets, T, ui, Q, sys });
+	tools.onSticker = () => saveSoon();
 	for (const p of Object.values(tools.props)) p.obj.traverse((m) => { if (m.isMesh) interactTargets.push(m); });
 	for (const it of garage.movables) for (const m of it.visuals) { interactTargets.push(m); paintTargets.push(m); }
 	buildObstacles();
 	// station equipment acts as collision too
 	// inspection tags
-	const tagTex = T.sign(['INSPECT'], { bg: '#e8892a', fg: '#1a1410', w: 128, h: 192 });
+	const tagTex = T.sign(['PRÜFEN'], { bg: '#e8892a', fg: '#1a1410', w: 128, h: 192 });
 	for (const ip of maus.inspect) {
 		const g = new THREE.Group(); g.position.copy(ip.pos);
 		const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.14), new THREE.MeshStandardMaterial({ map: tagTex, side: THREE.DoubleSide, roughness: 0.8, emissive: 0x401800, emissiveIntensity: 0.4 }));
@@ -240,7 +266,7 @@ function finish() {
 	$('completeText').textContent = `Every plate, link, wheel and lever is clean. ${mins} minutes of work brought one of the largest tanks ever built back to its original finish.`;
 	document.exitPointerLock && document.exitPointerLock();
 	$('complete').hidden = false; audio.oneShot('stage', null);
-	for (const l of garage.lampSpots) l.intensity *= 1.15; atmo.setStrength(0.07);
+	for (const l of garage.lampSpots) l.intensity *= 1.15; atmo.setStrength(Q.ao ? 0.1 : 0.08);
 	saveSoon();
 }
 
@@ -257,7 +283,7 @@ function updateInteract(dt) {
 	hover = null;
 	if (h) {
 		const u = h.object.userData;
-		if (u.tool && tools.props[u.tool].state !== 'held') hover = { kind: 'tool', id: u.tool, text: `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
+		if (u.tool && tools.props[u.tool].state !== 'held') hover = { kind: 'tool', id: u.tool, text: tools.owned.size >= 3 ? `${TOOL_BY_ID[u.tool].name} | Hands full: <kbd>G</kbd> put one down` : `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
 		else if (u.inter) { const it = u.inter; hover = { kind: 'inter', it, text: `<kbd>E</kbd> ${it.isOpen ? 'Close' : 'Open'} ${it.label}` }; }
 		else if (u.movable && !pushing && player.mode === 'walk' && player.onGround && player.pos.y < 0.3) hover = { kind: 'move', it: u.movable, text: `<kbd>E</kbd> Push the ${u.movable.label}` };
 	}
@@ -271,8 +297,10 @@ function updateInteract(dt) {
 		for (const op of player.openings()) { const dh = Math.hypot(op.x - player.pos.x, op.z - player.pos.z), rise = op.y - player.pos.y; if (dh < op.r + 0.35 && rise > 0.5 && rise < 2.6) { text = '<kbd>Space</kbd> Climb out'; break; } }
 	}
 	if (player.mode === 'ladder') text = '<kbd>W</kbd> <kbd>S</kbd> Climb | <kbd>Space</kbd> Let go';
+	if (!text && tools.taut) text = `Hose at full length (${TOOL_BY_ID[tools.taut].len} m)${tools.strain > 0.05 ? ': keep pulling and it slips out of your hand' : ''}`;
+	if (!text && tools.current === 'stickers' && !tools.lowered && tools.aim && tools.aim.inReach) text = '<kbd>LMB</kbd> Stick | <kbd>R</kbd> Next design | <kbd>RMB</kbd> Peel off';
 	ui.prompt(text);
-	ui.crosshair(hover ? 'act' : (tools.current && tools.aim && tools.aim.inReach && TOOL_BY_ID[tools.current].type === 'contact' ? 'ring' : ''));
+	ui.crosshair(hover ? 'act' : (tools.current && tools.aim && tools.aim.inReach && ['contact', 'sticker', 'paint'].includes(TOOL_BY_ID[tools.current].type) ? 'ring' : ''));
 }
 function interact() {
 	if (!hover) return;
@@ -321,12 +349,12 @@ function startPush(it) {
 	pushing = { it, off: d.applyAxisAngle(YAXIS, -player.yaw), rel: it.group.rotation.y - player.yaw, allCols: player.colliders };
 	const own = new Set(); it.group.traverse((o) => { if (o.userData.src) own.add(o); });
 	player.colliders = player.colliders.filter((c) => !own.has(c));
-	player.speedMul = 0.55; tools.select(null, true);
+	player.speedMul = 0.55; tools.lower(true);
 	audio.oneShot('drop', it.group.position, 'metal', 0.6);
 }
 function stopPush() {
 	if (!pushing) return;
-	player.colliders = pushing.allCols; player.speedMul = 1;
+	player.colliders = pushing.allCols; player.speedMul = 1; tools.lower(false);
 	audio.oneShot('drop', pushing.it.group.position, 'metal', 0.5);
 	pushing = null; saveSoon();
 }
@@ -403,7 +431,7 @@ function applySave(d) {
 	for (const it of maus.inter) if (d.inter && d.inter[it.id]) { it.isOpen = true; it.t = 1; it.pivot.rotation[it.axis] = it.open; }
 	for (const tg of inspectTags) if (W.inspected.has(tg.id)) { tg.tag.material.color.set(0x7fbf6a); tg.tag.material.emissive.set(0x0f2a08); }
 	if (W.complete) { for (const l of garage.lampSpots) l.intensity *= 1.15; }
-	ui.setTool(tools.current ? TOOL_BY_ID[tools.current] : null, tools.owned);
+	tools._show();
 }
 
 // ---------------------------------------------------------------- input
@@ -416,13 +444,13 @@ document.addEventListener('pointerlockchange', () => {
 	if (locked) { $('menu').hidden = true; $('guide').hidden = true; }
 });
 document.addEventListener('mousemove', (e) => { if (!W.playing) return; player.look(e.movementX, e.movementY); input._mAcc += Math.hypot(e.movementX, e.movementY); });
-document.addEventListener('mousedown', (e) => { if (!W.playing) return; if (e.button === 0 && !pushing) input.use = true; });
+document.addEventListener('mousedown', (e) => { if (!W.playing) return; if (e.button === 0 && !pushing) input.use = true; if (e.button === 2 && tools.peel()) saveSoon(); });
+document.addEventListener('contextmenu', (e) => { if (W.playing) e.preventDefault(); });
 document.addEventListener('mouseup', (e) => { if (e.button === 0) input.use = false; });
 document.addEventListener('wheel', (e) => {
 	if (!W.playing) return;
-	const owned = TOOLS.filter((t) => tools.owned.has(t.id)); if (!owned.length) return;
-	let i = owned.findIndex((t) => t.id === tools.current); i = (i + (e.deltaY > 0 ? 1 : -1) + owned.length + (i < 0 && e.deltaY < 0 ? 1 : 0)) % owned.length;
-	tools.select(owned[i].id === tools.current ? null : owned[i].id);
+	if (pushing || Math.abs(e.deltaY) < 1) return;
+	tools.cycle(e.deltaY);
 }, { passive: true });
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', ControlLeft: 'crouch', KeyC: 'crouch' };
 document.addEventListener('keydown', (e) => {
@@ -431,16 +459,20 @@ document.addEventListener('keydown', (e) => {
 	if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
 	if (e.code === 'KeyE') interact();
 	if (e.code === 'KeyF') tools.toggleFlash();
-	if (e.code === 'KeyG') tools.drop();
+	if (e.code === 'KeyG') { tools.drop(); saveSoon(); }
+	if (e.code === 'KeyR') tools.nextDesign();
 	if (e.code === 'Tab') { e.preventDefault(); $('hud').classList.toggle('compact'); }
 	if (e.code === 'KeyI') { openGuide(); }
-	const t = TOOLS.find((x) => e.code === 'Digit' + x.key); if (t) tools.select(t.id);
+	const slot = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (slot >= 0 && !pushing) tools.selectSlot(slot);
 });
 document.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) input[KEYMAP[e.code]] = false; });
 addEventListener('blur', () => { for (const k of ['f', 'b', 'l', 'r', 'run', 'crouch', 'use']) input[k] = false; });
 
 function openGuide() {
-	$('guideList').innerHTML = TOOLS.map((t) => `<div class="g-item ${tools.owned.has(t.id) ? '' : 'missing'}">${icon(t.id)}<div><b>${t.key}  ${t.name}</b><p>${t.hint}</p><small>${tools.owned.has(t.id) ? 'Carried' : tools.props[t.id].state === 'dropped' ? 'Put down somewhere in the hall' : 'Found at: ' + (STATIONS_TEXT[t.id] || '')}</small></div></div>`).join('');
+	const list = TOOLS.filter((t) => t.type !== 'paint');
+	list.splice(list.length - 1, 0, { id: 'pGrau', name: 'Spray cans (10 colours)', hint: TOOL_BY_ID.pGrau.hint, group: TOOLS.filter((t) => t.type === 'paint') });
+	const where = (t) => t.group ? (t.group.some((g) => tools.owned.has(g.id)) ? 'Carried' : 'Found at: ' + STATIONS_TEXT.paint) : tools.owned.has(t.id) ? 'Carried' : tools.props[t.id].state === 'dropped' ? 'Put down somewhere in the hall' : 'Found at: ' + (STATIONS_TEXT[t.id] || '');
+	$('guideList').innerHTML = `<p class="g-note">You can carry three items at once: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or the wheel switch hands, <kbd>G</kbd> puts the item down. Washer, hose and vacuum hang on a hose of fixed length.</p>` + list.map((t) => `<div class="g-item ${(t.group ? t.group.some((g) => tools.owned.has(g.id)) : tools.owned.has(t.id)) ? '' : 'missing'}">${icon(t.id)}<div><b>${t.name}${t.len ? ` | hose ${t.len} m` : ''}</b><p>${t.hint}</p><small>${where(t)}</small></div></div>`).join('');
 	$('guide').hidden = false; document.exitPointerLock();
 }
 
@@ -452,6 +484,7 @@ function showMenu() {
 	if (W.started && lastG) $('menuStatus').innerHTML = W.complete ? 'Restoration complete. Take your time and admire the Maus.' : `Restoration <b>${Math.floor(overall(lastG) * 100)}%</b> | Stage ${Math.min(W.stage + 1, 8)} of 8: ${STAGES[Math.min(W.stage, 7)].name}`;
 }
 let hasSave = false, saveData = null;
+$('setCoat').value = settings.coat; $('setCoat').addEventListener('change', (e) => { settings.coat = e.target.value; store.set('coat', settings.coat); setBaseCoat(COL.paint, COATS[settings.coat] || COATS.grey); });
 $('setQuality').value = qName; $('setSens').value = settings.sens; $('setFov').value = settings.fov; $('setVol').value = settings.vol;
 $('setQuality').addEventListener('change', (e) => { store.set('quality', e.target.value); $('qualityNote').hidden = false; });
 $('btnReload').addEventListener('click', async () => { await doSave(); location.reload(); });
@@ -464,7 +497,7 @@ $('btnPlay').addEventListener('click', () => {
 		W.started = true; $('hud').hidden = false;
 		if (saveData) { applySave(saveData); ui.toast('Restoration progress loaded', 'info'); }
 		else { ui.toast('Find the inspection flashlight on the work table by the doors', 'info', 6000); }
-		ui.setTool(tools.current ? TOOL_BY_ID[tools.current] : null, tools.owned);
+		tools._show();
 	}
 	lock();
 });
@@ -494,6 +527,7 @@ function frame() {
 			input.mouseSpeed = input._mAcc / Math.max(dt, 1e-3); input._mAcc = 0;
 			const prevPos = player.pos.clone(), prevYaw = player.yaw;
 			player.update(dt, input);
+			if (!pushing) tools.tether(dt, input);
 			updatePush(prevPos, prevYaw);
 			updateInteract(dt);
 			updateInspection(dt);
@@ -513,7 +547,7 @@ function frame() {
 		updateInters(dt);
 		particles.update(dt);
 		sys.update(dt, time);
-		atmo.update(time);
+		atmo.update(time); if (grade) grade.uniforms.uTime.value = time;
 		for (const f of garage.fans) f.rotation.x += dt * 5;
 		dirtShared.uFlashOn.value = tools.flashLit ? 1 : 0;
 		camera.getWorldPosition(dirtShared.uFlashPos.value); camera.getWorldDirection(dirtShared.uFlashDir.value);
@@ -540,4 +574,4 @@ function frame() {
 		$('loadText').textContent = 'Could not start: ' + (e && e.message ? e.message : e);
 	}
 })();
-window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; } }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer };
+window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; } }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };

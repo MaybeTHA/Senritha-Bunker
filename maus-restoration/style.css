@@ -86,13 +86,16 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; margin: 0 2px; b
 #toolName span { color: #c9c6bf; font-size: 13px; }
 #toolName.fade { opacity: 0; }
 #hotbar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
-.slot { position: relative; width: 62px; height: 62px; border-radius: 3px; display: grid; place-items: center; align-content: center; gap: 2px; color: rgba(255, 255, 255, 0.22); border: 1px solid transparent; }
+.slot { position: relative; width: 92px; height: 64px; border-radius: 3px; display: grid; place-items: center; align-content: center; gap: 2px; color: rgba(255, 255, 255, 0.22); border: 1px solid transparent; }
 .slot svg { width: 26px; height: 26px; }
 .slot .key { position: absolute; left: 4px; top: 2px; font: 600 11px var(--head); color: rgba(255, 255, 255, 0.3); }
 .slot .nm { font: 500 11px/1 var(--head); letter-spacing: 0.02em; white-space: nowrap; }
 .slot.owned { color: #d9d5cc; background: rgba(255, 255, 255, 0.04); }
 .slot.owned .key { color: var(--mute); }
 .slot.on { border-color: var(--orange); color: var(--orange2); background: rgba(232, 137, 42, 0.12); }
+.slot .ic { display: grid; place-items: center; height: 26px; }
+.slot .sw { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.5); }
+.slot .sw[hidden] { display: none; }
 #toasts { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: grid; gap: 6px; justify-items: center; }
 .toast { padding: 7px 14px; background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: 4px; font-size: 13px; opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.3s; }
 .toast.in { opacity: 1; transform: none; }
@@ -109,6 +112,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; margin: 0 2px; b
 .g-item { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
 .g-item svg { width: 30px; height: 30px; color: var(--orange2); }
 .g-item.missing svg { color: var(--mute); }
+.g-note { grid-column: 1 / -1; margin: 0 0 4px; color: var(--mute); font-size: 13px; }
 .g-item b { font: 600 15px var(--head); letter-spacing: 0.04em; }
 .g-item p { margin: 2px 0 0; font-size: 12px; color: #c9c6bf; }
 .g-item small { color: var(--mute); }

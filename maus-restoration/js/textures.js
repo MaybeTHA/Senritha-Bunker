@@ -199,7 +199,7 @@ export function buildTextures(q = { tex: 1024 }) {
 		ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 		const fs = lines.length > 1 ? h * 0.22 : h * 0.3;
 		ctx.font = `800 ${fs}px "Barlow Condensed", Arial Narrow, Arial, sans-serif`;
-		lines.forEach((l, i) => ctx.fillText(l, w / 2, h * (stripe ? 0.6 : 0.5) + (i - (lines.length - 1) / 2) * fs * 1.15));
+		lines.forEach((l, i) => ctx.fillText(l, w / 2, h * (stripe ? 0.6 : 0.5) + (i - (lines.length - 1) / 2) * fs * 1.15, w - 44));
 		return toTex(c, { repeat: false });
 	};
 	// hazard stripe band

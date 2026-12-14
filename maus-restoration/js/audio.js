@@ -203,6 +203,8 @@ export class Audio {
 			case 'chime': tone(660, 0.6, 0.08, 'sine'); tone(990, 0.8, 0.06, 'sine', 0.12); break;
 			case 'stage': tone(523, 0.9, 0.08, 'triangle'); tone(659, 0.9, 0.07, 'triangle', 0.14); tone(784, 1.2, 0.07, 'triangle', 0.28); break;
 			case 'tick': tone(1240, 0.05, 0.05, 'sine'); break;
+			case 'stick': burst(900, 0.8, 0.05, 0.12, 'lowpass'); burst(2600, 1.2, 0.04, 0.04); break;
+			case 'peel': burst(3200, 0.7, 0.08, 0.22); break;
 		}
 	}
 }
