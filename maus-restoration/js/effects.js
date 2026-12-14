@@ -87,7 +87,7 @@ export function buildAtmosphere(scene, Q) {
 	// light shafts: parallelepipeds from each east window along the sun direction
 	const shaftMat = new THREE.ShaderMaterial({
 		transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-		uniforms: { uTime: { value: 0 }, uStrength: { value: 0.05 } },
+		uniforms: { uTime: { value: 0 }, uStrength: { value: Q.ao ? 0.085 : 0.065 } },
 		vertexShader: `varying vec3 vW; varying float vT; attribute float along; void main(){ vT = along; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
 		fragmentShader: `uniform float uTime; uniform float uStrength; varying vec3 vW; varying float vT;
 			float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
@@ -95,7 +95,7 @@ export function buildAtmosphere(scene, Q) {
 				return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
 			void main(){ float n = n3(vW * 0.9 + vec3(uTime*0.05, uTime*0.02, 0.0)) * 0.6 + n3(vW * 2.7 - vec3(0.0, uTime*0.04, uTime*0.03)) * 0.4;
 				float a = uStrength * (1.0 - vT) * (0.55 + 0.9 * n) * smoothstep(0.0, 0.08, vT) * smoothstep(-0.05, 0.6, vW.y);
-				gl_FragColor = vec4(vec3(1.0, 0.93, 0.8) * a, 1.0); }`,
+				gl_FragColor = vec4(vec3(1.0, 0.86, 0.64) * a, 1.0); }`,
 	});
 	const L = 17;
 	for (const zc of WINDOWS_E) {

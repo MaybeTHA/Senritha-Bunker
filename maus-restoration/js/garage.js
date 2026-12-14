@@ -46,7 +46,7 @@ export function buildGarage(sys, T, Q) {
 		steel: M({ color: 0x8b8e90, roughness: 0.35, metalness: 0.9 }),
 		concrete: M({ map: T.concrete, normalMap: T.concreteNormal, color: 0xbdbdb6, roughness: 0.85 }),
 		sky: new THREE.MeshBasicMaterial({ map: T.sky, color: 0xffffff, fog: false }),
-		lamp: new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 6, roughness: 0.3 }),
+		lamp: new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffdcb0, emissiveIntensity: 6, roughness: 0.3 }),
 		skylight: new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xe8f0f6, emissiveIntensity: 1.6, roughness: 0.4 }),
 		olive: M({ color: 0x4b5134, roughness: 0.55, metalness: 0.4 }),
 		blue: M({ color: 0x1d3d64, roughness: 0.5, metalness: 0.4 }),
@@ -253,12 +253,12 @@ export function buildGarage(sys, T, Q) {
 		add(new THREE.Mesh(mergeGeo(lampsDark), mats.dark), { cast: false });
 		add(new THREE.Mesh(mergeGeo(bulbs), mats.lamp), { cast: false });
 		for (const [x, z, sh] of [[-6, -6.5, true], [6, 6.5, true], [6, -6.5, false], [-6, 6.5, false], [0, 0, false], [0, 13, false], [0, -13, false]]) {
-			const l = new THREE.SpotLight(0xfff0dc, sh ? 260 : 150, 30, 1.0, 0.75, 1.6);
+			const l = new THREE.SpotLight(0xffd9a8, sh ? 270 : 150, 30, 1.0, 0.75, 1.6);
 			l.position.set(x, 8.4, z); l.target.position.set(x * 0.4, 0, z * 0.4);
 			if (sh && Q.spotShadows) { l.castShadow = true; l.shadow.mapSize.set(Q.spotShadowSize, Q.spotShadowSize); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03; l.shadow.camera.near = 1; l.shadow.camera.far = 20; }
 			group.add(l, l.target); lampSpots.push(l);
 		}
-		const hemi = new THREE.HemisphereLight(0xdfe6ea, 0x5a5650, 0.55); group.add(hemi);
+		const hemi = new THREE.HemisphereLight(0xe8d8bc, 0x4f4234, 0.5); group.add(hemi);
 	}
 
 	// ------------------------------------------------------------------ ventilation
@@ -336,6 +336,8 @@ export function buildGarage(sys, T, Q) {
 	const access = new THREE.Group(); group.add(access);
 	const ladders = [];
 	buildDressing(group, colliders, T);
+	const decor = buildDecor(group, colliders, T, Q);
+	for (const l of decor.lights) { group.add(l); if (l.isSpotLight) lampSpots.push(l); }
 	const movables = buildAccess(mats, T);
 	for (const it of movables) { group.add(it.group); for (const c of it.colliders) colliders.push(c); }
 	{
@@ -384,3 +386,4 @@ function mergeGeo(list) {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAccess } from './access.js';
 import { buildDressing } from './props.js';
+import { buildDecor } from './decor.js';

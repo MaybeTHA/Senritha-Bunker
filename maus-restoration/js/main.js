@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { buildTextures } from './textures.js';
 import { DirtSystem, dirtShared } from './dirt.js';
@@ -30,8 +31,8 @@ const store = {
 	set(k, v) { try { localStorage.setItem('maus.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 const QUALITY = {
-	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 520, flashShadow: true, tex: 1024 },
-	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 320, flashShadow: false, tex: 1024 },
+	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 900, flashShadow: true, tex: 1024 },
+	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 480, flashShadow: false, tex: 1024 },
 	low: { pr: 0.8, msaa: 0, sun: 1024, spotShadows: false, spotShadowSize: 256, ao: false, bloom: false, motes: 160, flashShadow: false, tex: 512 },
 };
 const qName = new URLSearchParams(location.search).get('q') || store.get('quality', 'high');
@@ -64,24 +65,44 @@ const setLoad = async (p, text) => { $('loadBar').style.width = Math.round(p * 1
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.pr); renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 $('stage').appendChild(renderer.domElement);
 
-const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xaeb3b2, 0.006);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xb4a48a, 0.0065);
 const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.03, 400); scene.add(camera);
 const viewScene = new THREE.Scene(); const viewCam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.01, 10);
 viewScene.add(new THREE.HemisphereLight(0xe8e4dc, 0x45403a, 1.4)); { const d = new THREE.DirectionalLight(0xfff0e0, 1.6); d.position.set(1, 2, 1); viewScene.add(d); }
 
-let composer, bloom;
+let composer, bloom, grade;
+// colour grade after tone mapping: warm highlights, cool lifted shadows, gentle contrast, vignette, film grain
+const GradeShader = {
+	uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0 }, uVig: { value: 0.32 } },
+	vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+	fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig; varying vec2 vUv;
+		float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+		void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
+			float l = dot(col, vec3(0.299, 0.587, 0.114));
+			col = mix(col, col * vec3(1.06, 1.0, 0.9), smoothstep(0.35, 1.0, l));
+			col = mix(col, col * vec3(0.94, 0.98, 1.06) + vec3(0.004, 0.006, 0.01), 1.0 - smoothstep(0.0, 0.35, l));
+			col = mix(vec3(l), col, 1.06);
+			col = (col - 0.5) * 1.05 + 0.5;
+			vec2 d = vUv - 0.5; col *= 1.0 - uVig * dot(d, d) * 2.2;
+			col += (h(vUv * 1000.0 + fract(uTime * 7.3)) - 0.5) * uGrain;
+			gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }`,
+};
 function setupComposer() {
 	const rt = new THREE.WebGLRenderTarget(innerWidth * Q.pr, innerHeight * Q.pr, { type: THREE.HalfFloatType, samples: Q.msaa });
 	composer = new EffectComposer(renderer, rt); composer.setPixelRatio(Q.pr); composer.setSize(innerWidth, innerHeight);
 	composer.addPass(new RenderPass(scene, camera));
-	if (Q.ao) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = 0.85; ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 }); composer.addPass(ao); }
+	if (Q.ao) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = 0.85; ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 });
+		// light shafts, glass and other see-through surfaces must not darken the AO
+		const ov = ao.overrideVisibility.bind(ao); ao.overrideVisibility = () => { ov(); scene.traverse((o) => { if (o.material && o.material.transparent && !o.material.depthWrite) o.visible = false; }); };
+		composer.addPass(ao); }
 	const vp = new RenderPass(viewScene, viewCam); vp.clear = false; vp.clearDepth = true; composer.addPass(vp);
-	if (Q.bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.45, 0.92); composer.addPass(bloom); }
+	if (Q.bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.5, 0.88); composer.addPass(bloom); }
 	composer.addPass(new OutputPass());
+	grade = new ShaderPass(GradeShader); grade.uniforms.uGrain.value = Q.ao ? 0.035 : Q.bloom ? 0.025 : 0.0; composer.addPass(grade);
 }
 
 function buildEnvMap(r) {
@@ -137,7 +158,7 @@ async function build() {
 	for (const it of maus.inter) { const mesh = it.pivot.children[0]; it.mesh = mesh; it.t = 0; it.isOpen = false; mesh.userData.inter = it; mesh.userData.proxy.userData.inter = it; interactTargets.push(mesh); }
 
 	await setLoad(0.82, 'Lighting');
-	sun = new THREE.DirectionalLight(0xffe7c4, 3.4);
+	sun = new THREE.DirectionalLight(0xffd29a, 3.9);
 	sun.position.copy(new THREE.Vector3(4, 0, 0).addScaledVector(SUN_DIR, -40)); sun.target.position.set(4, 0, 0);
 	sun.castShadow = true; sun.shadow.mapSize.set(Q.sun, Q.sun);
 	Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix();
@@ -240,7 +261,7 @@ function finish() {
 	$('completeText').textContent = `Every plate, link, wheel and lever is clean. ${mins} minutes of work brought one of the largest tanks ever built back to its original finish.`;
 	document.exitPointerLock && document.exitPointerLock();
 	$('complete').hidden = false; audio.oneShot('stage', null);
-	for (const l of garage.lampSpots) l.intensity *= 1.15; atmo.setStrength(0.07);
+	for (const l of garage.lampSpots) l.intensity *= 1.15; atmo.setStrength(Q.ao ? 0.1 : 0.08);
 	saveSoon();
 }
 
@@ -513,7 +534,7 @@ function frame() {
 		updateInters(dt);
 		particles.update(dt);
 		sys.update(dt, time);
-		atmo.update(time);
+		atmo.update(time); if (grade) grade.uniforms.uTime.value = time;
 		for (const f of garage.fans) f.rotation.x += dt * 5;
 		dirtShared.uFlashOn.value = tools.flashLit ? 1 : 0;
 		camera.getWorldPosition(dirtShared.uFlashPos.value); camera.getWorldDirection(dirtShared.uFlashDir.value);

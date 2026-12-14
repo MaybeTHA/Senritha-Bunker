@@ -28,7 +28,8 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 - **Access**: mobile stairs on the left side reach the deck; the turret is climbed from the deck with Space; a scaffold in front reaches the gun; a ladder at the rear reaches the turret roof; the inspection pit runs under the hull. The stairs and the scaffold roll on casters: stand next to one on the floor and press E to push it anywhere in the hall. At the top of the rear ladder, face away from the tank and press W to climb back down. All four crew hatches and the engine covers open with E, and you can climb inside.
 - **Stages**: Initial inspection, Heavy mud removal, Exterior washing, Turret and gun, Tracks and suspension, Engine compartment, Interior, Final detailing and polishing. The progress panel tracks Hull, Turret, Main gun, Tracks, Suspension, Engine bay and Interior.
 - **Saving**: progress (every dirt layer, tools, hatches, position) is saved to IndexedDB on this device every 25 seconds, after each stage and when the tab is hidden.
-- **Graphics**: High (ambient occlusion, 4K sun shadows), Medium, Low in the pause menu.
+- **Workshop**: a 12.8 cm ammunition rack, stencilled ammo crates, a bin of spent cases and brass on the floor, a sectioned round on a roped display, a spare MB 509 engine on a stand, an office corner with a chalkboard log, floodlights on tripods, jerrycans, gas bottles, a spare track run, wall conduits, a blueprint and posters.
+- **Graphics**: warm afternoon light with sun shafts and dust motes, warm high-bay lamps, colour grading with vignette and film grain. High (ambient occlusion, 4K sun shadows, shadowed floodlight), Medium, Low in the pause menu.
 
 ## Files
 

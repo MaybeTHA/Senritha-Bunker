@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const M = (color, rough = 0.5, metal = 0.2, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 let P = null;
-function palette(T) {
+export function palette(T) {
 	if (P) return P;
 	P = {
 		red: M(0x9c1f17, 0.42, 0.3), redDark: M(0x5e130e, 0.5, 0.3), yellow: M(0xd9a21a, 0.42, 0.25), orange: M(0xd8681a, 0.5, 0.1),
@@ -38,7 +38,7 @@ function clean(g) {
 }
 
 // Collects geometry per material in a local frame (x, z, rotY), then merges everything into meshes.
-class Kit {
+export class Kit {
 	constructor(parent, colliders) { this.parent = parent; this.colliders = colliders; this.buckets = new Map(); this.items = []; this.m = new THREE.Matrix4(); this.noShadow = new Set(); }
 	at(x, z, rotY = 0, y = 0) { this.m.makeRotationY(rotY).setPosition(x, y, z); this.items.push({ cols: [], surface: 'metal' }); return this; }
 	add(mat, geo) { geo.applyMatrix4(this.m); let b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = [])); b.push(clean(geo)); return this; }
