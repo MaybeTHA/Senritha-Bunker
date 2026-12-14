@@ -219,7 +219,7 @@ export function buildInterior(sys, T, roofY) {
 		const cage = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), lensM); cage.position.set(-1.49, 1.88, 3.4); decals.add(cage);
 		for (const [x, c] of [[1.35, 0xff3a22], [1.39, 0x44ff55], [1.43, 0xffb020]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: c, emissiveIntensity: 1.6 })); m.position.set(x, 1.69, 3.596); m.rotation.y = Math.PI; decals.add(m); }
 		// instrument faces
-		const gauges = [['RPM', 0.72], ['OEL', 0.98], ['V', 1.24]];
+		const gauges = [['U/MIN', 0.72], ['OEL', 0.98], ['V', 1.24]];
 		for (const [lbl, x] of gauges) {
 			const m = new THREE.Mesh(new THREE.CircleGeometry(0.07, 24), new THREE.MeshStandardMaterial({ map: T.gauge(lbl), roughness: 0.25, metalness: 0 }));
 			m.position.set(x, 1.6, 3.597); m.rotation.y = Math.PI; decals.add(m);

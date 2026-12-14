@@ -1,5 +1,5 @@
 // HUD: current stage, restoration tracker, tool hotbar, crosshair prompts, surface readout, toasts.
-import { TOOLS } from './tools.js';
+import { TOOL_BY_ID } from './tools.js';
 import { CH_NAMES } from './dirt.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,20 +14,30 @@ const ICONS = {
 	vacuum: '<path d="M6 4l9 12"/><path d="M12 16h8v3h-8z"/><path d="M6 4c-2 0-3 2-2 4"/>',
 	degreaser: '<path d="M9 9h6v11H9z"/><path d="M10 9V6h5l2 2"/><path d="M19 6l2-1M19 9h2"/>',
 	flashlight: '<path d="M4 15l7-7 5 5-7 7z"/><path d="M11 8l4-4 5 5-4 4"/><path d="M18 3l1-1M21 6l1-1"/>',
+	paint: '<rect x="8" y="8" width="8" height="13" rx="1.5"/><path d="M10 8V5h4v3"/><path d="M12 5V3h2"/><path d="M18 3l2-1M18 5h3M18 7l2 1"/>',
+	stickers: '<path d="M5 4h11l3 3v13H5z"/><path d="M16 4v3h3"/><path d="M9 11h6M12 8v6"/><circle cx="12" cy="17" r="1.2"/>',
 };
-export const icon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[id] || ''}</svg>`;
+export const icon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[id] || (TOOL_BY_ID[id] && TOOL_BY_ID[id].type === 'paint' ? ICONS.paint : '')}</svg>`;
 
 export class UI {
 	constructor() {
 		this.hotbar = $('hotbar'); this.toasts = $('toasts');
-		this.hotbar.innerHTML = TOOLS.map((t) => `<div class="slot" data-id="${t.id}"><span class="key">${t.key}</span>${icon(t.id)}<span class="nm">${t.short}</span></div>`).join('');
-		this.slots = Object.fromEntries([...this.hotbar.children].map((e) => [e.dataset.id, e]));
+		this.hotbar.innerHTML = [1, 2, 3].map((k) => `<div class="slot" data-k="${k}"><span class="key">${k}</span><i class="ic"></i><span class="nm"></span><b class="sw"></b></div>`).join('');
+		this.slots = [...this.hotbar.children];
 		this.groupRows = {};
 		this._last = {};
 	}
-	setTool(t, owned) {
-		for (const [id, el] of Object.entries(this.slots)) { el.classList.toggle('owned', owned.has(id)); el.classList.toggle('on', !!t && t.id === id); }
-		$('toolName').innerHTML = t ? `<b>${t.name}</b><span>${t.hint}</span>` : (owned.size ? '<b>Hands free</b><span>Choose a tool with 1 to 0 or the mouse wheel</span>' : '');
+	// three hand slots: item ids or null; active is the slot in use
+	setHands(slots, active, t, design) {
+		slots.forEach((id, i) => {
+			const el = this.slots[i]; const tt = id && TOOL_BY_ID[id];
+			el.classList.toggle('owned', !!tt); el.classList.toggle('on', i === active);
+			el.querySelector('.ic').innerHTML = tt ? icon(id) : '';
+			el.querySelector('.nm').textContent = tt ? tt.short : 'Empty';
+			const sw = el.querySelector('.sw'); sw.style.background = tt && tt.color ? `rgb(${tt.color.map((v) => Math.round(v * 255)).join(',')})` : ''; sw.hidden = !(tt && tt.color);
+		});
+		const free = slots.filter((x) => !x).length;
+		$('toolName').innerHTML = t ? `<b>${t.name}${design ? ': ' + design.name : ''}</b><span>${t.hint}</span>` : `<b>Hand ${active + 1} free</b><span>${free === 3 ? 'Pick up items with E: up to three at a time' : 'Switch hands with 1, 2, 3 or the mouse wheel'}</span>`;
 		$('toolName').classList.remove('fade'); clearTimeout(this._tn); this._tn = setTimeout(() => $('toolName').classList.add('fade'), 4500);
 	}
 	setGroups(groups) {

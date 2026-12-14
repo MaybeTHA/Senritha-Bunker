@@ -14,13 +14,14 @@ const TYPES = {
 	dust: { col: [0.7, 0.66, 0.58, 0.28], size: 0.06, g: -0.1, drag: 1.8 },
 	degr: { col: [0.7, 0.9, 0.75, 0.35], size: 0.05, g: 2.0, drag: 1.5 },
 	spark: { col: [1.0, 0.9, 0.7, 0.8], size: 0.012, g: 3.0, drag: 1.0 },
+	paint: { col: [1, 1, 1, 0.55], size: 0.022, g: 1.5, drag: 2.2 },
 };
 
 export class Particles {
 	constructor(scene, max = 2600) {
 		this.max = max; this.n = 0;
 		this.p = new Float32Array(max * 3); this.v = new Float32Array(max * 3); this.life = new Float32Array(max); this.age = new Float32Array(max);
-		this.type = new Array(max); this.sz = new Float32Array(max);
+		this.type = new Array(max); this.sz = new Float32Array(max); this.tint = new Array(max).fill(null);
 		const g = new THREE.BufferGeometry();
 		this.aPos = new THREE.BufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
 		this.aCol = new THREE.BufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -38,12 +39,12 @@ export class Particles {
 		scene.add(this.points);
 		this.onLand = null; // (type, position) when a particle reaches the floor
 	}
-	spawn(type, x, y, z, vx, vy, vz, life, size = 1) {
+	spawn(type, x, y, z, vx, vy, vz, life, size = 1, tint = null) {
 		if (this.n >= this.max) return;
 		const i = this.n++;
 		this.p[i * 3] = x; this.p[i * 3 + 1] = y; this.p[i * 3 + 2] = z;
 		this.v[i * 3] = vx; this.v[i * 3 + 1] = vy; this.v[i * 3 + 2] = vz;
-		this.life[i] = life; this.age[i] = 0; this.type[i] = type; this.sz[i] = size;
+		this.life[i] = life; this.age[i] = 0; this.type[i] = type; this.sz[i] = size; this.tint[i] = tint;
 	}
 	update(dt) {
 		let w = 0;
@@ -63,7 +64,7 @@ export class Particles {
 			// compact
 			this.p[w * 3] = x; this.p[w * 3 + 1] = y; this.p[w * 3 + 2] = z;
 			this.v[w * 3] = vx; this.v[w * 3 + 1] = vy; this.v[w * 3 + 2] = vz;
-			this.life[w] = this.life[i]; this.age[w] = this.age[i]; this.type[w] = this.type[i]; this.sz[w] = this.sz[i];
+			this.life[w] = this.life[i]; this.age[w] = this.age[i]; this.type[w] = this.type[i]; this.sz[w] = this.sz[i]; this.tint[w] = this.tint[i];
 			w++;
 		}
 		this.n = w;
@@ -72,7 +73,8 @@ export class Particles {
 			const t = TYPES[this.type[i]]; const f = this.age[i] / this.life[i];
 			P[i * 3] = this.p[i * 3]; P[i * 3 + 1] = this.p[i * 3 + 1]; P[i * 3 + 2] = this.p[i * 3 + 2];
 			const fade = f < 0.1 ? f / 0.1 : 1 - Math.max(0, (f - 0.6) / 0.4);
-			C[i * 4] = t.col[0]; C[i * 4 + 1] = t.col[1]; C[i * 4 + 2] = t.col[2]; C[i * 4 + 3] = t.col[3] * fade;
+			const tc = this.tint[i] || t.col;
+			C[i * 4] = tc[0]; C[i * 4 + 1] = tc[1]; C[i * 4 + 2] = tc[2]; C[i * 4 + 3] = t.col[3] * fade;
 			S[i] = t.size * this.sz[i] * (this.type[i] === 'mist' || this.type[i] === 'dust' ? 1 + f * 2 : 1);
 		}
 		this.aPos.needsUpdate = this.aCol.needsUpdate = this.aSize.needsUpdate = true;

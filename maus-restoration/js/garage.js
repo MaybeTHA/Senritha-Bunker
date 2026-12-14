@@ -64,7 +64,7 @@ export function buildGarage(sys, T, Q) {
 		const d = 0.12 + clamp((Math.abs(x) - 11) / 4) * 0.5 + clamp((Math.abs(z) - 16) / 4) * 0.4;
 		return [m, d, 0, clamp(o), 0];
 	};
-	const floor = sys.comp('floor', { group: 'floor', label: 'Garage floor', density: 7, uv: true, init: floorDirt, envI: 0.6 });
+	const floor = sys.comp('floor', { group: 'floor', swap: 0, label: 'Garage floor', density: 7, uv: true, init: floorDirt, envI: 0.6 });
 	floor.material.map = T.concrete; floor.material.normalMap = T.concreteNormal; floor.material.normalScale = new THREE.Vector2(0.6, 0.6);
 	const fl = (g) => paint(g, [0.82, 0.82, 0.8], 0.82, 0.0);
 	const planeY = (x0, x1, z0, z1, y) => uvWorld(rect(1, 1, y, x0, x1, z0, z1), 'xz');
@@ -138,7 +138,7 @@ export function buildGarage(sys, T, Q) {
 		const g = new THREE.ShapeGeometry(s); const p = g.attributes.position; const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 0.5, p.getY(i) * 0.5);
 		const m = new THREE.Mesh(g, mats.wall); m.position.set(0, 0, HALL.z0); add(m, { col: true, surface: 'metal' });
 		const b = new THREE.Mesh(new THREE.PlaneGeometry(30, 2.6), mats.brick.clone()); b.material.map = T.brick.clone(); b.material.map.repeat.set(15, 1.3); b.material.map.needsUpdate = true; b.position.set(0, 1.3, HALL.z0 + 0.03); add(b, { cast: false });
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T.sign(['WORKSHOP 3', 'HEAVY VEHICLE RESTORATION'], { bg: '#22282b', fg: '#e8a714', w: 1024, h: 256 }), roughness: 0.6 }));
+		const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T.sign(['WERKSTATT 3', 'INSTANDSETZUNG SCHWERER FAHRZEUGE'], { bg: '#22282b', fg: '#e8a714', w: 1024, h: 256 }), roughness: 0.6 }));
 		sign.position.set(0, 6.5, HALL.z0 + 0.05); add(sign, { cast: false });
 	}
 	// south wall with the big sliding doors, slightly open
@@ -236,7 +236,7 @@ export function buildGarage(sys, T, Q) {
 		const crane = new THREE.Mesh(mergeGeo(cr), mats.yellow); add(crane);
 		const chain = new THREE.Mesh(cyl(0.025, 0.025, 3.3, 6).translate(2.8, 6.55, -7.85), mats.steel); add(chain);
 		const hook = new THREE.Mesh(mergeGeo([boxMM(2.6, 4.6, -8.0, 3.0, 4.95, -7.7), new THREE.TorusGeometry(0.15, 0.04, 8, 16, Math.PI * 1.5).translate(2.8, 4.4, -7.85)]), mats.yellow); add(hook);
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshStandardMaterial({ map: T.sign(['SWL 20 t'], { w: 512, h: 128 }) }));
+		const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshStandardMaterial({ map: T.sign(['MAX. 20 t'], { w: 512, h: 128 }) }));
 		sign.position.set(0, 8.85, -7.08); add(sign, { cast: false });
 	}
 
@@ -297,7 +297,7 @@ export function buildGarage(sys, T, Q) {
 		}
 		for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(lathe([[0, 0], [0.15, 0], [0.18, 0.3], [0.17, 0.3], [0.14, 0.02], [0, 0.02]], 16).translate(-14.3, 0.14, -1.6 + i * 0.6), M({ color: [0x2a5a9a, 0x8a8f90, 0xd8a21c][i], roughness: 0.5, metalness: 0.3 })); add(m, { cast: false }); }
 		void bottles;
-		const s1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshStandardMaterial({ map: T.sign(['CLEANING SUPPLIES'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 128 }) })); s1.rotation.y = Math.PI / 2; s1.position.set(-14.94, 2.4, -0.5); add(s1, { cast: false });
+		const s1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshStandardMaterial({ map: T.sign(['REINIGUNGSMITTEL'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 128 }) })); s1.rotation.y = Math.PI / 2; s1.position.set(-14.94, 2.4, -0.5); add(s1, { cast: false });
 	}
 	// oil drums
 	{
@@ -323,12 +323,12 @@ export function buildGarage(sys, T, Q) {
 	}
 	// signs
 	{
-		const s = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.6), new THREE.MeshStandardMaterial({ map: T.sign(['CAUTION', 'INSPECTION PIT'], { stripe: false }) }));
+		const s = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.6), new THREE.MeshStandardMaterial({ map: T.sign(['VORSICHT', 'MONTAGEGRUBE'], { stripe: false }) }));
 		s.position.set(0, 1.1, PIT.z0 - 0.6); s.rotation.y = Math.PI; add(s, { cast: false });
 		const post = new THREE.Mesh(cyl(0.03, 0.03, 1.4, 8).translate(0, 0.7, PIT.z0 - 0.62), mats.frame); add(post);
-		const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshStandardMaterial({ map: T.sign(['NO SMOKING', 'NO OPEN FLAMES'], { bg: '#d8d6d0', fg: '#9e1f17' }) }));
+		const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshStandardMaterial({ map: T.sign(['RAUCHEN VERBOTEN', 'KEIN OFFENES FEUER'], { bg: '#d8d6d0', fg: '#9e1f17' }) }));
 		s2.rotation.y = -Math.PI / 2; s2.position.set(14.93, 3.2, 0); add(s2, { cast: false });
-		const s3 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshStandardMaterial({ map: T.sign(['EAR PROTECTION', 'REQUIRED']) }));
+		const s3 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshStandardMaterial({ map: T.sign(['GEHÖRSCHUTZ', 'TRAGEN']) }));
 		s3.rotation.y = Math.PI / 2; s3.position.set(-14.93, 3.2, -9); add(s3, { cast: false });
 	}
 
@@ -374,7 +374,10 @@ export function buildGarage(sys, T, Q) {
 		// vacuum canister right rear of the tank
 		stations.vacUnit = { pos: new THREE.Vector3(-3.4, 0, -6.2) };
 		stations.vacuum = { pos: new THREE.Vector3(-3.4, 0.95, -5.85), rotY: 0 };
+		// paint corner: spray cans on the shelf, sticker book on the table
+		addPaintStations(stations);
 	}
+	for (const l of buildPaintShop(group, colliders, T, Q)) group.add(l);
 
 	return { group, colliders, fans, lampSpots, stations, ladders, floor, motesBox, mats, pitLight, movables };
 }
@@ -387,3 +390,4 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAccess } from './access.js';
 import { buildDressing } from './props.js';
 import { buildDecor } from './decor.js';
+import { buildPaintShop, addPaintStations } from './paintshop.js';

@@ -17,7 +17,7 @@ export const D = {
 export const turretHW = (y) => 1.55 - (y - D.T_BOT) * 0.26;
 
 export const COL = {
-	paint: [0.70, 0.62, 0.44], paintDark: [0.55, 0.49, 0.35], steel: [0.36, 0.35, 0.33], dark: [0.07, 0.07, 0.07],
+	paint: [0.70, 0.62, 0.44], paintDark: [0.5553, 0.4906, 0.3451], steel: [0.36, 0.35, 0.33], dark: [0.07, 0.07, 0.07],
 	rubber: [0.08, 0.08, 0.08], ivory: [0.86, 0.81, 0.68],
 };
 const P = (g, c = COL.paint, r = 0.6, m = 0.08) => paint(g, c, r, m);

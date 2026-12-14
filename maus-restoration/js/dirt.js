@@ -22,7 +22,16 @@ const shaderUniformsShared = {
 	uFlashPos: { value: new THREE.Vector3() },
 	uFlashDir: { value: new THREE.Vector3(0, 0, -1) },
 	uFlashOn: { value: 0 },
+	// base coat swap: vertex colours with the chroma of the factory paint are recoloured to uBaseCol
+	uBaseCol: { value: new THREE.Vector3(1, 1, 1) }, uPaintChroma: { value: new THREE.Vector3() }, uPaintLum: { value: 1 },
 };
+const _lin = (c) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
+// src: the sRGB paint the model was built with; dst: the sRGB base coat to show instead
+export function setBaseCoat(src, dst) {
+	const a = _lin(src), b = _lin(dst); const l = a.r + a.g + a.b;
+	shaderUniformsShared.uPaintChroma.value.set(a.r / l, a.g / l, a.b / l); shaderUniformsShared.uPaintLum.value = l;
+	shaderUniformsShared.uBaseCol.value.set(b.r, b.g, b.b);
+}
 export const dirtShared = shaderUniformsShared;
 
 const VERT_HEAD = /* glsl */`
@@ -30,21 +39,21 @@ attribute vec3 dpos; attribute vec3 dnrm; attribute vec2 dmat;
 varying vec3 vDP; varying vec3 vDN; varying vec2 vMat; varying vec3 vWP;
 `;
 const FRAG_HEAD = /* glsl */`
-uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uC; uniform sampler2D uNoise; uniform sampler2D uSteel;
+uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uC; uniform sampler2D uD; uniform sampler2D uNoise; uniform sampler2D uSteel;
 uniform vec4 uTile[6]; uniform vec3 uBoxMin; uniform vec3 uBoxSize; uniform float uTime;
-uniform vec3 uFlashPos; uniform vec3 uFlashDir; uniform float uFlashOn; uniform float uPaintRestore; uniform float uDirect; uniform float uIndirect;
+uniform vec3 uFlashPos; uniform vec3 uFlashDir; uniform float uFlashOn; uniform float uPaintRestore; uniform float uDirect; uniform float uIndirect; uniform vec3 uBaseCol; uniform vec3 uPaintChroma; uniform float uPaintLum; uniform float uSwap;
 varying vec3 vDP; varying vec3 vDN; varying vec2 vMat; varying vec3 vWP;
 vec3 dW; vec3 dBC;
 vec3 SL(vec3 c){ return pow(c, vec3(2.2)); }
 vec4 atlasSample(sampler2D s, int t, vec2 uv){ vec4 r = uTile[t]; return texture2D(s, r.xy + clamp(uv,0.0,1.0) * r.zw); }
-void sampleDirt(out vec4 A, out vec4 B, out vec4 C){
+void sampleDirt(out vec4 A, out vec4 B, out vec4 C, out vec4 Dp){
 	vec3 n = vDN / max(length(vDN), 1e-5); vec3 an = abs(n);
 	vec3 w = max(an - ${W_MIN.toFixed(2)}, 0.0); w *= w; w /= (w.x + w.y + w.z + 1e-5); dW = w;
 	dBC = (vDP - uBoxMin) / uBoxSize;
-	A = vec4(0.0); B = vec4(0.0); C = vec4(0.0);
-	if (w.x > 0.0) { int t = n.x > 0.0 ? 0 : 1; vec2 uv = dBC.zy; A += atlasSample(uA,t,uv)*w.x; B += atlasSample(uB,t,uv)*w.x; C += atlasSample(uC,t,uv)*w.x; }
-	if (w.y > 0.0) { int t = n.y > 0.0 ? 2 : 3; vec2 uv = dBC.xz; A += atlasSample(uA,t,uv)*w.y; B += atlasSample(uB,t,uv)*w.y; C += atlasSample(uC,t,uv)*w.y; }
-	if (w.z > 0.0) { int t = n.z > 0.0 ? 4 : 5; vec2 uv = dBC.xy; A += atlasSample(uA,t,uv)*w.z; B += atlasSample(uB,t,uv)*w.z; C += atlasSample(uC,t,uv)*w.z; }
+	A = vec4(0.0); B = vec4(0.0); C = vec4(0.0); Dp = vec4(0.0);
+	if (w.x > 0.0) { int t = n.x > 0.0 ? 0 : 1; vec2 uv = dBC.zy; A += atlasSample(uA,t,uv)*w.x; B += atlasSample(uB,t,uv)*w.x; C += atlasSample(uC,t,uv)*w.x; Dp += atlasSample(uD,t,uv)*w.x; }
+	if (w.y > 0.0) { int t = n.y > 0.0 ? 2 : 3; vec2 uv = dBC.xz; A += atlasSample(uA,t,uv)*w.y; B += atlasSample(uB,t,uv)*w.y; C += atlasSample(uC,t,uv)*w.y; Dp += atlasSample(uD,t,uv)*w.y; }
+	if (w.z > 0.0) { int t = n.z > 0.0 ? 4 : 5; vec2 uv = dBC.xy; A += atlasSample(uA,t,uv)*w.z; B += atlasSample(uB,t,uv)*w.z; C += atlasSample(uC,t,uv)*w.z; Dp += atlasSample(uD,t,uv)*w.z; }
 }
 vec4 triN(vec3 p){ return texture2D(uNoise, p.zy) * dW.x + texture2D(uNoise, p.xz) * dW.y + texture2D(uNoise, p.xy) * dW.z; }
 float cover(float amount, float n, float sharp){ return clamp((amount * 1.25 - n) * sharp + 0.5, 0.0, 1.0) * step(0.008, amount); }
@@ -58,11 +67,13 @@ vec3 dBump(vec3 surf_pos, vec3 surf_norm, float h, float fd){
 }
 `;
 const FRAG_DIRT = /* glsl */`
-	vec4 dA, dB, dC; sampleDirt(dA, dB, dC);
+	vec4 dA, dB, dC, dD; sampleDirt(dA, dB, dC, dD);
 	float mud = dA.r, dust = dA.g, grease = dA.b, oil = dA.a, rust = dB.r, resid = dB.g, wet = dB.b, foam = dB.a, polish = dC.r, degr = dC.g;
 	vec4 n1 = triN(vDP * 0.55); vec4 n2 = triN(vDP * 2.3); vec4 n3 = triN(vDP * 7.0);
 	vec3 col = diffuseColor.rgb;
 	float rough = vMat.x; float metal = vMat.y;
+	{ float l0 = col.r + col.g + col.b; float isP = uSwap * (1.0 - smoothstep(0.004, 0.009, distance(col / max(l0, 1e-4), uPaintChroma)));
+	  col = mix(col, uBaseCol * (l0 / uPaintLum), isP); }
 	// base paint wear: chipped and faded paint is restored as rust and grime are cleaned
 	vec4 st = triN(vDP * 1.3);
 	rough *= mix(0.85, 1.15, texture2D(uSteel, vDP.zy * 0.7).r * dW.x + texture2D(uSteel, vDP.xz * 0.7).r * dW.y + texture2D(uSteel, vDP.xy * 0.7).r * dW.z);
@@ -82,8 +93,8 @@ const FRAG_DIRT = /* glsl */`
 	float gc = cover(grease, mix(n2.g, n3.r, 0.35), 5.0);
 	col = mix(col, mix(SL(vec3(0.07, 0.055, 0.035)), SL(vec3(0.13, 0.1, 0.06)), n3.g), gc * 0.95); rough = mix(rough, 0.42, gc); metal = mix(metal, 0.0, gc); h += gc * n3.g * 0.0018;
 	// dust: soft film that thickens on upward facing surfaces
-	float dc = clamp(dust * (0.75 + 0.5 * n3.r) * 1.15, 0.0, 1.0);
-	col = mix(col, SL(vec3(0.60, 0.565, 0.50)) * (0.92 + 0.16 * n2.r), dc * 0.88); rough = mix(rough, 1.0, dc); metal = mix(metal, 0.0, dc);
+	float dc = clamp(dust * (0.75 + 0.5 * n3.r) * 0.95, 0.0, 1.0);
+	col = mix(col, SL(vec3(0.53, 0.505, 0.455)) * (0.92 + 0.16 * n2.r), dc * 0.58); rough = mix(rough, 1.0, dc); metal = mix(metal, 0.0, dc);
 	// mud: thick, lumpy, cracked when dry
 	float mN = mix(n1.b, n2.g, 0.5) * 0.85 + n3.r * 0.15;
 	float mc = cover(mud, mN, 6.0);
@@ -94,6 +105,10 @@ const FRAG_DIRT = /* glsl */`
 	// water spots left after drying
 	float sc = cover(resid, n3.r * 0.9 + 0.08, 9.0) * 0.55;
 	col = mix(col, SL(vec3(0.78, 0.77, 0.73)), sc); rough = mix(rough, 0.85, sc * 0.6);
+	// spray paint sits on top of whatever is on the surface; dirt cleaned off takes the paint with it
+	float pc = cover(dD.a, n3.g * 0.35 + 0.3, 9.0) * smoothstep(0.02, 0.2, dD.a);
+	col = mix(col, SL(dD.rgb / max(dD.a, 1e-3)) * (0.96 + 0.08 * n3.r), pc); rough = mix(rough, 0.48, pc); metal = mix(metal, 0.02, pc); h = mix(h, h * 0.6, pc);
+	mc *= 1.0 - pc; dc *= 1.0 - pc; gc *= 1.0 - pc; rc *= 1.0 - pc;
 	// polish: deeper colour and gloss on cleaned paint, bright on bare steel
 	float pol = polish * (1.0 - max(max(mc, dc), max(gc, rc)));
 	rough = mix(rough, rough * 0.28 + 0.04, pol); col = mix(col, col * 1.05, pol * 0.5); metal = mix(metal, metal + 0.12 * step(0.5, metal), pol);
@@ -147,7 +162,7 @@ function patchMaterial(mat, uniforms) {
 	}
 	#include <aomap_fragment>`);
 	};
-	mat.customProgramCacheKey = () => 'maus-dirt-v4';
+	mat.customProgramCacheKey = () => 'maus-dirt-v5';
 }
 
 export class DirtSystem {
@@ -170,12 +185,12 @@ export class DirtSystem {
 }
 
 export class DirtComponent {
-	constructor(sys, id, { group = id, density = 48, narrow = false, init = null, label = id, envI = 1, uv = false, direct = 1, indirect = 1 } = {}) {
+	constructor(sys, id, { group = id, density = 48, narrow = false, init = null, label = id, envI = 1, uv = false, direct = 1, indirect = 1, swap = 1 } = {}) {
 		this.keepUV = uv; this.sys = sys; this.id = id; this.group = group; this.density = density; this.narrow = narrow; this.label = label;
 		this.initFn = init || (() => [0, 0, 0, 0, 0]);
 		this.parts = [];
 		this.uniforms = {
-			uA: { value: null }, uB: { value: null }, uC: { value: null },
+			uA: { value: null }, uB: { value: null }, uC: { value: null }, uD: { value: null }, uSwap: { value: swap },
 			uTile: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
 			uBoxMin: { value: new THREE.Vector3() }, uBoxSize: { value: new THREE.Vector3(1, 1, 1) },
 			uPaintRestore: { value: 0 }, uDirect: { value: direct }, uIndirect: { value: indirect },
@@ -185,7 +200,7 @@ export class DirtComponent {
 		this.meshes = [];
 		this.active = false; this._acc = 0;
 		this.stats = { clean: 0, polish: 0, mud: 0, dust: 0, grease: 0, oil: 0, rust: 0, resid: 0, raw: 0 };
-		this.statsDirty = true; this.dirtyA = this.dirtyB = this.dirtyC = false;
+		this.statsDirty = true; this.dirtyA = this.dirtyB = this.dirtyC = this.dirtyD = false;
 		this.lastTouched = 0;
 	}
 
@@ -247,15 +262,15 @@ export class DirtComponent {
 		for (const t of tiles) this.uniforms.uTile.value[t.t].set((t.x + 0.5) / W, (t.y + 0.5) / H, (t.w - 1) / W, (t.h - 1) / H);
 		this.uniforms.uBoxMin.value.copy(this.bmin); this.uniforms.uBoxSize.value.copy(this.bsize);
 		const N = W * H;
-		this.A = new Uint8Array(N * 4); this.B = new Uint8Array(N * 4); this.C = new Uint8Array(N * 4);
+		this.A = new Uint8Array(N * 4); this.B = new Uint8Array(N * 4); this.C = new Uint8Array(N * 4); this.D = new Uint8Array(N * 4);
 		this.mask = new Uint8Array(N); const seen = new Uint8Array(N);
 		this._rasterize(seen);
 		this._dilate(seen, 3);
 		const list = []; for (let i = 0; i < N; i++) if (this.mask[i]) list.push(i);
 		this.maskList = Int32Array.from(list);
 		const mk = (arr) => { const t = new THREE.DataTexture(arr, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
-		this.texA = mk(this.A); this.texB = mk(this.B); this.texC = mk(this.C);
-		this.uniforms.uA.value = this.texA; this.uniforms.uB.value = this.texB; this.uniforms.uC.value = this.texC;
+		this.texA = mk(this.A); this.texB = mk(this.B); this.texC = mk(this.C); this.texD = mk(this.D);
+		this.uniforms.uA.value = this.texA; this.uniforms.uB.value = this.texB; this.uniforms.uC.value = this.texC; this.uniforms.uD.value = this.texD;
 		this.initial = { A: this.A.slice(), B: this.B.slice() };
 		// static merged mesh
 		const stat = this.parts.filter((p) => !p.moving);
@@ -366,7 +381,13 @@ export class DirtComponent {
 				const dx = (x - cx) / Math.max(rx, 0.5), dy = (y - cy) / Math.max(ry, 0.5); const d = Math.sqrt(dx * dx + dy * dy);
 				if (d > 1) continue;
 				const f = d < 0.45 ? 1 : 1 - (d - 0.45) / 0.55;
-				op(this, ((T.y + y) * this.W + (T.x + x)) * 4, f * f * w * strength);
+				const k = ((T.y + y) * this.W + (T.x + x)) * 4; const A = this.A;
+				if (this.D[k + 3]) {
+					const b0 = A[k] + A[k + 1] + A[k + 2] + A[k + 3] + this.B[k];
+					op(this, k, f * f * w * strength);
+					const lost = b0 - (A[k] + A[k + 1] + A[k + 2] + A[k + 3] + this.B[k]);
+					if (lost > 0) { const a = this.D[k + 3], na = Math.max(0, a - Math.ceil(lost * 2.5)); const sc = a ? na / a : 0; for (let c = 0; c < 4; c++) this.D[k + c] = Math.round(this.D[k + c] * sc); this.dirtyD = true; }
+				} else op(this, k, f * f * w * strength);
 				touched = true;
 			}
 		}
@@ -421,6 +442,7 @@ export class DirtComponent {
 		if (this.dirtyA) { this.texA.needsUpdate = true; this.dirtyA = false; }
 		if (this.dirtyB) { this.texB.needsUpdate = true; this.dirtyB = false; }
 		if (this.dirtyC) { this.texC.needsUpdate = true; this.dirtyC = false; }
+		if (this.dirtyD) { this.texD.needsUpdate = true; this.dirtyD = false; }
 	}
 
 	computeStats() {
@@ -443,11 +465,11 @@ export class DirtComponent {
 		return st;
 	}
 
-	serialize() { return { W: this.W, H: this.H, A: this.A, B: this.B, C: this.C }; }
+	serialize() { return { W: this.W, H: this.H, A: this.A, B: this.B, C: this.C, D: this.D }; }
 	load(d) {
 		if (!d || d.W !== this.W || d.H !== this.H) return false;
-		this.A.set(d.A); this.B.set(d.B); this.C.set(d.C);
-		this.dirtyA = this.dirtyB = this.dirtyC = true; this.active = true; this.computeStats();
+		this.A.set(d.A); this.B.set(d.B); this.C.set(d.C); if (d.D) this.D.set(d.D);
+		this.dirtyA = this.dirtyB = this.dirtyC = this.dirtyD = true; this.active = true; this.computeStats();
 		return true;
 	}
 }

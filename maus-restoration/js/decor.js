@@ -3,7 +3,7 @@
 // jerrycans, gas bottles, a spare track run, wall conduits, a blueprint, a chalkboard and posters.
 // Everything is merged per material through the Kit from props.js; items get collision boxes.
 import * as THREE from 'three';
-import { boxMM, cyl, lathe, tube, place, rng } from './util.js';
+import { boxMM, cyl, lathe, tube, place, rng, clamp } from './util.js';
 import { Kit, palette } from './props.js';
 
 // ---------------------------------------------------------------- canvas textures
@@ -29,7 +29,7 @@ function planks(base, n, seed, worn = 0) {
 function stencil(lines, colour = 'rgba(235,228,205,0.9)', w = 512, h = 192) {
 	const c = cv(w, h), x = c.getContext('2d'); x.fillStyle = colour; x.textAlign = 'center'; x.textBaseline = 'middle';
 	const fs = h / (lines.length + 0.6);
-	lines.forEach((l, i) => { x.font = `700 ${fs * (i === 0 ? 1 : 0.7)}px "Courier New", monospace`; x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * fs); });
+	lines.forEach((l, i) => { x.font = `700 ${fs * (i === 0 ? 1 : 0.7)}px "Courier New", monospace`; x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * fs, w - 30); });
 	// stencil bridges and wear
 	x.globalCompositeOperation = 'destination-out'; const r = rng(lines.join('').length);
 	for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${0.3 + r() * 0.7})`; x.fillRect(r() * w, r() * h, 1 + r() * 4, 1 + r() * 3); }
@@ -57,9 +57,9 @@ function blueprint() {
 	x.fillText('10 090 mm', ...P(0, -0.6));
 	x.textAlign = 'left'; x.font = '700 34px "Courier New", monospace';
 	x.fillText('Pz.Kpfw. VIII MAUS', 40, 60); x.font = '500 20px "Courier New", monospace';
-	x.fillText('SIDE ELEVATION  |  SCALE 1:20  |  SHEET 3 OF 14', 40, 92);
+	x.fillText('SEITENANSICHT  |  MASSSTAB 1:20  |  BLATT 3 VON 14', 40, 92);
 	x.strokeRect(w - 300, h - 120, 270, 95);
-	x.fillText('WORKSHOP 3', w - 285, h - 90); x.fillText('RESTORATION DWG', w - 285, h - 62); x.fillText('CHECKED: ______', w - 285, h - 36);
+	x.fillText('WERKSTATT 3', w - 285, h - 90); x.fillText('INSTANDSETZUNG', w - 285, h - 62); x.fillText('GEPRÜFT: ______', w - 285, h - 36);
 	return tex(c);
 }
 
@@ -67,12 +67,12 @@ function chalkboard() {
 	const w = 768, h = 512, c = cv(w, h), x = c.getContext('2d');
 	x.fillStyle = '#26352b'; x.fillRect(0, 0, w, h);
 	const r = rng(77); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,255,255,${r() * 0.04})`; x.fillRect(r() * w, r() * h, 30 + r() * 120, 2 + r() * 8); }
-	x.fillStyle = 'rgba(240,240,230,0.88)'; x.font = '700 44px "Comic Sans MS", "Segoe Print", cursive'; x.fillText('RESTORATION LOG', 40, 70);
+	x.fillStyle = 'rgba(240,240,230,0.88)'; x.font = '700 44px "Comic Sans MS", "Segoe Print", cursive'; x.fillText('ARBEITSPLAN', 40, 70);
 	x.font = '28px "Comic Sans MS", "Segoe Print", cursive';
-	const lines = ['1  Inspection walk-around', '2  Pressure wash running gear', '3  Degrease engine bay', '4  Hull and turret', '5  Tracks and road wheels', '6  Interior vacuum', '7  Detail brush work', '8  Polish and final check'];
-	lines.forEach((l, i) => x.fillText(l, 50, 130 + i * 44));
+	const lines = ['1  Sichtprüfung rundum', '2  Laufwerk abspritzen', '3  Motorraum entfetten', '4  Wanne und Turm', '5  Ketten und Laufrollen', '6  Innenraum saugen', '7  Feinarbeit mit Pinsel', '8  Polieren, Endkontrolle'];
+	lines.forEach((l, i) => x.fillText(l, 50, 130 + i * 44, 400));
 	x.strokeStyle = 'rgba(240,240,230,0.7)'; x.lineWidth = 3; x.beginPath(); x.moveTo(40, 88); x.lineTo(420, 88); x.stroke();
-	x.fillText('Tracks: 2 x 48 links', 480, 160); x.fillText('Weight: 188 t', 480, 204); x.fillText('Crane SWL 20 t !', 480, 248);
+	x.fillText('Ketten: 2 x 48 Glieder', 470, 160, 280); x.fillText('Gewicht: 188 t', 470, 204, 280); x.fillText('Kran max. 20 t !', 470, 248, 280);
 	x.strokeStyle = 'rgba(230,200,90,0.8)'; x.beginPath(); x.arc(560, 240, 70, 0.2, 2.6); x.stroke();
 	return tex(c);
 }
@@ -84,8 +84,8 @@ function poster(title, sub, bg, fg, seed) {
 	x.fillStyle = bg; x.globalAlpha = 0.85;
 	for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(24 + r() * 300, 324); x.lineTo(60 + r() * 280, 60 + r() * 200); x.lineTo(80 + r() * 260, 324); x.fill(); }
 	x.globalAlpha = 1; x.fillStyle = fg; x.textAlign = 'center';
-	x.font = '800 46px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText(title, w / 2, 395);
-	x.font = '500 24px "Barlow Condensed", Arial Narrow, sans-serif'; sub.forEach((l, i) => x.fillText(l, w / 2, 440 + i * 30));
+	x.font = '800 46px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText(title, w / 2, 395, w - 40);
+	x.font = '500 24px "Barlow Condensed", Arial Narrow, sans-serif'; sub.forEach((l, i) => x.fillText(l, w / 2, 440 + i * 30, w - 40));
 	for (let i = 0; i < 1200; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,250,230'},${r() * 0.08})`; x.fillRect(r() * w, r() * h, 2, 2); }
 	return tex(c);
 }
@@ -131,7 +131,7 @@ export function buildDecor(group, colliders, T, Q) {
 	const decal = (t) => M({ map: t, transparent: true, alphaTest: 0.05, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
 	const stAP = decal(stencil(['12,8 cm Pzgr. 43', '2 Stck  |  KwK 44', 'Lieferung 4.45']));
 	const stHE = decal(stencil(['12,8 cm Sprgr.', '2 Stck  |  KwK 44', 'Vorsicht']));
-	const stCase = decal(stencil(['Hulse 12,8 cm', 'mit Ladung', 'Trocken lagern']));
+	const stCase = decal(stencil(['Hülse 12,8 cm', 'mit Ladung', 'Trocken lagern']));
 	const ropeM = M({ color: 0x9a8a62, roughness: 0.95 });
 
 	const crate = (x, z, ry, y, label, open = false) => {
@@ -169,7 +169,7 @@ export function buildDecor(group, colliders, T, Q) {
 		// top: crates
 		for (let i = 0; i < 4; i++) crate(x0 + 0.75 + i * 1.5, za + 0.52, 0, 2.42, [stAP, stHE, stCase, stAP][i]);
 		k.at(0, 0, 0);
-		k.plane(P.sign(['MUNITION', '12,8 cm KwK 44', 'NO FLAMES'], { bg: '#e8c21a', fg: '#141414', w: 512, h: 256 }), 1.2, 0.6, (x0 + x1) / 2, 3.35, -19.93, 0);
+		k.plane(P.sign(['MUNITION', '12,8 cm KwK 44', 'KEIN OFFENES FEUER'], { bg: '#e8c21a', fg: '#141414', w: 512, h: 256 }), 1.2, 0.6, (x0 + x1) / 2, 3.35, -19.93, 0);
 		k.col(x0 - 0.05, 0, za, x1 + 0.05, 2.8, zb + 0.05);
 	}
 
@@ -194,14 +194,32 @@ export function buildDecor(group, colliders, T, Q) {
 		k.add(rawWood, boxMM(-0.55, 0, -0.42, 0.55, 0.08, 0.42));
 		for (const s of [-1, 1]) { k.add(rawWood, boxMM(-0.55, 0.08, s * 0.42 - 0.03, 0.55, 0.62, s * 0.42)); k.add(rawWood, boxMM(s * 0.55 - 0.03, 0.08, -0.42, s * 0.55, 0.62, 0.42)); }
 		for (let i = 0; i < 24; i++) { const cx = -0.42 + (i % 6) * 0.17, cz = -0.28 + Math.floor(i / 6) * 0.19; shell(k, P, 'spent', cx + (r() - 0.5) * 0.02, -0.2 + r() * 0.04, cz, (r() - 0.5) * 0.15, 0, (r() - 0.5) * 0.15); }
-		k.plane(P.sign(['LEERHULSEN', 'SPENT CASES'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 128 }), 0.5, 0.25, 0, 0.4, 0.43, 0);
+		k.plane(P.sign(['LEERHÜLSEN', 'NUR LEERGUT'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 128 }), 0.5, 0.25, 0, 0.4, 0.43, 0);
 		k.col(-0.56, 0, -0.43, 0.56, 0.62, 0.43, 'wood');
 		k.at(0, 0, 0);
+		// scattered cases: each one is a capsule on the floor; reject spots that touch another case or any prop
+		const keep = [];
+		for (const it of k.items) for (const g of it.cols) { g.computeBoundingBox(); keep.push(g.boundingBox.clone().expandByScalar(0.08)); }
+		for (const c of colliders) { if (!c.geometry) continue; c.updateWorldMatrix(true, false); c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld); if (b.min.y < 0.5 && b.max.y > 0.02) keep.push(b.expandByScalar(0.08)); }
+		const placed = []; // [x0,z0,x1,z1]
+		const segD = (a, b) => { // min distance between two 2D segments
+			const pd = (px, pz, s) => { const dx = s[2] - s[0], dz = s[3] - s[1]; const t = clamp(((px - s[0]) * dx + (pz - s[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(px - s[0] - dx * t, pz - s[1] - dz * t); };
+			const o = (ax, az, bx, bz, cx, cz) => Math.sign((bx - ax) * (cz - az) - (bz - az) * (cx - ax));
+			if (o(a[0], a[1], a[2], a[3], b[0], b[1]) * o(a[0], a[1], a[2], a[3], b[2], b[3]) < 0 && o(b[0], b[1], b[2], b[3], a[0], a[1]) * o(b[0], b[1], b[2], b[3], a[2], a[3]) < 0) return 0;
+			return Math.min(pd(a[0], a[1], b), pd(a[2], a[3], b), pd(b[0], b[1], a), pd(b[2], b[3], a));
+		};
+		const hitsProp = (sg) => { for (let t = 0; t <= 1; t += 0.25) { const x = sg[0] + (sg[2] - sg[0]) * t, z = sg[1] + (sg[3] - sg[1]) * t; for (const b of keep) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) return true; } return false; };
 		const zones = [[1.5, 9.5, -15.0, -12.6, 22], [-7.6, -5.5, -14.0, -11.5, 10], [5.8, 8.8, 8.3, 10.0, 6], [-11, -8.4, 12, 15, 6]];
 		for (const [xa, xb, za, zb, n] of zones) for (let i = 0; i < n; i++) {
-			const x = xa + r() * (xb - xa), z = za + r() * (zb - za), a = r() * Math.PI * 2;
-			if (r() < 0.94) shell(k, P, 'spent', x, 0.086, z, 0, a, Math.PI / 2 + (r() - 0.5) * 0.04);
-			else shell(k, P, 'spent', x, 0, z, 0, a, 0);
+			for (let tries = 0; tries < 40; tries++) {
+				const x = xa + r() * (xb - xa), z = za + r() * (zb - za), a = r() * Math.PI * 2, lying = r() < 0.9;
+				const sg = lying ? [x, z, x - Math.cos(a) * 0.87, z + Math.sin(a) * 0.87] : [x, z, x, z];
+				if (hitsProp(sg) || placed.some((o) => segD(sg, o) < 0.21)) continue;
+				placed.push(sg);
+				if (lying) shell(k, P, 'spent', x, 0.086, z, 0, a, Math.PI / 2 + (r() - 0.5) * 0.04);
+				else shell(k, P, 'spent', x, 0, z, 0, a, 0);
+				break;
+			}
 		}
 	}
 
@@ -229,7 +247,7 @@ export function buildDecor(group, colliders, T, Q) {
 		k.add(P.copper, place(new THREE.CylinderGeometry(0.066, 0.066, 0.03, 20, 1, false, Math.PI / 2, Math.PI), 0.25 + 0.075, yS, 0, 0, 0, -Math.PI / 2));
 		// complete round standing at the end of the plinth
 		shell(k, P, 'case', 0.9, 0.83, -0.18); shell(k, P, 'ap', 0.62, 0.83, -0.2);
-		k.plane(P.sign(['12,8 cm KwK 44', 'SECTIONED ROUND'], { bg: '#e9e2cc', fg: '#2a2218', w: 512, h: 256 }), 0.62, 0.31, -0.1, 0.62, 0.356, 0);
+		k.plane(P.sign(['12,8 cm KwK 44', 'SCHNITTMODELL'], { bg: '#e9e2cc', fg: '#2a2218', w: 512, h: 256 }), 0.62, 0.31, -0.1, 0.62, 0.356, 0);
 		k.col(-1.0, 0, -0.4, 1.0, 1.2, 0.4, 'wood');
 		// rope barrier
 		k.at(cx, cz, 0);
@@ -254,7 +272,7 @@ export function buildDecor(group, colliders, T, Q) {
 		k.box(P.alu, -0.5, 1.2, -0.07, 0.5, 1.3, 0.07); for (const x of [-0.28, 0.28]) k.cyl(P.olive, 0.13, 0.15, x, 1.38, 0, 'y', 20);
 		k.cyl(P.dark, 0.33, 0.12, 0.74, 0.75, 0, 'x', 28); k.cyl(P.steel, 0.3, 0.02, 0.81, 0.75, 0, 'x', 28);
 		k.cyl(P.dark, 0.12, 0.2, -0.78, 0.8, 0, 'x', 18); k.torus(P.black, 0.12, 0.015, -0.9, 0.8, 0, 0, Math.PI / 2, 0);
-		k.plane(P.sign(['MB 509  V12', 'SPARE UNIT  |  OVERHAUL'], { bg: '#e9e2cc', fg: '#2a2218', w: 512, h: 192 }), 0.5, 0.19, 0, 0.3, 0.465, 0);
+		k.plane(P.sign(['MB 509  V12', 'ERSATZMOTOR  |  ÜBERHOLUNG'], { bg: '#e9e2cc', fg: '#2a2218', w: 512, h: 192 }), 0.5, 0.19, 0, 0.3, 0.465, 0);
 		// drip tray
 		k.box(P.dark, -0.7, 0.0, -0.35, 0.7, 0.04, 0.35);
 		k.col(-0.92, 0, -0.5, 0.92, 1.5, 0.5);
@@ -375,7 +393,7 @@ export function buildDecor(group, colliders, T, Q) {
 		k.box(P.greyLight, -0.6, 1.1, -0.12, 0.6, 2.1, 0.0); k.box(P.grey, -0.58, 1.12, 0.0, 0.58, 2.08, 0.015);
 		k.box(P.red, 0.38, 1.5, 0.015, 0.46, 1.75, 0.06); k.box(P.black, -0.4, 1.85, 0.015, -0.1, 2.0, 0.02);
 		k.add(P.ledG, boxMM(-0.45, 1.95, 0.016, -0.42, 1.98, 0.025)); k.add(P.ledR, boxMM(-0.38, 1.95, 0.016, -0.35, 1.98, 0.025));
-		k.plane(P.sign(['DANGER', '400 V'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 128 }), 0.3, 0.15, 0, 1.35, 0.017, 0);
+		k.plane(P.sign(['HOCHSPANNUNG', '400 V'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 128 }), 0.3, 0.15, 0, 1.35, 0.017, 0);
 		for (let i = 0; i < 4; i++) k.tube(P.dark, [[-0.45 + i * 0.3, 2.1, -0.06], [-0.45 + i * 0.3, 3.95, -0.06]], 0.018, 6, 4);
 	}
 
@@ -389,11 +407,11 @@ export function buildDecor(group, colliders, T, Q) {
 		k.box(P.woodDark, -1.1, 1.2, 0.0, 1.1, 1.24, 0.08); for (let i = 0; i < 3; i++) k.box(P.white, -0.8 + i * 0.12, 1.24, 0.02, -0.75 + i * 0.12, 1.255, 0.035);
 		k.at(14.95, 12.9, -Math.PI / 2); k.plane(M({ map: corkboard(), roughness: 0.9 }), 1.0, 0.75, 0, 2.3, 0.003, 0);
 		const posters = [
-			[-14.95, -6.0, Math.PI / 2, poster('KEEP IT CLEAN', ['A clean tank is', 'a reliable tank'], '#e8dcc0', '#7a2a1a', 1)],
-			[-14.95, 3.2, Math.PI / 2, poster('SAFETY FIRST', ['Wear eye protection', 'at the wash bay'], '#e8c21a', '#1a1a1a', 2)],
-			[-14.95, 12.0, Math.PI / 2, poster('WORKSHOP 3', ['Heavy vehicle', 'restoration team'], '#c9d2c0', '#2a3a2a', 3)],
-			[14.95, -12.0, -Math.PI / 2, poster('LIFT WITH CARE', ['Check the sling', 'before every lift'], '#dfe6ea', '#1d3d64', 4)],
-			[14.95, -16.0, -Math.PI / 2, poster('AMMUNITION', ['Handle with care', 'no naked flames'], '#f0e6d0', '#9e1f17', 5)],
+			[-14.95, -6.0, Math.PI / 2, poster('SAUBERKEIT', ['Ein sauberer Panzer', 'ist ein zuverlässiger'], '#e8dcc0', '#7a2a1a', 1)],
+			[-14.95, 3.2, Math.PI / 2, poster('SICHERHEIT', ['Schutzbrille tragen', 'am Waschplatz'], '#e8c21a', '#1a1a1a', 2)],
+			[-14.95, 12.0, Math.PI / 2, poster('WERKSTATT 3', ['Instandsetzung', 'schwerer Fahrzeuge'], '#c9d2c0', '#2a3a2a', 3)],
+			[14.95, -12.0, -Math.PI / 2, poster('VORSICHT LAST', ['Anschlagmittel vor', 'jedem Hub prüfen'], '#dfe6ea', '#1d3d64', 4)],
+			[14.95, -16.0, -Math.PI / 2, poster('MUNITION', ['Vorsichtig behandeln', 'kein offenes Feuer'], '#f0e6d0', '#9e1f17', 5)],
 		];
 		for (const [x, z, ry, t] of posters) { k.at(x, z, ry); k.plane(M({ map: t, roughness: 0.85 }), 0.72, 1.02, 0, 3.0, 0.004, 0); }
 	}
