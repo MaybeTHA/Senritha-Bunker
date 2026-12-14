@@ -260,7 +260,7 @@ export function buildInterior(sys, T, roofY) {
 		eq.push(iv(cyl(0.09, 0.09, 0.7, 16, 'z').translate(-0.42, 2.58, 0.15)));
 		eq.push(iv(boxMM(-0.56, 2.44, -0.45, -0.28, 2.72, -0.15)));
 		// rangefinder across the turret front
-		eq.push(iv(cyl(0.1, 0.1, 2.5, 20, 'x').translate(0, 3.08, 0.05)));
+		eq.push(iv(cyl(0.1, 0.1, 2.36, 20, 'x').translate(0, 3.08, 0.05)));
 		eq.push(dk(cyl(0.05, 0.05, 0.25, 12, 'z').translate(-0.6, 3.05, -0.15)));
 		// gunner (left of gun): seat, telescopic sight, handwheels
 		const seat = (x, y, z, back = true) => {
@@ -290,14 +290,15 @@ export function buildInterior(sys, T, roofY) {
 			for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) eq.push(paint(cyl(0.08, 0.08, 0.38, 16, 'z').translate(s * (1.3 + j * 0.17), SH + 0.14 + j * 0.0, -2.6 + i * 0.36), brass, 0.3, 0.9));
 			eq.push(st(boxMM(Math.min(s * 1.2, s * 1.59), SH + 0.22, -2.8, Math.max(s * 1.2, s * 1.59), SH + 0.25, -0.5), [0.3, 0.3, 0.28]));
 		}
-		for (let i = 0; i < 5; i++) eq.push(paint(cyl(0.045, 0.045, 0.5, 12, 'x').translate(-1.25, 2.3 + i * 0.1, -0.2), brass, 0.3, 0.9));
-		eq.push(iv(boxMM(-1.55, 2.22, -0.45, -1.48, 2.78, 0.05)));
+		{ const rx = ihw(2.78) - 0.02; // 7.5 cm rack on the left turret wall, kept inside the armour
+			for (let i = 0; i < 5; i++) eq.push(paint(cyl(0.045, 0.045, 0.5, 12, 'x').translate(-(rx - 0.33), 2.3 + i * 0.1, -0.2), brass, 0.3, 0.9));
+			eq.push(iv(boxMM(-rx, 2.22, -0.45, -(rx - 0.06), 2.78, 0.05))); }
 		// traverse motor, ventilator, intercom, junction boxes, lights
 		eq.push(paint(cyl(0.14, 0.14, 0.4, 18, 'z').translate(-1.15, 1.55, 0.2), [0.25, 0.27, 0.25], 0.5, 0.4));
 		eq.push(iv(cyl(0.16, 0.16, 0.12, 20).translate(-0.35, tRoof - 0.06, -0.15)));
 		eq.push(paint(boxMM(1.3, 2.3, -2.2, 1.42, 2.55, -1.95), black, 0.5, 0.2));
 		eq.push(paint(boxMM(-1.42, 2.3, -2.6, -1.3, 2.5, -2.3), black, 0.5, 0.2));
-		eq.push(st(tube([[1.45, 2.4, -3.0], [1.4, 2.9, -2.0], [1.3, 3.05, -1.0], [1.2, 3.05, 0.1]], 0.015, 6, 24), [0.1, 0.1, 0.1]));
+		eq.push(st(tube([[ihw(2.4) - 0.04, 2.4, -3.0], [ihw(2.9) - 0.04, 2.9, -2.0], [ihw(3.05) - 0.04, 3.05, -1.0], [ihw(3.05) - 0.06, 3.05, 0.1]], 0.015, 6, 24), [0.1, 0.1, 0.1]));
 		eq.push(iv(cyl(0.07, 0.08, 0.05, 14).translate(0.0, tRoof - 0.025, -2.4), 0.4));
 		// ---- full-scale detail: gun mechanism, traverse, sights, stowage, lamps
 		const steel = [0.45, 0.46, 0.45], fgrey = [0.36, 0.37, 0.35], olive = [0.24, 0.26, 0.2], rubber = [0.06, 0.06, 0.06], canvas = [0.34, 0.31, 0.22], webbing = [0.3, 0.26, 0.17], red = [0.55, 0.12, 0.08];
