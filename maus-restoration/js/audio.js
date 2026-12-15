@@ -231,6 +231,7 @@ export class Audio {
 			case 'tack': burst(3500, 0.9, 0.12, 0.25); burst(800, 1, 0.08, 0.15, 'lowpass'); break;
 			case 'clunk': burst(180, 1, 0.3, 0.8, 'lowpass'); tone(95, 0.5, 0.2, 'triangle'); tone(240, 0.3, 0.06, 'triangle'); break;
 			case 'chain': for (let i = 0; i < 6; i++) { tone(1800 + Math.random() * 1400, 0.05, 0.03, 'triangle', i * 0.07); } burst(2600, 2, 0.05, 0.4); break;
+			case 'applause': for (let i = 0; i < 240; i++) { const st = Math.random() * 5.2; const env = Math.min(1, st / 0.8) * Math.min(1, (5.4 - st) / 1.6); burst(1100 + Math.random() * 2600, 1.1, 0.03 + Math.random() * 0.03, 0.05 * env * v, 'bandpass', st); } break;
 			case 'horn': tone(330, 0.9, 0.09, 'square'); tone(415, 0.9, 0.07, 'square'); break;
 			case 'stick': burst(900, 0.8, 0.05, 0.12, 'lowpass'); burst(2600, 1.2, 0.04, 0.04); break;
 			case 'peel': burst(3200, 0.7, 0.08, 0.22); break;

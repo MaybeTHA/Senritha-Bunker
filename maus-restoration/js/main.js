@@ -16,6 +16,7 @@ import { buildOutdoor, START, PLATE } from './outdoor.js';
 import { Crane } from './crane.js';
 import { Repair, STEPS as REPAIR_STEPS } from './damage.js';
 import { Tutorial } from './tutorial.js';
+import { Story, DISPLAY, SPAWN } from './story.js';
 import { footprint } from './access.js';
 import { Player } from './player.js';
 import { ToolSystem, TOOLS, TOOL_BY_ID } from './tools.js';
@@ -137,7 +138,7 @@ function buildEnvMap(r) {
 
 // ---------------------------------------------------------------- world state
 const W = { ready: false, playing: false, stage: 0, inspected: new Set(), playTime: 0, complete: false, started: false, panel: false, outside: 0 };
-let T, sys, garage, maus, interior, player, tools, particles, atmo, audio, ui, outdoor, crane, repair, tutorial, envHall, envOut;
+let T, sys, garage, maus, interior, player, tools, particles, atmo, audio, ui, outdoor, crane, repair, tutorial, story, envHall, envOut;
 let colliders = [], paintTargets = [], interactTargets = [], inspectTags = [];
 let sun;
 const input = { f: false, b: false, l: false, r: false, run: false, crouch: false, jump: false, use: false, mouseSpeed: 0, _mAcc: 0 };
@@ -156,6 +157,7 @@ async function build() {
 	for (const l of interior.lights) scene.add(l);
 	await setLoad(0.42, 'Planting the forest around the yard');
 	outdoor = buildOutdoor(scene, sys, T, Q);
+	story = new Story({ scene, T }); // the open day set waits out of sight until the end
 	await setLoad(0.46, 'Settling decades of mud and dust');
 	for (let i = 0; i < sys.comps.length; i++) {
 		sys.comps[i].finalize();
@@ -176,6 +178,7 @@ async function build() {
 	for (const c of sys.comps) for (const m of c.meshes) { const p = proxy(m, c.id === 'floor' ? 'concrete' : 'metal'); m.userData.proxy = p; paintTargets.push(m); }
 	for (const m of [...garage.colliders, ...outdoor.colliders]) { proxy(m, m.userData.surface); if (m.material.visible !== false) paintTargets.push(m); }
 	for (const m of crane.colliders) { proxy(m, m.userData.surface || 'metal'); }
+	for (const m of story.colliders) { proxy(m, m.userData.surface || 'metal'); }
 	// hinge parts know their proxies (to keep players off a cover that is opening)
 	for (const it of maus.inter) { const mesh = it.pivot.children[0]; it.mesh = mesh; it.t = 0; it.isOpen = false; mesh.userData.inter = it; mesh.userData.proxy.userData.inter = it; interactTargets.push(mesh); }
 
@@ -220,6 +223,9 @@ async function build() {
 	tutorial = new Tutorial({ scene, tools, player, plate: outdoor.plateComp, repair, outdoor, doors: garage.doors, audio, ui });
 	tutorial.onComplete = () => enterHall();
 	tutorial.onStep = () => saveSoon();
+	Object.assign(story, { ui, audio, crane, outdoor });
+	story.onChange = () => saveSoon();
+	story.onDisplay = () => buildObstacles();
 	for (const it of garage.movables) for (const m of it.visuals) { interactTargets.push(m); paintTargets.push(m); }
 	buildObstacles();
 	// station equipment acts as collision too
@@ -316,14 +322,37 @@ function updateStats(dt) {
 	if (STAGES[si].id === 'final') extra = `Polish ${Math.round(Math.min(1, polishLevel(G) / 0.6) * 100)}%`;
 	if (STAGES[si].id === 'damage') extra = `Holes repaired: ${repair.done('garage')} of ${repair.count('garage')}`;
 	ui.setStage(si, STAGES.length, STAGES[si], W.complete ? 1 : stageProgress(si, G), W.complete ? 'Restoration complete' : extra);
+	const showI = tutorial.done && !W.complete; $('insp').hidden = !showI;
+	if (showI) { const h = story.hud(overall(G)); $('inspT').textContent = h.time; $('inspG').textContent = h.gain; $('inspG').classList.toggle('ok', h.ok); }
 }
 function finish() {
 	if (W.complete) return; W.complete = true;
-	const mins = Math.round(W.playTime / 60);
-	$('completeText').textContent = `Every plate, link, wheel and lever is clean. ${mins} minutes of work brought one of the largest tanks ever built back to its original finish.`;
-	document.exitPointerLock && document.exitPointerLock();
-	$('complete').hidden = false; audio.oneShot('stage', null);
 	for (const l of garage.lampSpots) l.intensity *= 1.15; atmo.setStrength(Q.ao ? 0.1 : 0.08);
+	input.use = false; tools.lower(true); $('hud').hidden = true;
+	story.startCeremony(() => showReport());
+	document.exitPointerLock && document.exitPointerLock();
+	saveSoon();
+}
+// handover report after the open day film
+function showReport() {
+	const r = story.result(); story.state.result = r;
+	const mins = Math.round(W.playTime / 60); const h = Math.floor(mins / 60), m = mins % 60;
+	const quote = { S: 'Not one missed target. The museum will ask for Workshop 3 by name.', A: 'Excellent work, very nearly to the day.', B: 'Good work. A few slow weeks, but the result speaks for itself.', C: 'The Maus is ready, though the schedule slipped more than once.', D: 'The result is acceptable. The schedule was not.' }[r.grade];
+	$('complete').innerHTML = `<div class="complete-card">
+		<div class="k">Handover report | Heeresmuseum Eichenfeld</div>
+		<h1>Panzer VIII Maus</h1>
+		<div class="rating"><b class="grade g${r.grade}">${r.grade}</b><div><span>Final rating</span><strong>${r.score} of 100</strong></div></div>
+		<ul class="report"><li><span>Inspections passed</span><b>${r.passed} of ${r.visits}</b></li><li><span>Targets missed</span><b>${r.failed}</b></li><li><span>Armour holes patched</span><b>${repair.done('garage')} of ${repair.count('garage')}</b></li><li><span>Working time</span><b>${h ? `${h} h ` : ''}${m} min</b></li></ul>
+		<p><b>Oberst Kramer:</b> ${quote}</p>
+		<button id="btnAdmire" class="primary">Walk around the display</button>
+	</div>`;
+	$('complete').hidden = false; audio.oneShot('stage', null);
+	$('btnAdmire').addEventListener('click', () => {
+		$('complete').hidden = true; tools.lower(false); $('hud').hidden = false;
+		player.pos.set(SPAWN.x, 0, SPAWN.z); player.vel.set(0, 0, 0); player.mode = 'walk';
+		player.yaw = Math.atan2(-(DISPLAY.x - player.pos.x), -(DISPLAY.z + 1 - player.pos.z)); player.pitch = 0;
+		lock();
+	});
 	saveSoon();
 }
 
@@ -478,6 +507,7 @@ function enterHall() {
 	tools.setSite('garage'); showMainHud(true);
 	ui.toast('Werkmeister: Good work outside. The crew has put every tool back on its rack in here.', 'stage', 6500);
 	setTimeout(() => ui.toast('First job: take the inspection flashlight from the work table by the doors', 'info', 6000), 2500);
+	setTimeout(() => ui.toast('Hauptmann Weber from the museum inspects the work every 15 minutes: at least 5% more each visit, or a stage finished', 'info', 7000), 9000);
 	saveSoon();
 }
 function skipTraining() {
@@ -515,7 +545,7 @@ async function doSave() {
 	if (saving || !W.started) return; saving = true; savePending = false;
 	const data = {
 		v: 2, t: Date.now(), stage: W.stage, inspected: [...W.inspected], playTime: W.playTime, complete: W.complete,
-		tutorial: tutorial.serialize(), doors: garage.doors.t >= 1 || W.doorOpening ? 1 : 0, crane: crane.serialize(), repair: repair.serialize(), dmg0,
+		tutorial: tutorial.serialize(), story: story.serialize(), doors: garage.doors.t >= 1 || W.doorOpening ? 1 : 0, crane: crane.serialize(), repair: repair.serialize(), dmg0,
 		player: { pos: player.pos.toArray(), yaw: player.yaw, pitch: player.pitch },
 		tools: tools.serialize(), inter: Object.fromEntries(maus.inter.map((i) => [i.id, i.isOpen])),
 		movables: Object.fromEntries(garage.movables.map((it) => [it.id, [it.group.position.x, it.group.position.z, it.group.rotation.y]])),
@@ -532,6 +562,8 @@ function applySave(d) {
 	for (const c of sys.comps) if (d.comps && d.comps[c.id]) c.load(d.comps[c.id]);
 	if (d.player) { player.pos.fromArray(d.player.pos); player.yaw = d.player.yaw; player.pitch = d.player.pitch; }
 	tutorial.load(d.tutorial);
+	story.load(d.story);
+	if (W.complete && !story.state.displayed) story.applyDisplay();
 	garage.doors.set(d.doors ? 1 : 0);
 	const site = d.tools && d.tools.site ? d.tools.site : (tutorial.done ? 'garage' : 'outdoor');
 	if (tools.site !== site) tools.setSite(site);
@@ -551,7 +583,7 @@ function lock() { canvas.requestPointerLock && canvas.requestPointerLock(); }
 document.addEventListener('pointerlockchange', () => {
 	const locked = document.pointerLockElement === canvas;
 	W.playing = locked;
-	if (!locked && W.started && $('complete').hidden && !W.panel) { showMenu(); input.use = false; doSave(); }
+	if (!locked && W.started && $('complete').hidden && !W.panel && !story.cine && $('contract').hidden) { showMenu(); input.use = false; doSave(); }
 	if (!locked) input.use = false;
 	if (locked) { $('menu').hidden = true; $('guide').hidden = true; }
 });
@@ -566,6 +598,7 @@ document.addEventListener('wheel', (e) => {
 }, { passive: true });
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', ControlLeft: 'crouch', KeyC: 'crouch' };
 document.addEventListener('keydown', (e) => {
+	if (story && story.cine) { if (['KeyE', 'Space', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); story.skip(); } return; }
 	if (!W.playing) {
 		if (W.panel && e.code === 'KeyE') { e.preventDefault(); crane.closePanel(); return; }
 		if (W.panel && e.code === 'Escape') { crane.closePanel(); showMenu(); return; }
@@ -601,8 +634,9 @@ function showMenu() {
 	$('btnPlay').textContent = W.started ? 'Resume' : (hasSave ? 'Continue restoration' : 'Start restoration');
 	$('btnNew').hidden = !(hasSave || W.started);
 	$('btnSkip').hidden = !(W.started && tutorial.active);
+	$('btnContract').hidden = !W.started;
 	if (W.started && tutorial.active) $('menuStatus').innerHTML = `Training yard | Step ${tutorial.step + 1} of ${tutorial.STEPS.length}: ${tutorial.STEPS[tutorial.step].title}`;
-	else if (W.started && lastG) $('menuStatus').innerHTML = W.complete ? 'Restoration complete. Take your time and admire the Maus.' : `Restoration <b>${Math.floor(overall(lastG) * 100)}%</b> | Stage ${Math.min(W.stage + 1, STAGES.length)} of ${STAGES.length}: ${STAGES[Math.min(W.stage, STAGES.length - 1)].name}`;
+	else if (W.started && lastG) $('menuStatus').innerHTML = W.complete ? `Restoration complete | The Maus is on display${story.state.result ? ` | Rating ${story.state.result.grade} (${story.state.result.score} of 100)` : ''}` : `Restoration <b>${Math.floor(overall(lastG) * 100)}%</b> | Stage ${Math.min(W.stage + 1, STAGES.length)} of ${STAGES.length}: ${STAGES[Math.min(W.stage, STAGES.length - 1)].name}`;
 }
 $('btnSkip').addEventListener('click', () => skipTraining());
 let hasSave = false, saveData = null;
@@ -613,22 +647,25 @@ $('btnReload').addEventListener('click', async () => { await doSave(); location.
 $('setSens').addEventListener('input', (e) => { settings.sens = +e.target.value; store.set('sens', settings.sens); if (player) player.sens = settings.sens; });
 $('setFov').addEventListener('input', (e) => { settings.fov = +e.target.value; store.set('fov', settings.fov); camera.fov = viewCam.fov = settings.fov; camera.updateProjectionMatrix(); viewCam.updateProjectionMatrix(); });
 $('setVol').addEventListener('input', (e) => { settings.vol = +e.target.value; store.set('vol', settings.vol); audio && audio.setVolume(settings.vol); });
+function startGame() {
+	W.started = true; $('hud').hidden = false;
+	if (saveData) { applySave(saveData); ui.toast('Restoration progress loaded', 'info'); }
+	if (!tutorial.done) { tutorial.begin(); showMainHud(false); if (!saveData) ui.toast('Training yard: the hall stays shut until you have practised on the armour plate', 'info', 6500); }
+	else showMainHud(true);
+	tools._show(); buildObstacles();
+}
 $('btnPlay').addEventListener('click', () => {
 	audio.start(); audio.setVolume(settings.vol);
-	if (!W.started) {
-		W.started = true; $('hud').hidden = false;
-		if (saveData) { applySave(saveData); ui.toast('Restoration progress loaded', 'info'); }
-		if (!tutorial.done) { tutorial.begin(); showMainHud(false); if (!saveData) ui.toast('Training yard: the hall stays shut until you have practised on the armour plate', 'info', 6500); }
-		else showMainHud(true);
-		tools._show(); buildObstacles();
-	}
+	// a new job starts with the army's contract on the desk
+	if (!W.started && !saveData && !story.state.signed) { $('menu').hidden = true; story.showContract('sign', () => { startGame(); lock(); }); return; }
+	if (!W.started) startGame();
 	lock();
 });
+$('btnContract').addEventListener('click', () => { $('menu').hidden = true; story.showContract('read', () => { $('menu').hidden = false; }); });
 $('btnNew').addEventListener('click', async () => {
 	if (!confirm('Start a new restoration? Current progress on this device will be lost.')) return;
 	await clearGame(); location.reload();
 });
-$('btnAdmire').addEventListener('click', () => { $('complete').hidden = true; lock(); });
 
 addEventListener('resize', () => {
 	renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
@@ -658,7 +695,7 @@ function updateOutside(dt) {
 
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let time = 0; let fpsAcc = 0, fpsN = 0, fpsWarned = false;
-function insideTank() { const p = player.pos; return Math.abs(p.x) < 1.62 && p.z > -3.5 && p.z < 4.35 && p.y > 0.5 && p.y < D.DECK - 0.2; }
+function insideTank() { const o = crane.rig.position; const p = player.pos; const x = p.x - o.x, z = p.z - o.z, y = p.y - o.y; return Math.abs(x) < 1.62 && z > -3.5 && z < 4.35 && y > 0.5 && y < D.DECK - 0.2; }
 function frame() {
 	requestAnimationFrame(frame);
 	const dt = Math.min(0.05, clock.getDelta()); time += dt;
@@ -674,6 +711,7 @@ function frame() {
 			updateInspection(dt);
 			tools.update(dt, input, time);
 			tutorial.update(dt, time);
+			if (tutorial.done && !W.complete && lastG) story.tick(dt, overall(lastG), W.stage);
 			// aim readout
 			if (tools.aim && tools.aim.comp.group !== 'floor') {
 				const a = tools.aim; const n = a.hit.face.normal.clone().transformDirection(a.hit.object.matrixWorld); const r = a.comp.toRest(a.hit.object, a.hit.point, n);
@@ -690,6 +728,8 @@ function frame() {
 				else { camera.position.set(Math.sin(a) * 11 + 1, 2.6 + Math.sin(time * 0.1) * 0.3, Math.cos(a) * 11 + 1); camera.lookAt(0, 1.6, 0); }
 			}
 		}
+		if (story.cine) story.updateCine(dt, camera);
+		story.update(dt, time);
 		updateInters(dt);
 		crane.update(dt, time); repair.update(dt); updateDoors(dt, time); outdoor.update(time);
 		updateOutside(dt);
@@ -713,7 +753,7 @@ function frame() {
 		W.ready = true;
 		$('loading').classList.add('done'); setTimeout(() => $('loading').remove(), 700);
 		showMenu();
-		if (hasSave && saveData.complete) $('menuStatus').textContent = 'Restoration complete. The Maus is waiting in Workshop 3.';
+		if (hasSave && saveData.complete) $('menuStatus').textContent = 'Restoration complete | The Maus is on display in the yard of Panzerwerk 3';
 		else if (hasSave && saveData.tutorial && !saveData.tutorial.done) $('menuStatus').textContent = 'Saved game found | Training yard in front of Workshop 3';
 		else if (hasSave) $('menuStatus').innerHTML = `Saved restoration found | Stage ${Math.min((saveData.stage || 0) + 1, STAGES.length)} of ${STAGES.length}: ${STAGES[Math.min(saveData.stage || 0, STAGES.length - 1)].name}`;
 		else $('menuStatus').textContent = 'A battle damaged Panzer VIII Maus waits behind the doors of Workshop 3. Learn the trade on the training plate in the yard, then restore it to its original condition.';
@@ -723,4 +763,4 @@ function frame() {
 		$('loadText').textContent = 'Could not start: ' + (e && e.message ? e.message : e);
 	}
 })();
-window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; }, openDoors, enterHall, skipTraining, interact }, get crane() { return crane; }, get repair() { return repair; }, get tutorial() { return tutorial; }, get outdoor() { return outdoor; }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };
+window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; }, openDoors, enterHall, skipTraining, interact }, get crane() { return crane; }, get repair() { return repair; }, get tutorial() { return tutorial; }, get story() { return story; }, get outdoor() { return outdoor; }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };
