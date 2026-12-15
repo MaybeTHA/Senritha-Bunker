@@ -1,13 +1,16 @@
-// Hose physics: a Verlet chain that pays out from its station, sags under gravity, drags along the
-// floor with friction, drapes over edges, catches on obstacles and pulls tight at full length.
+// Hose physics: a light Verlet chain that pays out from its station, sags gently, glides along the
+// floor, drapes over edges, catches on obstacles and pulls tight at full length.
 // Drawn as a smooth tube rebuilt in place every frame.
 import * as THREE from 'three';
 
-const G = -9.81, H = 1 / 60;
+// light hose: falls and settles gently, slides along the floor instead of sticking
+const G = -9.81 * 0.55, H = 1 / 60;
 const DOWN = new THREE.Vector3(0, -1, 0);
 const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _n = new THREE.Vector3();
 
 export class Rope {
+	// camera for the on-screen minimum thickness: pos, and k = metres per pixel at 1 m distance
+	static view = { pos: new THREE.Vector3(), k: 0 };
 	// len: full hose length (m); seg: rest length of one link; radius: hose radius; cast(origin, dir, far) -> hit
 	constructor({ len, seg = 0.32, radius = 0.014, material, cast, sides = 7, sub = 3 }) {
 		this.len = len; this.seg = seg; this.r = radius; this.cast = cast;
@@ -71,7 +74,7 @@ export class Rope {
 		this.a.copy(a); this.b.copy(b);
 		const moved = this._lastB.distanceToSquared(b) > 1e-6; this._lastB.copy(b);
 		if (moved || reel) this.sleep = 0;
-		if (this.sleep > 40) { this.draw(); return; }
+		if (this.sleep > 40) { this.draw(); return; } // asleep: still redrawn, the on-screen thickness follows the camera
 		this.acc = Math.min(this.acc + dt, H * 3);
 		while (this.acc >= H) { this.acc -= H; this.step(feed, reel); }
 		this.draw();
@@ -105,20 +108,22 @@ export class Rope {
 		p[last] = this.b.x; p[last + 1] = this.b.y; p[last + 2] = this.b.z; q[last] = p[last]; q[last + 1] = p[last + 1]; q[last + 2] = p[last + 2];
 		// integrate
 		let maxMove = 0;
+		const full = this.length() >= this.len - 1e-3;
+		const tense = full && this.stretch > 0.05 ? 0.4 : 1; // pulled tight at full length: calm it instead of letting the solver ring
 		for (let i = 1; i < n - 1; i++) {
 			const k = i * 3;
-			let vx = p[k] - q[k], vy = p[k + 1] - q[k + 1], vz = p[k + 2] - q[k + 2];
+			let vx = (p[k] - q[k]) * tense, vy = (p[k + 1] - q[k + 1]) * tense, vz = (p[k + 2] - q[k + 2]) * tense;
 			if (this.onG[i]) {
-				// rubber on concrete: strong friction, small motions stick
+				// smooth floor: the hose glides when pulled and only rests once it has nearly stopped
 				const hv = Math.hypot(vx, vz);
-				if (hv < 0.0025) { vx = 0; vz = 0; } else { const f = Math.max(0, hv - 0.0016) / hv * 0.86; vx *= f; vz *= f; }
+				if (hv < 0.0003) { vx = 0; vz = 0; } else { vx *= 0.9; vz *= 0.9; }
 				vy *= 0.5;
-			} else { vx *= 0.995; vy *= 0.995; vz *= 0.995; }
+			} else { vx *= 0.985; vy *= 0.985; vz *= 0.985; } // air drag: light hose, no whipping
 			q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
 			p[k] += vx; p[k + 1] += vy + G * H * H; p[k + 2] += vz;
 		}
 		// links keep their length; every other node pair resists sharp kinks (hose wall stiffness)
-		const it = 14;
+		const it = full ? 24 : 14; // a tight hose needs more passes to settle
 		for (let r = 0; r < it; r++) {
 			for (let j = 0; j < n - 1; j++) {
 				const i = r & 1 ? n - 2 - j : j; // alternate sweeps so a pull travels the whole hose quickly
@@ -184,6 +189,7 @@ export class Rope {
 	// smooth tube through the nodes (Catmull-Rom), rings oriented with parallel transport
 	draw() {
 		const { p, n, sub, sides, r } = this; const pts = this._pts;
+		const V = Rope.view, minK = V.k * 1.6; // never thinner than about 1.6 px on screen, so a far hose does not break up
 		let m = 0;
 		const P = (i, c) => p[Math.max(0, Math.min(n - 1, i)) * 3 + c];
 		for (let i = 0; i < n - 1; i++) for (let s = 0; s < sub; s++) {
@@ -205,11 +211,13 @@ export class Rope {
 			else { tmp.crossVectors(prevT, T); const sl = tmp.length(); if (sl > 1e-6) { tmp.divideScalar(sl); N.applyAxisAngle(tmp, Math.asin(Math.min(1, sl))); } }
 			N.addScaledVector(T, -N.dot(T)).normalize(); B.crossVectors(T, N);
 			prevT.copy(T);
+			const px = pts[i * 3], py = pts[i * 3 + 1], pz = pts[i * 3 + 2];
+			const rr = minK ? Math.max(r, Math.hypot(px - V.pos.x, py - V.pos.y, pz - V.pos.z) * minK) : r;
 			for (let j = 0; j < sides; j++) {
 				const ang = j / sides * Math.PI * 2; const cs = Math.cos(ang), sn = Math.sin(ang);
 				const nx = N.x * cs + B.x * sn, ny = N.y * cs + B.y * sn, nz = N.z * cs + B.z * sn;
 				const o = (i * sides + j) * 3;
-				pos[o] = pts[i * 3] + nx * r; pos[o + 1] = pts[i * 3 + 1] + ny * r; pos[o + 2] = pts[i * 3 + 2] + nz * r;
+				pos[o] = px + nx * rr; pos[o + 1] = py + ny * rr; pos[o + 2] = pz + nz * rr;
 				nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz;
 			}
 		}

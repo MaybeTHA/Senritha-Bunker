@@ -288,7 +288,7 @@ export class ToolSystem {
 		this.props = {}; this.views = {};
 		this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
 		this.phase = 0; this.useT = 0; this.swap = 0; this.mouseScrub = 0; this.lastHit = null; this.aim = null;
-		this.strain = 0; this.taut = null;
+		this.taut = null;
 		this.stickers = new Stickers(); this.design = 0; this._stickCd = 0;
 		// tool sites: the garage, and the outdoor training area used before the garage opens
 		if (!this.sites) this.sites = { garage: { st: this.stations, opts: {} } };
@@ -459,40 +459,22 @@ export class ToolSystem {
 		return false;
 	}
 
-	// hoses have a fixed length: once the hose is paid out and pulled tight the player cannot walk on;
-	// pulling on drops the tool. The pull follows the hose, so it also holds when it wraps around the tank.
+	// hoses have a fixed length: once the hose is paid out and pulled tight the player cannot walk further
+	// away. No yank, no dropped tool: walking outward is simply stopped. The direction follows the hose,
+	// so it also holds when it wraps around the tank.
 	tether(dt, input) {
-		this.taut = null; let pulling = false;
+		this.taut = null;
 		for (const id of this.slots) {
 			const t = id && TOOL_BY_ID[id]; const R = t && this.ropes[id]; if (!R || !R.taut) continue;
 			const pp = this.player.pos;
-			if (this.player.mode !== 'walk') { if (R.stretch > 0.7) this.strain = 9; else continue; }
+			if (this.player.mode !== 'walk') continue;
 			this.taut = id;
 			const ux = -R.pull.x, uz = -R.pull.z; // outward, away from the hose
-			const ex = Math.min(0.2, Math.max(0, R.stretch - 0.16));
+			const ex = Math.min(0.06, Math.max(0, R.stretch - 0.15) * 0.6); // eases the player back to the hose's reach, no yank
 			pp.x -= ux * ex; pp.z -= uz * ex;
 			const vo = this.player.vel.x * ux + this.player.vel.z * uz; if (vo > 0) { this.player.vel.x -= ux * vo; this.player.vel.z -= uz * vo; }
-			// is the player trying to move outward?
-			const f = this.player.forward(); const fx = f.x, fz = f.z; const fl = Math.hypot(fx, fz) || 1;
-			let wx = 0, wz = 0;
-			if (input.f) { wx += fx / fl; wz += fz / fl; } if (input.b) { wx -= fx / fl; wz -= fz / fl; }
-			if (input.r) { wx -= fz / fl; wz += fx / fl; } if (input.l) { wx += fz / fl; wz -= fx / fl; }
-			const wl = Math.hypot(wx, wz);
-			if ((wl > 0 && (wx * ux + wz * uz) / wl > 0.35) || this.strain > 5) pulling = true;
-			if (pulling) {
-				this.strain += dt;
-				if (this.strain > 1.1) {
-					this.strain = 0; this.taut = null;
-					this._toFloor(id, pp.clone().addScaledVector(new THREE.Vector3(-ux, 0, -uz), 0.4));
-					this._release(id);
-					this.audio.oneShot('drop', this.props[id].obj.position);
-					this.ui.toast(`The ${t.name} was pulled out of your hand: the hose is at full length`, 'warn', 4200);
-					return;
-				}
-			}
 			break;
 		}
-		if (!pulling) this.strain = Math.max(0, this.strain - dt * 2);
 	}
 
 	// where the hose ends: the fitting on the gun in hand, at the hip when the hands are busy, or on the tool lying somewhere
@@ -512,6 +494,8 @@ export class ToolSystem {
 		for (const [id, R] of Object.entries(this.ropes)) { const st = this.lineSt(id); R.reset(st.outlet, this.ropeEnd(id)); R.mesh.visible = this.props[id].state !== 'away'; }
 	}
 	updateRopes(dt) {
+		const cam = this.camera; Rope.view.pos.setFromMatrixPosition(cam.matrixWorld);
+		Rope.view.k = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / Math.max(1, innerHeight);
 		for (const [id, R] of Object.entries(this.ropes)) {
 			const p = this.props[id]; R.mesh.visible = p.state !== 'away'; if (!R.mesh.visible) continue;
 			const st = this.lineSt(id); const end = this.ropeEnd(id);

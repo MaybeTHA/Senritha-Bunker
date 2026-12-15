@@ -386,7 +386,7 @@ function updateInteract(dt) {
 	}
 	if (player.mode === 'ladder') text = '<kbd>W</kbd> <kbd>S</kbd> Climb | <kbd>Space</kbd> Let go';
 	if (!text && repair.prompt) text = repair.prompt;
-	if (!text && tools.taut) text = `Hose at full length (${TOOL_BY_ID[tools.taut].len} m)${tools.strain > 0.05 ? ': keep pulling and it slips out of your hand' : ''}`;
+	if (!text && tools.taut) text = `Hose at full length (${TOOL_BY_ID[tools.taut].len} m)`;
 	if (!text && tools.current === 'stickers' && !tools.lowered && tools.aim && tools.aim.inReach) text = '<kbd>LMB</kbd> Stick | <kbd>R</kbd> Next design | <kbd>RMB</kbd> Peel off';
 	ui.prompt(text);
 	ui.crosshair(hover ? 'act' : (tools.current && tools.aim && tools.aim.inReach && ['contact', 'sticker', 'paint'].includes(TOOL_BY_ID[tools.current].type) ? 'ring' : ''));
