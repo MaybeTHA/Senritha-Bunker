@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 
 export class Audio {
-	constructor() { this.ctx = null; this.ready = false; this.vol = 0.8; this.tools = {}; this.inside = 0; }
+	constructor() { this.ctx = null; this.ready = false; this.vol = 0.8; this.tools = {}; this.inside = 0; this.stations = { washer: new THREE.Vector3(3.4, 0.5, 7), vacuum: new THREE.Vector3(-3.4, 0.6, -6.2) }; }
+	moveStation(id, pos) { this.stations[id] = pos.clone().setY(0.5); const v = this.tools[id]; if (v && (v.pumpPan || v.motPan)) this.setPos(v.pumpPan || v.motPan, this.stations[id]); }
 
 	start() {
 		if (this.ctx) { this.ctx.resume(); return; }
@@ -115,12 +116,12 @@ export class Audio {
 			const spl = src(this.noiseBuf, 0.9); const sf = filt('bandpass', id === 'washer' ? 1800 : 1100, 0.6); spl.connect(sf).connect(v.hit);
 			v.splashF = sf;
 			if (id === 'washer') {
-				v.pumpPan = this.panner(new THREE.Vector3(3.4, 0.5, 7), 2, 1); v.pump = ctx.createGain(); v.pump.gain.value = 0;
+				v.pumpPan = this.panner(this.stations.washer, 2, 1); v.pump = ctx.createGain(); v.pump.gain.value = 0;
 				const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 96; const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = 48;
 				const pf = filt('lowpass', 420); const lfo = ctx.createOscillator(); lfo.frequency.value = 16; const lg = ctx.createGain(); lg.gain.value = 0.25; lfo.connect(lg).connect(v.pump.gain);
 				o.connect(pf); o2.connect(pf); pf.connect(v.pump).connect(v.pumpPan).connect(this.world); o.start(); o2.start(); lfo.start();
 			}
-		} else if (id === 'foam' || id === 'degreaser') {
+		} else if (id === 'foam' || id === 'degreaser' || id === 'sootgel') {
 			const s = src(this.noiseBuf, 1); const f = filt('bandpass', id === 'foam' ? 3500 : 5200, 0.8); const g = ctx.createGain(); g.gain.value = 0.18;
 			const lfo = ctx.createOscillator(); lfo.frequency.value = id === 'foam' ? 23 : 3; const lg = ctx.createGain(); lg.gain.value = id === 'foam' ? 0.06 : 0.17; lfo.connect(lg).connect(g.gain); lfo.start();
 			s.connect(f).connect(g).connect(v.out);
@@ -129,8 +130,32 @@ export class Audio {
 			const s = src(this.noiseBuf, 1); const f = filt('bandpass', id === 'brushL' ? 3000 : id === 'brushS' ? 4500 : id === 'cloth' ? 1400 : 900, id.startsWith('brush') ? 1.2 : 0.6);
 			v.env = ctx.createGain(); v.env.gain.value = 0; s.connect(f).connect(v.env).connect(v.hit);
 			v.rate = id === 'brushL' ? 13 : id === 'brushS' ? 13 : 7;
+		} else if (id === 'grinder') {
+			// motor whine and the disc on steel
+			const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 205; const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = 410;
+			const f = filt('bandpass', 1900, 2.5); const g = ctx.createGain(); g.gain.value = 0.05; o.connect(f); o2.connect(f); f.connect(g).connect(v.out); o.start(); o2.start();
+			const s = src(this.noiseBuf, 1); const sf = filt('highpass', 3200); const sg = ctx.createGain(); sg.gain.value = 0.12; s.connect(sf).connect(sg).connect(v.out);
+			const s2 = src(this.noiseBuf, 0.8); const s2f = filt('bandpass', 2600, 0.9); s2.connect(s2f).connect(v.hit);
+		} else if (id === 'plasma') {
+			const s = src(this.noiseBuf, 1); const f = filt('bandpass', 4200, 0.7); const g = ctx.createGain(); g.gain.value = 0.22; s.connect(f).connect(g).connect(v.out);
+			const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 100; const of = filt('lowpass', 900); const og = ctx.createGain(); og.gain.value = 0.04; o.connect(of).connect(og).connect(v.out); o.start();
+			const s2 = src(this.noiseBuf, 0.7); const s2f = filt('bandpass', 1500, 0.8); s2.connect(s2f).connect(v.hit);
+		} else if (id === 'welder') {
+			// MIG crackle: noise chopped by a fast irregular gate
+			const s = src(this.noiseBuf, 1); const f = filt('bandpass', 3000, 0.6); const gate = ctx.createGain(); gate.gain.value = 0.15;
+			const l1 = ctx.createOscillator(); l1.type = 'square'; l1.frequency.value = 37; const l2 = ctx.createOscillator(); l2.type = 'square'; l2.frequency.value = 53;
+			const lg = ctx.createGain(); lg.gain.value = 0.12; l1.connect(lg); l2.connect(lg); lg.connect(gate.gain); l1.start(); l2.start();
+			s.connect(f).connect(gate).connect(v.hit);
+			const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 120; const of = filt('lowpass', 500); const og = ctx.createGain(); og.gain.value = 0.03; o.connect(of).connect(og).connect(v.out); o.start();
+		} else if (id === 'crane' || id === 'door') {
+			// electric hoist / door drive: low motor hum, gearbox whine, rumble
+			const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = id === 'crane' ? 58 : 46; const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = id === 'crane' ? 690 : 520;
+			const f = filt('lowpass', 420); const g = ctx.createGain(); g.gain.value = 0.5; o.connect(f).connect(g).connect(v.hit); o.start();
+			const g2 = ctx.createGain(); g2.gain.value = 0.05; o2.connect(g2).connect(v.hit); o2.start();
+			const s = src(this.brownBuf, 1); const sf = filt('lowpass', 300); const sg = ctx.createGain(); sg.gain.value = 0.8; s.connect(sf).connect(sg).connect(v.hit);
+			v.hitPan.refDistance = 6;
 		} else if (id === 'vacuum') {
-			v.motPan = this.panner(new THREE.Vector3(-3.4, 0.6, -6.2), 2, 1); v.mot = ctx.createGain(); v.mot.gain.value = 0;
+			v.motPan = this.panner(this.stations.vacuum, 2, 1); v.mot = ctx.createGain(); v.mot.gain.value = 0;
 			const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 185; const o2 = ctx.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = 372; const f = filt('lowpass', 1400);
 			o.connect(f); o2.connect(f); f.connect(v.mot).connect(v.motPan).connect(this.world); o.start(); o2.start();
 			const s = src(this.noiseBuf, 1); const sf = filt('highpass', 1800); const sg = ctx.createGain(); sg.gain.value = 0.25; s.connect(sf).connect(sg).connect(v.out);
@@ -142,8 +167,8 @@ export class Audio {
 		if (!this.ready) return;
 		if (!on && !this.tools[id]) return;
 		const v = this.voice(id); const t = this.ctx.currentTime;
-		const spray = id === 'washer' || id === 'hose' || id === 'foam' || id === 'degreaser';
-		v.out.gain.setTargetAtTime(on ? (spray ? 1 : id === 'vacuum' ? 0.8 : 0) : 0, t, on ? 0.03 : 0.08);
+		const spray = id === 'washer' || id === 'hose' || id === 'foam' || id === 'degreaser' || id === 'sootgel';
+		v.out.gain.setTargetAtTime(on ? (spray ? 1 : id === 'vacuum' ? 0.8 : id === 'grinder' || id === 'plasma' || id === 'welder' ? 1 : 0) : 0, t, on ? 0.03 : 0.08);
 		if (v.pump) v.pump.gain.setTargetAtTime(on ? 0.35 : 0, t, on ? 0.15 : 0.6);
 		if (v.mot) v.mot.gain.setTargetAtTime(on ? 0.12 : 0, t, on ? 0.2 : 0.5);
 		if (hitPos) this.setPos(v.hitPan, hitPos);
@@ -203,6 +228,10 @@ export class Audio {
 			case 'chime': tone(660, 0.6, 0.08, 'sine'); tone(990, 0.8, 0.06, 'sine', 0.12); break;
 			case 'stage': tone(523, 0.9, 0.08, 'triangle'); tone(659, 0.9, 0.07, 'triangle', 0.14); tone(784, 1.2, 0.07, 'triangle', 0.28); break;
 			case 'tick': tone(1240, 0.05, 0.05, 'sine'); break;
+			case 'tack': burst(3500, 0.9, 0.12, 0.25); burst(800, 1, 0.08, 0.15, 'lowpass'); break;
+			case 'clunk': burst(180, 1, 0.3, 0.8, 'lowpass'); tone(95, 0.5, 0.2, 'triangle'); tone(240, 0.3, 0.06, 'triangle'); break;
+			case 'chain': for (let i = 0; i < 6; i++) { tone(1800 + Math.random() * 1400, 0.05, 0.03, 'triangle', i * 0.07); } burst(2600, 2, 0.05, 0.4); break;
+			case 'horn': tone(330, 0.9, 0.09, 'square'); tone(415, 0.9, 0.07, 'square'); break;
 			case 'stick': burst(900, 0.8, 0.05, 0.12, 'lowpass'); burst(2600, 1.2, 0.04, 0.04); break;
 			case 'peel': burst(3200, 0.7, 0.08, 0.22); break;
 		}

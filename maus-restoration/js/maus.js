@@ -369,17 +369,21 @@ export function buildMaus(sys, T) {
 	const nLinks = Math.round(belt.total / 0.2); const pitch = belt.total / nLinks;
 	const lg = linkGeo(pitch);
 	const mat4 = new THREE.Matrix4(); const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+	// link layout for the crane (tracks can be pulled off and laid on the floor): the merged track mesh
+	// holds the low links first, then the hidden upper run; order[k] is the belt index of the k-th link block
+	const trackInfo = { nLinks, pitch, total: belt.total, at: belt.at, lgPos: lg.attributes.position.array.slice(), lgNrm: lg.attributes.normal.array.slice(), per: lg.attributes.position.count, sides: {} };
 	for (const s of [1, -1]) {
 		const comp = s > 0 ? trackL : trackR; const xc = s * D.TRACK_X;
-		const vis = [], hid = [];
+		const vis = [], hid = [], ov = [], oh = [];
 		for (let i = 0; i < nLinks; i++) {
 			const p = belt.at(i * pitch + pitch / 2);
 			Z.set(0, p.ty, p.tz); Y.set(0, -p.tz, p.ty); // outward = right side of travel
 			X.crossVectors(Y, Z);
 			mat4.makeBasis(X, Y, Z).setPosition(xc, p.y, p.z);
 			const g = lg.clone().applyMatrix4(mat4);
-			(p.y < 0.72 ? vis : hid).push(g);
+			if (p.y < 0.72) { vis.push(g); ov.push(i); } else { hid.push(g); oh.push(i); }
 		}
+		trackInfo.sides[s > 0 ? 'L' : 'R'] = { comp, xc, side: s, order: [...ov, ...oh] };
 		comp.add(mergePainted(vis));
 		comp.add(mergePainted(hid), { track: false });
 		// running gear
@@ -415,5 +419,5 @@ export function buildMaus(sys, T) {
 		{ id: 'exhaust', label: 'Rear exhaust outlets', pos: new THREE.Vector3(0.55, 1.75, -4.64) },
 	];
 
-	return { group, inter, inspect, roofY, comps: { hull, turret, gun, trackL, trackR, suspLo, suspLi, suspRo, suspRi } };
+	return { group, inter, inspect, roofY, trackInfo, wheelY, comps: { hull, turret, gun, trackL, trackR, suspLo, suspLi, suspRo, suspRi } };
 }
