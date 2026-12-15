@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16191b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {
@@ -44,6 +44,7 @@
 		</div>
 		<details class="settings">
 			<summary>Settings</summary>
+			<label>Language<select id="setLang" data-notr><option value="th">ไทย</option><option value="en">English</option></select></label>
 			<label>Graphics<select id="setQuality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
 			<label>Base coat<select id="setCoat"><option value="grey">Panzer Grey</option><option value="yellow">Dunkelgelb</option></select></label>
 			<label>Mouse sensitivity<input id="setSens" type="range" min="0.3" max="2.5" step="0.05"></label>
@@ -56,7 +57,7 @@
 			<div><kbd>Space</kbd> Climb up | jump</div><div><kbd>E</kbd> Pick up | open | use</div><div><kbd>LMB</kbd> Use tool</div>
 			<div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> or wheel: hands</div><div><kbd>G</kbd> Put item down</div><div><kbd>F</kbd> Flashlight</div>
 			<div><kbd>R</kbd> Next sticker</div><div><kbd>RMB</kbd> Peel sticker</div>
-			<div><kbd>Tab</kbd> Progress details</div><div><kbd>I</kbd> Tool guide</div><div><kbd>Esc</kbd> Pause</div>
+			<div><kbd>Tab</kbd> Progress details</div><div><kbd>I</kbd> Guide book</div><div><kbd>Esc</kbd> Pause</div>
 		</div>
 		<p class="foot">Progress saves automatically on this device.</p>
 	</div>
@@ -77,6 +78,7 @@
 	</section>
 	<div id="cross"><i></i></div>
 	<div id="prompt"></div>
+	<div id="finder" hidden></div>
 	<div id="aim"></div>
 	<div id="toolName"></div>
 	<div id="hotbar"></div>
@@ -86,7 +88,7 @@
 
 <div id="guide" hidden>
 	<div class="guide-card">
-		<h3>Tool guide</h3>
+		<h3>Guide Book</h3>
 		<div id="guideList"></div>
 		<p class="foot">Press <kbd>I</kbd> to close</p>
 	</div>

@@ -59,7 +59,7 @@ export class Story {
 			<p>The Army is bringing the Maus back in front of the public. The vehicle has stood for decades on a firing range and in open storage: caked mud, old grease and oil, rust, and the damage of its last days in service, with blast marks and three armour piercing hits.</p>
 			<p>Your workshop is contracted to return it to display condition:</p>
 			<ol><li>Clean every surface, outside and inside, to museum standard.</li><li>Remove the blast marks; patch, weld and prime every penetration.</li><li>Clean the running gear, the tracks, the engine compartment and the crew compartments.</li><li>Hand the vehicle over complete and assembled for the open day.</li></ol>
-			<p><b>Progress inspections.</b> My inspector, Hauptmann Weber, checks the work every 15 minutes of working time. At each visit we expect at least 5% more of the restoration done, or a work stage completed. A missed target is noted in the report and lowers the final rating. The work carries on either way.</p>
+			<p><b>Progress inspections.</b> My inspector, Hauptmann Weber, checks the work every 15 minutes of working time. At each visit we expect at least 5% more of the restoration done, or a work stage completed. A missed target is noted in the report and lowers the final rating. The work carries on either way, and progress above the target counts toward the next visit.</p>
 			<p>Before the hall is opened, your new technician completes the standard training on the armour plate in the yard.</p>
 			<div class="ct-sign"><div><i class="ct-sig">H. Kramer</i><span>Oberst Helene Kramer<br>Curator, Heeresmuseum Eichenfeld</span></div><div><i class="ct-sig you">${this.state.signed ? 'Werkstatt 3' : ''}</i><span>For Panzerwerk 3<br>Workshop 3</span></div></div>
 			${read ? `<h3>Inspection report</h3>${this.logHTML()}` : ''}
@@ -89,7 +89,10 @@ export class Story {
 		if (pass) this.ui.toast(`Inspection ${n} | Hauptmann Weber: +${pct(gain)} since my last visit${stageDone ? ' and a stage finished' : ''}. ${good[(n - 1) % good.length]} Passed.`, 'stage', 7000);
 		else this.ui.toast(`Inspection ${n} | Hauptmann Weber: only +${pct(gain)} since my last visit, 5% expected. Noted in the report.`, 'warn', 8000);
 		this.audio.oneShot(pass ? 'chime' : 'horn', null);
-		I.base = overall; I.stage = stage; I.next = INSPECT_EVERY; I.warned = false;
+		// work beyond the 5% target is not lost: the surplus counts toward the next visit
+		const surplus = gain >= INSPECT_NEED - 1e-4 ? gain - INSPECT_NEED : 0;
+		I.base = overall - Math.max(0, surplus); I.stage = stage; I.next = INSPECT_EVERY; I.warned = false;
+		if (surplus > 0.0005) setTimeout(() => this.ui.toast(`+${pct(surplus)} extra carried over to the next inspection`, 'info', 4500), 1200);
 		this.onChange && this.onChange();
 	}
 	hud(overall) {

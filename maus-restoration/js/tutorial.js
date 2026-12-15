@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { TOOL_BY_ID } from './tools.js';
 import { STEPS as REPAIR } from './damage.js';
 import { icon } from './ui.js';
+import { tr } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const red = (a, b) => (a > 1e-4 ? Math.max(0, Math.min(1, 1 - b / a)) : 1);
@@ -98,7 +99,7 @@ export class Tutorial {
 		if (!force && key === this._key) return; this._key = key;
 		this.el.querySelector('.tu-n').textContent = `Training ${this.step + 1} of ${this.STEPS.length}`;
 		this.el.querySelector('.tu-title').textContent = S.title;
-		this.el.querySelector('.tu-text').innerHTML = this.stepText(S);
+		this.el.querySelector('.tu-text').innerHTML = tr(this.stepText(S)); // whole sentence: Thai word order differs
 		this.el.querySelector('.tu-tools').innerHTML = this.stepTools(S).map((id) => { const t = TOOL_BY_ID[id]; const held = this.tools.owned.has(id); return `<span class="tu-tool${held ? ' held' : ''}">${icon(id)}<b>${t.name}</b><i>${held ? 'in hand' : 'marked'}</i></span>`; }).join('');
 	}
 	update(dt, time) {
@@ -108,7 +109,7 @@ export class Tutorial {
 		this.el.querySelector('.tu-bar').style.width = Math.round(p * 100) + '%';
 		let sub = '';
 		if (S.hole && this.hole && this.repair.prompt) sub = this.repair.prompt;
-		const subEl = this.el.querySelector('.tu-sub'); if (subEl.textContent !== sub) subEl.textContent = sub;
+		if (this._sub !== sub) { this._sub = sub; this.el.querySelector('.tu-sub').innerHTML = tr(sub); } // repair prompts carry <b> markup
 		this.render();
 		// beacons on the equipment the step needs (not on what is already in hand), or on the target place
 		const targets = [];

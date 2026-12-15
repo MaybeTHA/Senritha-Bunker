@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 // HUD: current stage, restoration tracker, tool hotbar, crosshair prompts, surface readout, toasts.
 import { TOOL_BY_ID } from './tools.js';
 import { CH_NAMES } from './dirt.js';
@@ -64,7 +65,7 @@ export class UI {
 		$('stageN').textContent = i + 1; $('stageT').textContent = total; $('stageName').textContent = st.name; $('stageDesc').innerHTML = st.desc + (extra ? `<em>${extra}</em>` : '');
 		$('stageBar').style.width = Math.round(Math.min(1, prog) * 100) + '%';
 	}
-	prompt(text) { const el = $('prompt'); if (this._p !== text) { el.innerHTML = text || ''; el.classList.toggle('show', !!text); this._p = text; } }
+	prompt(text) { const el = $('prompt'); if (this._p !== text) { el.innerHTML = tr(text || ''); el.classList.toggle('show', !!text); this._p = text; } }
 	aim(info) {
 		const el = $('aim');
 		if (!info) { if (this._a) { el.classList.remove('show'); this._a = null; } return; }
@@ -72,7 +73,7 @@ export class UI {
 	}
 	crosshair(state) { $('cross').className = state || ''; }
 	toast(msg, kind = 'ok', ms = 3600) {
-		const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg; this.toasts.appendChild(el);
+		const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = tr(msg); this.toasts.appendChild(el);
 		requestAnimationFrame(() => el.classList.add('in'));
 		setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, ms);
 		while (this.toasts.children.length > 4) this.toasts.firstChild.remove();

@@ -16,7 +16,7 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 | Shift | Run |
 | Ctrl or C | Crouch |
 | Space | Jump, climb onto ledges, climb out through an open hatch, let go of a ladder |
-| E | Pick up an item, open or close a hatch or engine cover, push or let go of the mobile stairs and the gun scaffold, hook a crane sling, use the crane control desk or the hall door box |
+| E | Pick up an item, reel a hose back in at its unit, press the yellow reset button, open or close a hatch or engine cover, push or let go of the mobile stairs and the gun scaffold, hook a crane sling, use the crane control desk or the hall door box |
 | Left mouse | Use the item: clean, spray, grind, trace, cut, fit, weld, prime, stick a sticker |
 | Right mouse | Peel off the sticker under the crosshair (sticker book in hand) |
 | 1 2 3, mouse wheel | Switch hands (up to three items carried) |
@@ -24,8 +24,8 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 | R | Next sticker design |
 | F | Flashlight on or off |
 | Tab | Compact or full progress panel |
-| I | Tool guide (where each tool is) |
-| Esc | Pause menu: settings, graphics quality, skip training, new game |
+| I | Guide Book: tools with a Find button, dirt and damage, hole repair, crane, job and inspections, controls |
+| Esc | Pause menu: settings, language (Thai or English), graphics quality, skip training, new game |
 
 ## How it works
 
@@ -40,8 +40,10 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 - **Hands**: three item slots. The pressure washer (16 m), water hose (24 m) and vacuum (13 m) hang on a hose: the hose is light and glides along the floor, and at full length it simply stops you from walking further.
 - **Paint corner** (south west, Lackiererei): ten spray cans (Panzergrau, Dunkelgelb, Olivgrün, Rotbraun, Winterweiss, Signalrot, Blau, Signalgelb, Schwarz, Weiss) and a sticker book with eight designs (Balkenkreuz, turret number 112, unit emblem, aircraft kill marks, stencil warning, camouflage patch, cartoon mouse, Workshop 3 logo). Paint is a layer in the dirt atlas: sprayed over dirt it comes off when that dirt is cleaned. Stickers are decals that follow turret and hatches.
 - **Base coat**: Panzer Grey by default, Dunkelgelb in the settings menu.
-- **Signs**: every sign, label and poster in the hall is in German; the game interface stays English.
-- **Inspections**: after the training, Hauptmann Weber from the museum inspects the work every 15 minutes of working time (paused while the game is paused). Each visit expects at least 5% more of the restoration, or a finished stage. A missed target does not stop the work: it costs 8 points of the final rating (S with no misses, then A, B, C, D). The progress panel shows the time to the next visit and the progress since the last one.
+- **Language**: the interface, training, contract, film and report come in Thai or English (pause menu, Settings, Language; the browser language picks the first one). Signs, labels and posters in the world stay German.
+- **Guide Book** (I): tabs for tools, every kind of dirt and damage, the ten hole repair steps, the crane, the job and inspection rules, and the controls. Find on a tool makes it glow through walls, with a marker and its distance, until you pick it up.
+- **Tool service**: E on a hose unit (washer cart, hose reel, vacuum, plasma, welder) reels the hose in and drags the gun or head back home along the floor, from the floor or from your hand. A yellow button on the wall (west wall of the hall, back wall of the tool shelter) puts every tool back in its place, including the ones in your hands.
+- **Inspections**: after the training, Hauptmann Weber from the museum inspects the work every 15 minutes of working time (paused while the game is paused). Each visit expects at least 5% more of the restoration, or a finished stage; progress above 5% carries over to the next visit (7% done: the next visit starts at 2% of 5%). A missed target does not stop the work: it costs 8 points of the final rating (S with no misses, then A, B, C, D). The progress panel shows the time to the next visit and the progress since the last one.
 - **Open day**: when the last stage is done, a short film shows the Maus on display in the yard: rope barriers, a placard, a speaker's stage, bunting and visitors, with the colonel's speech. Then the handover report gives the rating, and you can walk round the display.
 - **Saving**: progress (every dirt layer, paint, stickers, carried items, hatches, training step, hall doors, crane state, hole repairs, contract, inspections, display, position) is saved to IndexedDB on this device every 25 seconds, after each stage and when the tab is hidden.
 - **Workshop**: a 12.8 cm ammunition rack, stencilled ammo crates, a bin of spent cases and brass on the floor, a sectioned round on a roped display, a spare MB 509 engine on a stand, an office corner with a chalkboard log, floodlights on tripods, jerrycans, gas bottles, a spare track run, wall conduits, a blueprint and posters.
@@ -61,6 +63,9 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 | `js/crane.js` | Bridge crane, lifting beam, slings, stands, turret stand, track handling, control desk |
 | `js/damage.js` | Blast marks, armour piercing holes and the patch repair process |
 | `js/rope.js` | Hose rope physics |
+| `js/service.js` | Hose reel-in targets, reset buttons, tool finder, floor hose runs |
+| `js/guide.js` | Guide Book |
+| `js/i18n.js`, `js/lang-th.js` | Language switch and the Thai dictionary |
 | `js/dirt.js` | Dirt atlases, shader, painting, drying, statistics |
 | `js/tools.js` | Tool definitions, effects on dirt, models, animations, hoses, three hand slots, hose tension |
 | `js/paintshop.js` | Paint corner, spray can colours and models |
