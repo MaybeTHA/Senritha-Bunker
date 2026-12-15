@@ -1,6 +1,7 @@
 // Cleaning tools: definitions, how each one changes the dirt layers, world props and stations,
 // first-person view models with their animations, hoses back to the machines, spray particles.
 import * as THREE from 'three';
+import { Rope } from './rope.js';
 import { cyl, boxMM, lathe, tube, clamp, damp } from './util.js';
 import { buildStations } from './props.js';
 import { PAINTS, canModel } from './paintshop.js';
@@ -9,7 +10,10 @@ import { Stickers, DESIGNS, stickerMaterials } from './stickers.js';
 export const MAX_HANDS = 3;
 
 // ---------------------------------------------------------------- dirt layer operations
-export const REM = { mud: 0, dust: 0, grease: 0, rust: 0, water: 0, any: 0 };
+export const REM = { mud: 0, dust: 0, grease: 0, rust: 0, water: 0, soot: 0, grind: 0, any: 0 };
+const C0 = (c) => c.C;
+// brushing soot: smears without remover, comes off once the gel has soaked in
+function soot(c, k, s, withGel) { const E = c.E; const gel = E[k + 2] > 25; const so = sub(E, k, (gel ? withGel : 0.25) * s, gel ? 0 : 0.35); if (gel) sub(E, k + 2, 0.4 * s); return so; }
 const rnd = Math.random;
 function sub(arr, i, amt, floor = 0) {
 	const v = arr[i]; const f = floor * 255; if (v <= f || amt <= 0) return 0;
@@ -25,7 +29,8 @@ const OPS = {
 		const g = sub(A, k + 2, (foam || deg ? 3.0 : 0.15) * s) + sub(A, k + 3, (deg ? 2.6 : 0.1) * s);
 		sub(B, k + 1, 3.0 * s); add(B, k + 2, 5.0 * s); sub(B, k + 3, 5.0 * s); sub(C, k + 1, 5.0 * s); sub(C, k, 0.12 * s);
 		if (m + d + g > 0) C[k + 2] = 230;
-		REM.mud += m; REM.dust += d; REM.grease += g; REM.any += m + d + g;
+		const E = c.E; const gel = E[k + 2] > 25; sub(E, k + 2, 4.0 * s); const so = sub(E, k, (gel ? 2.6 : 0.25) * s, gel ? 0 : 0.3);
+		REM.mud += m; REM.dust += d; REM.grease += g; REM.soot += so; REM.any += m + d + g + so;
 	},
 	hose(c, k, s) {
 		const A = c.A, B = c.B, C = c.C; const foam = B[k + 3] > 25, deg = C[k + 1] > 25;
@@ -34,7 +39,8 @@ const OPS = {
 		const g = sub(A, k + 2, (foam || deg ? 1.6 : 0.06) * s) + sub(A, k + 3, (deg ? 1.3 : 0.04) * s);
 		sub(B, k + 1, 2.0 * s); add(B, k + 2, 4.0 * s); sub(B, k + 3, 4.0 * s); sub(C, k + 1, 4.0 * s);
 		if (m + d + g > 0) C[k + 2] = 230;
-		REM.mud += m; REM.dust += d; REM.grease += g; REM.any += m + d + g;
+		const E = c.E; const gel = E[k + 2] > 25; sub(E, k + 2, 3.2 * s); const so = sub(E, k, (gel ? 2.0 : 0.1) * s, gel ? 0 : 0.4);
+		REM.mud += m; REM.dust += d; REM.grease += g; REM.soot += so; REM.any += m + d + g + so;
 	},
 	foam(c, k, s) { add(c.B, k + 3, 2.4 * s); add(c.B, k + 2, 0.35 * s); },
 	degreaser(c, k, s) { add(c.C, k + 1, 2.2 * s); add(c.B, k + 2, 0.2 * s, 0.6); },
@@ -43,21 +49,24 @@ const OPS = {
 		const m = sub(A, k, 1.7 * s * f * wet), d = sub(A, k + 1, 1.8 * s * f);
 		const g = sub(A, k + 2, (sol ? 1.6 : 0.2) * s * f) + sub(A, k + 3, (C[k + 1] > 25 ? 1.3 : 0.1) * s * f);
 		const r = sub(B, k, 0.5 * s * f); sub(B, k + 1, 0.2 * s); sub(C, k, 0.3 * s);
-		REM.mud += m; REM.dust += d; REM.grease += g; REM.rust += r; REM.any += m + d + g + r;
+		const so = soot(c, k, s * f, 3.0);
+		REM.mud += m; REM.dust += d; REM.grease += g; REM.rust += r; REM.soot += so; REM.any += m + d + g + r + so;
 	},
 	brushS(c, k, s) {
 		const A = c.A, B = c.B, C = c.C; const wet = B[k + 2] > 35 || B[k + 3] > 25 ? 1.7 : 1; const sol = B[k + 3] > 25 || C[k + 1] > 25;
 		const m = sub(A, k, 2.0 * s * wet), d = sub(A, k + 1, 2.0 * s);
 		const g = sub(A, k + 2, (sol ? 2.0 : 0.35) * s) + sub(A, k + 3, (C[k + 1] > 25 ? 1.6 : 0.15) * s);
 		const r = sub(B, k, 1.0 * s); sub(B, k + 1, 0.3 * s); sub(C, k, 0.3 * s);
-		REM.mud += m; REM.dust += d; REM.grease += g; REM.rust += r; REM.any += m + d + g + r;
+		const so = soot(c, k, s, 3.8);
+		REM.mud += m; REM.dust += d; REM.grease += g; REM.rust += r; REM.soot += so; REM.any += m + d + g + r + so;
 	},
 	cloth(c, k, s) {
 		const A = c.A, B = c.B, C = c.C; const deg = C[k + 1] > 25;
 		const d = sub(A, k + 1, 2.6 * s); const res = sub(B, k + 1, 3.2 * s); sub(B, k + 2, 2.6 * s); sub(B, k + 3, 1.6 * s); sub(C, k + 1, 1.2 * s);
 		const g = sub(A, k + 2, (deg ? 1.8 : 0.25) * s) + sub(A, k + 3, (deg ? 1.6 : 0.2) * s);
 		const m = A[k] < 60 ? sub(A, k, 0.6 * s) : sub(A, k, 0.04 * s);
-		REM.dust += d; REM.grease += g; REM.mud += m; REM.any += d + g + m + res;
+		const so = soot(c, k, s, 1.2); sub(c.E, k + 2, 1.0 * s);
+		REM.dust += d; REM.grease += g; REM.mud += m; REM.soot += so; REM.any += d + g + m + res + so;
 	},
 	polish(c, k, s) {
 		const A = c.A, B = c.B, C = c.C;
@@ -74,6 +83,17 @@ const OPS = {
 		REM.dust += d; REM.mud += m; REM.any += d + m;
 	},
 	streak(c, k, s) { add(c.B, k + 2, 1.6 * s); },
+	// soot remover: alkaline gel that clings to the surface and loosens carbon while it soaks
+	sootgel(c, k, s) { add(c.E, k + 2, 2.6 * s); add(c.B, k + 2, 0.15 * s, 0.5); },
+	// flap disc: takes burnt paint, soot, rust and paint off down to bright steel
+	grinder(c, k, s) {
+		const A = c.A, B = c.B, E = c.E, D = c.D;
+		const sc = sub(E, k + 1, 2.4 * s), so = sub(E, k, 3.0 * s), r = sub(B, k, 2.4 * s);
+		const m = sub(A, k, 3 * s) + sub(A, k + 1, 3 * s) + sub(A, k + 2, 2 * s) + sub(A, k + 3, 2 * s); sub(C0(c), k, 2 * s);
+		const a = D[k + 3]; if (a) { const na = Math.max(0, a - Math.ceil(2.4 * s * 255)); const f = na / a; for (let j = 0; j < 4; j++) D[k + j] = Math.round(D[k + j] * f); c.dirtyD = true; }
+		add(E, k + 3, 2.2 * s);
+		REM.grind += sc + so + r + 0.02 * s; REM.soot += so; REM.rust += r; REM.any += sc + so + r + m;
+	},
 	// spray paint: premultiplied colour in D.rgb, coverage in D.a
 	paint(c, k, s) {
 		const D = c.D; const a = D[k + 3] / 255; const t = Math.min(1 - a + 0.02, s * 2.2); if (t <= 0) return;
@@ -83,6 +103,7 @@ const OPS = {
 	},
 };
 const PCOL = [0, 0, 0];
+export const PRIMER = { id: 'primer', name: 'Red oxide primer', de: 'GRUNDIERUNG', col: [0.42, 0.17, 0.11] };
 
 // ---------------------------------------------------------------- definitions
 export const TOOLS = [
@@ -97,6 +118,13 @@ export const TOOLS = [
 	{ id: 'degreaser', key: '9', name: 'Degreaser', short: 'Degreaser', type: 'spray', range: 3.0, rays: 2, spread: 0.07, r0: 0.16, r1: 0.4, speed: 6, station: 'degreaser', hint: 'Dissolves grease and oil. Then scrub, wipe or rinse.' },
 	{ id: 'flashlight', key: '0', name: 'Inspection Flashlight', short: 'Flashlight', type: 'light', station: 'flashlight', hint: 'Lights dark areas. Remaining dirt glows in the beam. F toggles it any time.' },
 	...PAINTS.map((p) => ({ id: p.id, name: `${p.name} spray can`, short: p.name, type: 'paint', color: p.col, tint: (({ r, g, b }) => [r, g, b])(new THREE.Color().setRGB(...p.col, THREE.SRGBColorSpace)), range: 1.8, rays: 2, spread: 0.03, r0: 0.035, r1: 0.2, speed: 8, station: p.id, paint: true, hint: 'Hold the left button to spray. Paint over dirt comes off when that dirt is cleaned.' })),
+	{ id: 'sootgel', name: 'Soot Remover Gel', short: 'Soot gel', type: 'spray', range: 2.6, rays: 2, spread: 0.06, r0: 0.14, r1: 0.36, speed: 5, station: 'sootgel', hint: 'Rußlöser: alkaline gel for soot from blasts and fire. Let it soak, scrub with a brush, rinse off.' },
+	{ id: 'grinder', name: 'Angle Grinder', short: 'Grinder', type: 'contact', reach: 1.5, radius: 0.12, station: 'grinder', hint: 'Flap disc: grinds burnt paint, hole edges and weld beads down to bright steel. Bare steel must be primed.' },
+	{ id: 'template', name: 'Template Kit', short: 'Template', type: 'job', reach: 1.8, station: 'template', hint: 'Card and scriber: trace a damaged spot, then transfer the shape onto stock plate at the cutting table.' },
+	{ id: 'plasma', name: 'Plasma Cutter Torch', short: 'Plasma', type: 'job', reach: 1.4, station: 'plasma', line: 'plasmaUnit', len: 7, hint: 'Cuts steel plate. Hold the torch on the marked line and follow it all the way round.' },
+	{ id: 'welder', name: 'MIG Welding Gun', short: 'Welder', type: 'job', reach: 1.4, station: 'welder', line: 'welderUnit', len: 18, hint: 'Tack a patch at four points first, then run a continuous seam all the way round.' },
+	{ id: 'patch', name: 'Cut Steel Patch', short: 'Patch', type: 'job', reach: 1.8, station: 'patch', hint: 'Hold it over the prepared hole and click to fit it.' },
+	{ id: 'primer', name: 'Red oxide primer', short: 'Primer', type: 'paint', color: PRIMER.col, tint: (({ r, g, b }) => [r, g, b])(new THREE.Color().setRGB(...PRIMER.col, THREE.SRGBColorSpace)), range: 1.8, rays: 2, spread: 0.03, r0: 0.05, r1: 0.22, speed: 8, station: 'primer', hint: 'Seals bare steel against rust after grinding and welding. Spray until it is evenly red.' },
 	{ id: 'stickers', name: 'Sticker book', short: 'Stickers', type: 'sticker', reach: 2.8, station: 'stickers', hint: 'Click to stick, R for the next design, right click peels a sticker off.' },
 ];
 export const TOOL_BY_ID = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
@@ -108,11 +136,14 @@ const MAT = {
 	blue: M(0x2457a8, 0.85, 0.0), white: M(0xe8e8e4, 0.35, 0.0), red: M(0xa82518, 0.4, 0.2), wood: M(0x9a7350, 0.7, 0), bristle: M(0x2a2420, 0.9, 0), orange: M(0xd8681a, 0.6, 0),
 	lens: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 0, roughness: 0.1 }), clear: new THREE.MeshStandardMaterial({ color: 0x8fd0a0, roughness: 0.15, transparent: true, opacity: 0.7 }),
 	hose: M(0x1d1d1d, 0.7, 0.05), hoseGreen: M(0x2e6a30, 0.55, 0.05), grey: M(0x6a6e70, 0.45, 0.5),
+	amber: new THREE.MeshStandardMaterial({ color: 0xd08a28, roughness: 0.2, transparent: true, opacity: 0.8 }), blueTool: M(0x1f5fa8, 0.45, 0.2),
+	disc: M(0x6a5a44, 0.85, 0.1), card: M(0xb89466, 0.9, 0), cardDark: M(0x8a6a44, 0.9, 0), copper: M(0xb06a3a, 0.3, 0.9), bare: M(0x9a9da0, 0.35, 0.9),
+	cable: M(0x161616, 0.6, 0.05),
 };
 const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; };
 
 function model(id) {
-	const paint = PAINTS.find((p) => p.id === id); if (paint) { const g = canModel(paint, mesh); g.userData.nozzle = new THREE.Vector3(0, 0.195, -0.012); return g; }
+	const paint = id === 'primer' ? PRIMER : PAINTS.find((p) => p.id === id); if (paint) { const g = canModel(paint, mesh); g.userData.nozzle = new THREE.Vector3(0, 0.195, -0.012); return g; }
 	const g = new THREE.Group();
 	const at = (o, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
 	if (id === 'washer') {
@@ -130,6 +161,43 @@ function model(id) {
 		at(mesh(boxMM(-0.016, -0.13, 0.0, 0.016, -0.01, 0.05), MAT.green), 0, 0, 0, 0.2);
 		at(mesh(boxMM(-0.005, -0.1, -0.035, 0.005, -0.02, -0.005), MAT.yellow));
 		g.userData.nozzle = new THREE.Vector3(0, 0, -0.22); g.userData.hoseAt = new THREE.Vector3(0, -0.02, 0.06);
+	} else if (id === 'sootgel') {
+		at(mesh(cyl(0.05, 0.052, 0.22, 18), MAT.amber), 0, -0.14, 0.0);
+		at(mesh(cyl(0.02, 0.03, 0.05, 12), MAT.black), 0, -0.01, 0);
+		at(mesh(boxMM(-0.024, 0.015, -0.07, 0.024, 0.065, 0.03), MAT.black));
+		at(mesh(boxMM(-0.009, -0.045, -0.065, 0.009, 0.015, -0.045), MAT.orange), 0, 0, 0, -0.2);
+		at(mesh(cyl(0.009, 0.009, 0.025, 8, 'z'), MAT.black), 0, 0.045, -0.085);
+		g.userData.nozzle = new THREE.Vector3(0, 0.045, -0.1);
+	} else if (id === 'grinder') {
+		at(mesh(cyl(0.036, 0.034, 0.24, 16, 'z'), MAT.blueTool), 0, 0, -0.02);
+		at(mesh(cyl(0.03, 0.026, 0.07, 14, 'z'), MAT.black), 0, 0, 0.13);
+		at(mesh(boxMM(-0.035, -0.04, -0.2, 0.035, 0.03, -0.13), MAT.grey));
+		at(mesh(cyl(0.012, 0.012, 0.03, 8), MAT.steel), 0, -0.055, -0.17);
+		at(mesh(cyl(0.0625, 0.0625, 0.01, 28), MAT.disc), 0, -0.075, -0.17);
+		at(mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.025, 24, 1, true, Math.PI * 0.2, Math.PI * 1.2), MAT.steel), 0, -0.062, -0.17);
+		at(mesh(cyl(0.012, 0.014, 0.11, 10, 'x'), MAT.black), 0.075, 0, -0.16);
+		g.userData.head = new THREE.Vector3(0, -0.08, -0.17);
+	} else if (id === 'template') {
+		at(mesh(boxMM(-0.13, -0.002, -0.13, 0.13, 0.002, 0.13), MAT.card));
+		at(mesh(boxMM(-0.06, 0.002, -0.07, 0.07, 0.003, 0.06), MAT.cardDark));
+		at(mesh(cyl(0.004, 0.004, 0.16, 8, 'z'), MAT.steel), 0.1, 0.012, -0.02);
+		at(mesh(cyl(0.007, 0.007, 0.08, 8, 'z'), MAT.yellow), 0.1, 0.012, 0.06);
+		g.userData.head = new THREE.Vector3(0, 0, -0.14);
+	} else if (id === 'plasma') {
+		at(mesh(cyl(0.02, 0.022, 0.16, 12, 'z'), MAT.black), 0, 0, 0.02);
+		at(mesh(cyl(0.016, 0.02, 0.07, 12, 'z'), MAT.black), 0, -0.012, -0.08, -0.5);
+		at(mesh(cyl(0.012, 0.016, 0.03, 12, 'z'), MAT.copper), 0, -0.035, -0.115, -0.5);
+		at(mesh(boxMM(-0.006, -0.03, -0.01, 0.006, -0.018, 0.04), MAT.red));
+		g.userData.nozzle = new THREE.Vector3(0, -0.045, -0.13); g.userData.hoseAt = new THREE.Vector3(0, 0, 0.1);
+	} else if (id === 'welder') {
+		at(mesh(cyl(0.021, 0.024, 0.16, 12, 'z'), MAT.black), 0, 0, 0.03);
+		at(mesh(tube([[0, 0, -0.05], [0, -0.005, -0.12], [0, -0.03, -0.18], [0, -0.06, -0.21]], 0.009, 8, 12), MAT.black));
+		at(mesh(cyl(0.008, 0.013, 0.04, 12, 'z'), MAT.copper), 0, -0.07, -0.225, -0.9);
+		at(mesh(boxMM(-0.006, -0.032, -0.02, 0.006, -0.018, 0.03), MAT.yellow));
+		g.userData.nozzle = new THREE.Vector3(0, -0.085, -0.24); g.userData.hoseAt = new THREE.Vector3(0, 0, 0.11);
+	} else if (id === 'patch') {
+		const pm = mesh(cyl(0.12, 0.12, 0.012, 8), MAT.bare); pm.name = 'patchMesh'; at(pm);
+		g.userData.head = new THREE.Vector3(0, 0, -0.1);
 	} else if (id === 'foam' || id === 'degreaser') {
 		if (id === 'foam') {
 			at(mesh(boxMM(-0.02, -0.04, -0.05, 0.02, 0.03, 0.08), MAT.black));
@@ -202,6 +270,13 @@ const VIEW = {
 	vacuum: { p: [0.18, -0.3, -0.25], r: [-0.3, 0.08, 0] },
 	flashlight: { p: [0.2, -0.18, -0.36], r: [0, 0.04, 0] },
 	stickers: { p: [0.24, -0.29, -0.4], r: [1.05, -0.4, 0.12] },
+	sootgel: { p: [0.22, -0.16, -0.36], r: [0, 0.1, 0] },
+	grinder: { p: [0.17, -0.2, -0.34], r: [0.25, 0.05, 0.1] },
+	template: { p: [0.14, -0.22, -0.42], r: [1.15, 0.1, 0.05] },
+	plasma: { p: [0.18, -0.18, -0.34], r: [0.1, 0.05, 0] },
+	welder: { p: [0.18, -0.17, -0.34], r: [0.12, 0.05, 0] },
+	patch: { p: [0.12, -0.24, -0.4], r: [1.2, 0.0, 0.1] },
+	primer: { p: [0.2, -0.3, -0.38], r: [0, 0.1, 0] },
 };
 for (const p of PAINTS) VIEW[p.id] = { p: [0.2, -0.3, -0.38], r: [0, 0.1, 0] };
 
@@ -213,17 +288,25 @@ export class ToolSystem {
 		this.props = {}; this.views = {};
 		this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
 		this.phase = 0; this.useT = 0; this.swap = 0; this.mouseScrub = 0; this.lastHit = null; this.aim = null;
-		this.hoses = {}; this._hoseT = 0; this.strain = 0; this.taut = null;
+		this.strain = 0; this.taut = null;
 		this.stickers = new Stickers(); this.design = 0; this._stickCd = 0;
-		this.stationColliders = buildStations(this.scene, this.colliders, this.T, this.stations);
-		for (const m of this.stationColliders) m.geometry.computeBoundsTree && m.geometry.computeBoundsTree();
+		// tool sites: the garage, and the outdoor training area used before the garage opens
+		if (!this.sites) this.sites = { garage: { st: this.stations, opts: {} } };
+		this.stationColliders = []; this.tables = {};
+		for (const [name, S] of Object.entries(this.sites)) {
+			const cols = buildStations(this.scene, this.colliders, this.T, S.st, S.opts);
+			for (const m of cols) { m.geometry.computeBoundsTree && m.geometry.computeBoundsTree(); this.stationColliders.push(m); }
+			if (cols.table) this.tables[name] = cols.table;
+		}
+		this.site = this.site || 'garage'; this.stations = this.sites[this.site].st;
 		this.propGroup = new THREE.Group(); this.scene.add(this.propGroup);
 		for (const t of TOOLS) {
-			const s = this.stations[t.station];
-			const p = model(t.id); p.position.copy(s.pos); p.rotation.set(s.rotX || 0, s.rotY || 0, 0, 'YXZ');
+			const home = this.homeFor(t.id, this.site);
+			const p = model(t.id); p.position.copy(home.pos); p.rotation.copy(home.rot);
 			p.userData.tool = t.id; p.traverse((m) => { if (m.isMesh) m.userData.tool = t.id; });
 			this.propGroup.add(p);
-			this.props[t.id] = { obj: p, state: 'station', home: { pos: p.position.clone(), rot: p.rotation.clone() } };
+			this.props[t.id] = { obj: p, state: t.id === 'patch' ? 'away' : 'station', home };
+			if (t.id === 'patch') p.visible = false;
 			const v = model(t.id); v.visible = false; v.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
 			this.viewScene.add(v); this.views[t.id] = v;
 		}
@@ -231,10 +314,13 @@ export class ToolSystem {
 		this.spot = new THREE.SpotLight(0xfff1dc, 0, 22, 0.42, 0.55, 1.4);
 		this.spot.castShadow = !!ctx.Q.flashShadow; this.spot.shadow.mapSize.set(512, 512); this.spot.shadow.camera.near = 0.1; this.spot.shadow.bias = -0.0008;
 		this.camera.add(this.spot); this.spot.position.set(0.15, -0.12, 0.05); this.spot.target.position.set(0.05, -0.05, -5); this.camera.add(this.spot.target);
-		// hose lines
-		for (const id of ['washer', 'hose', 'vacuum']) {
-			const m = new THREE.Mesh(new THREE.BufferGeometry(), id === 'hose' ? MAT.hoseGreen : MAT.hose); m.castShadow = true; m.frustumCulled = false; this.scene.add(m); this.hoses[id] = m;
+		// hoses: each line tool hangs on a simulated hose that pays out from its station
+		this.ropes = {};
+		for (const t of TOOLS) if (t.line) {
+			const R = new Rope({ len: t.len, radius: t.id === 'hose' ? 0.016 : t.id === 'vacuum' ? 0.019 : 0.011, material: t.id === 'hose' ? MAT.hoseGreen : MAT.hose, cast: (o, d, f) => this.player.cast(o, d, f) });
+			this.scene.add(R.mesh); this.ropes[t.id] = R;
 		}
+		this.resetRopes();
 		// sticker placement preview: a flat ghost of the design at the crosshair
 		this.ghost = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
 		this.ghost.visible = false; this.ghost.renderOrder = 6; this.scene.add(this.ghost);
@@ -242,15 +328,17 @@ export class ToolSystem {
 
 	serialize() {
 		const o = {}; for (const [id, p] of Object.entries(this.props)) o[id] = { state: p.state, pos: p.obj.position.toArray(), rot: [p.obj.rotation.x, p.obj.rotation.y, p.obj.rotation.z] };
-		return { props: o, slots: this.slots.slice(), active: this.active, flash: this.flashOn, stickers: this.stickers.serialize(), design: this.design };
+		return { props: o, slots: this.slots.slice(), active: this.active, flash: this.flashOn, stickers: this.stickers.serialize(), design: this.design, site: this.site };
 	}
 	load(d) {
 		if (!d) return;
 		const held = [];
+		if (d.site && this.sites[d.site] && d.site !== this.site) this.setSite(d.site);
 		for (const [id, s] of Object.entries(d.props || {})) {
 			const p = this.props[id]; if (!p) continue;
 			p.state = s.state; p.obj.position.fromArray(s.pos); p.obj.rotation.set(...s.rot);
-			if (s.state === 'held') held.push(id); else p.obj.visible = true;
+			if (s.state === 'held') held.push(id); else p.obj.visible = s.state !== 'away';
+			if (id === 'patch' && s.state === 'station') p.home = { pos: p.obj.position.clone(), rot: p.obj.rotation.clone() };
 		}
 		// older saves carried every tool at once: keep the selected one and two more, the rest go home
 		let order = d.slots ? d.slots.filter((id) => id && held.includes(id)) : [d.current, ...held.filter((id) => id !== d.current)].filter((id) => id && held.includes(id));
@@ -265,6 +353,34 @@ export class ToolSystem {
 		this.selectSlot(d.slots ? d.active | 0 : 0, true);
 		this.flashOn = !!d.flash && this.owned.has('flashlight');
 		if (d.stickers && this.sys) { this.scene.updateMatrixWorld(true); this.stickers.load(d.stickers, this.sys); }
+		this.resetRopes();
+	}
+
+	homeFor(id, site) {
+		const key = TOOL_BY_ID[id].station; const s = this.sites[site].st[key] || this.sites.garage.st[key];
+		return { pos: s.pos.clone(), rot: new THREE.Euler(s.rotX || 0, s.rotY || 0, 0, 'YXZ') };
+	}
+	// move every tool to the stations of a site (the crew carries the kit); tools in hand are put back
+	setSite(site) {
+		this.site = site; this.stations = this.sites[site].st;
+		for (const [id, p] of Object.entries(this.props)) {
+			if (p.state === 'held') this._release(id);
+			p.home = this.homeFor(id, site);
+			if (id === 'patch') { p.state = 'away'; p.obj.visible = false; continue; }
+			p.obj.position.copy(p.home.pos); p.obj.rotation.copy(p.home.rot); p.state = 'station'; p.obj.visible = true;
+		}
+		if (this.audio.moveStation) { this.audio.moveStation('washer', this.stations.washerCart.pos); this.audio.moveStation('vacuum', this.stations.vacUnit ? this.stations.vacUnit.pos : this.sites.garage.st.vacUnit.pos); }
+		this.resetRopes(); this._show();
+	}
+	// an item used up by a job (the patch once it is fitted)
+	consume(id) {
+		const p = this.props[id]; if (p.state === 'held') this._release(id);
+		p.state = 'away'; p.obj.visible = false; this._show();
+	}
+	// make an item appear somewhere (the patch on the cutting table once it is cut free)
+	place(id, pos, rotY = 0) {
+		const p = this.props[id]; p.obj.position.copy(pos); p.obj.rotation.set(0, rotY, 0, 'YXZ'); p.state = 'station'; p.obj.visible = true;
+		p.home = { pos: pos.clone(), rot: p.obj.rotation.clone() };
 	}
 
 	_show() {
@@ -343,19 +459,18 @@ export class ToolSystem {
 		return false;
 	}
 
-	// hoses have a fixed length: at full stretch the player cannot walk on; pulling on drops the tool
+	// hoses have a fixed length: once the hose is paid out and pulled tight the player cannot walk on;
+	// pulling on drops the tool. The pull follows the hose, so it also holds when it wraps around the tank.
 	tether(dt, input) {
 		this.taut = null; let pulling = false;
 		for (const id of this.slots) {
-			const t = id && TOOL_BY_ID[id]; if (!t || !t.line) continue;
-			const o = this.stations[t.line].outlet || this.stations[t.line].pos;
-			const pp = this.player.pos; const dx = pp.x - o.x, dz = pp.z - o.z, dy = Math.max(0, pp.y - o.y);
-			const flat = Math.hypot(dx, dz); const reach = Math.sqrt(Math.max(0, t.len * t.len - dy * dy));
-			if (flat < reach - 0.05) continue;
-			if (this.player.mode !== 'walk') { if (flat > reach + 0.3) this.strain = 9; else continue; }
+			const t = id && TOOL_BY_ID[id]; const R = t && this.ropes[id]; if (!R || !R.taut) continue;
+			const pp = this.player.pos;
+			if (this.player.mode !== 'walk') { if (R.stretch > 0.7) this.strain = 9; else continue; }
 			this.taut = id;
-			const ux = dx / (flat || 1), uz = dz / (flat || 1);
-			if (flat > reach) { pp.x = o.x + ux * reach; pp.z = o.z + uz * reach; }
+			const ux = -R.pull.x, uz = -R.pull.z; // outward, away from the hose
+			const ex = Math.min(0.2, Math.max(0, R.stretch - 0.16));
+			pp.x -= ux * ex; pp.z -= uz * ex;
 			const vo = this.player.vel.x * ux + this.player.vel.z * uz; if (vo > 0) { this.player.vel.x -= ux * vo; this.player.vel.z -= uz * vo; }
 			// is the player trying to move outward?
 			const f = this.player.forward(); const fx = f.x, fz = f.z; const fl = Math.hypot(fx, fz) || 1;
@@ -380,6 +495,31 @@ export class ToolSystem {
 		if (!pulling) this.strain = Math.max(0, this.strain - dt * 2);
 	}
 
+	// where the hose ends: the fitting on the gun in hand, at the hip when the hands are busy, or on the tool lying somewhere
+	ropeEnd(id) {
+		const p = this.props[id];
+		if (p.state === 'held') {
+			if (this.current === id && !this.lowered) { const v = this.views[id]; const ha = v.userData.hoseAt || new THREE.Vector3(0, 0, 0.1); return ha.clone().applyMatrix4(v.matrix).applyMatrix4(this.camera.matrixWorld); }
+			const f = this.player.forward(); return this.player.pos.clone().add(new THREE.Vector3(-f.z * 0.22, 0.92, f.x * 0.22));
+		}
+		p.obj.updateMatrixWorld();
+		const ha = p.obj.userData.hoseAt; return ha ? p.obj.localToWorld(ha.clone()) : p.obj.position.clone();
+	}
+	// where a tool's hose starts: its unit at the current site, or the one in the hall
+	lineSt(id) { const k = TOOL_BY_ID[id].line; return this.stations[k] || this.sites.garage.st[k]; }
+	resetRopes() {
+		if (!this.ropes) return;
+		for (const [id, R] of Object.entries(this.ropes)) { const st = this.lineSt(id); R.reset(st.outlet, this.ropeEnd(id)); R.mesh.visible = this.props[id].state !== 'away'; }
+	}
+	updateRopes(dt) {
+		for (const [id, R] of Object.entries(this.ropes)) {
+			const p = this.props[id]; R.mesh.visible = p.state !== 'away'; if (!R.mesh.visible) continue;
+			const st = this.lineSt(id); const end = this.ropeEnd(id);
+			const reel = p.state === 'station' && R.length() > st.outlet.distanceTo(end) + 0.9;
+			R.update(dt, st.outlet, end, { feed: p.state === 'held', reel });
+		}
+	}
+
 	// hit test against everything that can block or receive the tool
 	hit(origin, dir, far) {
 		this.ray.set(origin, dir); this.ray.far = far; this.ray.near = 0.05;
@@ -389,7 +529,7 @@ export class ToolSystem {
 	paintHit(h, tool, radius, strength, op) {
 		const comp = h.object.userData.comp; if (!comp) return false;
 		const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-		const { p, n: rn } = comp.toRest(h.object, h.point, n);
+		const { p, n: rn } = comp.toRest(h.object, h.point, n, h.face);
 		comp.paint(p, rn, radius, OPS[op || tool], strength);
 		return { comp, p, n: rn, nw: n };
 	}
@@ -411,6 +551,8 @@ export class ToolSystem {
 
 		this._stickCd = Math.max(0, this._stickCd - dt);
 		this.ghost.visible = false;
+		// repair jobs watch every tool in hand (grinder, template, plasma, welder, patch, primer)
+		if (t && this.repair) this.repair.frame(t, using, eye, look, dt, time);
 		if (t && t.type === 'sticker' && this.player.mode === 'walk') {
 			const h = this.aim && this.aim.inReach ? this.aim.hit : null;
 			if (h) {
@@ -481,8 +623,8 @@ export class ToolSystem {
 				const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
 				const t1 = new THREE.Vector3().crossVectors(n, Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
 				const t2 = new THREE.Vector3().crossVectors(n, t1);
-				const circ = t.id === 'polish' || t.id === 'cloth';
-				const o = circ ? t1.clone().multiplyScalar(Math.cos(this.phase) * t.radius * 0.5).addScaledVector(t2, Math.sin(this.phase) * t.radius * 0.5) : t1.clone().multiplyScalar(Math.sin(this.phase) * t.radius * 0.6).addScaledVector(t2, Math.sin(this.phase * 0.5) * t.radius * 0.25);
+				const circ = t.id === 'polish' || t.id === 'cloth' || t.id === 'grinder';
+				const o = circ ? t1.clone().multiplyScalar(Math.cos(this.phase) * t.radius * (t.id === 'grinder' ? 0.3 : 0.5)).addScaledVector(t2, Math.sin(this.phase) * t.radius * 0.5) : t1.clone().multiplyScalar(Math.sin(this.phase) * t.radius * 0.6).addScaledVector(t2, Math.sin(this.phase * 0.5) * t.radius * 0.25);
 				const hp = { point: h.point.clone().add(o), face: h.face, object: h.object };
 				const scrub = 0.75 + 0.6 * this.mouseScrub;
 				const res = this.paintHit(hp, t.id, t.radius, dt * scrub * 1.3);
@@ -491,6 +633,7 @@ export class ToolSystem {
 				if (hitInfo) {
 					const P = hitInfo.point;
 					if ((t.id === 'brushL' || t.id === 'brushS') && REM.mud + REM.rust > 0.002) for (let i = 0; i < 2; i++) this.particles.spawn('mud', P.x + n.x * 0.03, P.y + n.y * 0.03, P.z + n.z * 0.03, n.x + (Math.random() - 0.5), n.y + Math.random() * 0.6, n.z + (Math.random() - 0.5), 1.6, 0.5);
+					if (t.id === 'grinder') for (let i = 0; i < 5; i++) { const sp = 3 + Math.random() * 5; const v = t1.clone().multiplyScalar((Math.random() - 0.5) * 2).addScaledVector(t2, -0.6 - Math.random()).addScaledVector(n, 0.4 + Math.random() * 0.6).normalize().multiplyScalar(sp); this.particles.spawn('sparkG', P.x + n.x * 0.02, P.y + n.y * 0.02, P.z + n.z * 0.02, v.x, v.y, v.z, 0.35 + Math.random() * 0.5, 0.8 + Math.random() * 0.6); }
 					if (t.id === 'vacuum' && REM.any > 0.001) { const e = eye.clone().addScaledVector(look, 0.4); for (let i = 0; i < 2; i++) { const s = P.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4)); const v = e.clone().sub(s).multiplyScalar(2.5); this.particles.spawn('dust', s.x, s.y, s.z, v.x, v.y, v.z, 0.35, 0.6); } }
 					if ((t.id === 'brushL' || t.id === 'brushS') && res && res.comp.B) { const k = 0; void k; if (Math.random() < 0.25) this.particles.spawn('foam', P.x + n.x * 0.04, P.y + n.y * 0.04, P.z + n.z * 0.04, (Math.random() - 0.5) * 0.3, 0.2, (Math.random() - 0.5) * 0.3, 0.8, 0.6); }
 				}
@@ -501,7 +644,7 @@ export class ToolSystem {
 			this.phase += dt * 2;
 		}
 		const sprayingPaint = using && t.type === 'paint';
-		if (!using) for (const id of ['washer', 'hose', 'foam', 'brushL', 'brushS', 'cloth', 'polish', 'vacuum', 'degreaser']) if (id !== (t && t.id) && !(id === 'foam' && sprayingPaint)) this.audio.tool(id, false);
+		if (!using) for (const id of ['washer', 'hose', 'foam', 'brushL', 'brushS', 'cloth', 'polish', 'vacuum', 'degreaser', 'sootgel', 'grinder', 'plasma', 'welder']) if (id !== (t && t.id) && !(id === 'foam' && sprayingPaint)) this.audio.tool(id, false);
 		if (!sprayingPaint && !(using && t.id === 'foam') && this._paintSnd) this.audio.tool('foam', false);
 		this._paintSnd = sprayingPaint;
 		this.lastHit = hitInfo;
@@ -513,12 +656,12 @@ export class ToolSystem {
 		this.flashLit = lightOn;
 
 		this.animateView(dt, input, using, time);
-		this._hoseT -= dt; if (this._hoseT <= 0) { this._hoseT = 0.08; this.updateHoses(); }
+		this.updateRopes(dt);
 	}
 
 	lineOk(t) {
 		if (!t.line) return true;
-		const st = this.stations[t.line]; const d = st.pos.distanceTo(this.player.pos);
+		const st = this.lineSt(t.id); const d = st.pos.distanceTo(this.player.pos);
 		if (d > 30) { if (!this._warned) { this.ui.toast('The hose does not reach this far', 'warn'); this._warned = true; setTimeout(() => (this._warned = false), 4000); } return false; }
 		return true;
 	}
@@ -532,7 +675,7 @@ export class ToolSystem {
 
 	emitSpray(t, nozzle, end, dist, dir, hit) {
 		const P = this.particles; const n = t.id === 'washer' ? 5 : t.id === 'hose' ? 4 : 2;
-		const type = t.id === 'foam' ? 'foam' : t.id === 'degreaser' ? 'degr' : 'water';
+		const type = t.id === 'foam' ? 'foam' : t.id === 'degreaser' ? 'degr' : t.id === 'sootgel' ? 'gel' : 'water';
 		for (let i = 0; i < n; i++) {
 			const sp = t.speed * (0.9 + Math.random() * 0.2); const j = t.id === 'washer' ? 0.012 : 0.05;
 			const d = dir.clone().add(new THREE.Vector3((Math.random() - 0.5) * j, (Math.random() - 0.5) * j, (Math.random() - 0.5) * j)).normalize();
@@ -566,9 +709,13 @@ export class ToolSystem {
 			else if (t.type === 'sticker') { /* held still */ }
 			else if (t.type === 'spray') {
 				const k = id === 'washer' ? 0.004 : 0.002; px += (Math.random() - 0.5) * k; py += (Math.random() - 0.5) * k; rx += 0.02;
-				if (id === 'degreaser') { const pump = Math.max(0, Math.sin(time * 18)); rx += pump * 0.05; }
+				if (id === 'degreaser' || id === 'sootgel') { const pump = Math.max(0, Math.sin(time * 18)); rx += pump * 0.05; }
 			} else if (id === 'cloth' || id === 'polish') {
 				px += Math.cos(this.phase) * 0.06; py += Math.sin(this.phase) * 0.05 + 0.04; pz -= 0.12; rz += Math.sin(this.phase) * 0.15;
+			} else if (id === 'grinder') {
+				px += (Math.random() - 0.5) * 0.004; py += (Math.random() - 0.5) * 0.004 + 0.02; pz -= 0.06; rz += Math.sin(this.phase * 0.5) * 0.05;
+			} else if (t.type === 'job') {
+				px += (Math.random() - 0.5) * 0.0015; py += 0.01; pz -= 0.04;
 			} else if (id === 'vacuum') {
 				px += Math.sin(this.phase * 0.4) * 0.08; ry += Math.sin(this.phase * 0.4) * 0.12;
 			} else {
@@ -580,28 +727,5 @@ export class ToolSystem {
 		v.position.set(damp(v.position.x, px, 18, dt), damp(v.position.y, py, 18, dt), damp(v.position.z, pz, 18, dt));
 		v.rotation.set(damp(v.rotation.x, rx, 14, dt), damp(v.rotation.y, ry, 14, dt), damp(v.rotation.z, rz, 14, dt));
 		v.updateMatrix();
-	}
-
-	updateHoses() {
-		for (const [id, mesh] of Object.entries(this.hoses)) {
-			const t = TOOL_BY_ID[id]; const st = this.stations[t.line]; const p = this.props[id];
-			const start = st.outlet.clone();
-			let end;
-			if (p.state === 'held' && this.current === id && !this.lowered) end = this.nozzleWorld(id).clone().lerp(this.camera.getWorldPosition(new THREE.Vector3()), 0.55).add(new THREE.Vector3(0, -0.35, 0));
-			else if (p.state === 'held') end = this.player.pos.clone().add(new THREE.Vector3(0.2, 0.9, 0));
-			else end = p.obj.position.clone();
-			const d = end.distanceTo(start);
-			if (p.state === 'station' && d < 1.5) { mesh.visible = false; continue; }
-			mesh.visible = true;
-			const pts = [start];
-			const fy = (x, z) => (Math.abs(x) < 0.55 && z > -7 && z < 3.6) ? -1.48 : 0.03;
-			const s1 = start.clone().lerp(end, 0.12); s1.y = fy(s1.x, s1.z); pts.push(s1);
-			const n = Math.max(2, Math.floor(d / 2.5));
-			for (let i = 1; i < n; i++) { const q = start.clone().lerp(end, 0.12 + 0.76 * i / n); const wig = this.taut === id ? 0.04 : 0.4; q.x += Math.sin(i * 1.7) * wig; q.z += Math.cos(i * 1.3) * wig; q.y = fy(q.x, q.z); pts.push(q); }
-			const s2 = start.clone().lerp(end, 0.9); s2.y = Math.max(fy(s2.x, s2.z), Math.min(end.y - 0.6, this.player.pos.y + 0.03)); pts.push(s2);
-			pts.push(end);
-			mesh.geometry.dispose();
-			mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), Math.min(80, 12 + n * 6), id === 'hose' ? 0.016 : 0.012, 5, false);
-		}
 	}
 }

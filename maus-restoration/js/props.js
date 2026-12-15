@@ -87,11 +87,13 @@ function caster(k, P, x, z, r = 0.05) {
 }
 
 // ================================================================ tool stations
-export function buildStations(group, colliders, T, st) {
+// opts: desk / bench positions ([x, z]) or false to leave them out, vac: build the vacuum, reelPost: free-standing hose reel
+export function buildStations(group, colliders, T, st, opts = {}) {
 	const P = palette(T); const k = new Kit(group, colliders);
+	const O = { desk: [2.6, 11.95], bench: [-13.85, 6.0], vac: true, reelPost: false, washer: true, reel: true, trolley: true, ...opts };
 
 	// ---- pressure washer cart (front of it faces +z, toward the hose outlet)
-	{
+	if (O.washer) {
 		const { x, z } = st.washerCart.pos; k.at(x, z, 0);
 		// tubular chassis
 		for (const s of [-1, 1]) {
@@ -136,8 +138,9 @@ export function buildStations(group, colliders, T, st) {
 	}
 
 	// ---- wall hose reel (wall at -x, reel faces +x)
-	{
+	if (O.reel) {
 		const { x, y, z } = st.hoseReel.pos; k.at(x, z, 0);
+		if (O.reelPost) { k.box(P.dark, -0.34, 0, -0.12, -0.2, y + 1.7, 0.12); k.box(P.dark, -0.5, 0, -0.3, -0.04, 0.04, 0.3); k.col(-0.5, 0, -0.3, -0.04, y + 1.7, 0.3); }
 		k.box(P.red, -0.2, y - 0.45, -0.3, -0.16, y + 0.35, 0.3);
 		for (const dz of [-0.24, 0.24]) for (const dy of [-0.38, 0.28]) k.cyl(P.steel, 0.012, 0.02, -0.15, y + dy, dz, 'x', 8);
 		k.tube(P.red, [[-0.16, y - 0.3, -0.22], [0.0, y - 0.25, -0.22], [0.05, y, -0.22]], 0.025, 8, 10);
@@ -162,7 +165,7 @@ export function buildStations(group, colliders, T, st) {
 	}
 
 	// ---- cleaning trolley
-	{
+	if (O.trolley) {
 		const { x, z } = st.trolley.pos; k.at(x, z, 0);
 		for (const y of [0.2, 0.9]) { k.box(P.greyLight, -0.45, y - 0.03, -0.32, 0.45, y, 0.32); k.box(P.greyLight, -0.45, y, -0.32, 0.45, y + 0.04, -0.3); k.box(P.greyLight, -0.45, y, 0.3, 0.45, y + 0.04, 0.32); k.box(P.greyLight, -0.45, y, -0.32, -0.43, y + 0.04, 0.32); k.box(P.greyLight, 0.43, y, -0.32, 0.45, y + 0.04, 0.32); }
 		for (const [px, pz] of [[-0.42, -0.29], [0.42, -0.29], [-0.42, 0.29], [0.42, 0.29]]) { k.cyl(P.greyLight, 0.02, 0.75, px, 0.55, pz, 'y', 8); caster(k, P, px, pz); }
@@ -180,10 +183,11 @@ export function buildStations(group, colliders, T, st) {
 		k.col(-0.62, 0, -0.34, 0.47, 1.0, 0.34);
 		st.foam.pos.set(x - 0.15, 1.08, z - 0.05); st.foam.rotY = 0.3;
 		st.degreaser.pos.set(x + 0.18, 1.08, z + 0.05); st.degreaser.rotY = -0.4;
+		if (st.sootgel) { st.foam.pos.set(x - 0.25, 1.08, z - 0.05); st.degreaser.pos.set(x + 0.02, 1.08, z + 0.05); st.sootgel.pos.set(x + 0.28, 1.08, z - 0.02); st.sootgel.rotY = 0.2; }
 	}
 
 	// ---- wet and dry vacuum on a dolly
-	{
+	if (O.vac) {
 		const { x, z } = st.vacUnit.pos; k.at(x, z, 0);
 		k.box(P.dark, -0.36, 0.1, -0.36, 0.36, 0.14, 0.36); for (const [px, pz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) caster(k, P, px, pz, 0.05);
 		k.add(P.stainless, lathe([[0, 0.14], [0.27, 0.14], [0.3, 0.18], [0.3, 0.7], [0.31, 0.72], [0.3, 0.74], [0, 0.74]], 28));
@@ -206,8 +210,8 @@ export function buildStations(group, colliders, T, st) {
 	}
 
 	// ---- inspection desk by the doors (flashlight on its charging dock)
-	{
-		const cx = 2.6, cz = 11.95; k.at(cx, cz, 0);
+	if (O.desk) {
+		const [cx, cz] = O.desk; k.at(cx, cz, 0);
 		k.rbox(P.dark, -0.6, 0.76, -0.38, 0.6, 0.8, 0.38, 0.016);
 		k.rbox(P.grey, 0.18, 0, -0.36, 0.58, 0.76, 0.36, 0.02);
 		for (let i = 0; i < 3; i++) { k.rbox(P.greyLight, 0.575, 0.06 + i * 0.24, -0.34, 0.592, 0.28 + i * 0.24, 0.34, 0.006); k.tube(P.steel, [[0.592, 0.21 + i * 0.24, -0.1], [0.615, 0.21 + i * 0.24, -0.09], [0.615, 0.21 + i * 0.24, 0.09], [0.592, 0.21 + i * 0.24, 0.1]], 0.008, 6, 12); }
@@ -230,8 +234,8 @@ export function buildStations(group, colliders, T, st) {
 	}
 
 	// ---- workbench along the west wall with tool wall, vise and brush rack
-	{
-		const bx = -13.85, bz = 6.0; k.at(bx, bz, 0);
+	if (O.bench) {
+		const [bx, bz] = O.bench; k.at(bx, bz, 0);
 		const hd = 2.6;
 		k.rbox(P.wood, -0.55, 0.86, -hd, 0.55, 0.92, hd, 0.014); k.rbox(P.woodDark, -0.53, 0.82, -hd + 0.02, 0.53, 0.865, hd - 0.02, 0.01);
 		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) { k.rbox(P.dark, px - 0.03, 0, pz - 0.03, px + 0.03, 0.82, pz + 0.03, 0.008); k.cyl(P.rubber, 0.04, 0.02, px, 0.01, pz, 'y', 12); }
@@ -272,7 +276,65 @@ export function buildStations(group, colliders, T, st) {
 		st.cloth.pos.set(bx + 0.05, 0.99, bz - 0.18); st.cloth.rotY = 0.4;
 		st.polish.pos.set(bx + 0.32, 0.98, bz + 0.6); st.polish.rotY = 0;
 	}
-	return k.flush();
+	const table = O.repair ? buildRepairBay(k, P, st, ...O.repair) : null;
+	const cols = k.flush();
+	if (table) { group.add(table.plate); cols.table = table; }
+	return cols;
+}
+
+// ================================================================ repair bay: cutting table with plasma cutter, MIG welder,
+// tool cabinet with angle grinder, template kit and primer. x, z: centre; rotY 0 means the table front faces +z.
+function buildRepairBay(k, P, st, x, z, rotY = 0) {
+	const c = Math.cos(rotY), s = Math.sin(rotY);
+	const W = (lx, ly, lz) => new THREE.Vector3(x + lx * c + lz * s, ly, z - lx * s + lz * c);
+	k.at(x, z, rotY);
+	// cutting table: frame, slat grid, water tray, stock plate rests on the slats
+	const tw = 1.4, td = 0.9, th = 0.82;
+	k.rbox(P.dark, -tw / 2, th - 0.08, -td / 2, tw / 2, th - 0.02, td / 2, 0.01);
+	for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.rbox(P.dark, px * (tw / 2 - 0.05) - 0.035, 0, pz * (td / 2 - 0.05) - 0.035, px * (tw / 2 - 0.05) + 0.035, th - 0.08, pz * (td / 2 - 0.05) + 0.035, 0.006);
+	k.box(P.grey, -tw / 2 + 0.05, 0.25, -td / 2 + 0.05, tw / 2 - 0.05, 0.28, td / 2 - 0.05);
+	k.box(P.black, -tw / 2 + 0.04, th - 0.2, -td / 2 + 0.04, tw / 2 - 0.04, th - 0.08, td / 2 - 0.04);
+	for (let i = 0; i < 12; i++) { const lx = -tw / 2 + 0.08 + i * (tw - 0.16) / 11; k.box(P.steel, lx - 0.004, th - 0.1, -td / 2 + 0.04, lx + 0.004, th, td / 2 - 0.04); }
+	k.plane(P.sign(['BRENNSCHNEIDTISCH'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 96 }), 0.7, 0.13, 0, th - 0.05, td / 2 + 0.002, 0);
+	k.col(-tw / 2, 0, -td / 2, tw / 2, th, td / 2);
+	// plasma cutter unit beside the table
+	k.at(x, z, rotY);
+	k.rbox(P.blue, tw / 2 + 0.1, 0.0, -0.25, tw / 2 + 0.55, 0.55, 0.2, 0.02); k.box(P.black, tw / 2 + 0.12, 0.3, 0.2, tw / 2 + 0.53, 0.5, 0.205);
+	k.add(P.ledG, boxMM(tw / 2 + 0.2, 0.44, 0.205, tw / 2 + 0.23, 0.46, 0.21)); k.cyl(P.yellow, 0.025, 0.02, tw / 2 + 0.4, 0.42, 0.21, 'z', 12);
+	k.plane(P.sign(['PLASMA 60'], { bg: '#1d3d64', fg: '#ffffff', w: 256, h: 64 }), 0.3, 0.075, tw / 2 + 0.33, 0.24, 0.206, 0);
+	k.box(P.dark, tw / 2 + 0.5, 0.55, -0.05, tw / 2 + 0.53, 0.75, 0.05); k.tube(P.dark, [[tw / 2 + 0.53, 0.75, 0], [tw / 2 + 0.6, 0.78, 0]], 0.01, 6, 4);
+	k.col(tw / 2 + 0.1, 0, -0.25, tw / 2 + 0.55, 0.75, 0.2);
+	st.plasmaUnit = { pos: W(tw / 2 + 0.33, 0, 0), outlet: W(tw / 2 + 0.33, 0.3, 0.21) };
+	st.plasma = { pos: W(tw / 2 + 0.6, 0.66, 0.0), rotY: rotY + Math.PI / 2, rotX: -Math.PI / 2 + 0.1 };
+	// MIG welder on its cart with a gas bottle
+	const wx = -tw / 2 - 0.75;
+	k.rbox(P.red, wx - 0.3, 0.12, -0.32, wx + 0.3, 0.2, 0.32, 0.01);
+	for (const [px, pz] of [[-0.25, -0.27], [0.25, -0.27]]) caster(k, P, wx + px, pz, 0.06);
+	k.cyl(P.dark, 0.1, 0.06, wx - 0.22, 0.1, 0.27, 'x', 16); k.cyl(P.dark, 0.1, 0.06, wx + 0.22, 0.1, 0.27, 'x', 16);
+	k.rbox(P.red, wx - 0.25, 0.2, -0.2, wx + 0.25, 0.75, 0.25, 0.02); k.box(P.black, wx - 0.22, 0.55, 0.25, wx + 0.22, 0.72, 0.255);
+	for (let i = 0; i < 2; i++) k.cyl(P.yellow, 0.028, 0.025, wx - 0.1 + i * 0.2, 0.63, 0.265, 'z', 14);
+	k.plane(P.sign(['MIG/MAG 250'], { bg: '#5e130e', fg: '#ffffff', w: 256, h: 64 }), 0.3, 0.075, wx, 0.45, 0.256, 0);
+	k.add(P.green, lathe([[0, 0], [0.11, 0], [0.11, 1.05], [0.07, 1.15], [0.03, 1.18], [0, 1.18]], 18).translate(wx, 0.2, -0.27));
+	k.cyl(P.brass, 0.025, 0.08, wx, 1.42, -0.27, 'y', 10); k.cyl(P.steel, 0.03, 0.05, wx + 0.04, 1.38, -0.22, 'z', 10);
+	k.tube(P.dark, [[wx - 0.3, 0.75, -0.3], [wx - 0.3, 1.1, -0.3], [wx + 0.3, 1.1, -0.3], [wx + 0.3, 0.75, -0.3]], 0.014, 6, 16);
+	k.box(P.dark, wx + 0.25, 0.55, -0.02, wx + 0.29, 0.75, 0.04);
+	k.col(wx - 0.32, 0, -0.42, wx + 0.32, 1.45, 0.34);
+	st.welderUnit = { pos: W(wx, 0, 0), outlet: W(wx, 0.5, 0.27) };
+	st.welder = { pos: W(wx + 0.34, 0.68, 0.0), rotY: rotY - Math.PI / 2, rotX: -Math.PI / 2 + 0.15 };
+	// tool cabinet: grinder, template kit, primer
+	const cx = -tw / 2 - 0.2, cz = -td / 2 - 0.55;
+	k.rbox(P.greyLight, cx - 0.45, 0, cz - 0.25, cx + 0.45, 0.85, cz + 0.25, 0.015); k.box(P.dark, cx - 0.47, 0.85, cz - 0.27, cx + 0.47, 0.88, cz + 0.27);
+	for (let i = 0; i < 3; i++) { k.box(P.grey, cx - 0.42, 0.08 + i * 0.25, cz + 0.25, cx + 0.42, 0.3 + i * 0.25, cz + 0.255); k.box(P.chrome, cx - 0.12, 0.25 + i * 0.25, cz + 0.255, cx + 0.12, 0.265 + i * 0.25, cz + 0.27); }
+	k.plane(P.sign(['SCHLEIFEN | SCHABLONE | GRUNDIERUNG'], { bg: '#e8a714', fg: '#1a1a1a', w: 512, h: 64 }), 0.88, 0.07, cx, 0.81, cz + 0.256, 0);
+	k.col(cx - 0.47, 0, cz - 0.27, cx + 0.47, 0.88, cz + 0.27);
+	st.grinder = { pos: W(cx - 0.25, 0.93, cz), rotY: rotY + 0.4 };
+	st.template = { pos: W(cx + 0.05, 0.89, cz + 0.02), rotY: rotY - 0.2 };
+	st.primer = { pos: W(cx + 0.32, 0.88, cz - 0.05), rotY };
+	st.patch = { pos: W(0, th + 0.032, 0.05), rotY };
+	// the stock plate on the table: its own mesh, so the marking and the cut can be aimed at
+	const plate = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.02, 0.5, 2, 0.004), new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.45, metalness: 0.85 }));
+	plate.position.copy(W(0, th + 0.01, 0.05)); plate.rotation.y = rotY; plate.castShadow = true; plate.receiveShadow = true;
+	return { plate, top: th + 0.02, center: W(0, th + 0.02, 0.05), rotY };
 }
 
 // ================================================================ hall dressing

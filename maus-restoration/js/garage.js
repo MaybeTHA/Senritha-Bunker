@@ -28,6 +28,7 @@ export function buildGarage(sys, T, Q) {
 	const group = new THREE.Group(); group.name = 'garage';
 	const colliders = []; const fans = []; const lampSpots = []; const motesBox = new THREE.Box3(new THREE.Vector3(-14, 0.2, -19), new THREE.Vector3(14, 9.5, 19));
 	const solid = (m, surface = 'concrete') => { m.userData.surface = surface; colliders.push(m); return m; };
+	const doors = { leaves: [], t: 0 }; let turretLadder = null;
 	const add = (m, { cast = true, recv = true, col = false, surface } = {}) => { m.castShadow = cast; m.receiveShadow = recv; group.add(m); if (col) solid(m, surface); return m; };
 	const M = (o) => new THREE.MeshStandardMaterial(o);
 
@@ -165,39 +166,32 @@ export function buildGarage(sys, T, Q) {
 		const g = new THREE.ShapeGeometry(s); const p = g.attributes.position; const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 0.5, p.getY(i) * 0.5);
 		const m = new THREE.Mesh(g, mats.wall); m.rotation.y = Math.PI; m.position.set(0, 0, HALL.z1); add(m, { col: true, surface: 'metal' });
 		const doorMat = M({ map: T.wall, normalMap: T.wallNormal, color: 0x6f7d6c, roughness: 0.55, metalness: 0.45 });
-		for (const [xa, xb] of [[-8.1, -0.7], [0.7, 8.1]]) {
+		// two sliding leaves, closed in the middle; they run on the top track to the sides when opened
+		for (const [xa, xb] of [[-8.1, 0.0], [0.0, 8.1]]) {
 			const d = new THREE.Mesh(boxMM(xa, 0, HALL.z1 - 0.25, xb, 7.55, HALL.z1 - 0.1), doorMat); add(d, { col: true, surface: 'metal' });
 			const ribs = []; for (let i = 0; i < 6; i++) ribs.push(boxMM(xa + 0.1, 0.6 + i * 1.2, HALL.z1 - 0.3, xb - 0.1, 0.7 + i * 1.2, HALL.z1 - 0.25));
+			for (let i = 0; i < 6; i++) ribs.push(boxMM(xa + 0.1, 0.6 + i * 1.2, HALL.z1 - 0.1, xb - 0.1, 0.7 + i * 1.2, HALL.z1 - 0.05));
 			ribs.push(boxMM(xa, 7.55, HALL.z1 - 0.35, xb, 7.75, HALL.z1 - 0.1));
-			add(new THREE.Mesh(mergeGeo(ribs), mats.frame));
+			const edge = xa < 0 ? xb : xa; ribs.push(boxMM(edge - 0.06, 0, HALL.z1 - 0.32, edge + 0.06, 7.55, HALL.z1 - 0.03));
+			const rm = new THREE.Mesh(mergeGeo(ribs), mats.frame); rm.castShadow = true; rm.receiveShadow = true; d.add(rm);
+			doors.leaves.push(d);
 		}
 		const track = new THREE.Mesh(boxMM(-15, 7.7, HALL.z1 - 0.45, 15, 7.9, HALL.z1 - 0.3), mats.frame); add(track);
-		// open gap: invisible collider so the player stays inside
-		const gap = new THREE.Mesh(boxMM(-0.8, 0, HALL.z1 - 0.2, 0.8, 7.5, HALL.z1 - 0.15), new THREE.MeshBasicMaterial({ visible: false })); group.add(gap); solid(gap, 'metal');
+		// opening: open 0 = closed, 1 = fully open (each leaf slides 6.95 m, the opening is then 13.9 m wide)
+		doors.set = (t) => { doors.t = t; const e = t * t * (3 - 2 * t); doors.leaves[0].position.x = -6.95 * e; doors.leaves[1].position.x = 6.95 * e; };
+		doors.set(0);
 	}
 	// outside world seen through the door gap and windows
 	{
-		const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.ShaderMaterial({
+		const sky = new THREE.Mesh(new THREE.SphereGeometry(390, 32, 16), new THREE.ShaderMaterial({
 			side: THREE.BackSide, depthWrite: false, fog: false,
-			uniforms: { top: { value: new THREE.Color(0x7fb2e0) }, hor: { value: new THREE.Color(0xe4edf2) } },
+			uniforms: { top: { value: new THREE.Color(0x3f7fd0) }, hor: { value: new THREE.Color(0xc4d6e2) }, sunDir: { value: SUN_DIR.clone().negate() } },
 			vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-			fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y, 0.0, 1.0); gl_FragColor = vec4(mix(hor, top, pow(h, 0.6)) * 1.6, 1.0); }',
+			// clear sky: deep blue overhead, pale haze on the horizon, a soft glow round the sun
+			fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(hor, top, pow(h, 0.45)); float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.86, 0.62) * (pow(s, 90.0) * 2.0 + pow(s, 8.0) * 0.22); c = mix(c, hor * 0.92, clamp(-d.y * 4.0, 0.0, 1.0)); gl_FragColor = vec4(c * 1.35, 1.0); }',
 		}));
 		group.add(sky);
-		// outdoor ground with a hole where the hall stands, so it never covers the inspection pit
-		const gs = new THREE.Shape([new THREE.Vector2(-200, -200), new THREE.Vector2(200, -200), new THREE.Vector2(200, 200), new THREE.Vector2(-200, 200)]);
-		gs.holes.push(new THREE.Path([new THREE.Vector2(-14.9, -19.9), new THREE.Vector2(-14.9, 19.9), new THREE.Vector2(14.9, 19.9), new THREE.Vector2(14.9, -19.9)]));
-		const ground = new THREE.Mesh(new THREE.ShapeGeometry(gs).rotateX(Math.PI / 2), M({ color: 0x6d7563, roughness: 1, side: THREE.DoubleSide }));
-		ground.position.y = -0.02; ground.receiveShadow = true; group.add(ground);
-		const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 20).rotateX(-Math.PI / 2), mats.concrete.clone()); apron.material.map = T.concrete.clone(); apron.material.map.repeat.set(7, 5); apron.material.map.needsUpdate = true; apron.position.set(0, -0.01, 30.1); apron.receiveShadow = true; group.add(apron);
-		const trees = []; const r = rng(4);
-		for (let i = 0; i < 40; i++) {
-			const a = r() * Math.PI * 2, d = 40 + r() * 60; const x = Math.cos(a) * d, z = Math.sin(a) * d; const h = 6 + r() * 8;
-			trees.push(cyl(0.2, 0.25, h * 0.3, 6).translate(x, h * 0.15, z));
-			const c = new THREE.ConeGeometry(h * 0.28, h * 0.8, 8); c.translate(x, h * 0.3 + h * 0.4, z); trees.push(c);
-		}
-		const tm = new THREE.Mesh(mergeGeo(trees), M({ color: 0x3d4f34, roughness: 1 })); group.add(tm);
-		const bld = new THREE.Mesh(mergeGeo([boxMM(-40, 0, 45, -18, 9, 60), boxMM(20, 0, 42, 45, 7, 58), boxMM(30, 0, -50, 60, 11, -30)]), M({ color: 0x8a8f88, roughness: 0.9 })); group.add(bld);
+		// the ground, the yard and the forest outside are built in outdoor.js
 	}
 
 	// ------------------------------------------------------------------ roof, trusses, columns
@@ -249,16 +243,6 @@ export function buildGarage(sys, T, Q) {
 		const bm = new THREE.Mesh(mergeGeo(beams), mats.beam); add(bm, { cast: true });
 		for (const s of [1, -1]) for (let k = 0; k < 7; k++) { const c = new THREE.Mesh(boxMM(s * 14.75 - 0.2, 0, -18 + k * 6 - 0.12, s * 14.75 + 0.2, H, -18 + k * 6 + 0.12), new THREE.MeshBasicMaterial({ visible: false })); group.add(c); solid(c, 'metal'); }
 		for (const s of [1, -1]) for (let k = 0; k < 7; k++) { const c = new THREE.Mesh(boxMM(s * 13.2 - 0.15, 0, -18 + k * 6 - 0.15, s * 13.2 + 0.15, 8, -18 + k * 6 + 0.15), mats.beam); add(c, { col: true, surface: 'metal' }); }
-		// bridge crane
-		const cr = [];
-		cr.push(boxMM(-13.4, 8.5, -8.6, 13.4, 9.2, -8.1), boxMM(-13.4, 8.5, -7.6, 13.4, 9.2, -7.1));
-		for (const s of [1, -1]) cr.push(boxMM(s * 13.2 - 0.4, 8.4, -9.2, s * 13.2 + 0.4, 8.9, -6.5));
-		cr.push(boxMM(2.2, 8.2, -8.8, 3.4, 8.9, -6.9));
-		const crane = new THREE.Mesh(mergeGeo(cr), mats.yellow); add(crane);
-		const chain = new THREE.Mesh(cyl(0.025, 0.025, 3.3, 6).translate(2.8, 6.55, -7.85), mats.steel); add(chain);
-		const hook = new THREE.Mesh(mergeGeo([boxMM(2.6, 4.6, -8.0, 3.0, 4.95, -7.7), new THREE.TorusGeometry(0.15, 0.04, 8, 16, Math.PI * 1.5).translate(2.8, 4.4, -7.85)]), mats.yellow); add(hook);
-		const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshStandardMaterial({ map: T.sign(['MAX. 20 t'], { w: 512, h: 128 }) }));
-		sign.position.set(0, 8.85, -7.08); add(sign, { cast: false });
 	}
 
 	// ------------------------------------------------------------------ high-bay lamps and lights
@@ -368,8 +352,9 @@ export function buildGarage(sys, T, Q) {
 		for (const x of [bx - 0.22, bx + 0.22]) lg.push(tube([[x, 0, z0], [x, y1, z1]], 0.025, 6, 4));
 		const n = 12; for (let i = 1; i <= n; i++) { const t = i / (n + 1); lg.push(cyl(0.016, 0.016, 0.44, 6, 'x').translate(bx, y1 * t, z0 + (z1 - z0) * t)); }
 		for (const x of [bx - 0.22, bx + 0.22]) { lg.push(tube([[x, y1, z1], [x, 3.42, -3.12]], 0.025, 6, 4)); lg.push(boxMM(x - 0.03, 0, z0 - 0.06, x + 0.03, 0.03, z0 + 0.06)); }
-		add(new THREE.Mesh(mergeGeo(lg), mats.steel));
+		const lm = add(new THREE.Mesh(mergeGeo(lg), mats.steel));
 		ladders.push({ bottom: new THREE.Vector3(bx, 0, z0), top: new THREE.Vector3(bx, y1, z1), exit: new THREE.Vector3(bx, 3.34, -2.85), dir: new THREE.Vector3(0, 0, 1), width: 0.5 });
+		turretLadder = { mesh: lm, entry: ladders[ladders.length - 1] };
 	}
 
 	// ------------------------------------------------------------------ tool stations (positions where each tool rests)
@@ -387,6 +372,7 @@ export function buildGarage(sys, T, Q) {
 		stations.trolley = { pos: new THREE.Vector3(-3.6, 0, 7.6) };
 		stations.foam = { pos: new THREE.Vector3(-3.75, 0.98, 7.45), rotY: 0 };
 		stations.degreaser = { pos: new THREE.Vector3(-3.45, 0.98, 7.75), rotY: 0 };
+		stations.sootgel = { pos: new THREE.Vector3(-3.3, 0.98, 7.6), rotY: 0 };
 		// workbench: brushes, cloth, polish
 		stations.brushL = { pos: new THREE.Vector3(-13.8, 0.95, 4.2), rotY: 0.3 };
 		stations.brushS = { pos: new THREE.Vector3(-13.75, 0.94, 5.0), rotY: -0.2 };
@@ -400,7 +386,7 @@ export function buildGarage(sys, T, Q) {
 	}
 	for (const l of buildPaintShop(group, colliders, T, Q)) group.add(l);
 
-	return { group, colliders, fans, lampSpots, stations, ladders, floor, motesBox, mats, pitLight, movables };
+	return { group, colliders, fans, lampSpots, stations, ladders, floor, motesBox, mats, pitLight, movables, doors, turretLadder };
 }
 
 function mergeGeo(list) {

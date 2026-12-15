@@ -15,6 +15,10 @@ const TYPES = {
 	degr: { col: [0.7, 0.9, 0.75, 0.35], size: 0.05, g: 2.0, drag: 1.5 },
 	spark: { col: [1.0, 0.9, 0.7, 0.8], size: 0.012, g: 3.0, drag: 1.0 },
 	paint: { col: [1, 1, 1, 0.55], size: 0.022, g: 1.5, drag: 2.2 },
+	sparkG: { col: [1.0, 0.72, 0.3, 1.0], size: 0.011, g: 9.8, drag: 0.35 },
+	gel: { col: [0.85, 0.55, 0.18, 0.6], size: 0.04, g: 3.0, drag: 1.4 },
+	smoke: { col: [0.5, 0.5, 0.48, 0.14], size: 0.32, g: -0.45, drag: 1.4 },
+	arc: { col: [0.8, 0.9, 1.0, 1.0], size: 0.06, g: 0, drag: 0 },
 };
 
 export class Particles {

@@ -12,6 +12,10 @@ import { DirtSystem, dirtShared, setBaseCoat } from './dirt.js';
 import { buildMaus, D, COL } from './maus.js';
 import { buildInterior } from './interior.js';
 import { buildGarage, SUN_DIR } from './garage.js';
+import { buildOutdoor, START, PLATE } from './outdoor.js';
+import { Crane } from './crane.js';
+import { Repair, STEPS as REPAIR_STEPS } from './damage.js';
+import { Tutorial } from './tutorial.js';
 import { footprint } from './access.js';
 import { Player } from './player.js';
 import { ToolSystem, TOOLS, TOOL_BY_ID } from './tools.js';
@@ -19,7 +23,7 @@ import { Particles, buildAtmosphere } from './effects.js';
 import { Audio } from './audio.js';
 import { UI, icon } from './ui.js';
 import { saveGame, loadGame, clearGame } from './save.js';
-import { damp } from './util.js';
+import { damp, clamp } from './util.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -47,7 +51,8 @@ const STAGES = [
 	{ id: 'mud', name: 'Heavy mud removal', desc: 'Collect the pressure washer from its cart (front left of the tank) and blast the thick mud off the hull, tracks and running gear.' },
 	{ id: 'wash', name: 'Exterior washing', desc: 'Foam the hull, scrub the stubborn mud and rust with the large brush, rinse, then wipe. The mobile stairs on the left reach the deck.' },
 	{ id: 'turret', name: 'Turret and gun', desc: 'From the deck, climb the turret with Space using the grab handles. Clean roof, hatches, periscopes and mantlet. The gun scaffold at the front reaches the barrel.' },
-	{ id: 'tracks', name: 'Tracks and suspension', desc: 'Work the links, road wheels and bogies with the detail brush and the washer. Crouch along the skirts, and use the inspection pit under the hull.' },
+	{ id: 'damage', name: 'Battle damage repair', desc: 'Three armour piercing hits and several blast marks. Soot: gel, brush, rinse. Burnt paint: grind to bare steel and prime. Holes: weld in a patch cut at the repair bay (east side of the hall).' },
+	{ id: 'tracks', name: 'Tracks and suspension', desc: 'Work the links, road wheels and bogies with the detail brush and the washer. The bridge crane (control desk behind the tank) lifts the hull onto stands and pulls the tracks off for full access.' },
 	{ id: 'engine', name: 'Engine compartment', desc: 'Open the engine deck covers and radiator grilles (E). Degrease the engine and cooling system, then scrub, wipe and rinse.' },
 	{ id: 'interior', name: 'Interior', desc: 'Open a hatch and climb inside. Vacuum floors, wipe seats, instruments, radios, the breech and racks. The flashlight helps in the dark.' },
 	{ id: 'final', name: 'Final detailing and polishing', desc: 'Bring every section to 100%, then buff the hull, turret and gun with metal polish until they shine.' },
@@ -60,6 +65,13 @@ const STATIONS_TEXT = {
 	flashlight: 'Work table by the main doors', washer: 'Pressure washer cart, front left of the tank', hose: 'Hose reel on the west wall', foam: 'Cleaning trolley, front right of the tank',
 	degreaser: 'Cleaning trolley, front right of the tank', brushL: 'Workbench on the west wall', brushS: 'Workbench on the west wall', cloth: 'Workbench on the west wall', polish: 'Workbench on the west wall', vacuum: 'Vacuum unit behind the tank, right side',
 	paint: 'Paint corner, south west of the hall', stickers: 'Paint corner, table by the west wall',
+	sootgel: 'Cleaning trolley, front right of the tank', grinder: 'Repair bay cabinet, east side of the hall', template: 'Repair bay cabinet, east side of the hall', primer: 'Repair bay cabinet, east side of the hall',
+	plasma: 'Repair bay, beside the cutting table', welder: 'Repair bay, welding cart', patch: 'Cut from the stock plate on the cutting table',
+};
+const STATIONS_OUT = {
+	flashlight: 'Tool shelter, on the workbench', washer: 'Tool shelter, pressure washer cart', hose: 'Tool shelter, hose reel on the post', foam: 'Tool shelter, cleaning trolley', degreaser: 'Tool shelter, cleaning trolley', sootgel: 'Tool shelter, cleaning trolley',
+	brushL: 'Tool shelter, workbench', brushS: 'Tool shelter, workbench', cloth: 'Tool shelter, workbench', polish: 'Tool shelter, workbench',
+	grinder: 'Welding bay cabinet, east side of the yard', template: 'Welding bay cabinet, east side of the yard', primer: 'Welding bay cabinet, east side of the yard', plasma: 'Welding bay, beside the cutting table', welder: 'Welding bay, welding cart',
 };
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -124,8 +136,8 @@ function buildEnvMap(r) {
 }
 
 // ---------------------------------------------------------------- world state
-const W = { ready: false, playing: false, stage: 0, inspected: new Set(), playTime: 0, complete: false, started: false };
-let T, sys, garage, maus, interior, player, tools, particles, atmo, audio, ui;
+const W = { ready: false, playing: false, stage: 0, inspected: new Set(), playTime: 0, complete: false, started: false, panel: false, outside: 0 };
+let T, sys, garage, maus, interior, player, tools, particles, atmo, audio, ui, outdoor, crane, repair, tutorial, envHall, envOut;
 let colliders = [], paintTargets = [], interactTargets = [], inspectTags = [];
 let sun;
 const input = { f: false, b: false, l: false, r: false, run: false, crouch: false, jump: false, use: false, mouseSpeed: 0, _mAcc: 0 };
@@ -142,12 +154,17 @@ async function build() {
 	await setLoad(0.38, 'Fitting the interior and engine');
 	interior = buildInterior(sys, T, maus.roofY); scene.add(interior.group);
 	for (const l of interior.lights) scene.add(l);
+	await setLoad(0.42, 'Planting the forest around the yard');
+	outdoor = buildOutdoor(scene, sys, T, Q);
 	await setLoad(0.46, 'Settling decades of mud and dust');
 	for (let i = 0; i < sys.comps.length; i++) {
 		sys.comps[i].finalize();
 		if (i % 3 === 2) await setLoad(0.46 + 0.28 * i / sys.comps.length, 'Settling decades of mud and dust');
 	}
 	for (const c of sys.comps) for (const m of c.meshes) { if (!m.parent) scene.add(m); }
+	// the overhead crane: the whole Maus rides on a rig, the turret on its own
+	crane = new Crane({ scene, sys, maus, interior, garage, T });
+	crane.assemble();
 	await setLoad(0.76, 'Preparing collision');
 	// collision proxies (double sided) and paint targets
 	const colMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, visible: false });
@@ -157,7 +174,8 @@ async function build() {
 		src.add(p); colliders.push(p); return p;
 	};
 	for (const c of sys.comps) for (const m of c.meshes) { const p = proxy(m, c.id === 'floor' ? 'concrete' : 'metal'); m.userData.proxy = p; paintTargets.push(m); }
-	for (const m of garage.colliders) { proxy(m, m.userData.surface); if (m.material.visible !== false) paintTargets.push(m); }
+	for (const m of [...garage.colliders, ...outdoor.colliders]) { proxy(m, m.userData.surface); if (m.material.visible !== false) paintTargets.push(m); }
+	for (const m of crane.colliders) { proxy(m, m.userData.surface || 'metal'); }
 	// hinge parts know their proxies (to keep players off a cover that is opening)
 	for (const it of maus.inter) { const mesh = it.pivot.children[0]; it.mesh = mesh; it.t = 0; it.isOpen = false; mesh.userData.inter = it; mesh.userData.proxy.userData.inter = it; interactTargets.push(mesh); }
 
@@ -169,13 +187,15 @@ async function build() {
 	sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 	scene.add(sun, sun.target);
 	// environment reflections: a simplified, unlit copy of the hall (walls, lamps, windows, floor)
-	const env = buildEnvMap(renderer);
+	const env = buildEnvMap(renderer); envHall = env;
+	{ const pm = new THREE.PMREMGenerator(renderer); envOut = pm.fromScene(outdoor.envScene, 0.03, 0.1, 100).texture; pm.dispose(); }
 	scene.environment = env; viewScene.environment = env; scene.environmentIntensity = 0.55;
 
 	await setLoad(0.86, 'Laying out the tools');
 	audio = new Audio(); ui = new UI();
 	player = new Player(camera, colliders, audio); player.ladders = garage.ladders; player.sens = settings.sens;
-	player.openings = () => maus.inter.filter((i) => i.isOpen && i.t > 0.9).map((i) => ({ x: i.pos.x, y: i.pos.y, z: i.pos.z, r: i.kind === 'hatch' ? 0.31 : 0.45 }));
+	player.openings = () => maus.inter.filter((i) => i.isOpen && i.t > 0.9).map((i) => ({ x: i.pos.x, y: i.pos.y, z: i.pos.z, r: i.kind === 'hatch' ? 0.31 : 0.45 })).concat(crane.openings());
+	player.pos.copy(START.pos); player.yaw = START.yaw;
 	particles = new Particles(scene); particles.resize(innerHeight);
 	let dripT = 0;
 	particles.onLand = (type, x, y, z) => {
@@ -185,9 +205,21 @@ async function build() {
 		if (performance.now() - dripT > 140 && Math.random() < 0.3) { dripT = performance.now(); audio.oneShot('drip', new THREE.Vector3(x, y, z), 'concrete', 0.6); }
 	};
 	atmo = buildAtmosphere(scene, Q);
-	tools = new ToolSystem({ scene, viewScene, viewCam, camera, player, audio, particles, stations: garage.stations, colliders, paintTargets, T, ui, Q, sys });
+	tools = new ToolSystem({ scene, viewScene, viewCam, camera, player, audio, particles, stations: garage.stations, colliders, paintTargets, T, ui, Q, sys,
+		sites: { garage: { st: garage.stations, opts: { repair: [8.6, -2.0, -Math.PI / 2] } }, outdoor: { st: outdoor.stations, opts: outdoor.opts } }, site: 'outdoor' });
+	Object.assign(crane, { player, audio, ui, tools });
+	crane.onPanel = (open) => { W.panel = open; if (open) { input.use = false; document.exitPointerLock(); } else if (W.started) lock(); };
+	crane.onDone = () => { buildObstacles(); saveSoon(); };
+	// battle damage: blast marks and armour piercing holes, on the Maus and on the training plate
+	repair = new Repair({ scene, tools, player, particles, audio, ui }); tools.repair = repair;
+	repair.onStep = () => saveSoon();
+	addDamage();
 	tools.onSticker = () => saveSoon();
 	for (const p of Object.values(tools.props)) p.obj.traverse((m) => { if (m.isMesh) interactTargets.push(m); });
+	outdoor.doorBox.traverse((m) => { if (m.isMesh) { m.userData.doorBox = true; interactTargets.push(m); } });
+	tutorial = new Tutorial({ scene, tools, player, plate: outdoor.plateComp, repair, outdoor, doors: garage.doors, audio, ui });
+	tutorial.onComplete = () => enterHall();
+	tutorial.onStep = () => saveSoon();
 	for (const it of garage.movables) for (const m of it.visuals) { interactTargets.push(m); paintTargets.push(m); }
 	buildObstacles();
 	// station equipment acts as collision too
@@ -201,10 +233,31 @@ async function build() {
 		g.lookAt(new THREE.Vector3(0, ip.pos.y, 0)); g.rotateY(Math.PI);
 		scene.add(g); inspectTags.push({ ...ip, obj: g, tag, t: 0 });
 	}
+	crane.attachTags(inspectTags);
 	setupComposer();
 	await setLoad(0.92, 'Compiling shaders');
 	try { await renderer.compileAsync(scene, camera); } catch { /* older drivers */ }
 	ui.setGroups(groupStats());
+}
+
+// battle damage on the tank and the training plate: placed by casting onto the armour
+function addDamage() {
+	const rc = new THREE.Raycaster(); rc.firstHitOnly = true;
+	const meshes = (ids) => ids.flatMap((id) => sys.byId[id].meshes);
+	const shoot = (ids, o, d) => { rc.set(new THREE.Vector3(...o), new THREE.Vector3(...d).normalize()); rc.far = 12; const h = rc.intersectObjects(meshes(ids), false)[0]; if (!h) return null; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.dot(rc.ray.direction) > 0) n.negate(); return { mesh: h.object, point: h.point, n }; };
+	const blast = (ids, o, d, opt) => { const h = shoot(ids, o, d); if (h) repair.addBlast(h.mesh, h.point, h.n, opt); };
+	const hole = (id, ids, o, d, opt) => { const h = shoot(ids, o, d); if (h) repair.addHole(id, h.mesh, h.point, h.n, opt); };
+	blast(['hull'], [-0.95, 1.45, 7], [0, 0, -1], { r: 0.6, scorch: 0.24, seed: 11 });
+	blast(['turret'], [-3.5, 2.85, -2.3], [1, 0, 0], { r: 0.55, scorch: 0.2, seed: 12 });
+	blast(['hull'], [0.9, 1.35, -7], [0, 0, 1], { r: 0.5, scorch: 0.18, seed: 13 });
+	blast(['hull'], [-3.5, 1.5, -1.6], [1, 0, 0], { r: 0.65, scorch: 0.25, seed: 14 });
+	hole('hullL', ['hull'], [3.5, 1.45, 1.2], [-1, 0, 0], { label: 'Hole in the left hull side', seed: 21 });
+	hole('turretL', ['turret'], [3.5, 2.7, -1.6], [-1, 0, 0], { label: 'Hole in the left turret side', seed: 22 });
+	hole('glacis', ['hull'], [0.6, 1.55, 7], [0, -0.15, -1], { label: 'Hole in the upper glacis', seed: 23 });
+	// training plate: one blast and one hole, fixed in the tutorial
+	blast(['plate'], [0.08, PLATE.y0 + 0.78, PLATE.z + 2], [0, 0, -1], { r: 0.34, scorch: 0.13, seed: 31 });
+	hole('plate', ['plate'], [-0.62, PLATE.y0 + 0.55, PLATE.z + 2], [0, 0, -1], { label: 'Hole in the training plate', site: 'outdoor', seed: 32 });
+	for (const c of sys.comps) c.statsDirty = true;
 }
 
 // ---------------------------------------------------------------- stats and stages
@@ -218,6 +271,8 @@ function groupStats() {
 const EXT = ['hull', 'turret', 'gun', 'tracks', 'suspension'];
 let heavy0 = null;
 function heavyMud() { let h = 0, n = 0; for (const c of sys.comps) if (EXT.includes(c.group)) { h += c.stats.heavy * c.stats.n; n += c.stats.n; } return n ? h / n : 0; }
+let dmg0 = null;
+function damageLevel() { let h = 0, n = 0; for (const c of sys.comps) if (EXT.includes(c.group)) { h += (c.stats.soot + c.stats.scorch + c.stats.bare) * c.stats.n; n += c.stats.n; } return n ? h / n : 0; }
 function stageProgress(i, G) {
 	const g = Object.fromEntries(G.map((x) => [x.id, x]));
 	switch (STAGES[i].id) {
@@ -225,6 +280,7 @@ function stageProgress(i, G) {
 		case 'mud': { const h = heavyMud(); if (heavy0 === null) heavy0 = Math.max(h, 0.05); return Math.min(1, (1 - h / heavy0) / 0.94); }
 		case 'wash': return Math.min(1, g.hull.clean / 0.95);
 		case 'turret': return Math.min(1, (Math.min(1, g.turret.clean / 0.95) + Math.min(1, g.gun.clean / 0.95)) / 2);
+		case 'damage': { const lv = damageLevel(); if (dmg0 === null) dmg0 = Math.max(lv, 1e-3); const holes = repair.done('garage') / Math.max(1, repair.count('garage')); return Math.min(1, holes * 0.6 + Math.min(1, (1 - lv / dmg0) / 0.9) * 0.4); }
 		case 'tracks': return Math.min(1, (Math.min(1, g.tracks.clean / 0.93) + Math.min(1, g.suspension.clean / 0.93)) / 2);
 		case 'engine': return Math.min(1, g.engine.clean / 0.95);
 		case 'interior': return Math.min(1, g.interior.clean / 0.95);
@@ -243,7 +299,7 @@ function updateStats(dt) {
 	const G = groupStats(); lastG = G;
 	ui.setGroups(G); ui.setOverall(overall(G));
 	// advance stages (several at once if already satisfied)
-	if (!W.complete) {
+	if (!W.complete && !tutorial.active) {
 		let guard = 0;
 		while (W.stage < STAGES.length && stageProgress(W.stage, G) >= 1 && guard++ < 8) {
 			const done = STAGES[W.stage];
@@ -258,6 +314,7 @@ function updateStats(dt) {
 	let extra = '';
 	if (STAGES[si].id === 'inspect') extra = `${W.inspected.size} of ${inspectTags.length} tags inspected`;
 	if (STAGES[si].id === 'final') extra = `Polish ${Math.round(Math.min(1, polishLevel(G) / 0.6) * 100)}%`;
+	if (STAGES[si].id === 'damage') extra = `Holes repaired: ${repair.done('garage')} of ${repair.count('garage')}`;
 	ui.setStage(si, STAGES.length, STAGES[si], W.complete ? 1 : stageProgress(si, G), W.complete ? 'Restoration complete' : extra);
 }
 function finish() {
@@ -276,14 +333,16 @@ let hover = null;
 function updateInteract(dt) {
 	const eye = camera.getWorldPosition(new THREE.Vector3()); const dir = camera.getWorldDirection(new THREE.Vector3());
 	iray.set(eye, dir); iray.far = 2.7; iray.near = 0;
-	const hits = iray.intersectObjects(interactTargets, false);
+	const hits = iray.intersectObjects(crane.interactives.length ? interactTargets.concat(crane.interactives) : interactTargets, false);
 	// blockers: nearer world geometry hides the target
 	let h = hits[0] || null;
 	if (h) { const b = tools.hit(eye, dir, h.distance - 0.02); if (b && b.object !== h.object && !(b.object.userData.inter && b.object.userData.inter === h.object.userData.inter) && !(b.object.userData.movable && b.object.userData.movable === h.object.userData.movable)) h = null; }
 	hover = null;
 	if (h) {
 		const u = h.object.userData;
-		if (u.tool && tools.props[u.tool].state !== 'held') hover = { kind: 'tool', id: u.tool, text: tools.owned.size >= 3 ? `${TOOL_BY_ID[u.tool].name} | Hands full: <kbd>G</kbd> put one down` : `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
+		if (u.tool && tools.props[u.tool].state !== 'held' && tools.props[u.tool].state !== 'away') hover = { kind: 'tool', id: u.tool, text: tools.owned.size >= 3 ? `${TOOL_BY_ID[u.tool].name} | Hands full: <kbd>G</kbd> put one down` : `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
+		else if (u.crane) { const t = crane.hover(u.crane); if (t) hover = { kind: 'crane', c: u.crane, text: t }; }
+		else if (u.doorBox) { const t = doorText(); if (t) hover = { kind: 'door', text: t }; }
 		else if (u.inter) { const it = u.inter; hover = { kind: 'inter', it, text: `<kbd>E</kbd> ${it.isOpen ? 'Close' : 'Open'} ${it.label}` }; }
 		else if (u.movable && !pushing && player.mode === 'walk' && player.onGround && player.pos.y < 0.3) hover = { kind: 'move', it: u.movable, text: `<kbd>E</kbd> Push the ${u.movable.label}` };
 	}
@@ -297,6 +356,7 @@ function updateInteract(dt) {
 		for (const op of player.openings()) { const dh = Math.hypot(op.x - player.pos.x, op.z - player.pos.z), rise = op.y - player.pos.y; if (dh < op.r + 0.35 && rise > 0.5 && rise < 2.6) { text = '<kbd>Space</kbd> Climb out'; break; } }
 	}
 	if (player.mode === 'ladder') text = '<kbd>W</kbd> <kbd>S</kbd> Climb | <kbd>Space</kbd> Let go';
+	if (!text && repair.prompt) text = repair.prompt;
 	if (!text && tools.taut) text = `Hose at full length (${TOOL_BY_ID[tools.taut].len} m)${tools.strain > 0.05 ? ': keep pulling and it slips out of your hand' : ''}`;
 	if (!text && tools.current === 'stickers' && !tools.lowered && tools.aim && tools.aim.inReach) text = '<kbd>LMB</kbd> Stick | <kbd>R</kbd> Next design | <kbd>RMB</kbd> Peel off';
 	ui.prompt(text);
@@ -306,6 +366,8 @@ function interact() {
 	if (!hover) return;
 	if (hover.kind === 'tool') tools.pickUp(hover.id);
 	else if (hover.kind === 'inter') toggleInter(hover.it);
+	else if (hover.kind === 'crane') crane.act(hover.c);
+	else if (hover.kind === 'door') openDoors();
 	else if (hover.kind === 'move') { if (pushing) stopPush(); else startPush(hover.it); }
 }
 
@@ -316,8 +378,9 @@ function buildObstacles() {
 	// floor-standing static things a movable must not run into (XZ boxes)
 	const mov = new Set(); for (const it of garage.movables) for (const c of it.colliders) mov.add(c);
 	obstacles = [];
-	for (const m of [...garage.colliders, ...tools.stationColliders]) {
+	for (const m of [...garage.colliders, ...tools.stationColliders, ...crane.colliders]) {
 		if (mov.has(m)) continue;
+		if (m.position.y < -10 || (m.parent && m.parent.position.y < -10)) continue;
 		const b = new THREE.Box3().setFromObject(m); if (b.isEmpty()) continue;
 		const dx = b.max.x - b.min.x, dz = b.max.z - b.min.z;
 		if (b.min.y > 0.5 || b.max.y < 0.12 || dx * dz > 25) continue;
@@ -335,6 +398,7 @@ function placementOk(it, pos, rotY) {
 		if (Math.abs(x) < 1.87 && Math.abs(z) < 4.62) return false; // hull and running gear
 		if (x > -0.62 && x < 0.62 && z > -7.05 && z < 3.65) return false; // inspection pit
 		for (const o of obstacles) if (x > o[0] && x < o[2] && z > o[1] && z < o[3]) return false;
+		for (const o of crane.obstacleBoxes()) if (x > o[0] && x < o[2] && z > o[1] && z < o[3]) return false;
 		const p = player.pos; if (pushing && Math.hypot(x - p.x, z - p.z) < 0.2) return false;
 	}
 	for (const other of garage.movables) {
@@ -386,6 +450,43 @@ function updateInters(dt) {
 	}
 }
 
+// ---------------------------------------------------------------- hall doors, the training yard and the way in
+const DOOR_TIME = 9;
+function doorText() {
+	const d = garage.doors;
+	if (d.t >= 1) return '';
+	if (W.doorOpening) return 'Hall doors opening...';
+	if (tutorial.active && tutorial.STEPS[tutorial.step].id !== 'door') return 'Hall door control: locked until your training on the plate is complete';
+	return '<kbd>E</kbd> Open the hall doors';
+}
+function openDoors() {
+	if (!doorText().startsWith('<kbd>')) return;
+	W.doorOpening = true; audio.oneShot('horn', outdoor.beaconLight.position, 'metal', 1);
+	outdoor.doorBtn.material.emissiveIntensity = 2.2;
+}
+function updateDoors(dt, time) {
+	const d = garage.doors;
+	if (W.doorOpening) {
+		d.set(Math.min(1, d.t + dt / DOOR_TIME));
+		audio.tool('door', d.t < 1, new THREE.Vector3(0, 4, 20), 0.05);
+		const on = Math.sin(time * 9) > 0; outdoor.beacon.emissiveIntensity = on ? 4 : 0.3; outdoor.beaconLight.intensity = on ? 6 : 0;
+		if (d.t >= 1) { W.doorOpening = false; outdoor.beacon.emissiveIntensity = 0; outdoor.beaconLight.intensity = 0; outdoor.doorBtn.material.emissiveIntensity = 0.6; audio.oneShot('clunk', new THREE.Vector3(0, 2, 20), 'metal', 0.8); saveSoon(); }
+	}
+}
+function showMainHud(on) { $('task').hidden = !on; $('progress').hidden = !on; }
+function enterHall() {
+	tools.setSite('garage'); showMainHud(true);
+	ui.toast('Werkmeister: Good work outside. The crew has put every tool back on its rack in here.', 'stage', 6500);
+	setTimeout(() => ui.toast('First job: take the inspection flashlight from the work table by the doors', 'info', 6000), 2500);
+	saveSoon();
+}
+function skipTraining() {
+	if (!confirm('Skip the training and go straight into the hall?')) { lock(); return; }
+	tutorial.finish(); garage.doors.set(1); W.doorOpening = false;
+	player.pos.set(2.6, 0, 13.5); player.yaw = 0; player.vel.set(0, 0, 0);
+	enterHall(); lock();
+}
+
 // ---------------------------------------------------------------- inspection with the flashlight
 function updateInspection(dt) {
 	const eye = camera.getWorldPosition(new THREE.Vector3()); const dir = camera.getWorldDirection(new THREE.Vector3());
@@ -413,7 +514,8 @@ function saveSoon() { savePending = true; }
 async function doSave() {
 	if (saving || !W.started) return; saving = true; savePending = false;
 	const data = {
-		v: 1, t: Date.now(), stage: W.stage, inspected: [...W.inspected], playTime: W.playTime, complete: W.complete,
+		v: 2, t: Date.now(), stage: W.stage, inspected: [...W.inspected], playTime: W.playTime, complete: W.complete,
+		tutorial: tutorial.serialize(), doors: garage.doors.t >= 1 || W.doorOpening ? 1 : 0, crane: crane.serialize(), repair: repair.serialize(), dmg0,
 		player: { pos: player.pos.toArray(), yaw: player.yaw, pitch: player.pitch },
 		tools: tools.serialize(), inter: Object.fromEntries(maus.inter.map((i) => [i.id, i.isOpen])),
 		movables: Object.fromEntries(garage.movables.map((it) => [it.id, [it.group.position.x, it.group.position.z, it.group.rotation.y]])),
@@ -423,15 +525,24 @@ async function doSave() {
 	if (ok) { $('saved').classList.add('show'); setTimeout(() => $('saved').classList.remove('show'), 1200); }
 }
 function applySave(d) {
-	W.stage = d.stage || 0; W.inspected = new Set(d.inspected || []); W.playTime = d.playTime || 0; W.complete = !!d.complete; heavy0 = d.heavy0 ?? null;
+	W.stage = d.stage || 0; W.inspected = new Set(d.inspected || []); W.playTime = d.playTime || 0; W.complete = !!d.complete; heavy0 = d.heavy0 ?? null; dmg0 = d.dmg0 ?? null;
+	// saves from before the training yard: straight into the hall; the new battle damage stage comes after the turret
+	if (d.v === 1) { d.tutorial = { step: 99, done: true }; d.doors = 1; if (!W.complete && W.stage >= 4) W.stage = 4; }
+	crane.load(d.crane);
 	for (const c of sys.comps) if (d.comps && d.comps[c.id]) c.load(d.comps[c.id]);
 	if (d.player) { player.pos.fromArray(d.player.pos); player.yaw = d.player.yaw; player.pitch = d.player.pitch; }
+	tutorial.load(d.tutorial);
+	garage.doors.set(d.doors ? 1 : 0);
+	const site = d.tools && d.tools.site ? d.tools.site : (tutorial.done ? 'garage' : 'outdoor');
+	if (tools.site !== site) tools.setSite(site);
 	tools.load(d.tools);
+	repair.load(d.repair);
 	for (const it of garage.movables) { const m = d.movables && d.movables[it.id]; if (m) { it.group.position.set(m[0], 0, m[1]); it.group.rotation.y = m[2]; it.group.updateMatrixWorld(true); } }
 	for (const it of maus.inter) if (d.inter && d.inter[it.id]) { it.isOpen = true; it.t = 1; it.pivot.rotation[it.axis] = it.open; }
 	for (const tg of inspectTags) if (W.inspected.has(tg.id)) { tg.tag.material.color.set(0x7fbf6a); tg.tag.material.emissive.set(0x0f2a08); }
 	if (W.complete) { for (const l of garage.lampSpots) l.intensity *= 1.15; }
 	tools._show();
+	buildObstacles();
 }
 
 // ---------------------------------------------------------------- input
@@ -440,7 +551,8 @@ function lock() { canvas.requestPointerLock && canvas.requestPointerLock(); }
 document.addEventListener('pointerlockchange', () => {
 	const locked = document.pointerLockElement === canvas;
 	W.playing = locked;
-	if (!locked && W.started && $('complete').hidden) { showMenu(); input.use = false; doSave(); }
+	if (!locked && W.started && $('complete').hidden && !W.panel) { showMenu(); input.use = false; doSave(); }
+	if (!locked) input.use = false;
 	if (locked) { $('menu').hidden = true; $('guide').hidden = true; }
 });
 document.addEventListener('mousemove', (e) => { if (!W.playing) return; player.look(e.movementX, e.movementY); input._mAcc += Math.hypot(e.movementX, e.movementY); });
@@ -454,7 +566,12 @@ document.addEventListener('wheel', (e) => {
 }, { passive: true });
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run', ControlLeft: 'crouch', KeyC: 'crouch' };
 document.addEventListener('keydown', (e) => {
-	if (!W.playing) { if (e.code === 'KeyI' && W.started && !$('guide').hidden) { $('guide').hidden = true; lock(); } return; }
+	if (!W.playing) {
+		if (W.panel && e.code === 'KeyE') { e.preventDefault(); crane.closePanel(); return; }
+		if (W.panel && e.code === 'Escape') { crane.closePanel(); showMenu(); return; }
+		if (e.code === 'KeyI' && W.started && !$('guide').hidden) { $('guide').hidden = true; lock(); }
+		return;
+	}
 	if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
 	if (e.code === 'Space') { input.jump = true; e.preventDefault(); }
 	if (e.code === 'KeyE') interact();
@@ -469,9 +586,11 @@ document.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) input[KEYMAP[e.c
 addEventListener('blur', () => { for (const k of ['f', 'b', 'l', 'r', 'run', 'crouch', 'use']) input[k] = false; });
 
 function openGuide() {
-	const list = TOOLS.filter((t) => t.type !== 'paint');
-	list.splice(list.length - 1, 0, { id: 'pGrau', name: 'Spray cans (10 colours)', hint: TOOL_BY_ID.pGrau.hint, group: TOOLS.filter((t) => t.type === 'paint') });
-	const where = (t) => t.group ? (t.group.some((g) => tools.owned.has(g.id)) ? 'Carried' : 'Found at: ' + STATIONS_TEXT.paint) : tools.owned.has(t.id) ? 'Carried' : tools.props[t.id].state === 'dropped' ? 'Put down somewhere in the hall' : 'Found at: ' + (STATIONS_TEXT[t.id] || '');
+	const list = TOOLS.filter((t) => (t.type !== 'paint' || t.id === 'primer') && t.id !== 'patch');
+	list.splice(list.length - 1, 0, { id: 'pGrau', name: 'Spray cans (10 colours)', hint: TOOL_BY_ID.pGrau.hint, group: TOOLS.filter((t) => t.type === 'paint' && t.id !== 'primer') });
+	const STXT = tools.site === 'outdoor' ? { ...STATIONS_TEXT, ...STATIONS_OUT } : STATIONS_TEXT;
+	const out = tools.site === 'outdoor'; const inHall = (id) => out && !STATIONS_OUT[id];
+	const where = (t) => t.group ? (t.group.some((g) => tools.owned.has(g.id)) ? 'Carried' : inHall('paint') ? 'Inside the hall: ' + STATIONS_TEXT.paint : 'Found at: ' + STATIONS_TEXT.paint) : tools.owned.has(t.id) ? 'Carried' : tools.props[t.id].state === 'dropped' ? (out ? 'Put down somewhere in the yard' : 'Put down somewhere in the hall') : inHall(t.id) ? 'Inside the hall: ' + (STATIONS_TEXT[t.id] || '') : 'Found at: ' + (STXT[t.id] || '');
 	$('guideList').innerHTML = `<p class="g-note">You can carry three items at once: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or the wheel switch hands, <kbd>G</kbd> puts the item down. Washer, hose and vacuum hang on a hose of fixed length.</p>` + list.map((t) => `<div class="g-item ${(t.group ? t.group.some((g) => tools.owned.has(g.id)) : tools.owned.has(t.id)) ? '' : 'missing'}">${icon(t.id)}<div><b>${t.name}${t.len ? ` | hose ${t.len} m` : ''}</b><p>${t.hint}</p><small>${where(t)}</small></div></div>`).join('');
 	$('guide').hidden = false; document.exitPointerLock();
 }
@@ -481,8 +600,11 @@ function showMenu() {
 	$('menu').hidden = false; $('hud').hidden = !W.started;
 	$('btnPlay').textContent = W.started ? 'Resume' : (hasSave ? 'Continue restoration' : 'Start restoration');
 	$('btnNew').hidden = !(hasSave || W.started);
-	if (W.started && lastG) $('menuStatus').innerHTML = W.complete ? 'Restoration complete. Take your time and admire the Maus.' : `Restoration <b>${Math.floor(overall(lastG) * 100)}%</b> | Stage ${Math.min(W.stage + 1, 8)} of 8: ${STAGES[Math.min(W.stage, 7)].name}`;
+	$('btnSkip').hidden = !(W.started && tutorial.active);
+	if (W.started && tutorial.active) $('menuStatus').innerHTML = `Training yard | Step ${tutorial.step + 1} of ${tutorial.STEPS.length}: ${tutorial.STEPS[tutorial.step].title}`;
+	else if (W.started && lastG) $('menuStatus').innerHTML = W.complete ? 'Restoration complete. Take your time and admire the Maus.' : `Restoration <b>${Math.floor(overall(lastG) * 100)}%</b> | Stage ${Math.min(W.stage + 1, STAGES.length)} of ${STAGES.length}: ${STAGES[Math.min(W.stage, STAGES.length - 1)].name}`;
 }
+$('btnSkip').addEventListener('click', () => skipTraining());
 let hasSave = false, saveData = null;
 $('setCoat').value = settings.coat; $('setCoat').addEventListener('change', (e) => { settings.coat = e.target.value; store.set('coat', settings.coat); setBaseCoat(COL.paint, COATS[settings.coat] || COATS.grey); });
 $('setQuality').value = qName; $('setSens').value = settings.sens; $('setFov').value = settings.fov; $('setVol').value = settings.vol;
@@ -496,8 +618,9 @@ $('btnPlay').addEventListener('click', () => {
 	if (!W.started) {
 		W.started = true; $('hud').hidden = false;
 		if (saveData) { applySave(saveData); ui.toast('Restoration progress loaded', 'info'); }
-		else { ui.toast('Find the inspection flashlight on the work table by the doors', 'info', 6000); }
-		tools._show();
+		if (!tutorial.done) { tutorial.begin(); showMainHud(false); if (!saveData) ui.toast('Training yard: the hall stays shut until you have practised on the armour plate', 'info', 6500); }
+		else showMainHud(true);
+		tools._show(); buildObstacles();
 	}
 	lock();
 });
@@ -514,6 +637,24 @@ addEventListener('resize', () => {
 });
 addEventListener('visibilitychange', () => { if (document.hidden) doSave(); });
 addEventListener('pagehide', () => doSave());
+
+// ---------------------------------------------------------------- outside the hall: sky reflections, lighter haze, sun shadows around the player
+const FOG_IN = new THREE.Color(0xb4a48a), FOG_OUT = new THREE.Color(0xc9d3d8);
+let sunAt = new THREE.Vector3(4, 0, 0);
+function updateOutside(dt) {
+	const p = W.started ? player.pos : camera.position;
+	const out = clamp((p.z - 19.6) / 1.4);
+	W.outside = damp(W.outside, out, 4, dt);
+	const o = W.outside;
+	const env = o > 0.5 ? envOut : envHall;
+	if (scene.environment !== env) { scene.environment = env; viewScene.environment = env; }
+	scene.environmentIntensity = o > 0.5 ? 0.8 : 0.55;
+	scene.fog.color.copy(FOG_IN).lerp(FOG_OUT, o); scene.fog.density = 0.0065 + (0.0019 - 0.0065) * o;
+	// sun shadow frustum: the hall when inside, a box around the player outside (snapped to texels against shimmer)
+	const tgt = o > 0.5 ? new THREE.Vector3(p.x, 0, Math.max(p.z, 24) - 2) : new THREE.Vector3(4, 0, 0);
+	const step = 48 / Q.sun * 4; tgt.x = Math.round(tgt.x / step) * step; tgt.z = Math.round(tgt.z / step) * step;
+	if (!tgt.equals(sunAt)) { sunAt = tgt; sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(SUN_DIR, -40); sun.target.updateMatrixWorld(); }
+}
 
 // ---------------------------------------------------------------- loop
 const clock = new THREE.Clock(); let time = 0; let fpsAcc = 0, fpsN = 0, fpsWarned = false;
@@ -532,6 +673,7 @@ function frame() {
 			updateInteract(dt);
 			updateInspection(dt);
 			tools.update(dt, input, time);
+			tutorial.update(dt, time);
 			// aim readout
 			if (tools.aim && tools.aim.comp.group !== 'floor') {
 				const a = tools.aim; const n = a.hit.face.normal.clone().transformDirection(a.hit.object.matrixWorld); const r = a.comp.toRest(a.hit.object, a.hit.point, n);
@@ -542,9 +684,15 @@ function frame() {
 			fpsAcc += dt; fpsN++; if (!fpsWarned && fpsAcc > 6) { const fps = fpsN / fpsAcc; if (fps < 28 && qName !== 'low') { ui.toast('Low frame rate: try a lower graphics setting in the pause menu', 'warn', 6000); } fpsWarned = true; }
 		} else {
 			// idle camera drift behind the menu before starting
-			if (!W.started) { const a = time * 0.05; camera.position.set(Math.sin(a) * 11 + 1, 2.6 + Math.sin(time * 0.1) * 0.3, Math.cos(a) * 11 + 1); camera.lookAt(0, 1.6, 0); }
+			if (!W.started) {
+				const a = time * 0.05;
+				if (!hasSave || (saveData.tutorial && !saveData.tutorial.done)) { camera.position.set(Math.sin(a * 0.8) * 7 + 2, 2.4 + Math.sin(time * 0.1) * 0.3, 39 + Math.cos(a * 0.8) * 3); camera.lookAt(0, 3.2, 24); }
+				else { camera.position.set(Math.sin(a) * 11 + 1, 2.6 + Math.sin(time * 0.1) * 0.3, Math.cos(a) * 11 + 1); camera.lookAt(0, 1.6, 0); }
+			}
 		}
 		updateInters(dt);
+		crane.update(dt, time); repair.update(dt); updateDoors(dt, time); outdoor.update(time);
+		updateOutside(dt);
 		particles.update(dt);
 		sys.update(dt, time);
 		atmo.update(time); if (grade) grade.uniforms.uTime.value = time;
@@ -559,19 +707,20 @@ function frame() {
 (async function main() {
 	try {
 		await build();
-		saveData = await loadGame(); hasSave = !!(saveData && saveData.v === 1);
+		saveData = await loadGame(); hasSave = !!(saveData && (saveData.v === 1 || saveData.v === 2));
 		if (!hasSave) saveData = null;
 		await setLoad(1, 'Ready');
 		W.ready = true;
 		$('loading').classList.add('done'); setTimeout(() => $('loading').remove(), 700);
 		showMenu();
 		if (hasSave && saveData.complete) $('menuStatus').textContent = 'Restoration complete. The Maus is waiting in Workshop 3.';
-		else if (hasSave) $('menuStatus').innerHTML = `Saved restoration found | Stage ${Math.min((saveData.stage || 0) + 1, 8)} of 8: ${STAGES[Math.min(saveData.stage || 0, 7)].name}`;
-		else $('menuStatus').textContent = 'A neglected Panzer VIII Maus waits in Workshop 3. Restore it to its original condition.';
+		else if (hasSave && saveData.tutorial && !saveData.tutorial.done) $('menuStatus').textContent = 'Saved game found | Training yard in front of Workshop 3';
+		else if (hasSave) $('menuStatus').innerHTML = `Saved restoration found | Stage ${Math.min((saveData.stage || 0) + 1, STAGES.length)} of ${STAGES.length}: ${STAGES[Math.min(saveData.stage || 0, STAGES.length - 1)].name}`;
+		else $('menuStatus').textContent = 'A battle damaged Panzer VIII Maus waits behind the doors of Workshop 3. Learn the trade on the training plate in the yard, then restore it to its original condition.';
 		frame();
 	} catch (e) {
 		console.error(e);
 		$('loadText').textContent = 'Could not start: ' + (e && e.message ? e.message : e);
 	}
 })();
-window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; } }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };
+window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; }, openDoors, enterHall, skipTraining, interact }, get crane() { return crane; }, get repair() { return repair; }, get tutorial() { return tutorial; }, get outdoor() { return outdoor; }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };
