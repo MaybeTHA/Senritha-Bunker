@@ -469,12 +469,11 @@ export class ToolSystem {
 		this.taut = null;
 		for (const id of this.slots) {
 			const t = id && TOOL_BY_ID[id]; const R = t && this.ropes[id]; if (!R || !R.taut) continue;
-			const pp = this.player.pos;
 			if (this.player.mode !== 'walk') continue;
 			this.taut = id;
 			const ux = -R.pull.x, uz = -R.pull.z; // outward, away from the hose
 			const ex = Math.min(0.06, Math.max(0, R.stretch - 0.15) * 0.6); // eases the player back to the hose's reach, no yank
-			pp.x -= ux * ex; pp.z -= uz * ex;
+			this.player.shove(-ux * ex, -uz * ex); // never through a wall or into the pit
 			const vo = this.player.vel.x * ux + this.player.vel.z * uz; if (vo > 0) { this.player.vel.x -= ux * vo; this.player.vel.z -= uz * vo; }
 			break;
 		}

@@ -20,6 +20,27 @@ export class Player {
 		this.inside = false; this.lastSurface = 'concrete';
 		this._v = new THREE.Vector3(); this._o = new THREE.Vector3();
 		this.speedMul = 1;
+		this.safe = null; this.safeOld = null; this.safeT = 0; // where we last stood on solid ground (to recover from falling out of the world)
+		this.home = new THREE.Vector3(2.6, 0, 13.5);
+	}
+
+	// Pushed from outside (the hose pulling back): moves only where we could walk, never through a wall or off a ledge.
+	shove(dx, dz) {
+		const L = Math.hypot(dx, dz); if (L < 1e-5 || this.mode !== 'walk') return false;
+		const d = this._v.set(dx / L, 0, dz / L);
+		for (const h of [STEP + 0.04, Math.min(1.0, this.height * 0.55)]) if (this.cast(this._o.set(this.pos.x, this.pos.y + h, this.pos.z), d, R + L)) return false;
+		const g = this.groundAt(this.pos.x + dx, this.pos.y, this.pos.z + dz);
+		if (!g || Math.abs(g.point.y - this.pos.y) > 0.3) return false;
+		this.pos.x += dx; this.pos.z += dz; this.resolve(); return true;
+	}
+
+	placed() { this.safe = null; this.safeOld = null; this.safeT = 0; } // after a teleport: old footing no longer counts
+
+	// Back to the last solid footing from a little while ago (or the hall door if there is none).
+	recover() {
+		this.pos.copy(this.safeOld || this.safe || (this.homeAt ? this.homeAt() : this.home)); this.vel.set(0, 0, 0);
+		this.mode = 'walk'; this.anim = null; this.ladder = null; this.onGround = true;
+		const g = this.groundAt(this.pos.x, this.pos.y + 0.3, this.pos.z); if (g) this.pos.y = g.point.y;
 	}
 
 	cast(origin, dir, far) {
@@ -76,7 +97,11 @@ export class Player {
 			const mid = new THREE.Vector3(this.pos.x, ly + 0.35, this.pos.z);
 			const toT = new THREE.Vector3(h.point.x - mid.x, 0, h.point.z - mid.z); const L = toT.length();
 			if (L > 0.01 && this.cast(mid, toT.normalize(), L)) continue;
-			const p1 = new THREE.Vector3(this.pos.x, ly + 0.08, this.pos.z), p2 = new THREE.Vector3(h.point.x + f.x * 0.12, ly, h.point.z + f.z * 0.12);
+			// land a little past the edge only if there is room and footing there (a step beside the pit wall must not drop us into the ground)
+			let nudge = 0.12;
+			if (this.cast(new THREE.Vector3(h.point.x, ly + 0.3, h.point.z), f, nudge + R)) nudge = 0;
+			else { const g2 = this.groundAt(h.point.x + f.x * nudge, ly, h.point.z + f.z * nudge); if (!g2 || Math.abs(g2.point.y - ly) > 0.1) nudge = 0; }
+			const p1 = new THREE.Vector3(this.pos.x, ly + 0.08, this.pos.z), p2 = new THREE.Vector3(h.point.x + f.x * nudge, ly, h.point.z + f.z * nudge);
 			this.anim = { pts: [this.pos.clone(), p1, p2], t: 0, dur: 0.45 + rise * 0.35, h0: this.height };
 			this.mode = 'climb'; this.vel.set(0, 0, 0);
 			this.audio && this.audio.oneShot('climb', p2, h.object.userData.surface || 'metal');
@@ -238,7 +263,13 @@ export class Player {
 				this.pos.y = gy; this.vel.y = 0; this.onGround = true; this.groundObj = g && g.object;
 			} else this.onGround = false;
 		}
-		if (this.pos.y < -8) { this.pos.set(2.6, 0, 12); this.vel.set(0, 0, 0); }
+		// nothing walkable anywhere below us: we slipped into the ground or out of the world
+		if (!g || this.pos.y < -8) this.recover();
+		else if (this.onGround) {
+			this.safeT += dt;
+			if (!this.safe) this.safe = this.pos.clone();
+			if (this.safeT > 0.5) { this.safeT = 0; this.safeOld = (this.safeOld || new THREE.Vector3()).copy(this.safe); this.safe.copy(this.pos); }
+		}
 
 		// ---- jump / mantle
 		if (input.jump) {
@@ -304,7 +335,7 @@ export class Player {
 				const L = this.ladderDown; this.ladderDown = null;
 				this.mode = 'ladder'; this.ladder = L; this.ladderT = 1; this.holdF = true;
 				this.yaw = Math.atan2(-L.dir.x, -L.dir.z);
-			} else { this.mode = 'walk'; this.onGround = true; }
+			} else { this.mode = 'walk'; this.onGround = true; this.resolve(); }
 		}
 	}
 
