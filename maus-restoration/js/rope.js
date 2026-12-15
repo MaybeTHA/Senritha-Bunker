@@ -61,7 +61,8 @@ export class Rope {
 		gq[k] = x; gq[k + 1] = y; gq[k + 2] = z;
 		const h = this.cast(_o.set(x, y + 0.22, z), DOWN, 3.5);
 		let g = -1e9;
-		if (h) { _n.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (_n.y > 0.25 || _n.y < -0.25) g = h.point.y; } // double sided: a floor seen from either side
+		// only a surface facing up carries the hose; a face seen from behind means the node is inside a solid: let it drop out
+		if (h) { _n.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (_n.y > 0.25) g = h.point.y; }
 		this.gy[i] = g; return g;
 	}
 
@@ -141,6 +142,8 @@ export class Rope {
 		// collisions: walls and kit in the way of a moving node, then the surface underneath
 		for (let i = 1; i < n - 1; i++) {
 			const k = i * 3;
+			// a hose never whips faster than ~9 m/s: caps the energy a hard pull or a snag can feed in
+			{ const vx = p[k] - q[k], vy = p[k + 1] - q[k + 1], vz = p[k + 2] - q[k + 2]; const v = Math.hypot(vx, vy, vz); const vm = 0.15; if (v > vm) { const f = vm / v; q[k] = p[k] - vx * f; q[k + 1] = p[k + 1] - vy * f; q[k + 2] = p[k + 2] - vz * f; } }
 			const mx = p[k] - q[k], my = p[k + 1] - q[k + 1], mz = p[k + 2] - q[k + 2];
 			const mh = Math.hypot(mx, mz); maxMove = Math.max(maxMove, mh + Math.abs(my));
 			const near = Math.hypot(p[k] - this.a.x, p[k + 2] - this.a.z) < 0.5; // leaving the station: no snagging on its own frame
@@ -149,13 +152,16 @@ export class Rope {
 				const h = this.cast(_o.set(q[k], q[k + 1] + this.r * 0.5, q[k + 2]), _d, mh + this.r);
 				if (h) {
 					_n.copy(h.face.normal).transformDirection(h.object.matrixWorld);
-					if (Math.abs(_n.y) < 0.7) {
-						_n.y = 0; _n.normalize(); if (_n.dot(_d) > 0) _n.negate();
+					// walls only stop a node from the front; from behind (node already inside a solid) it is let out
+					if (Math.abs(_n.y) < 0.7 && _n.x * _d.x + _n.z * _d.z < 0) {
+						_n.y = 0; _n.normalize();
 						const back = Math.max(0, h.distance - this.r);
 						p[k] = q[k] + _d.x * back; p[k + 2] = q[k + 2] + _d.z * back;
 						// slide along the wall with what is left of the move
 						const rest = mh - back; const t = _d.x * _n.z - _d.z * _n.x;
 						p[k] += -_n.z * t * rest * 0.5; p[k + 2] += _n.x * t * rest * 0.5;
+						// rubber against a wall: the hit eats the sideways speed instead of bouncing back
+						q[k] = p[k]; q[k + 2] = p[k + 2];
 					}
 				}
 			}
