@@ -44,7 +44,8 @@ function plateDirt(x, y, z, nx, ny, nz) {
 
 export function buildOutdoor(scene, sys, T, Q) {
 	const group = new THREE.Group(); group.name = 'outdoor'; scene.add(group);
-	const colliders = []; const P = palette(T); const k = new Kit(group, colliders);
+	const colliders = []; const P = palette(T); let k = new Kit(group, colliders);
+	const trainGroup = new THREE.Group(); trainGroup.name = 'trainingStand'; group.add(trainGroup);
 	const M = (o) => new THREE.MeshStandardMaterial(o);
 	const r = rng(2024);
 
@@ -198,7 +199,8 @@ export function buildOutdoor(scene, sys, T, Q) {
 		const clamps = [];
 		for (const s of [-1, 1]) for (const cy of [y0 + 0.2, y0 + h - 0.2]) { clamps.push(boxMM(x + s * (w / 2 - 0.06), cy - 0.08, z - t / 2 - 0.03, x + s * (w / 2 + 0.1), cy + 0.08, z + t / 2 + 0.03)); }
 		plateComp.add(paint(mergeGeometries(clamps.map((c) => ni(c))), [0.3, 0.3, 0.29], 0.5, 0.6), { track: false });
-		// stand: two I-beam uprights on a welded base frame
+		// stand: two I-beam uprights on a welded base frame (own group: cleared away for the open day display)
+		const k0 = k; k = new Kit(trainGroup, colliders);
 		k.at(x, z, 0);
 		for (const s of [-1, 1]) {
 			const ux = s * (w / 2 + 0.16);
@@ -218,6 +220,7 @@ export function buildOutdoor(scene, sys, T, Q) {
 		k.plane(new THREE.MeshStandardMaterial({ map: infoBoard(), roughness: 0.7 }), 1.2, 0.9, 0.6, 1.4, 0.045, 0);
 		k.box(P.greyLight, 0, 0.93, 0.0, 1.2, 1.87, 0.04);
 		k.col(-0.05, 0, -0.05, 1.25, 1.9, 0.05);
+		k.flush(); k = k0;
 	}
 
 	// ------------------------------------------------------------ tool shelter (open on the east side)
@@ -380,7 +383,7 @@ export function buildOutdoor(scene, sys, T, Q) {
 	}
 
 	return {
-		group, colliders, stations: st, opts, plateComp, lights, flags, doorBox, doorBtn: btn, beacon: beaconMat, beaconLight, envScene,
+		group, colliders, stations: st, opts, plateComp, trainGroup, lights, flags, doorBox, doorBtn: btn, beacon: beaconMat, beaconLight, envScene,
 		update(time) {
 			for (const f of flags) {
 				const p = f.geometry.attributes.position; const b = f.userData.base;

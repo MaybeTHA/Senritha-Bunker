@@ -331,7 +331,7 @@ export class Crane {
 		}
 		this.job = J; this.makeMarkers(J); this.setBeam(J.beam);
 		this.audio.oneShot('horn', new THREE.Vector3(this.tx, 7, this.bz), 'metal', 0.6);
-		this.seq = [this.stepMove(J.eye.x, J.eye.z), this.stepHoist(J.eye.y, SPEED.hoist), { call: () => { J.phase = 'rig'; for (const m of this.markers) m.mesh.visible = true; this.ui.toast(`${J.rigText.split(' on ')[0]}: hook ${this.markers.length === 1 ? 'it' : 'each one'} on with <kbd>E</kbd> at the marked points`, 'info', 5000); this.renderPanel(); } }];
+		this.seq = [this.stepMove(J.eye.x, J.eye.z), this.stepHoist(J.eye.y, SPEED.hoist), { call: () => { J.phase = 'rig'; for (const m of this.markers) m.mesh.visible = true; this.ui.toast(`${J.rigText.split(' on ')[0]}: hook ${this.markers.length === 1 ? 'it' : 'each one'} on with E at the marked points`, 'info', 5000); this.renderPanel(); } }];
 		this.drawScreen();
 	}
 	cancel() {
@@ -427,13 +427,14 @@ export class Crane {
 		this.markers = []; this.onMarkers && this.onMarkers();
 	}
 	hover(c) {
+		if (c.kind === 'console' && this.displayed) return 'Crane control desk: the Maus is out on display, no lifts left';
 		if (c.kind === 'console') return this.job && this.job.phase === 'rig' && this.markers.every((m) => m.done) ? '<kbd>E</kbd> Crane control: start the lift' : '<kbd>E</kbd> Crane control desk';
 		const mk = c.mk; if (!this.job || this.job.phase !== 'rig') return '';
 		if (mk.done) return `${mk.kind === 'pin' ? 'Master pin driven out' : 'Sling hooked on'}`;
 		return mk.kind === 'pin' ? '<kbd>E</kbd> Drive out the master link pin' : `<kbd>E</kbd> Hook the sling onto the ${mk.label}`;
 	}
 	act(c) {
-		if (c.kind === 'console') { this.openPanel(); return; }
+		if (c.kind === 'console') { if (!this.displayed) this.openPanel(); return; }
 		const mk = c.mk; if (!this.job || this.job.phase !== 'rig' || mk.done) return;
 		mk.done = true; mk.ring.material = new THREE.MeshBasicMaterial({ color: 0x6fd36a, transparent: true, opacity: 0.9, depthTest: false });
 		const p = mk.mesh.getWorldPosition(new THREE.Vector3());
@@ -561,7 +562,7 @@ export class Crane {
 		this.updatePoints();
 		// ladder on the turret rear only stands while the hull is on the floor with its turret
 		if (this.ladder) {
-			const up = this.rig.position.y < 0.01 && this.turretRig.parent === this.rig && !this.state.turretOff;
+			const up = !this.displayed && this.rig.position.y < 0.01 && this.turretRig.parent === this.rig && !this.state.turretOff;
 			if (this.ladder.mesh.visible !== up) { this.ladder.mesh.visible = up; const L = this.player.ladders; const i = L.indexOf(this.ladder.entry); if (up && i < 0) L.push(this.ladder.entry); if (!up && i >= 0) L.splice(i, 1); }
 		}
 		// markers pulse; track markers follow their link
@@ -601,6 +602,23 @@ export class Crane {
 		return out;
 	}
 	busy() { return !!this.job || this.seq.length > 0; }
+	// the crew puts everything back together: tracks on, turret on its ring, hull on the floor, crane parked
+	restoreAll() {
+		if (this.job) this.clearMarkers(); this.job = null; this.seq = []; this.carry = null; this.beam.visible = false; this.closePanel();
+		const S = this.state;
+		this.rig.position.y = 0; this.rig.updateMatrixWorld(true);
+		for (const k of ['L', 'R']) if (S.tracks[k]) { this.attachTrack(this.tracks[k]); this.tracks[k].t = 0; S.tracks[k] = false; }
+		if (this.turretRig.parent !== this.rig) { this.rig.attach(this.turretRig); }
+		this.turretRig.position.set(0, 0, 0); this.turretRig.quaternion.identity(); S.turretOff = false;
+		S.lifted = false; for (const s of this.stands) s.g.position.y = -60;
+		this.tx = HOME.x; this.bz = HOME.z; this.hy = HOOK_IDLE; this.place(); this.updatePoints(); this.drawScreen();
+	}
+	// the whole vehicle moves out to the display spot in the yard
+	displayAt(x, z, rotY = 0) {
+		this.restoreAll(); this.displayed = true;
+		this.rig.position.set(x, 0, z); this.rig.rotation.set(0, rotY, 0); this.rig.updateMatrixWorld(true);
+		this.updatePoints();
+	}
 	serialize() { return { lifted: this.state.lifted, turretOff: this.state.turretOff, tracks: { ...this.state.tracks } }; }
 	load(d) {
 		if (!d) return;

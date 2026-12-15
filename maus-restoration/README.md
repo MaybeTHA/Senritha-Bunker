@@ -2,6 +2,8 @@
 
 First-person restoration simulator: a neglected Panzer VIII Maus stands in an industrial maintenance hall, covered in mud, dust, grease, oil, rust, old water marks, blast soot and armour piercing holes. Clean and repair it inside and out, section by section, until it is back to its original finish. PC only (keyboard and mouse).
 
+**Story**: the Army wants the Maus back in front of the public and hires Workshop 3 (Panzerwerk 3) to restore it for an open day display. The contract from the museum's curator, Oberst Helene Kramer, opens a new game and can be read again from the pause menu with the inspection report.
+
 A new game starts outside Workshop 3 (Panzerwerk 3), a tank depot in a forest clearing near a city. The hall doors stay shut until you have practised every method on a training armour plate in the yard.
 
 Open `index.html` through any static web server (GitHub Pages works). three.js 0.170 and three-mesh-bvh load from jsDelivr.
@@ -39,7 +41,9 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 - **Paint corner** (south west, Lackiererei): ten spray cans (Panzergrau, Dunkelgelb, Olivgrün, Rotbraun, Winterweiss, Signalrot, Blau, Signalgelb, Schwarz, Weiss) and a sticker book with eight designs (Balkenkreuz, turret number 112, unit emblem, aircraft kill marks, stencil warning, camouflage patch, cartoon mouse, Workshop 3 logo). Paint is a layer in the dirt atlas: sprayed over dirt it comes off when that dirt is cleaned. Stickers are decals that follow turret and hatches.
 - **Base coat**: Panzer Grey by default, Dunkelgelb in the settings menu.
 - **Signs**: every sign, label and poster in the hall is in German; the game interface stays English.
-- **Saving**: progress (every dirt layer, paint, stickers, carried items, hatches, training step, hall doors, crane state, hole repairs, position) is saved to IndexedDB on this device every 25 seconds, after each stage and when the tab is hidden.
+- **Inspections**: after the training, Hauptmann Weber from the museum inspects the work every 15 minutes of working time (paused while the game is paused). Each visit expects at least 5% more of the restoration, or a finished stage. A missed target does not stop the work: it costs 8 points of the final rating (S with no misses, then A, B, C, D). The progress panel shows the time to the next visit and the progress since the last one.
+- **Open day**: when the last stage is done, a short film shows the Maus on display in the yard: rope barriers, a placard, a speaker's stage, bunting and visitors, with the colonel's speech. Then the handover report gives the rating, and you can walk round the display.
+- **Saving**: progress (every dirt layer, paint, stickers, carried items, hatches, training step, hall doors, crane state, hole repairs, contract, inspections, display, position) is saved to IndexedDB on this device every 25 seconds, after each stage and when the tab is hidden.
 - **Workshop**: a 12.8 cm ammunition rack, stencilled ammo crates, a bin of spent cases and brass on the floor, a sectioned round on a roped display, a spare MB 509 engine on a stand, an office corner with a chalkboard log, floodlights on tripods, jerrycans, gas bottles, a spare track run, wall conduits, a blueprint and posters.
 - **Graphics**: warm afternoon light with sun shafts and dust motes, warm high-bay lamps, colour grading with vignette and film grain. High (ambient occlusion, 4K sun shadows, shadowed floodlight), Medium, Low in the pause menu.
 
@@ -53,6 +57,7 @@ Open `index.html` through any static web server (GitHub Pages works). three.js 0
 | `js/garage.js` | Maintenance hall, lights, equipment, stairs, scaffold, ladder, pit, doors, sky |
 | `js/outdoor.js` | Training yard, hall exterior, shelter, welding bay, vehicles, forest and city |
 | `js/tutorial.js` | Guided training steps, beacons and the training panel |
+| `js/story.js` | Contract letter, inspections and rating, open day set, crowd and film |
 | `js/crane.js` | Bridge crane, lifting beam, slings, stands, turret stand, track handling, control desk |
 | `js/damage.js` | Blast marks, armour piercing holes and the patch repair process |
 | `js/rope.js` | Hose rope physics |
