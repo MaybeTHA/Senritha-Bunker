@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { boxMM, cyl, lathe, tube, place, rng } from './util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const M = (color, rough = 0.5, metal = 0.2, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 let P = null;
@@ -43,6 +44,7 @@ export class Kit {
 	at(x, z, rotY = 0, y = 0) { this.m.makeRotationY(rotY).setPosition(x, y, z); this.items.push({ cols: [], surface: 'metal' }); return this; }
 	add(mat, geo) { geo.applyMatrix4(this.m); let b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = [])); b.push(clean(geo)); return this; }
 	box(mat, x0, y0, z0, x1, y1, z1) { return this.add(mat, boxMM(x0, y0, z0, x1, y1, z1)); }
+	rbox(mat, x0, y0, z0, x1, y1, z1, r = 0.012) { return this.add(mat, new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, Math.min(r, (y1 - y0) / 2 - 1e-4, (x1 - x0) / 2 - 1e-4, (z1 - z0) / 2 - 1e-4)).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); }
 	cyl(mat, r, h, x, y, z, axis = 'y', segs = 16, r1 = r) { return this.add(mat, cyl(r, r1, h, segs, axis).translate(x, y, z)); }
 	tube(mat, pts, r, segs = 6, tub) { return this.add(mat, tube(pts, r, segs, tub)); }
 	torus(mat, R, r, x, y, z, rx = 0, ry = 0, rz = 0, arc = Math.PI * 2, seg = 28) { const g = new THREE.TorusGeometry(R, r, 8, seg, arc); place(g, x, y, z, rx, ry, rz); return this.add(mat, g); }
@@ -62,6 +64,16 @@ export class Kit {
 }
 
 // coiled hose: n loops on a drum of radius R, axis along x, centred at (x, y, z)
+// floor drain: galvanised frame, dark recess, slotted grate bars (reads as a grate, not a hole)
+export function drainGrate(k, x, z, w, d) {
+	const hw = w / 2, hd = d / 2, f = 0.035;
+	k.box(P.black, x - hw + f, 0.0, z - hd + f, x + hw - f, 0.003, z + hd - f);
+	k.rbox(P.steel, x - hw, 0.0, z - hd, x + hw, 0.014, z - hd + f, 0.004); k.rbox(P.steel, x - hw, 0.0, z + hd - f, x + hw, 0.014, z + hd, 0.004);
+	k.rbox(P.steel, x - hw, 0.0, z - hd, x - hw + f, 0.014, z + hd, 0.004); k.rbox(P.steel, x + hw - f, 0.0, z - hd, x + hw, 0.014, z + hd, 0.004);
+	const n = Math.round((d - 2 * f) / 0.045);
+	for (let i = 0; i < n; i++) { const zz = z - hd + f + (i + 0.5) * (d - 2 * f) / n; k.box(P.dark, x - hw + f, 0.002, zz - 0.009, x + hw - f, 0.012, zz + 0.009); }
+	k.box(P.dark, x - 0.006, 0.002, z - hd + f, x + 0.006, 0.0125, z + hd - f);
+}
 function coil(k, mat, R, r, n, w, x, y, z, axis = 'x') {
 	for (let i = 0; i < n; i++) { const off = -w / 2 + (i + 0.5) * w / n; const rr = R + (i % 2) * r * 0.6; if (axis === 'x') k.torus(mat, rr, r, x + off, y, z, 0, Math.PI / 2, 0); else k.torus(mat, rr, r, x, y + off, z, Math.PI / 2, 0, 0); }
 }
@@ -143,7 +155,7 @@ export function buildStations(group, colliders, T, st) {
 		k.box(P.dark, -0.18, y - 0.4, 0.46, -0.15, y - 0.25, 0.56); k.tube(P.dark, [[-0.15, y - 0.3, 0.51], [0.0, y - 0.32, 0.51], [0.02, y - 0.26, 0.51]], 0.01, 6, 8);
 		k.plane(P.sign(['WASSER', 'WASCHPLATZ'], { bg: '#1d5ea8', fg: '#ffffff', w: 256, h: 128 }), 0.5, 0.25, -0.155, y + 0.62, 0, Math.PI / 2);
 		// floor drain gully under the reel
-		k.box(P.dark, 0.0, 0.0, -0.4, 0.6, 0.012, 0.4); for (let i = 0; i < 9; i++) k.box(P.black, 0.04, 0.012, -0.36 + i * 0.09, 0.56, 0.016, -0.33 + i * 0.09);
+		drainGrate(k, 0.3, 0, 0.6, 0.8);
 		k.col(-0.2, y - 0.5, -0.38, 0.4, y + 0.38, 0.38);
 		st.hoseReel.outlet = st.hoseReel.pos.clone().add(new THREE.Vector3(0.2, 0.19, 0.32));
 		st.hose.pos.set(x + 0.02, y - 0.34, z + 0.51); st.hose.rotY = Math.PI / 2;
@@ -196,11 +208,11 @@ export function buildStations(group, colliders, T, st) {
 	// ---- inspection desk by the doors (flashlight on its charging dock)
 	{
 		const cx = 2.6, cz = 11.95; k.at(cx, cz, 0);
-		k.box(P.dark, -0.6, 0.76, -0.38, 0.6, 0.8, 0.38);
-		k.box(P.grey, 0.18, 0, -0.36, 0.58, 0.76, 0.36);
-		for (let i = 0; i < 3; i++) { k.box(P.greyLight, 0.585, 0.06 + i * 0.24, -0.34, 0.59, 0.28 + i * 0.24, 0.34); k.box(P.steel, 0.59, 0.2 + i * 0.24, -0.1, 0.61, 0.22 + i * 0.24, 0.1); }
-		for (const [px, pz] of [[-0.56, -0.34], [-0.56, 0.34]]) k.box(P.dark, px - 0.025, 0, pz - 0.025, px + 0.025, 0.76, pz + 0.025);
-		k.box(P.dark, -0.58, 0.12, -0.34, -0.54, 0.16, 0.34);
+		k.rbox(P.dark, -0.6, 0.76, -0.38, 0.6, 0.8, 0.38, 0.016);
+		k.rbox(P.grey, 0.18, 0, -0.36, 0.58, 0.76, 0.36, 0.02);
+		for (let i = 0; i < 3; i++) { k.rbox(P.greyLight, 0.575, 0.06 + i * 0.24, -0.34, 0.592, 0.28 + i * 0.24, 0.34, 0.006); k.tube(P.steel, [[0.592, 0.21 + i * 0.24, -0.1], [0.615, 0.21 + i * 0.24, -0.09], [0.615, 0.21 + i * 0.24, 0.09], [0.592, 0.21 + i * 0.24, 0.1]], 0.008, 6, 12); }
+		for (const [px, pz] of [[-0.56, -0.34], [-0.56, 0.34]]) { k.cyl(P.dark, 0.022, 0.74, px, 0.39, pz, 'y', 14); k.cyl(P.rubber, 0.026, 0.02, px, 0.01, pz, 'y', 14); }
+		k.cyl(P.dark, 0.016, 0.68, -0.56, 0.14, 0, 'z', 10);
 		// charging dock
 		k.box(P.black, -0.32, 0.8, -0.12, -0.08, 0.84, 0.06); k.box(P.black, -0.32, 0.8, -0.12, -0.08, 0.9, -0.1);
 		k.add(P.ledG, boxMM(-0.3, 0.86, -0.101, -0.28, 0.875, -0.099)); k.add(P.ledG, boxMM(-0.26, 0.86, -0.101, -0.24, 0.875, -0.099));
@@ -221,8 +233,8 @@ export function buildStations(group, colliders, T, st) {
 	{
 		const bx = -13.85, bz = 6.0; k.at(bx, bz, 0);
 		const hd = 2.6;
-		k.box(P.wood, -0.55, 0.86, -hd, 0.55, 0.92, hd); k.box(P.woodDark, -0.55, 0.82, -hd, 0.55, 0.86, hd);
-		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) k.box(P.dark, px - 0.03, 0, pz - 0.03, px + 0.03, 0.82, pz + 0.03);
+		k.rbox(P.wood, -0.55, 0.86, -hd, 0.55, 0.92, hd, 0.014); k.rbox(P.woodDark, -0.53, 0.82, -hd + 0.02, 0.53, 0.865, hd - 0.02, 0.01);
+		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) { k.rbox(P.dark, px - 0.03, 0, pz - 0.03, px + 0.03, 0.82, pz + 0.03, 0.008); k.cyl(P.rubber, 0.04, 0.02, px, 0.01, pz, 'y', 12); }
 		k.box(P.dark, -0.5, 0.12, -hd + 0.06, 0.5, 0.15, hd - 0.06);
 		// drawer unit
 		k.box(P.red, -0.5, 0.15, -1.6, 0.5, 0.82, -0.6);
@@ -244,6 +256,16 @@ export function buildStations(group, colliders, T, st) {
 		k.box(P.grey, -0.15, 0.92, -0.38, 0.25, 0.95, 0.02); k.box(P.grey, -0.15, 0.95, -0.38, 0.25, 0.97, -0.36); k.box(P.grey, -0.15, 0.95, 0.0, 0.25, 0.97, 0.02);
 		k.box(P.black, 0.2, 0.92, 0.45, 0.45, 0.93, 0.75);
 		k.plane(P.sign(['BÜRSTEN | TÜCHER | POLITUR'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 96 }), 1.6, 0.28, -1.035, 2.5, -0.6, Math.PI / 2);
+		// marked tool spots (shadow board style): rubber mat with a yellow border and a label on the bench edge
+		const spot = (x0, z0, x1, z1, label) => {
+			k.box(P.rubber, x0, 0.92, z0, x1, 0.926, z1);
+			for (const [a, b, c, d] of [[x0, z0, x1, z0 + 0.015], [x0, z1 - 0.015, x1, z1], [x0, z0, x0 + 0.015, z1], [x1 - 0.015, z0, x1, z1]]) k.box(P.yellow, a, 0.92, b, c, 0.929, d);
+			k.plane(P.sign([label], { bg: '#e8a714', fg: '#1a1a1a', w: 256, h: 64 }), Math.min(0.42, z1 - z0), 0.06, 0.556, 0.89, (z0 + z1) / 2, Math.PI / 2);
+		};
+		spot(-0.05, -1.32, 0.42, -0.78, 'KLEINE BÜRSTE');
+		spot(-0.2, -0.43, 0.3, 0.07, 'TUCH');
+		spot(0.14, 0.38, 0.52, 0.82, 'POLITUR');
+		k.plane(P.sign(['GROSSE BÜRSTE'], { bg: '#e8a714', fg: '#1a1a1a', w: 256, h: 64 }), 0.36, 0.09, -0.435, 1.55, -2.25, Math.PI / 2);
 		k.col(-0.55, 0, -hd, 0.55, 0.92, hd, 'wood');
 		st.brushL.pos.set(bx - 0.32, 1.9, bz - 2.25); st.brushL.rotY = -Math.PI / 2; st.brushL.rotX = -Math.PI / 2 + 0.06;
 		st.brushS.pos.set(bx + 0.15, 0.96, bz - 1.05); st.brushS.rotY = -0.3;
@@ -409,5 +431,8 @@ export function buildDressing(group, colliders, T) {
 		k.at(0, 0, 0); k.tube(P.hoseR, [[13.5, 0.015, 2.8], [12.6, 0.015, 1.5], [12.2, 0.015, -1.0], [12.8, 0.015, -2.4]], 0.012, 6, 40);
 		k.tube(P.hoseB, [[9.6, 0.015, 10.4], [10.5, 0.015, 8.5], [12.8, 0.015, 7.2], [13.4, 0.015, 6.6]], 0.015, 6, 40);
 	}
+	// floor drains in the work area
+	k.at(0, 0, 0);
+	for (const [x, z] of [[2.8, 5.2], [-2.8, -5.5], [3, -6]]) drainGrate(k, x, z, 0.6, 0.6);
 	return k.flush();
 }

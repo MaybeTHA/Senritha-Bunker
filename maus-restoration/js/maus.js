@@ -4,7 +4,7 @@
 // Tank space: +Z is the front, +Y up, +X is the tank's left side. Ground is y = 0.
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { profileSlab, profileLoft, plateXZ, paint, mergePainted, cyl, lathe, boxMM, place, weld, tube } from './util.js';
+import { profileSlab, profileLoft, plateXZ, paint, mergePainted, cyl, lathe, boxMM, place, weld, tube, fbm3 } from './util.js';
 import { fieldDirt } from './dirt.js';
 
 export const D = {
@@ -79,7 +79,7 @@ export function buildMaus(sys, T) {
 	const trackDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.6, mud: 1.15, dust: 0.6, grease: 0.25, oil: 0.1, rust: 1.1, seed })(x, y, z, nx, ny, nz); f[0] = Math.max(f[0], 0.75); return f; };
 	const trackL = sys.comp('trackL', { group: 'tracks', label: 'Left track', density: 56, narrow: true, init: trackDirt(4) });
 	const trackR = sys.comp('trackR', { group: 'tracks', label: 'Right track', density: 56, narrow: true, init: trackDirt(5) });
-	const suspDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.3, mud: 1.1, dust: 0.5, grease: 0.55, oil: 0.25, rust: 0.6, seed })(x, y, z, nx, ny, nz); f[0] = Math.max(f[0], 0.6); return f; };
+	const suspDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.3, mud: 1.1, dust: 0.5, grease: 0.55, oil: 0.25, rust: 0.6, seed })(x, y, z, nx, ny, nz); f[0] = Math.max(f[0], 0.4); if (Math.abs(nx) > 0.6) f[0] *= 0.5 + 0.25 * fbm3(x * 2.3, y * 2.3, z * 2.3 + seed, 2); return f; };
 	const suspLo = sys.comp('suspLo', { group: 'suspension', label: 'Left running gear', density: 64, narrow: true, init: suspDirt(6) });
 	const suspLi = sys.comp('suspLi', { group: 'suspension', label: 'Left bogies', density: 64, narrow: true, init: suspDirt(7) });
 	const suspRo = sys.comp('suspRo', { group: 'suspension', label: 'Right running gear', density: 64, narrow: true, init: suspDirt(8) });
@@ -114,6 +114,17 @@ export function buildMaus(sys, T) {
 	const lowProf = [[-4.25, 0.5], [3.45, 0.5], [4.25, BODY_B], [-4.4, BODY_B]];
 	hull.add(P(profileLoft(lowProf, () => 0.62, { skip: [2], sides: false })));
 	hull.add(P(profileLoft(lowProf, () => 0.62, { band: false })), { track: false });
+
+	// rounded hull edges: deck to side slope, body side to cap, deck to upper glacis
+	{
+		const R = 0.04, h = R * 0.5, rolls = [];
+		for (const s of [1, -1]) {
+			rolls.push(tube([[s * (TOPW - h), DECK - h, -3.81 + h], [s * (TOPW - h), DECK - h, 3.55 - h]], R, 10, 4));
+			rolls.push(tube([[s * (HW - h), CAP - h, -3.891 + h], [s * (HW - h), CAP - h, 3.716 - h]], R, 10, 4));
+		}
+		rolls.push(tube([[-(TOPW - h), DECK - h, 3.55 - h], [TOPW - h, DECK - h, 3.55 - h]], R, 10, 4));
+		hull.add(mergePainted(rolls.map((g) => P(g))));
+	}
 
 	// underside of the hull overhang ahead of and behind the belly (closes the open floor of the hull body)
 	for (const [z0, z1] of [[4.2, HL], [-HL, -4.35]]) hull.add(P(plateXZ([[-1.72, z0], [1.72, z0], [1.72, z1], [-1.72, z1]], [], BODY_B - 0.002, false), COL.paintDark));
@@ -261,6 +272,20 @@ export function buildMaus(sys, T) {
 	for (const s of [1, -1]) {
 		tdet.push(P(weld([[s * turretHW(roofY), roofY, D.T_REAR_T], [s * turretHW(roofY), roofY, arc[arc.length - 1][0]]]), COL.paint, 0.75));
 		tdet.push(P(weld([[s * turretHW(D.T_BOT + 0.01), D.T_BOT + 0.01, D.T_REAR_B], [s * turretHW(roofY), roofY, D.T_REAR_T]]), COL.paint, 0.75));
+	}
+	// rounded edges: cast and rolled armour has no knife edges, so each plate joint gets a soft roll
+	// sitting half inside both faces (hides the hard corner and catches a highlight)
+	{
+		const R = 0.045, h = R * 0.5, top = roofY, aEnd = arc[arc.length - 1];
+		const roll = (pts) => tdet.push(P(tube(pts, R, 10, Math.max(4, pts.length * 4))));
+		for (const s of [1, -1]) {
+			roll([[s * (turretHW(top) - h), top - h, D.T_REAR_T + h], [s * (turretHW(top) - h), top - h, aEnd[0] - h * 0.5]]);
+			roll(arc.map(([z, y]) => { const dz = (z - cz) / cr, dy = (y - cy) / cr; return [s * (turretHW(y) - h), y - h * dy, z - h * dz]; }));
+			roll([[s * (turretHW(D.T_BOT + 0.02) - h), D.T_BOT + 0.02, D.T_REAR_B + h], [s * (turretHW(top) - h), top - h, D.T_REAR_T + h]]);
+		}
+		roll([[-(turretHW(top) - h), top - h, D.T_REAR_T + h], [turretHW(top) - h, top - h, D.T_REAR_T + h]]);
+		const dzE = (aEnd[0] - cz) / cr, dyE = (aEnd[1] - cy) / cr;
+		roll([[-(turretHW(top) - h), top - h * dyE, aEnd[0] - h * dzE], [turretHW(top) - h, top - h * dyE, aEnd[0] - h * dzE]]);
 	}
 	turret.add(mergePainted(tdet));
 	// turret roof hatches

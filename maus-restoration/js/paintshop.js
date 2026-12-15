@@ -109,9 +109,10 @@ export function buildPaintShop(group, colliders, T, Q = {}) {
 	{
 		const { x0, x1, z0, z1, y } = TABLE;
 		k.at(0, 0, 0);
-		k.box(P.woodDark, x0, y - 0.05, z0, x1, y, z1);
-		for (const xx of [x0 + 0.05, x1 - 0.05]) for (const zz of [z0 + 0.05, z1 - 0.05]) k.box(shelfM, xx - 0.025, 0, zz - 0.025, xx + 0.025, y - 0.05, zz + 0.025);
-		k.box(shelfM, x0 + 0.05, 0.15, z0 + 0.05, x1 - 0.05, 0.18, z1 - 0.05);
+		k.rbox(P.woodDark, x0, y - 0.045, z0, x1, y, z1, 0.014);
+		k.rbox(shelfM, x0 + 0.03, y - 0.1, z0 + 0.03, x1 - 0.03, y - 0.045, z1 - 0.03, 0.01); // apron frame under the top
+		for (const xx of [x0 + 0.06, x1 - 0.06]) for (const zz of [z0 + 0.06, z1 - 0.06]) { k.cyl(shelfM, 0.022, y - 0.1, xx, (y - 0.1) / 2, zz, 'y', 14); k.cyl(P.rubber, 0.027, 0.02, xx, 0.01, zz, 'y', 14); }
+		k.rbox(shelfM, x0 + 0.06, 0.15, z0 + 0.06, x1 - 0.06, 0.18, z1 - 0.06, 0.008);
 		k.box(P.green, x0 + 0.1, y, z0 + 0.2, x0 + 0.55, y + 0.004, z0 + 0.6);
 		k.box(P.yellow, x0 + 0.2, y + 0.004, z0 + 0.35, x0 + 0.23, y + 0.014, z0 + 0.47); k.box(P.steel, x0 + 0.205, y + 0.006, z0 + 0.47, x0 + 0.225, y + 0.01, z0 + 0.51);
 		k.box(P.blue, x0 + 0.45, y, z1 - 0.4, x0 + 0.55, y + 0.012, z1 - 0.15); k.box(P.black, x0 + 0.43, y, z1 - 0.4, x0 + 0.45, y + 0.04, z1 - 0.15);

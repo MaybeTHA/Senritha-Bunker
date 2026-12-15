@@ -97,7 +97,7 @@ export function buildGarage(sys, T, Q) {
 	for (const [xa, xb, za, zb] of [[-4.5, -4.35, -8, 8], [4.35, 4.5, -8, 8], [-4.5, 4.5, 7.85, 8], [-4.5, 4.5, -8, -7.85]]) {
 		const m = new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, zb - za).rotateX(-Math.PI / 2), lineMat); m.position.set((xa + xb) / 2, 0.003, (za + zb) / 2); add(m, { cast: false });
 	}
-	for (const [x, z] of [[2.8, 5.2], [-2.8, -5.5], [3, -6]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.5, metalness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, 0.004, z); add(m, { cast: false }); }
+	// floor drains are built in props.js (drainGrate)
 	for (let i = 0; i < 4; i++) {
 		const z = PIT.z0 + 2 + i * 2.3;
 		for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.9), mats.lamp); m.position.set(s * (PIT.x1 - 0.02), -0.5, z); m.material = mats.lamp.clone(); m.material.emissiveIntensity = 2.2; add(m, { cast: false }); }
