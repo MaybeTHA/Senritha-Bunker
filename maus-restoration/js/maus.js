@@ -79,7 +79,7 @@ export function buildMaus(sys, T) {
 	const trackDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.6, mud: 1.15, dust: 0.6, grease: 0.25, oil: 0.1, rust: 1.1, seed })(x, y, z, nx, ny, nz); f[0] = Math.max(f[0], 0.75); return f; };
 	const trackL = sys.comp('trackL', { group: 'tracks', label: 'Left track', density: 56, narrow: true, init: trackDirt(4) });
 	const trackR = sys.comp('trackR', { group: 'tracks', label: 'Right track', density: 56, narrow: true, init: trackDirt(5) });
-	const suspDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.3, mud: 1.1, dust: 0.5, grease: 0.55, oil: 0.25, rust: 0.6, seed })(x, y, z, nx, ny, nz); f[0] = Math.max(f[0], 0.4); if (Math.abs(nx) > 0.6) f[0] *= 0.5 + 0.25 * fbm3(x * 2.3, y * 2.3, z * 2.3 + seed, 2); return f; };
+	const suspDirt = (seed) => (x, y, z, nx, ny, nz) => { const f = fieldDirt({ mudLine: 1.3, mud: 1.1, dust: 0.5, grease: 0.55, oil: 0.25, rust: 0.6, seed })(x, y, z, nx, ny, nz); if (ny > -0.5) f[0] *= 0.35 + 0.45 * fbm3(x * 2.3, y * 2.3, z * 2.3 + seed, 2); f[0] = Math.max(f[0], 0.22); return f; }; // patchy, so the wheel shapes read (box projection shares texels across the wheel layers)
 	const suspLo = sys.comp('suspLo', { group: 'suspension', label: 'Left running gear', density: 64, narrow: true, init: suspDirt(6) });
 	const suspLi = sys.comp('suspLi', { group: 'suspension', label: 'Left bogies', density: 64, narrow: true, init: suspDirt(7) });
 	const suspRo = sys.comp('suspRo', { group: 'suspension', label: 'Right running gear', density: 64, narrow: true, init: suspDirt(8) });
