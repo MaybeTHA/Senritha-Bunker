@@ -18,6 +18,9 @@ import { Repair, STEPS as REPAIR_STEPS } from './damage.js';
 import { Tutorial } from './tutorial.js';
 import { Story, DISPLAY, SPAWN } from './story.js';
 import { footprint } from './access.js';
+import { startI18n, setLang, LANG, onLang, tr } from './i18n.js';
+import { GuideBook } from './guide.js';
+import { buildReelTargets, reelText, buildResetButtons, animateResetButtons, pressReset, Finder, buildFloorHoses } from './service.js';
 import { Player } from './player.js';
 import { ToolSystem, TOOLS, TOOL_BY_ID } from './tools.js';
 import { Particles, buildAtmosphere } from './effects.js';
@@ -31,6 +34,7 @@ THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const $ = (id) => document.getElementById(id);
+startI18n(); // Thai or English: every text change in the page goes through the dictionary
 const store = {
 	get(k, d) { try { const v = localStorage.getItem('maus.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
 	set(k, v) { try { localStorage.setItem('maus.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
@@ -220,6 +224,12 @@ async function build() {
 	tools.onSticker = () => saveSoon();
 	for (const p of Object.values(tools.props)) p.obj.traverse((m) => { if (m.isMesh) interactTargets.push(m); });
 	outdoor.doorBox.traverse((m) => { if (m.isMesh) { m.userData.doorBox = true; interactTargets.push(m); } });
+	// hose units (E reels the hose in), reset buttons on the wall, the tool finder
+	interactTargets.push(...buildReelTargets(scene, tools));
+	resetBtns = buildResetButtons(scene); interactTargets.push(...resetBtns);
+	finder = new Finder(scene);
+	floorHoses = buildFloorHoses(scene);
+	guide = new GuideBook({ tools, finder, stages: STAGES, stationsText: STATIONS_TEXT, stationsOut: STATIONS_OUT, ui, onFind: () => { $('guide').hidden = true; lock(); } });
 	tutorial = new Tutorial({ scene, tools, player, plate: outdoor.plateComp, repair, outdoor, doors: garage.doors, audio, ui });
 	tutorial.onComplete = () => enterHall();
 	tutorial.onStep = () => saveSoon();
@@ -358,7 +368,7 @@ function showReport() {
 
 // ---------------------------------------------------------------- interaction
 const iray = new THREE.Raycaster(); iray.firstHitOnly = true;
-let hover = null;
+let hover = null; let resetBtns = null, finder = null, floorHoses = [], guide = null;
 function updateInteract(dt) {
 	const eye = camera.getWorldPosition(new THREE.Vector3()); const dir = camera.getWorldDirection(new THREE.Vector3());
 	iray.set(eye, dir); iray.far = 2.7; iray.near = 0;
@@ -372,6 +382,8 @@ function updateInteract(dt) {
 		if (u.tool && tools.props[u.tool].state !== 'held' && tools.props[u.tool].state !== 'away') hover = { kind: 'tool', id: u.tool, text: tools.owned.size >= 3 ? `${TOOL_BY_ID[u.tool].name} | Hands full: <kbd>G</kbd> put one down` : `<kbd>E</kbd> Pick up ${TOOL_BY_ID[u.tool].name}` };
 		else if (u.crane) { const t = crane.hover(u.crane); if (t) hover = { kind: 'crane', c: u.crane, text: t }; }
 		else if (u.doorBox) { const t = doorText(); if (t) hover = { kind: 'door', text: t }; }
+		else if (u.reel) { const t = reelText(tools, u); if (t) hover = { kind: 'reel', id: u.reel, text: t }; }
+		else if (u.resetBtn) { if (u.resetBtn === tools.site) hover = { kind: 'reset', site: u.resetBtn, text: '<kbd>E</kbd> Reset: every tool back to its place' }; }
 		else if (u.inter) { const it = u.inter; hover = { kind: 'inter', it, text: `<kbd>E</kbd> ${it.isOpen ? 'Close' : 'Open'} ${it.label}` }; }
 		else if (u.movable && !pushing && player.mode === 'walk' && player.onGround && player.pos.y < 0.3) hover = { kind: 'move', it: u.movable, text: `<kbd>E</kbd> Push the ${u.movable.label}` };
 	}
@@ -389,12 +401,15 @@ function updateInteract(dt) {
 	if (!text && tools.taut) text = `Hose at full length (${TOOL_BY_ID[tools.taut].len} m)`;
 	if (!text && tools.current === 'stickers' && !tools.lowered && tools.aim && tools.aim.inReach) text = '<kbd>LMB</kbd> Stick | <kbd>R</kbd> Next design | <kbd>RMB</kbd> Peel off';
 	ui.prompt(text);
+	const ft = finder.update(dt, camera); const fe = $('finder'); fe.hidden = !ft; if (ft) fe.textContent = ft;
 	ui.crosshair(hover ? 'act' : (tools.current && tools.aim && tools.aim.inReach && ['contact', 'sticker', 'paint'].includes(TOOL_BY_ID[tools.current].type) ? 'ring' : ''));
 }
 function interact() {
 	if (!hover) return;
 	if (hover.kind === 'tool') tools.pickUp(hover.id);
 	else if (hover.kind === 'inter') toggleInter(hover.it);
+	else if (hover.kind === 'reel') { tools.reelIn(hover.id); saveSoon(); }
+	else if (hover.kind === 'reset') { pressReset(resetBtns, hover.site); tools.resetAll(); audio.oneShot('click', null); ui.toast('All tools are back in their places', 'info', 2600); saveSoon(); }
 	else if (hover.kind === 'crane') crane.act(hover.c);
 	else if (hover.kind === 'door') openDoors();
 	else if (hover.kind === 'move') { if (pushing) stopPush(); else startPush(hover.it); }
@@ -511,7 +526,7 @@ function enterHall() {
 	saveSoon();
 }
 function skipTraining() {
-	if (!confirm('Skip the training and go straight into the hall?')) { lock(); return; }
+	if (!confirm(tr('Skip the training and go straight into the hall?'))) { lock(); return; }
 	tutorial.finish(); garage.doors.set(1); W.doorOpening = false;
 	player.pos.set(2.6, 0, 13.5); player.yaw = 0; player.vel.set(0, 0, 0);
 	enterHall(); lock();
@@ -619,12 +634,7 @@ document.addEventListener('keyup', (e) => { if (KEYMAP[e.code]) input[KEYMAP[e.c
 addEventListener('blur', () => { for (const k of ['f', 'b', 'l', 'r', 'run', 'crouch', 'use']) input[k] = false; });
 
 function openGuide() {
-	const list = TOOLS.filter((t) => (t.type !== 'paint' || t.id === 'primer') && t.id !== 'patch');
-	list.splice(list.length - 1, 0, { id: 'pGrau', name: 'Spray cans (10 colours)', hint: TOOL_BY_ID.pGrau.hint, group: TOOLS.filter((t) => t.type === 'paint' && t.id !== 'primer') });
-	const STXT = tools.site === 'outdoor' ? { ...STATIONS_TEXT, ...STATIONS_OUT } : STATIONS_TEXT;
-	const out = tools.site === 'outdoor'; const inHall = (id) => out && !STATIONS_OUT[id];
-	const where = (t) => t.group ? (t.group.some((g) => tools.owned.has(g.id)) ? 'Carried' : inHall('paint') ? 'Inside the hall: ' + STATIONS_TEXT.paint : 'Found at: ' + STATIONS_TEXT.paint) : tools.owned.has(t.id) ? 'Carried' : tools.props[t.id].state === 'dropped' ? (out ? 'Put down somewhere in the yard' : 'Put down somewhere in the hall') : inHall(t.id) ? 'Inside the hall: ' + (STATIONS_TEXT[t.id] || '') : 'Found at: ' + (STXT[t.id] || '');
-	$('guideList').innerHTML = `<p class="g-note">You can carry three items at once: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or the wheel switch hands, <kbd>G</kbd> puts the item down. Washer, hose and vacuum hang on a hose of fixed length.</p>` + list.map((t) => `<div class="g-item ${(t.group ? t.group.some((g) => tools.owned.has(g.id)) : tools.owned.has(t.id)) ? '' : 'missing'}">${icon(t.id)}<div><b>${t.name}${t.len ? ` | hose ${t.len} m` : ''}</b><p>${t.hint}</p><small>${where(t)}</small></div></div>`).join('');
+	guide.render();
 	$('guide').hidden = false; document.exitPointerLock();
 }
 
@@ -641,6 +651,15 @@ function showMenu() {
 $('btnSkip').addEventListener('click', () => skipTraining());
 let hasSave = false, saveData = null;
 $('setCoat').value = settings.coat; $('setCoat').addEventListener('change', (e) => { settings.coat = e.target.value; store.set('coat', settings.coat); setBaseCoat(COL.paint, COATS[settings.coat] || COATS.grey); });
+$('setLang').value = LANG; $('setLang').addEventListener('change', (e) => setLang(e.target.value));
+onLang(() => {
+	// parts built once with whole sentences are drawn again in the new language
+	if (tutorial && tutorial.active) tutorial.render(true);
+	if (guide && !$('guide').hidden) guide.render();
+	if (crane && crane.panel && !crane.panel.hidden) crane.renderPanel();
+	if (tools) tools._show();
+	showMenu();
+});
 $('setQuality').value = qName; $('setSens').value = settings.sens; $('setFov').value = settings.fov; $('setVol').value = settings.vol;
 $('setQuality').addEventListener('change', (e) => { store.set('quality', e.target.value); $('qualityNote').hidden = false; });
 $('btnReload').addEventListener('click', async () => { await doSave(); location.reload(); });
@@ -663,7 +682,7 @@ $('btnPlay').addEventListener('click', () => {
 });
 $('btnContract').addEventListener('click', () => { $('menu').hidden = true; story.showContract('read', () => { $('menu').hidden = false; }); });
 $('btnNew').addEventListener('click', async () => {
-	if (!confirm('Start a new restoration? Current progress on this device will be lost.')) return;
+	if (!confirm(tr('Start a new restoration? Current progress on this device will be lost.'))) return;
 	await clearGame(); location.reload();
 });
 
@@ -731,6 +750,8 @@ function frame() {
 		if (story.cine) story.updateCine(dt, camera);
 		story.update(dt, time);
 		updateInters(dt);
+		if (resetBtns) animateResetButtons(resetBtns, dt);
+		for (const R of floorHoses) R.draw(); // keeps the on-screen minimum thickness as the camera moves
 		crane.update(dt, time); repair.update(dt); updateDoors(dt, time); outdoor.update(time);
 		updateOutside(dt);
 		particles.update(dt);
@@ -763,4 +784,4 @@ function frame() {
 		$('loadText').textContent = 'Could not start: ' + (e && e.message ? e.message : e);
 	}
 })();
-window.__maus = { _dbg: { updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; }, openDoors, enterHall, skipTraining, interact }, get crane() { return crane; }, get repair() { return repair; }, get tutorial() { return tutorial; }, get story() { return story; }, get outdoor() { return outdoor; }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };
+window.__maus = { tr, _dbg: { openGuide, get guide() { return guide; }, get finder() { return finder; }, updateInspection, updateStats, doSave, toggleInter, stageProgress, startPush, stopPush, updatePush, placementOk, get obstacles() { return obstacles; }, openDoors, enterHall, skipTraining, interact }, get crane() { return crane; }, get repair() { return repair; }, get tutorial() { return tutorial; }, get story() { return story; }, get outdoor() { return outdoor; }, input, get hover() { return hover; }, get lastG() { return lastG; }, get ui() { return ui; }, get sys() { return sys; }, get player() { return player; }, get tools() { return tools; }, W, get maus() { return maus; }, get garage() { return garage; }, scene, camera, renderer, THREE };

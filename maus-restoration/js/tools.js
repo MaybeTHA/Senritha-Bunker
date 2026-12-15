@@ -337,6 +337,7 @@ export class ToolSystem {
 		for (const [id, s] of Object.entries(d.props || {})) {
 			const p = this.props[id]; if (!p) continue;
 			p.state = s.state; p.obj.position.fromArray(s.pos); p.obj.rotation.set(...s.rot);
+			if (s.state === 'reeling') { p.state = 'station'; p.obj.position.copy(p.home.pos); p.obj.rotation.copy(p.home.rot); }
 			if (s.state === 'held') held.push(id); else p.obj.visible = s.state !== 'away';
 			if (id === 'patch' && s.state === 'station') p.home = { pos: p.obj.position.clone(), rot: p.obj.rotation.clone() };
 		}
@@ -363,6 +364,7 @@ export class ToolSystem {
 	// move every tool to the stations of a site (the crew carries the kit); tools in hand are put back
 	setSite(site) {
 		this.site = site; this.stations = this.sites[site].st;
+		for (const R of Object.values(this.ropes || {})) R.free = false;
 		for (const [id, p] of Object.entries(this.props)) {
 			if (p.state === 'held') this._release(id);
 			p.home = this.homeFor(id, site);
@@ -405,12 +407,13 @@ export class ToolSystem {
 		if (this.owned.has(id)) return false;
 		let i = this.slots[this.active] ? this.slots.indexOf(null) : this.active;
 		if (i < 0) { this.ui.toast('Hands full: put an item down with G first (max 3)', 'warn'); this.audio.oneShot('click', null); return false; }
-		const p = this.props[id]; p.state = 'held'; p.obj.visible = false; this.slots[i] = id; this.owned.add(id);
+		const p = this.props[id]; if (this.ropes[id]) this.ropes[id].free = false;
+		p.state = 'held'; p.obj.visible = false; this.slots[i] = id; this.owned.add(id);
 		this.audio.oneShot('pickup', p.obj.position);
 		this.ui.toast(`${TOOL_BY_ID[id].name} picked up  [${i + 1}]`);
 		this.selectSlot(i, true);
 		if (id === 'flashlight') this.ui.toast('Press F to switch the flashlight on or off', 'info');
-		if (TOOL_BY_ID[id].line) this.ui.toast(`Hose length ${TOOL_BY_ID[id].len} m: walking further pulls it out of your hand`, 'info');
+		if (TOOL_BY_ID[id].line) this.ui.toast(`Hose length ${TOOL_BY_ID[id].len} m | E on its base reels it back in`, 'info');
 		return true;
 	}
 	// put the held item down: back on its station when close, otherwise on the floor in front
@@ -493,12 +496,42 @@ export class ToolSystem {
 		if (!this.ropes) return;
 		for (const [id, R] of Object.entries(this.ropes)) { const st = this.lineSt(id); R.reset(st.outlet, this.ropeEnd(id)); R.mesh.visible = this.props[id].state !== 'away'; }
 	}
+	// E on a hose unit: the reel winds the hose in and drags the gun or head back home along the floor
+	reelIn(id) {
+		const p = this.props[id]; const t = TOOL_BY_ID[id];
+		if (p.state === 'station') { this.ui.toast(`The ${t.name} is already on its base`, 'info', 2200); return; }
+		if (p.state === 'reeling') return;
+		if (p.state === 'held') this._release(id);
+		p.state = 'reeling'; p.reelT = 0; p.obj.visible = true; this.ropes[id].free = true;
+		this.audio.oneShot('click', p.obj.position);
+		this.ui.toast(`Reeling the ${t.name} back in`, 'info', 2200);
+	}
+	_reelStep(id, R, st, dt) {
+		const p = this.props[id]; p.reelT += dt;
+		const k = (R.n - 1) * 3; p.obj.position.set(R.p[k], R.p[k + 1], R.p[k + 2]);
+		const home = Math.hypot(R.p[k] - st.outlet.x, R.p[k + 2] - st.outlet.z) < 0.7 && R.n <= 4;
+		if (home || p.reelT > 10) { // home, or snagged for too long: the crew lifts it back
+			R.free = false; p.state = 'station'; p.obj.position.copy(p.home.pos); p.obj.rotation.copy(p.home.rot);
+			R.reset(st.outlet, this.ropeEnd(id)); this.audio.oneShot('drop', p.obj.position);
+		}
+	}
+	// put every tool back on its station: the reset button on the wall
+	resetAll() {
+		for (const [id, p] of Object.entries(this.props)) {
+			if (p.state === 'away') continue;
+			if (p.state === 'held') this._release(id);
+			p.obj.position.copy(p.home.pos); p.obj.rotation.copy(p.home.rot); p.state = 'station'; p.obj.visible = true;
+		}
+		for (const R of Object.values(this.ropes)) R.free = false;
+		this.flashOn = false; this.resetRopes(); this._show();
+	}
 	updateRopes(dt) {
 		const cam = this.camera; Rope.view.pos.setFromMatrixPosition(cam.matrixWorld);
 		Rope.view.k = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / Math.max(1, innerHeight);
 		for (const [id, R] of Object.entries(this.ropes)) {
 			const p = this.props[id]; R.mesh.visible = p.state !== 'away'; if (!R.mesh.visible) continue;
 			const st = this.lineSt(id); const end = this.ropeEnd(id);
+			if (p.state === 'reeling') { R.update(dt, st.outlet, end, { feed: false, reel: true, rate: 0.075 }); this._reelStep(id, R, st, dt); continue; }
 			const reel = p.state === 'station' && R.length() > st.outlet.distanceTo(end) + 0.9;
 			R.update(dt, st.outlet, end, { feed: p.state === 'held', reel });
 		}

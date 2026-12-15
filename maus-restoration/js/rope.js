@@ -20,7 +20,7 @@ export class Rope {
 		this.gy = new Float32Array(N).fill(-1e9); this.gq = new Float32Array(N * 3).fill(1e9); // cached ground height, where it was sampled
 		this.onG = new Uint8Array(N);
 		this.n = 2; this.s0 = 0.05; // nodes in use, rest length of the first link (the part leaving the station)
-		this.acc = 0; this.taut = false; this.stretch = 0; this.pull = new THREE.Vector3(); this.sleep = 0;
+		this.free = false; this.acc = 0; this.taut = false; this.stretch = 0; this.pull = new THREE.Vector3(); this.sleep = 0;
 		this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this._lastB = new THREE.Vector3(1e9, 0, 0);
 		// tube mesh
 		this.sides = sides; this.sub = sub;
@@ -70,7 +70,8 @@ export class Rope {
 	}
 
 	// a: station outlet (pinned); b: far end (hand or dropped tool); feed: allow paying out; reel: wind slack back in
-	update(dt, a, b, { feed = true, reel = false } = {}) {
+	update(dt, a, b, { feed = true, reel = false, rate = 0.06 } = {}) {
+		this.rate = rate;
 		this.a.copy(a); this.b.copy(b);
 		const moved = this._lastB.distanceToSquared(b) > 1e-6; this._lastB.copy(b);
 		if (moved || reel) this.sleep = 0;
@@ -95,7 +96,7 @@ export class Rope {
 					this.set(1, x, y, z); this.gq[3] = 1e9; this.s0 -= seg;
 				}
 			} else if (reel && n > 2) {
-				this.s0 -= 0.06;
+				this.s0 -= this.rate || 0.06;
 				if (this.s0 <= 0.02) {
 					if (n > 2) { p.copyWithin(3, 6, n * 3); q.copyWithin(3, 6, n * 3); this.gy.copyWithin(1, 2, n); this.gq.copyWithin(3, 6, n * 3); this.onG.copyWithin(1, 2, n); n = --this.n; this.s0 += seg; }
 					else this.s0 = 0.02;
@@ -103,14 +104,14 @@ export class Rope {
 			}
 		}
 		// pinned ends
-		const last = (n - 1) * 3;
+		const last = (n - 1) * 3, free = this.free, hi = free ? n : n - 1; // a free far end is simulated like the rest
 		p[0] = q[0] = this.a.x; p[1] = q[1] = this.a.y; p[2] = q[2] = this.a.z;
-		p[last] = this.b.x; p[last + 1] = this.b.y; p[last + 2] = this.b.z; q[last] = p[last]; q[last + 1] = p[last + 1]; q[last + 2] = p[last + 2];
+		if (!free) { p[last] = this.b.x; p[last + 1] = this.b.y; p[last + 2] = this.b.z; q[last] = p[last]; q[last + 1] = p[last + 1]; q[last + 2] = p[last + 2]; }
 		// integrate
 		let maxMove = 0;
 		const full = this.length() >= this.len - 1e-3;
 		const tense = full && this.stretch > 0.05 ? 0.4 : 1; // pulled tight at full length: calm it instead of letting the solver ring
-		for (let i = 1; i < n - 1; i++) {
+		for (let i = 1; i < hi; i++) {
 			const k = i * 3;
 			let vx = (p[k] - q[k]) * tense, vy = (p[k + 1] - q[k + 1]) * tense, vz = (p[k + 2] - q[k + 2]) * tense;
 			if (this.onG[i]) {
@@ -129,7 +130,7 @@ export class Rope {
 				const i = r & 1 ? n - 2 - j : j; // alternate sweeps so a pull travels the whole hose quickly
 				const a = i * 3, b = a + 3; const L = this.restLen(i);
 				const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2]; const d = Math.hypot(dx, dy, dz) || 1e-6;
-				const wa = i === 0 ? 0 : 1, wb = i + 1 === n - 1 ? 0 : 1; const w = wa + wb; if (!w) continue;
+				const wa = i === 0 ? 0 : 1, wb = i + 1 === n - 1 && !free ? 0 : 1; const w = wa + wb; if (!w) continue;
 				const c = (d - L) / d / w;
 				p[a] += dx * c * wa; p[a + 1] += dy * c * wa; p[a + 2] += dz * c * wa;
 				p[b] -= dx * c * wb; p[b + 1] -= dy * c * wb; p[b + 2] -= dz * c * wb;
@@ -138,14 +139,14 @@ export class Rope {
 				const a = (i - 1) * 3, b = (i + 1) * 3; const L = seg * 1.55;
 				const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2]; const d = Math.hypot(dx, dy, dz) || 1e-6;
 				if (d >= L) continue;
-				const wa = i - 1 === 0 ? 0 : 1, wb = i + 1 === n - 1 ? 0 : 1; const w = wa + wb; if (!w) continue;
+				const wa = i - 1 === 0 ? 0 : 1, wb = i + 1 === n - 1 && !free ? 0 : 1; const w = wa + wb; if (!w) continue;
 				const c = (d - L) / d / w * 0.15;
 				p[a] += dx * c * wa; p[a + 1] += dy * c * wa; p[a + 2] += dz * c * wa;
 				p[b] -= dx * c * wb; p[b + 1] -= dy * c * wb; p[b + 2] -= dz * c * wb;
 			}
 		}
 		// collisions: walls and kit in the way of a moving node, then the surface underneath
-		for (let i = 1; i < n - 1; i++) {
+		for (let i = 1; i < hi; i++) {
 			const k = i * 3;
 			// a hose never whips faster than ~9 m/s: caps the energy a hard pull or a snag can feed in
 			{ const vx = p[k] - q[k], vy = p[k + 1] - q[k + 1], vz = p[k + 2] - q[k + 2]; const v = Math.hypot(vx, vy, vz); const vm = 0.15; if (v > vm) { const f = vm / v; q[k] = p[k] - vx * f; q[k + 1] = p[k + 1] - vy * f; q[k + 2] = p[k + 2] - vz * f; } }

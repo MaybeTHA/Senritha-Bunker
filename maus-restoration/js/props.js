@@ -365,7 +365,6 @@ export function buildDressing(group, colliders, T) {
 		k.cyl(P.black, 0.18, 0.04, -0.45, 0.88, 0.22, 'z', 22); k.cyl(P.chrome, 0.04, 0.05, 0.05, 1.02, -0.1, 'y', 12);
 		k.cyl(P.chrome, 0.04, 0.02, -0.2, 1.0, 0.21, 'z', 16); k.plane(P.gauge('BAR'), 0.07, 0.07, -0.2, 1.0, 0.221, 0);
 		k.tube(P.copper, [[-0.4, 0.85, 0.15], [-0.55, 0.8, 0.15], [-0.55, 0.62, 0.1], [-0.45, 0.6, 0.0]], 0.012, 6, 12);
-		k.tube(P.hoseR, [[0.5, 0.45, 0.25], [0.7, 0.3, 0.4], [0.6, 0.02, 0.8], [0.0, 0.015, 1.2], [-0.6, 0.015, 1.0]], 0.012, 6, 30);
 		k.col(-0.62, 0, -0.3, 0.62, 1.05, 0.3);
 	}
 
@@ -489,9 +488,7 @@ export function buildDressing(group, colliders, T) {
 		k.box(P.red, -0.5, 0.95, 0.3, 0.5, 1.5, 0.36); k.tube(P.chrome, [[0.3, 0.95, 0.2], [0.3, 1.3, 0.1], [0.1, 1.35, 0.0]], 0.012, 6, 10);
 		k.plane(P.sign(['TEILEWASCHER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.55, -0.355, Math.PI);
 		k.col(-0.5, 0, -0.35, 0.5, 1.5, 0.36);
-		// air line along the east wall to the compressor
-		k.at(0, 0, 0); k.tube(P.hoseR, [[13.5, 0.015, 2.8], [12.6, 0.015, 1.5], [12.2, 0.015, -1.0], [12.8, 0.015, -2.4]], 0.012, 6, 40);
-		k.tube(P.hoseB, [[9.6, 0.015, 10.4], [10.5, 0.015, 8.5], [12.8, 0.015, 7.2], [13.4, 0.015, 6.6]], 0.015, 6, 40);
+		// floor hose runs (air line, water line) are drawn as hoses: see service.js buildFloorHoses
 	}
 	// floor drains in the work area
 	k.at(0, 0, 0);
