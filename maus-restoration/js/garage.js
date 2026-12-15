@@ -102,6 +102,24 @@ export function buildGarage(sys, T, Q) {
 		const z = PIT.z0 + 2 + i * 2.3;
 		for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.9), mats.lamp); m.position.set(s * (PIT.x1 - 0.02), -0.5, z); m.material = mats.lamp.clone(); m.material.emissiveIntensity = 2.2; add(m, { cast: false }); }
 	}
+	// pit details: steel angle along the lip, grime band low on the walls, drain channel with grating on the floor
+	{
+		const steel = new THREE.MeshStandardMaterial({ color: 0x3a3c3d, roughness: 0.45, metalness: 0.85 });
+		const lip = [];
+		for (const x of [PIT.x0, PIT.x1]) lip.push(boxMM(x - 0.03, -0.06, PIT.z0, x + 0.03, 0.006, PIT.z1));
+		lip.push(boxMM(PIT.x0, -0.06, PIT.z1 - 0.03, PIT.x1, 0.006, PIT.z1 + 0.03));
+		add(new THREE.Mesh(mergeGeometries(lip), steel), { cast: false });
+		const grime = new THREE.MeshStandardMaterial({ color: 0x1b1712, roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+		for (const s of [1, -1]) {
+			const g = new THREE.PlaneGeometry(PIT.z1 - PIT.z0 - 1.7, 0.55); g.rotateY(s > 0 ? -Math.PI / 2 : Math.PI / 2);
+			const m = new THREE.Mesh(g, grime); m.position.set(s * (PIT.x1 - 0.002), PIT.y + 0.275, (PIT.z0 + 1.7 + PIT.z1) / 2); add(m, { cast: false });
+		}
+		const ch = new THREE.Mesh(new THREE.PlaneGeometry(0.22, PIT.z1 - PIT.z0 - 2.0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }));
+		ch.position.set(0, PIT.y + 0.003, (PIT.z0 + 2.0 + PIT.z1) / 2); add(ch, { cast: false });
+		const bars = []; for (let z = PIT.z0 + 2.05; z < PIT.z1 - 0.05; z += 0.06) bars.push(boxMM(-0.11, PIT.y, z, 0.11, PIT.y + 0.012, z + 0.018));
+		for (const x of [-0.115, 0.115]) bars.push(boxMM(x - 0.008, PIT.y, PIT.z0 + 2.0, x + 0.008, PIT.y + 0.014, PIT.z1));
+		add(new THREE.Mesh(mergeGeometries(bars), steel), { cast: false });
+	}
 	const pitLight = new THREE.PointLight(0xfff0d0, 3, 9, 2); pitLight.position.set(0, -0.7, -1.5); group.add(pitLight);
 
 	// ------------------------------------------------------------------ walls
@@ -166,7 +184,10 @@ export function buildGarage(sys, T, Q) {
 			fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y, 0.0, 1.0); gl_FragColor = vec4(mix(hor, top, pow(h, 0.6)) * 1.6, 1.0); }',
 		}));
 		group.add(sky);
-		const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), M({ color: 0x6d7563, roughness: 1 }));
+		// outdoor ground with a hole where the hall stands, so it never covers the inspection pit
+		const gs = new THREE.Shape([new THREE.Vector2(-200, -200), new THREE.Vector2(200, -200), new THREE.Vector2(200, 200), new THREE.Vector2(-200, 200)]);
+		gs.holes.push(new THREE.Path([new THREE.Vector2(-14.9, -19.9), new THREE.Vector2(-14.9, 19.9), new THREE.Vector2(14.9, 19.9), new THREE.Vector2(14.9, -19.9)]));
+		const ground = new THREE.Mesh(new THREE.ShapeGeometry(gs).rotateX(Math.PI / 2), M({ color: 0x6d7563, roughness: 1, side: THREE.DoubleSide }));
 		ground.position.y = -0.02; ground.receiveShadow = true; group.add(ground);
 		const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 20).rotateX(-Math.PI / 2), mats.concrete.clone()); apron.material.map = T.concrete.clone(); apron.material.map.repeat.set(7, 5); apron.material.map.needsUpdate = true; apron.position.set(0, -0.01, 30.1); apron.receiveShadow = true; group.add(apron);
 		const trees = []; const r = rng(4);

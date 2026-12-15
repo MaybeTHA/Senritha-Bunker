@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { clamp, damp } from './util.js';
 
-const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
+const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0), _dir = new THREE.Vector3();
 const R = 0.28, STAND = 1.72, CROUCH = 1.06, STEP = 0.42, EYE_OFF = 0.1;
+const MINH = 0.9, LOW = 0.92; // smallest crouch; headroom below LOW is too low to pass under (step over instead)
 
 export class Player {
 	constructor(camera, colliders, audio) {
@@ -45,7 +46,7 @@ export class Player {
 		const hits = this.castAll(o, DOWN, 60);
 		for (const h of hits) {
 			const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : UP;
-			if (Math.abs(n.y) > 0.55) return h;
+			if (n.y > 0.55) return h; // a down-facing face is a ceiling seen from above (inside the armour): never ground
 		}
 		return null;
 	}
@@ -68,7 +69,7 @@ export class Player {
 			const ly = h.point.y; const rise = ly - this.pos.y;
 			if (rise < STEP - 0.02 || rise > 1.85) continue;
 			// space to stand (crouched) at the target
-			if (this.cast(new THREE.Vector3(h.point.x, ly + 0.05, h.point.z), UP, CROUCH)) continue;
+			if (this.cast(new THREE.Vector3(h.point.x, ly + 0.05, h.point.z), UP, LOW)) continue;
 			// head clear while pulling up
 			const need = ly + CROUCH - eye.y; if (need > 0 && this.cast(eye, UP, need + 0.05)) continue;
 			// nothing between us and the ledge at the top
@@ -92,16 +93,17 @@ export class Player {
 			const dh = Math.hypot(op.x - this.pos.x, op.z - this.pos.z);
 			const rise = op.y - this.pos.y;
 			if (dh > op.r + reach || rise < 0.5 || rise > 2.6) continue;
-			// the way up must be clear
-			const below = new THREE.Vector3(op.x, this.pos.y + 0.3, op.z);
-			if (this.cast(below, UP, rise - 0.2)) continue;
+			// the way up must be clear, from whatever stands under the opening (seat, shelf) or from our own height
+			const fl = this.cast(new THREE.Vector3(op.x, op.y - 0.15, op.z), DOWN, rise + 0.3);
+			const y0 = Math.max(this.pos.y, fl ? fl.point.y : this.pos.y) + 0.1;
+			if (this.cast(new THREE.Vector3(op.x, y0, op.z), UP, Math.max(0.05, op.y - y0 - 0.1))) continue;
 			// landing spot next to the opening: prefer the facing direction
 			for (const a of [Math.atan2(f.z, f.x), Math.atan2(f.z, f.x) + Math.PI / 2, Math.atan2(f.z, f.x) - Math.PI / 2, Math.atan2(f.z, f.x) + Math.PI]) {
 				const L = op.r + 0.42;
 				const tx = op.x + Math.cos(a) * L, tz = op.z + Math.sin(a) * L;
 				const g = this.cast(new THREE.Vector3(tx, op.y + 1.2, tz), DOWN, 1.6);
 				if (!g || Math.abs(g.point.y - op.y) > 0.35) continue;
-				if (this.cast(new THREE.Vector3(tx, g.point.y + 0.05, tz), UP, CROUCH)) continue;
+				if (this.cast(new THREE.Vector3(tx, g.point.y + 0.05, tz), UP, LOW)) continue;
 				const p1 = new THREE.Vector3(op.x, op.y + 0.1, op.z), p2 = new THREE.Vector3(tx, g.point.y, tz);
 				this.anim = { pts: [this.pos.clone(), p1, p2], t: 0, dur: 0.6 + rise * 0.3, h0: this.height };
 				this.mode = 'climb'; this.vel.set(0, 0, 0);
@@ -110,6 +112,44 @@ export class Player {
 			}
 		}
 		return false;
+	}
+
+	// Step over a low thin obstacle (the gun barrel over the deck or the scaffold, pipes, beams) that is
+	// too low to pass under: lift over its top and land on the far side at about the same floor height.
+	tryVault(dir, nx, ny, nz) {
+		const p = this.pos;
+		const bx = p.x - dir.x * 0.18, bz = p.z - dir.z * 0.18; // lift from a little behind: our centre may already be at its edge
+		{
+			// the thing overhead at the next step, and its top
+			const hb = this.cast(new THREE.Vector3(nx, ny + 0.2, nz), UP, 3);
+			if (!hb) return false;
+			const ox = hb.point.x, oz = hb.point.z;
+			const th = this.cast(new THREE.Vector3(ox, p.y + 1.5, oz), DOWN, 1.5 - 0.05);
+			if (!th) return false;
+			const top = th.point.y, rise = top - p.y;
+			if (rise < STEP || rise > 1.25) return false;
+			const over = top + 0.12;
+			// room to lift ourselves here and to move across above the top
+			if (this.cast(new THREE.Vector3(bx, p.y + 0.2, bz), UP, over - p.y - 0.2 + 0.3)) return false;
+			if (this.cast(new THREE.Vector3(ox, top + 0.02, oz), UP, 0.5)) return false;
+			for (const d of [0.55, 0.75, 0.95, 1.15, 1.35]) {
+				const lx = p.x + dir.x * d, lz = p.z + dir.z * d;
+				if (this.cast(new THREE.Vector3(bx, over, bz), dir, d + 0.18)) break; // something else in the way above it
+				const g = this.cast(new THREE.Vector3(lx, over, lz), DOWN, over - p.y + 0.45);
+				if (!g || !g.face) continue;
+				const n = g.face.normal.clone().transformDirection(g.object.matrixWorld);
+				if (n.y < 0.6 || Math.abs(g.point.y - p.y) > 0.35) continue; // still on the obstacle, or no floor to land on
+				if (this.headroom(lx, g.point.y, lz) < CROUCH) continue;
+				// only obstacles that float above the floor (barrel, pipe, beam): open space under it at knee height
+				if (this.cast(new THREE.Vector3(p.x, p.y + 0.25, p.z), dir, d)) return false;
+				const p1 = new THREE.Vector3(p.x + dir.x * d * 0.5, over, p.z + dir.z * d * 0.5), p2 = new THREE.Vector3(lx, g.point.y, lz);
+				this.anim = { pts: [p.clone(), p1, p2], t: 0, dur: 0.5 + rise * 0.25, h0: this.height, vault: true };
+				this.mode = 'climb'; this.vel.set(0, 0, 0);
+				this.audio && this.audio.oneShot('climb', p1, th.object.userData.surface || 'metal');
+				return true;
+			}
+			return false;
+		}
 	}
 
 	nearLadderTop() {
@@ -165,7 +205,20 @@ export class Player {
 		const move = new THREE.Vector3(this.vel.x * dt, 0, this.vel.z * dt);
 		const steps = Math.max(1, Math.ceil(move.length() / 0.08));
 		move.divideScalar(steps);
+		const hrHere = this.headroom(this.pos.x, this.pos.y, this.pos.z), roomHere = hrHere >= LOW;
 		for (let s = 0; s < steps; s++) {
+			if (this.onGround) {
+				const nx = this.pos.x + move.x, nz = this.pos.z + move.z;
+				const ng = this.groundAt(nx, this.pos.y, nz); const ny = ng ? ng.point.y : this.pos.y;
+				const hrNew = ny > this.pos.y - 0.6 ? this.headroom(nx, ny, nz) : 9;
+				if (roomHere && hrNew < LOW) {
+					// too low to pass under: step over it if it is a thin obstacle, otherwise stop here
+					if (wish.lengthSq() > 0 && this.tryVault(_dir.set(move.x, 0, move.z).normalize(), nx, ny, nz)) { this.applyCamera(dt); return; }
+					this.vel.x = 0; this.vel.z = 0; break;
+				}
+				// already under something low (landed there): only moves that do not go in deeper
+				if (!roomHere && hrNew < hrHere - 0.02) { this.vel.x = 0; this.vel.z = 0; break; }
+			}
 			this.pos.add(move);
 			this.resolve();
 		}
@@ -197,7 +250,7 @@ export class Player {
 		const hr = this.headroom(this.pos.x, this.pos.y, this.pos.z);
 		let target = input.crouch ? CROUCH : STAND;
 		target = Math.min(target, hr - 0.06);
-		this.height = damp(this.height, Math.max(0.9, target), 10, dt);
+		this.height = damp(this.height, Math.max(MINH, target), 10, dt);
 
 		// ---- footsteps
 		const hs = Math.hypot(this.vel.x, this.vel.z);
@@ -223,7 +276,8 @@ export class Player {
 					const h = this.cast(o, d, R);
 					if (!h) continue;
 					const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-					if (Math.abs(n.y) > 0.6) continue; // floor or ceiling, not a wall
+					if (n.y > 0.6) continue; // floor, not a wall
+					// a ceiling that slopes down in front of us counts as a wall (pushed back along its horizontal part)
 					n.y = 0; if (n.lengthSq() < 1e-4) continue; n.normalize();
 					if (n.dot(d) > 0) n.negate(); // double sided: push away from the hit
 					// penetration measured along the wall normal, not along the ray

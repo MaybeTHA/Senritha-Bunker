@@ -115,6 +115,9 @@ export function buildMaus(sys, T) {
 	hull.add(P(profileLoft(lowProf, () => 0.62, { skip: [2], sides: false })));
 	hull.add(P(profileLoft(lowProf, () => 0.62, { band: false })), { track: false });
 
+	// underside of the hull overhang ahead of and behind the belly (closes the open floor of the hull body)
+	for (const [z0, z1] of [[4.2, HL], [-HL, -4.35]]) hull.add(P(plateXZ([[-1.72, z0], [1.72, z0], [1.72, z1], [-1.72, z1]], [], BODY_B - 0.002, false), COL.paintDark));
+
 	// welds along main plate joints
 	const welds = [];
 	for (const s of [1, -1]) {
@@ -147,7 +150,10 @@ export function buildMaus(sys, T) {
 	for (const s of [1, -1]) {
 		const y = 1.55, z = -4.517 + (y - 1.02) / 1.04 * 0.707;
 		const p = cyl(0.1, 0.1, 0.42, 18, 'z'); place(p, s * 0.55, y + 0.02, z - 0.12, -0.5, 0, 0); rear.push(paint(p, [0.2, 0.17, 0.14], 0.8, 0.4));
-		const cap = new THREE.CylinderGeometry(0.17, 0.17, 0.36, 18, 1, true, 0, Math.PI); place(cap, s * 0.55, y + 0.05, z - 0.2, Math.PI / 2 - 0.5, 0, 0); rear.push(P(cap));
+		// guard: a solid half pipe (outer and inner skin with closed edges) over the top of the outlet
+		const gs = new THREE.Shape(); gs.absarc(0, 0, 0.17, 0, Math.PI, false); gs.absarc(0, 0, 0.145, Math.PI, 0, true); gs.closePath();
+		const cap = new THREE.ExtrudeGeometry(gs, { depth: 0.36, bevelEnabled: false, curveSegments: 18 }).translate(0, 0, -0.18);
+		cap.rotateX(-0.5).translate(s * 0.55, y + 0.03, z - 0.16); rear.push(P(cap));
 		rear.push(P(boxMM(s * 0.55 - 0.2, y - 0.17, z - 0.05, s * 0.55 + 0.2, y - 0.12, z + 0.1)));
 		const t = new THREE.TorusGeometry(0.1, 0.03, 8, 16, Math.PI); place(t, s * 1.3, 0.85, -HL - 0.12, 0, 0, Math.PI); rear.push(STEEL(t));
 		rear.push(P(boxMM(s * 1.3 - 0.12, 0.86, -HL - 0.1, s * 1.3 + 0.12, 1.02, -HL + 0.02)));
@@ -162,14 +168,16 @@ export function buildMaus(sys, T) {
 	for (const s of [1, -1]) {
 		const x = s * 0.85;
 		const parts = [P(cyl(hatchR + 0.05, hatchR + 0.04, 0.06, 28).translate(x, DECK + 0.055, hatchZ))];
-		parts.push(STEEL(tube([[x - 0.12, DECK + 0.085, hatchZ + 0.12], [x - 0.1, DECK + 0.14, hatchZ + 0.14], [x + 0.1, DECK + 0.14, hatchZ + 0.14], [x + 0.12, DECK + 0.085, hatchZ + 0.12]], 0.014, 6, 16)));
-		parts.push(P(boxMM(x - 0.2, DECK + 0.03, hatchZ - hatchR - 0.12, x + 0.2, DECK + 0.1, hatchZ - hatchR + 0.02)));
+		// grab handle on the inner edge, hinge block on the outer edge (the lid swings out over the side,
+		// so it never blocks the way onto the hatch from the turret or the front)
+		parts.push(STEEL(tube([[x - s * 0.12, DECK + 0.085, hatchZ - 0.12], [x - s * 0.14, DECK + 0.14, hatchZ - 0.1], [x - s * 0.14, DECK + 0.14, hatchZ + 0.1], [x - s * 0.12, DECK + 0.085, hatchZ + 0.12]], 0.014, 6, 16)));
+		parts.push(P(boxMM(Math.min(x + s * (hatchR - 0.02), x + s * (hatchR + 0.12)), DECK + 0.03, hatchZ - 0.2, Math.max(x + s * (hatchR - 0.02), x + s * (hatchR + 0.12)), DECK + 0.1, hatchZ + 0.2)));
 		parts.push(...bolts(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return [x + Math.cos(a) * 0.27, DECK + 0.085, hatchZ + Math.sin(a) * 0.27]; }), 0.016, 0.02));
 		// underside (seen from inside)
 		parts.push(paint(cyl(hatchR - 0.01, hatchR - 0.01, 0.03, 24).translate(x, DECK + 0.01, hatchZ), COL.ivory, 0.6, 0.05));
-		const h = hinged(hull, parts, new THREE.Vector3(x, DECK + 0.06, hatchZ - hatchR - 0.05));
+		const h = hinged(hull, parts, new THREE.Vector3(x + s * (hatchR + 0.05), DECK + 0.06, hatchZ));
 		group.add(h.pivot);
-		inter.push({ id: s > 0 ? 'hatchDriver' : 'hatchRadio', label: s > 0 ? "driver's hatch" : "radio operator's hatch", pivot: h.pivot, axis: 'x', open: -1.95, kind: 'hatch', pos: new THREE.Vector3(x, DECK, hatchZ) });
+		inter.push({ id: s > 0 ? 'hatchDriver' : 'hatchRadio', label: s > 0 ? "driver's hatch" : "radio operator's hatch", pivot: h.pivot, axis: 'z', open: -s * 1.95, kind: 'hatch', pos: new THREE.Vector3(x, DECK, hatchZ) });
 	}
 	// engine deck: two intake grilles over the radiators and a split centre engine access cover
 	for (const s of [1, -1]) {
@@ -218,6 +226,8 @@ export function buildMaus(sys, T) {
 	}
 	// turret ring skirt (closes the gap to the deck; outer faces only)
 	turret.add(P(profileLoft([[D.T_REAR_B + 0.08, DECK], [0.6, DECK], [0.6, D.T_BOT], [D.T_REAR_B + 0.08, D.T_BOT]], () => 1.48, { skip: [0, 2] }), COL.paintDark), { track: false });
+	// deck lip around the turret ring opening, so no slit shows the interior between deck and skirt
+	for (const [x0, z0, x1, z1] of [[-1.53, D.T_REAR_B, 1.53, -3.55], [-1.53, 0.59, 1.53, 0.69], [1.47, -3.55, 1.53, 0.59], [-1.53, -3.55, -1.47, 0.59]]) hull.add(P(plateXZ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], [], DECK), COL.paintDark), { track: false });
 	// rangefinder armoured ends ("ears")
 	const tdet = [];
 	for (const s of [1, -1]) {
