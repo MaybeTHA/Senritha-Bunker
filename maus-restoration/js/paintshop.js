@@ -51,12 +51,14 @@ export function canModel(p, mesh) {
 	// can stands upright in its own space (base at 0, height 0.19), turned for holding below
 	const inner = new THREE.Group(); g.add(inner);
 	const put = (geo, m) => { const o = mesh(geo, m); inner.add(o); return o; };
-	put(lathe([[0, 0], [0.031, 0], [0.033, 0.006], [0.033, 0.02]], 20), tin);
-	put(new THREE.CylinderGeometry(0.033, 0.033, 0.13, 24, 1, true).translate(0, 0.085, 0), body);
-	put(new THREE.CylinderGeometry(0.0335, 0.0335, 0.06, 24, 1, true).translate(0, 0.08, 0), label);
-	put(lathe([[0.033, 0.15], [0.033, 0.16], [0.025, 0.178], [0.012, 0.184], [0, 0.184]], 20), body);
-	put(cyl(0.0075, 0.0075, 0.016, 10).translate(0, 0.192, 0), cap);
-	put(boxMM(-0.004, 0.19, -0.011, 0.004, 0.199, 0.0), cap);
+	// concave base with rolled chime, straight wall, rolled top seam, domed shoulder, crimped valve cup and actuator
+	put(lathe([[0, 0.012], [0.02, 0.007], [0.029, 0.003], [0.0315, 0.0], [0.0335, 0.0015], [0.0338, 0.005], [0.033, 0.009], [0.033, 0.02]], 32), tin);
+	put(new THREE.CylinderGeometry(0.033, 0.033, 0.142, 36, 1, true).translate(0, 0.091, 0), body);
+	put(new THREE.CylinderGeometry(0.0334, 0.0334, 0.072, 36, 1, true).translate(0, 0.082, 0), label);
+	put(lathe([[0.033, 0.162], [0.0338, 0.1635], [0.0338, 0.1665], [0.0325, 0.168], [0.03, 0.172], [0.025, 0.1775], [0.019, 0.1812], [0.0135, 0.1828], [0.013, 0.183]], 36), body);
+	put(lathe([[0.013, 0.1828], [0.0132, 0.1855], [0.0115, 0.1868], [0.006, 0.1868], [0.0055, 0.186], [0, 0.186]], 28), tin);
+	put(lathe([[0.0098, 0.1862], [0.0098, 0.196], [0.0088, 0.1995], [0.0, 0.2]], 24), cap);
+	put(cyl(0.0022, 0.0022, 0.003, 10, 'z').translate(0, 0.195, -0.0103), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
 	g.userData.inner = inner;
 	return g;
 }

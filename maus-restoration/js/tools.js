@@ -5,6 +5,7 @@ import { Rope } from './rope.js';
 import { cyl, boxMM, lathe, tube, clamp, damp } from './util.js';
 import { buildStations } from './props.js';
 import { PAINTS, canModel } from './paintshop.js';
+import { buildToolModel } from './toolmodels.js';
 import { Stickers, DESIGNS, stickerMaterials } from './stickers.js';
 
 export const MAX_HANDS = 3;
@@ -144,6 +145,7 @@ const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.
 
 function model(id) {
 	const paint = id === 'primer' ? PRIMER : PAINTS.find((p) => p.id === id); if (paint) { const g = canModel(paint, mesh); g.userData.nozzle = new THREE.Vector3(0, 0.195, -0.012); return g; }
+	const detailed = buildToolModel(id, { lens: MAT.lens }); if (detailed) return detailed;
 	const g = new THREE.Group();
 	const at = (o, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o; };
 	if (id === 'washer') {
@@ -260,25 +262,25 @@ function model(id) {
 // view model placement per tool (camera space) and use animation
 const VIEW = {
 	washer: { p: [0.2, -0.26, -0.38], r: [0, 0.05, 0] },
-	hose: { p: [0.2, -0.22, -0.34], r: [0, 0.05, 0] },
-	foam: { p: [0.2, -0.2, -0.36], r: [0, 0.05, 0] },
-	degreaser: { p: [0.22, -0.16, -0.36], r: [0, 0.1, 0] },
-	brushL: { p: [0.18, -0.3, -0.2], r: [-0.35, 0.1, 0] },
+	hose: { p: [0.2, -0.165, -0.36], r: [0, 0.06, 0] },
+	foam: { p: [0.2, -0.17, -0.38], r: [0, 0.06, 0] },
+	degreaser: { p: [0.22, -0.13, -0.42], r: [0, 0.2, 0] },
+	brushL: { p: [0.2, -0.29, -0.2], r: [-0.22, -0.12, 0] },
 	brushS: { p: [0.2, -0.18, -0.38], r: [-0.25, 0.15, 0] },
 	cloth: { p: [0.17, -0.2, -0.42], r: [-0.2, 0.2, 0] },
 	polish: { p: [0.18, -0.18, -0.42], r: [-0.25, 0.1, 0] },
-	vacuum: { p: [0.18, -0.3, -0.25], r: [-0.3, 0.08, 0] },
+	vacuum: { p: [0.2, -0.28, -0.25], r: [-0.2, -0.1, 0] },
 	flashlight: { p: [0.2, -0.18, -0.36], r: [0, 0.04, 0] },
 	stickers: { p: [0.24, -0.29, -0.4], r: [1.05, -0.4, 0.12] },
-	sootgel: { p: [0.22, -0.16, -0.36], r: [0, 0.1, 0] },
+	sootgel: { p: [0.22, -0.13, -0.42], r: [0, 0.2, 0] },
 	grinder: { p: [0.17, -0.2, -0.34], r: [0.25, 0.05, 0.1] },
 	template: { p: [0.14, -0.22, -0.42], r: [1.15, 0.1, 0.05] },
-	plasma: { p: [0.18, -0.18, -0.34], r: [0.1, 0.05, 0] },
-	welder: { p: [0.18, -0.17, -0.34], r: [0.12, 0.05, 0] },
+	plasma: { p: [0.17, -0.15, -0.36], r: [0.1, 0.08, 0] },
+	welder: { p: [0.17, -0.14, -0.36], r: [0.12, 0.08, 0] },
 	patch: { p: [0.12, -0.24, -0.4], r: [1.2, 0.0, 0.1] },
-	primer: { p: [0.2, -0.3, -0.38], r: [0, 0.1, 0] },
+	primer: { p: [0.2, -0.27, -0.4], r: [0, 0.1, 0] },
 };
-for (const p of PAINTS) VIEW[p.id] = { p: [0.2, -0.3, -0.38], r: [0, 0.1, 0] };
+for (const p of PAINTS) VIEW[p.id] = { p: [0.2, -0.27, -0.4], r: [0, 0.1, 0] };
 
 // ---------------------------------------------------------------- tool system
 export class ToolSystem {
