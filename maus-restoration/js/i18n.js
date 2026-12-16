@@ -52,6 +52,7 @@ let busy = false;
 function doNode(n) {
 	if (n.nodeType === 3) {
 		const v = n.nodeValue; if (!v || !v.trim()) return;
+		if (n.parentElement && n.parentElement.closest('[data-notr]')) return;
 		let rec = ORIG.get(n);
 		// changed by the game since we last wrote it: that is the new English
 		if (!rec || v !== rec.out) { rec = { en: v, out: v }; ORIG.set(n, rec); }
