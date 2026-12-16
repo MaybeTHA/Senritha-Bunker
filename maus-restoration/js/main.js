@@ -203,6 +203,7 @@ async function build() {
 	player = new Player(camera, colliders, audio); player.ladders = garage.ladders; player.sens = settings.sens;
 	player.openings = () => maus.inter.filter((i) => i.isOpen && i.t > 0.9).map((i) => ({ x: i.pos.x, y: i.pos.y, z: i.pos.z, r: i.kind === 'hatch' ? 0.31 : 0.45 })).concat(crane.openings());
 	player.pos.copy(START.pos); player.yaw = START.yaw;
+	player.homeAt = () => (tutorial && tutorial.done ? player.home : START.pos); // fallback if we ever fall out with no footing on record
 	particles = new Particles(scene); particles.resize(innerHeight);
 	let dripT = 0;
 	particles.onLand = (type, x, y, z) => {
@@ -359,7 +360,7 @@ function showReport() {
 	$('complete').hidden = false; audio.oneShot('stage', null);
 	$('btnAdmire').addEventListener('click', () => {
 		$('complete').hidden = true; tools.lower(false); $('hud').hidden = false;
-		player.pos.set(SPAWN.x, 0, SPAWN.z); player.vel.set(0, 0, 0); player.mode = 'walk';
+		player.pos.set(SPAWN.x, 0, SPAWN.z); player.vel.set(0, 0, 0); player.mode = 'walk'; player.placed();
 		player.yaw = Math.atan2(-(DISPLAY.x - player.pos.x), -(DISPLAY.z + 1 - player.pos.z)); player.pitch = 0;
 		lock();
 	});
@@ -528,7 +529,7 @@ function enterHall() {
 function skipTraining() {
 	if (!confirm(tr('Skip the training and go straight into the hall?'))) { lock(); return; }
 	tutorial.finish(); garage.doors.set(1); W.doorOpening = false;
-	player.pos.set(2.6, 0, 13.5); player.yaw = 0; player.vel.set(0, 0, 0);
+	player.pos.set(2.6, 0, 13.5); player.yaw = 0; player.vel.set(0, 0, 0); player.placed();
 	enterHall(); lock();
 }
 
@@ -575,7 +576,7 @@ function applySave(d) {
 	if (d.v === 1) { d.tutorial = { step: 99, done: true }; d.doors = 1; if (!W.complete && W.stage >= 4) W.stage = 4; }
 	crane.load(d.crane);
 	for (const c of sys.comps) if (d.comps && d.comps[c.id]) c.load(d.comps[c.id]);
-	if (d.player) { player.pos.fromArray(d.player.pos); player.yaw = d.player.yaw; player.pitch = d.player.pitch; }
+	if (d.player) { player.pos.fromArray(d.player.pos); player.yaw = d.player.yaw; player.pitch = d.player.pitch; player.placed(); }
 	tutorial.load(d.tutorial);
 	story.load(d.story);
 	if (W.complete && !story.state.displayed) story.applyDisplay();
