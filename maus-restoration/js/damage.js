@@ -123,7 +123,7 @@ function holeParts(r, seed, L = 0.16) {
 	const g = new THREE.Group();
 	const mask = maskMesh(new THREE.CircleGeometry(r * 1.01, 40)); mask.position.z = 0.002; g.add(mask);
 	g.add(inner(new THREE.CircleGeometry(r * 0.8, 24).translate(0, 0, -L), new THREE.MeshBasicMaterial({ color: 0x050403 }), 4));
-	g.add(inner(wall, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.3, envMapIntensity: 0.15, side: THREE.BackSide }), 5));
+	g.add(inner(wall, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.BackSide }), 5)); // Lambert: no specular, grazing Fresnel would light the bore up like a mirror
 	const lip = new THREE.Mesh(lipGeo(() => r, () => r * 1.5, 0.007, -Math.PI, Math.PI, seed + 3, 6), lipMat()); lip.receiveShadow = true; lip.raycast = () => {};
 	return { g, lip };
 }
