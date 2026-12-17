@@ -18,6 +18,7 @@ const G={ /* two-tone glyphs: white strokes + one blue accent (.a) */
   steelforge:'<rect x="3" y="13" width="18" height="5.5" rx="2.75"/><path d="M6 13v-2.5A1.5 1.5 0 0 1 7.5 9H14l2 4"/><path class="a" d="M12 9V7.5h9"/>',
   saduq:'<path d="M9.5 3h5v4.5H19v5h-4.5V17h-5v-4.5H5v-5h4.5z"/><path class="a" d="M3 19.2c4.5 2.4 12.5 2.4 18-2.4"/>',
   maus:'<path d="M2.5 15.5h19l-2 3.5h-15z"/><path d="M4.5 15.5l1.5-4h12l1.5 4"/><path d="M8.5 11.5V9h6v2.5"/><path class="a" d="M14.5 10h7"/>',
+  chess:'<circle cx="12" cy="6.5" r="2.5"/><path d="M9.8 15.5c.8-1.9 1.2-3.6 1.2-5.5h2c0 1.9.4 3.6 1.2 5.5"/><path class="a" d="M6.5 19.5h11M8.5 15.5h7"/>',
   docs:'<path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path class="a" d="M9.8 12.5h6M9.8 15.5h6M9.8 18.5h3.6"/>',
 };
 const APPS=[
@@ -32,6 +33,7 @@ const APPS=[
   {id:'clips',href:'senritha-clips/',name:"Senritha's Random Clips",desc:'Long screen-recording sessions that save short clips at random moments. Every timing is yours to set.',cat:'Productivity'},
   {id:'steelforge',href:'steelforge-requiem/',name:'Steelforge Requiem',desc:'Top-down tank battles: Frontline, duels, capture, and endless waves. Build your tank part by part. PC and phone.',cat:'Games'},
   {id:'maus',href:'maus-restoration/',name:'Maus Restoration',desc:'First-person restoration of a Panzer VIII Maus in an industrial workshop: wash, scrub, degrease and polish it inside and out. PC.',cat:'Games'},
+  {id:'chess',href:'senritha-chess/',name:"Senritha's Chess",desc:'Classic chess on a 2D board: play the bot at five levels or a friend on one device. Clock, undo and move list. Thai.',cat:'Games'},
   {id:'saduq',href:'saduq/',name:'Saduq',desc:'Assistant for caregivers of older adults: care schedule, health log, real government benefits and products with sources. Thai.',cat:'Health & Care'},
 ];
 const byId=Object.fromEntries(APPS.map(a=>[a.id,a]));
