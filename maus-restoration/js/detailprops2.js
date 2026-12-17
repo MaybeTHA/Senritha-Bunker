@@ -25,7 +25,16 @@ export function mats2() {
 		c2.fillStyle = '#3a2a1a'; c2.fillRect(0, i * 32, 128, 2);
 	}
 	const tp = new THREE.CanvasTexture(cp); tp.colorSpace = THREE.SRGBColorSpace; tp.anisotropy = 8;
+	// sandwich panel cabin wall: vertical ribs, weathered streaks running down, grime splashed up from the ground
+	const cc = document.createElement('canvas'); cc.width = cc.height = 256; const c3 = cc.getContext('2d');
+	c3.fillStyle = '#c9cbc6'; c3.fillRect(0, 0, 256, 256);
+	for (let i = 0; i < 12; i++) { const x0 = i * 256 / 12; c3.fillStyle = 'rgba(255,255,255,0.35)'; c3.fillRect(x0 + 2, 0, 3, 256); c3.fillStyle = 'rgba(60,62,60,0.35)'; c3.fillRect(x0 + 6, 0, 2, 256); }
+	let sd = 7; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+	for (let i = 0; i < 70; i++) { const x0 = rr() * 256, len = 30 + rr() * 150; const g = c3.createLinearGradient(0, 0, 0, len); g.addColorStop(0, 'rgba(80,72,60,0.16)'); g.addColorStop(1, 'rgba(80,72,60,0)'); c3.fillStyle = g; c3.fillRect(x0, 0, 1 + rr() * 3, len); }
+	const gb = c3.createLinearGradient(0, 200, 0, 256); gb.addColorStop(0, 'rgba(70,60,45,0)'); gb.addColorStop(1, 'rgba(70,60,45,0.55)'); c3.fillStyle = gb; c3.fillRect(0, 200, 256, 56);
+	const tc = new THREE.CanvasTexture(cc); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = 8;
 	Y = {
+		cabin: M(0xffffff, 0.62, 0.3, { map: tc }),
 		crate: M(0xffffff, 0.85, 0.0, { map: tp }),
 		tape: M(0xc9a66b, 0.35, 0.0), label: M(0xf0ede4, 0.75, 0.0), concrete: M(0x9b9890, 0.95, 0.0), pegboard: M(0xffffff, 0.85, 0.0, { map: t }),
 		jaw: M(0x3a3c3e, 0.5, 0.8), cast: M(0x2f5f9e, 0.45, 0.3), lens: M(0xdfe6ea, 0.1, 0.2, { emissive: 0xfff2d8, emissiveIntensity: 1.6 }),
@@ -361,7 +370,7 @@ export function container(A, P, signMat) {
 export function guardHut(A, P, signMat) {
 	const Y2 = mats2(), E = extra();
 	A(Y2.concrete, rbox(-1.32, 0, -1.12, 1.32, 0.14, 1.12, 0.02));
-	A(P.greyLight, rbox(-1.2, 0.14, -1.0, 1.2, 2.45, 1.0, 0.05, 3));
+	A(Y2.cabin, rbox(-1.2, 0.14, -1.0, 1.2, 2.45, 1.0, 0.05, 3));
 	for (const xx of [-0.6, 0.6]) for (const s of [-1, 1]) A(P.grey, boxMM(xx - 0.006, 0.15, s * 1.0 - 0.003, xx + 0.006, 2.44, s * 1.0 + 0.003));
 	for (const zz of [-0.5, 0.5]) A(P.grey, boxMM(-1.203, 0.15, zz - 0.006, -1.197, 2.44, zz + 0.006));
 	A(P.dark, rbox(-1.22, 0.14, -1.02, 1.22, 0.32, 1.02, 0.02));

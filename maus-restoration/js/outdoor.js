@@ -6,8 +6,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { boxMM, cyl, lathe, tube, rng, clamp, fbm3, vnoise3, paint } from './util.js';
 import { Kit, palette } from './props.js';
-import { forklift, transporter, trackLink, drumGeos, pineCrown, birchCrown, bushGeo, foliageMats } from './detailprops.js';
+import { forklift, transporter, trackLink, drumGeos, foliageMats } from './detailprops.js';
 import { adder, container, guardHut, floodMast } from './detailprops2.js';
+import { buildRidges, buildCity } from './cityscape.js';
+import { spruceGeo, birchGeo, bushGeo2, leafAtlas, foliageMaterial, grassAtlas, grassTuftGeo } from './forest.js';
 import { COL } from './maus.js';
 import { HALL, WINDOWS_E, WIN_Y0, WIN_Y1, WIN_W } from './garage.js';
 
@@ -52,8 +54,17 @@ export function buildOutdoor(scene, sys, T, Q) {
 	const r = rng(2024);
 
 	// ------------------------------------------------------------ ground: concrete yard, grass, road
-	const texConcrete = T.concrete.clone(); texConcrete.repeat.set(12, 7); texConcrete.needsUpdate = true;
-	const yard = new THREE.Mesh(new THREE.PlaneGeometry(YARD.x1 - YARD.x0, YARD.z1 - YARD.z0).rotateX(-Math.PI / 2), M({ map: texConcrete, normalMap: T.concreteNormal, color: 0xb9b6ac, roughness: 0.9 }));
+	const A = T.A || { rep: () => null };
+	const macro = (m, tex, k, lo = 0.72, hi = 1.18) => { // large scale tone variation over a tiling photo texture
+		m.onBeforeCompile = (sh) => { sh.uniforms.uMacro = { value: tex }; sh.fragmentShader = 'uniform sampler2D uMacro;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+			diffuseColor.rgb *= mix(${lo.toFixed(2)}, ${hi.toFixed(2)}, texture2D(uMacro, vMapUv * ${k.toFixed(3)}).g);`); };
+		m.customProgramCacheKey = () => 'macro' + k; return m;
+	};
+	const macroT = canvasTex(256, 256, (x, w, h) => noiseFill(x, w, h, [150, 150, 150], [90, 90, 90], 12, 0.025), { srgb: false });
+	const yardMap = A.rep('concrete', 16, 9.3) || (() => { const t = T.concrete.clone(); t.repeat.set(12, 7); t.needsUpdate = true; return t; })();
+	const yardMat = M({ map: yardMap, normalMap: A.rep('concreteN', 16, 9.3) || T.concreteNormal, normalScale: new THREE.Vector2(0.8, 0.8), color: A.concrete ? 0xd8d3c8 : 0xb9b6ac, roughness: 0.88 });
+	if (A.concrete) macro(yardMat, macroT, 0.06, 0.8, 1.12);
+	const yard = new THREE.Mesh(new THREE.PlaneGeometry(YARD.x1 - YARD.x0, YARD.z1 - YARD.z0).rotateX(-Math.PI / 2), yardMat);
 	yard.position.set(0, 0.004, (YARD.z0 + YARD.z1) / 2); yard.receiveShadow = true; group.add(yard);
 	// expansion joints and painted lines
 	const lines = [];
@@ -70,12 +81,13 @@ export function buildOutdoor(scene, sys, T, Q) {
 		// grass everywhere but under the hall (the inspection pit must stay open)
 		const gs = new THREE.Shape([new THREE.Vector2(-300, -300), new THREE.Vector2(300, -300), new THREE.Vector2(300, 300), new THREE.Vector2(-300, 300)]);
 		gs.holes.push(new THREE.Path([new THREE.Vector2(-15.02, -20.02), new THREE.Vector2(-15.02, 20.02), new THREE.Vector2(15.02, 20.02), new THREE.Vector2(15.02, -20.02)]));
-		const gg = new THREE.ShapeGeometry(gs).rotateX(Math.PI / 2); const uv = gg.attributes.uv; const p = gg.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 9, p.getZ(i) / 9);
-		const grass = new THREE.Mesh(gg, M({ map: grassT, color: 0xbfc8a8, roughness: 1, side: THREE.DoubleSide }));
+		const gg = new THREE.ShapeGeometry(gs).rotateX(Math.PI / 2); const uv = gg.attributes.uv; const p = gg.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (A.grass ? 2.6 : 9), p.getZ(i) / (A.grass ? 2.6 : 9));
+		const gm = A.grass ? macro(M({ map: A.grass, normalMap: A.grassN, color: 0x8e9c6c, roughness: 1, side: THREE.DoubleSide }), macroT, 0.031, 0.7, 1.15) : M({ map: grassT, color: 0xbfc8a8, roughness: 1, side: THREE.DoubleSide });
+		const grass = new THREE.Mesh(gg, gm);
 		grass.position.y = -0.02; grass.receiveShadow = true; group.add(grass);
 	}
 	const asphaltT = canvasTex(256, 256, (x, w, h) => noiseFill(x, w, h, [70, 70, 72], [30, 30, 30], 8, 0.2), { repeat: [2, 60] });
-	const road = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 340).rotateX(-Math.PI / 2), M({ map: asphaltT, roughness: 0.85 })); road.position.set(0, 0.002, YARD.z1 + 170); road.receiveShadow = true; group.add(road);
+	const road = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 340).rotateX(-Math.PI / 2), A.asphalt ? macro(M({ map: A.rep('asphalt', 2.5, 113), normalMap: A.rep('asphaltN', 2.5, 113), color: 0xc4c4c4, roughness: 0.9 }), macroT, 0.05, 0.82, 1.12) : M({ map: asphaltT, roughness: 0.85 })); road.position.set(0, 0.002, YARD.z1 + 170); road.receiveShadow = true; group.add(road);
 	const dash = []; for (let z = YARD.z1 + 3; z < YARD.z1 + 340; z += 6) dash.push(boxMM(-0.07, 0.004, z, 0.07, 0.006, z + 3));
 	for (const x of [-3.55, 3.55]) dash.push(boxMM(x - 0.06, 0.004, YARD.z1, x + 0.06, 0.006, YARD.z1 + 340));
 	group.add(new THREE.Mesh(mergeGeometries(dash), M({ color: 0xe8e6dc, roughness: 0.6 })));
@@ -147,6 +159,30 @@ export function buildOutdoor(scene, sys, T, Q) {
 		k.at(7.5, YARD.z1 + 2.6, 0);
 		guardHut(adder(k), P, P.sign(['WACHE'], { bg: '#22282b', fg: '#ffffff', w: 256, h: 64 }));
 		k.col(-1.2, 0, -1.0, 1.2, 2.6, 1.0);
+		// road signs at the gate: galvanised posts, sign plates with a rolled rim, grey backs and clamps
+		const signTex = (draw, w = 256, h = 256) => canvasTex(w, h, draw, {});
+		const roundSign = (draw) => new THREE.MeshStandardMaterial({ map: signTex((x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#f4f2ec'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 2, 0, 7); x.fill(); x.lineWidth = w * 0.11; x.strokeStyle = '#c8102e'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - w * 0.075, 0, 7); x.stroke(); draw(x, w, h); }), transparent: true, alphaTest: 0.5, roughness: 0.45 });
+		const back = new THREE.MeshStandardMaterial({ color: 0x9a9c9e, roughness: 0.5, metalness: 0.6 });
+		const post = (x, z, hgt) => { k.at(x, z, 0); k.cyl(P.steel, 0.03, hgt, 0, hgt / 2, 0, 'y', 10); k.cyl(P.dark, 0.032, 0.02, 0, hgt + 0.01, 0, 'y', 10); k.col(-0.04, 0, -0.04, 0.04, hgt, 0.04); };
+		const disc = (mat, x, z, y, r = 0.3) => {
+			k.at(x, z, 0);
+			k.add(mat, new THREE.CircleGeometry(r, 40).translate(0, y, 0.045));
+			k.add(back, new THREE.CylinderGeometry(r, r, 0.012, 40).rotateX(Math.PI / 2).translate(0, y, 0.037));
+			k.add(back, new THREE.TorusGeometry(r - 0.004, 0.008, 6, 40).translate(0, y, 0.04));
+			for (const dy of [-0.12, 0.12]) k.add(P.steel, new THREE.TorusGeometry(0.036, 0.006, 6, 14).rotateX(Math.PI / 2).translate(0, y + dy, 0));
+		};
+		// speed limit 10 and no through traffic, facing the road
+		post(4.9, YARD.z1 + 0.9, 2.3); disc(roundSign((x, w, h) => { x.fillStyle = '#111'; x.font = 'bold 120px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', w / 2, h / 2 + 6); }), 4.9, YARD.z1 + 0.9, 2.0);
+		post(-4.9, YARD.z1 + 0.9, 2.3); disc(roundSign(() => {}), -4.9, YARD.z1 + 0.9, 2.0);
+		// restricted area sign on the fence, either side of the gate
+		const mil = new THREE.MeshStandardMaterial({ roughness: 0.5, map: signTex((x, w, h) => {
+			x.fillStyle = '#f4f2ec'; x.fillRect(0, 0, w, h); x.lineWidth = 14; x.strokeStyle = '#c8102e'; x.strokeRect(10, 10, w - 20, h - 20);
+			x.fillStyle = '#c8102e'; x.textAlign = 'center'; x.font = 'bold 46px Arial'; x.fillText('MILITÄRISCHER', w / 2, 92); x.fillText('SICHERHEITSBEREICH', w / 2, 146);
+			x.fillStyle = '#1a1a1a'; x.font = 'bold 30px Arial'; x.fillText('Unbefugtes Betreten verboten', w / 2, 214); x.font = '26px Arial'; x.fillText('Vorsicht Schusswaffengebrauch', w / 2, 256); x.fillText('Der Standortälteste', w / 2, 318);
+		}, 512, 352) });
+		for (const sx of [-6.5, 6.5]) { k.at(sx, YARD.z1 + 0.06, 0); k.rbox(back, -0.46, 1.05, -0.01, 0.46, 1.69, 0.004, 0.006); k.plane(mil, 0.9, 0.62, 0, 1.37, 0.006, 0); for (const dx of [-0.4, 0.4]) for (const dy of [1.1, 1.64]) k.cyl(P.steel, 0.006, 0.02, dx, dy, 0.008, 'z', 6); }
+		// "show your pass" panel on the guard hut
+		k.at(7.5 - 0.55, YARD.z1 + 2.6 + 1.03, 0); k.plane(new THREE.MeshStandardMaterial({ roughness: 0.5, map: signTex((x, w, h) => { x.fillStyle = '#1d5ea8'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 44px Arial'; x.fillText('HALT!', w / 2, 62); x.font = '28px Arial'; x.fillText('Ausweis unaufgefordert', w / 2, 112); x.fillText('vorzeigen', w / 2, 146); }, 384, 176) }), 0.6, 0.275, 0, 1.6, 0.0, 0);
 	}
 
 	// ------------------------------------------------------------ facility sign over the hall doors, flags
@@ -190,7 +226,7 @@ export function buildOutdoor(scene, sys, T, Q) {
 	const beaconLight = new THREE.PointLight(0xff8a10, 0, 9, 2); beaconLight.position.copy(beacon.position).add(new THREE.Vector3(0, 0, 0.3)); group.add(beaconLight);
 
 	// ------------------------------------------------------------ the training plate on its display stand
-	const plateComp = sys.comp('plate', { group: 'training', label: 'Training armour plate', density: 120, init: plateDirt, envI: 1 });
+	const plateComp = sys.comp('plate', { group: 'training', label: 'Training armour plate', density: 120, init: plateDirt, envI: 1, indirect: 2.2 }); // outdoors: the env map is the hall's, the open sky lights the shaded back far more
 	{
 		const { x, z, w, h, t, y0 } = PLATE;
 		const g = new RoundedBoxGeometry(w, h, t, 3, 0.012); g.translate(x, y0 + h / 2, z);
@@ -312,58 +348,62 @@ export function buildOutdoor(scene, sys, T, Q) {
 			const a = q() * Math.PI * 2, d = 22 + Math.pow(q(), 0.8) * 150; const x = Math.cos(a) * d, z = 12 + Math.sin(a) * d;
 			if (inside(x, z)) continue;
 			if (Math.abs(x) < 9 && z > 0) continue;
-			(q() < 0.8 ? pinesT : birchT).push([x, z, 0.75 + q() * 0.6, q() * 6]);
+			(q() < 0.8 ? pinesT : birchT).push([x, z, 0.72 + q() * 0.55, q() * 6]);
 		}
-		const bark = M({ color: 0x4a3a2c, roughness: 1 }), birchBark = M({ color: 0xffffff, roughness: 0.9, map: canvasTex(64, 256, (x, w, h) => {
-			x.fillStyle = '#dcd8cc'; x.fillRect(0, 0, w, h); const q2 = rng(5);
-			for (let i = 0; i < 70; i++) { x.fillStyle = q2() < 0.75 ? 'rgba(30,28,26,0.85)' : 'rgba(120,110,95,0.5)'; const y = q2() * h, ww = 4 + q2() * 26; x.fillRect(q2() * w, y, ww, 1 + q2() * 3); }
-			const g = x.createLinearGradient(0, h * 0.8, 0, h); g.addColorStop(0, 'rgba(40,35,30,0)'); g.addColorStop(1, 'rgba(40,35,30,0.9)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+		const A = T.A || {};
+		const bark = M({ color: A.bark ? 0x8a8682 : 0x4a3a2c, map: A.rep('bark', 1, 1), normalMap: A.barkN || null, roughness: 0.95 }), birchBark = M({ color: 0xffffff, roughness: 0.9, map: canvasTex(128, 512, (x, w, h) => {
+			x.fillStyle = '#e2ded4'; x.fillRect(0, 0, w, h); const q2 = rng(5);
+			for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(150,140,125,${0.15 + q2() * 0.2})`; x.fillRect(q2() * w, q2() * h, 6 + q2() * 40, 1); }
+			for (let i = 0; i < 90; i++) { x.fillStyle = q2() < 0.75 ? 'rgba(30,28,26,0.85)' : 'rgba(120,110,95,0.5)'; const y = q2() * h * 0.85, ww = 6 + q2() * 50; x.beginPath(); x.ellipse(q2() * w, y, ww / 2, 1 + q2() * 3, 0, 0, 7); x.fill(); }
+			const g = x.createLinearGradient(0, h * 0.75, 0, h); g.addColorStop(0, 'rgba(40,35,30,0)'); g.addColorStop(1, 'rgba(45,40,34,0.95)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
 		}, { repeat: [2, 1] }) });
-		const { needles, leaves } = foliageMats();
+		const D = Q.detail ?? 2; const a2c = (Q.msaa || 0) > 0;
+		const needles = A.twig ? foliageMaterial(A.twig, { color: 0xb4bea8, a2c, cut: 0.45 }) : foliageMats().needles;
+		const leafT = leafAtlas('birch'), bushT = leafAtlas('bush');
+		const leaves = foliageMaterial(leafT, { color: 0xa4ae8c, a2c, cut: 0.5, boost: 0.1 }), bushM = foliageMaterial(bushT, { color: 0x9aa684, a2c, cut: 0.5, boost: 0.1 });
 		const inst = (geo, mat, list, fn, shadow) => {
+			if (!list.length) return null;
 			const m = new THREE.InstancedMesh(geo, mat, list.length); const o = new THREE.Object3D();
 			list.forEach((t, i) => { fn(o, t); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
 			m.castShadow = shadow; m.receiveShadow = true; group.add(m); return m;
 		};
-		const trunk = cyl(0.13, 0.26, 7.6, 8).translate(0, 3.8, 0);
-		inst(trunk, bark, pinesT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.2, s); o.rotation.set(0, rr, 0); }, true);
-		// near pines get the full crown and cast shadows, the far forest a lighter crown without shadows
-		const near = pinesT.filter(([x, z]) => Math.hypot(x, z - 12) < 75), far = pinesT.filter(([x, z]) => Math.hypot(x, z - 12) >= 75);
-		const pineXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.2, s); o.rotation.set(0, rr, 0); };
-		inst(pineCrown(0), needles, near, pineXf, true);
-		inst(pineCrown(1), needles, far, pineXf, false);
-		const btr = cyl(0.07, 0.14, 6.4, 8).translate(0, 3.2, 0);
-		inst(btr, birchBark, birchT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0.03); }, true);
-		const birchXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0); };
-		inst(birchCrown(0), leaves, birchT.filter(([x, z]) => Math.hypot(x, z - 12) < 75), birchXf, true);
-		inst(birchCrown(1), leaves, birchT.filter(([x, z]) => Math.hypot(x, z - 12) >= 75), birchXf, false);
+		// spruce: two shapes (forest edge with boughs to the ground, inner stand with a bare lower trunk), near and far detail
+		const dist = ([x, z]) => Math.hypot(x, z - 12);
+		const edge = (t) => dist(t) < 48;
+		const S = [spruceGeo({ H: 18, base: 0.07, lod: D < 1 ? 1 : 0, seed: 11 }), spruceGeo({ H: 18, base: 0.3, lod: D < 1 ? 1 : 0, seed: 12 }), spruceGeo({ H: 18, base: 0.07, lod: 1, seed: 13 }), spruceGeo({ H: 18, base: 0.3, lod: 1, seed: 14 })];
+		const sprXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.05, s); o.rotation.set(0, rr, 0); };
+		const nearR = D ? 80 : 50;
+		for (const [gi, filt, sh] of [[0, (t) => edge(t), true], [1, (t) => !edge(t) && dist(t) < nearR, D > 1], [2, () => false, false], [3, (t) => dist(t) >= nearR, false]]) {
+			const list = pinesT.filter(filt); const g = S[gi];
+			inst(g.foliage, needles, list, sprXf, sh);
+			inst(mergeGeometries([g.trunk, g.flare]), bark, list, sprXf, sh);
+		}
+		// birch
+		const B0 = birchGeo({ H: 15, lod: D < 1 ? 1 : 0, seed: 21 }), B1 = birchGeo({ H: 15, lod: 1, seed: 22 });
+		const birchXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0.02); };
+		const bNear = birchT.filter((t) => dist(t) < nearR), bFar = birchT.filter((t) => dist(t) >= nearR);
+		inst(B0.foliage, leaves, bNear, birchXf, true); inst(B0.trunk, birchBark, bNear, birchXf, true);
+		inst(B1.foliage, leaves, bFar, birchXf, false); inst(B1.trunk, birchBark, bFar, birchXf, false);
 		// undergrowth: low bushes along the fence and the forest edge
-		const bushes = []; for (let i = 0; i < 260; i++) { const x = (q() - 0.5) * 120, z = -30 + q() * 110; if (inside(x, z)) continue; bushes.push([x, z, 0.5 + q() * 0.8, q() * 6]); }
-		inst(bushGeo(), leaves, bushes, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s * 1.3, s * 0.8, s); o.rotation.set(0, rr, 0); }, false);
-		// distant hills
-		const hills = []; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.2; const d = 230 + (i % 3) * 30; hills.push(ni(new THREE.ConeGeometry(70 + (i % 4) * 20, 28 + (i % 5) * 7, 10, 1).translate(Math.cos(a) * d, 12, 12 + Math.sin(a) * d))); }
-		group.add(new THREE.Mesh(mergeGeometries(hills), M({ color: 0x3c4a34, roughness: 1, flatShading: true })));
+		const bushes = []; for (let i = 0; i < 420; i++) { const x = (q() - 0.5) * 120, z = -30 + q() * 110; if (inside(x, z)) continue; bushes.push([x, z, 0.6 + q() * 0.9, q() * 6]); }
+		inst(bushGeo2({ lod: D ? 0 : 1 }), bushM, bushes, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s * 1.2, s, s * 1.2); o.rotation.set(0, rr, 0); }, false);
+		// grass tufts on the verges: along the fence, the road and the hall walls
+		if (D) {
+			const tufts = []; const nT = D > 1 ? 5200 : 2600;
+			for (let i = 0; i < nT * 3 && tufts.length < nT; i++) {
+				const x = (q() - 0.5) * 90, z = -26 + q() * 104;
+				if (x > YARD.x0 - 0.3 && x < YARD.x1 + 0.3 && z > YARD.z0 - 0.3 && z < YARD.z1 + 0.3) continue;
+				if (x > -15.3 && x < 15.3 && z > -20.3 && z < 20.3) continue;
+				if (Math.abs(x) < 4.1 && z > YARD.z1 - 1) continue;
+				const dEdge = Math.min(Math.abs(x - YARD.x0), Math.abs(x - YARD.x1), Math.abs(z - YARD.z1), Math.abs(Math.abs(x) - 3.9) + (z < YARD.z1 ? 99 : 0), Math.abs(Math.abs(x) - 15.2), Math.abs(z + 20.2));
+				if (q() > 1.15 - dEdge / 18) tufts.push([x, z, 0.6 + q() * 0.8, q() * 6]);
+			}
+			inst(grassTuftGeo(), foliageMaterial(grassAtlas(), { color: 0xc8d0b0, a2c, cut: 0.45 }), tufts, (o, [x, z, s, rr]) => { o.position.set(x, -0.02, z); o.scale.set(s, s * (0.7 + (rr % 1) * 0.6), s); o.rotation.set(0, rr, 0); }, false);
+		}
 	}
 
-	// ------------------------------------------------------------ the city down the road
-	{
-		const win = canvasTex(64, 128, (x, w, h) => {
-			x.fillStyle = '#8d9296'; x.fillRect(0, 0, w, h);
-			for (let j = 0; j < 16; j++) for (let i = 0; i < 6; i++) { const lit = Math.random() < 0.22; x.fillStyle = lit ? '#e8d6a0' : (Math.random() < 0.5 ? '#4b5662' : '#5d6a75'); x.fillRect(3 + i * 10, 4 + j * 8, 6, 5); }
-		}, { repeat: [1, 1] });
-		const bm = M({ map: win, roughness: 0.6, metalness: 0.2, emissive: 0x1a1408, emissiveMap: win, emissiveIntensity: 0.15 });
-		const geos = []; const q = rng(5);
-		for (let i = 0; i < 70; i++) {
-			const x = -230 + q() * 460, z = 330 + q() * 140; const w = 14 + q() * 22, d = 14 + q() * 22; const h = 12 + Math.pow(q(), 2) * (Math.abs(x) < 120 ? 85 : 45);
-			const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) * w / 12, uv.getY(j) * h / 24);
-			g.translate(x, h / 2, z); geos.push(ni(g));
-		}
-		group.add(new THREE.Mesh(mergeGeometries(geos), bm));
-		// TV tower and two chimneys
-		const tw = M({ color: 0xc8c8c4, roughness: 0.6 });
-		group.add(new THREE.Mesh(mergeGeometries([ni(cyl(2.2, 4.5, 150, 16).translate(60, 75, 360)), ni(cyl(9, 9, 10, 20).translate(60, 125, 360)), ni(cyl(0.6, 0.6, 40, 8).translate(60, 170, 360))]), tw));
-		group.add(new THREE.Mesh(mergeGeometries([ni(cyl(2.5, 4, 70, 14).translate(-120, 35, 300)), ni(cyl(2.5, 4, 60, 14).translate(-110, 30, 306))]), M({ color: 0x8a5a48, roughness: 0.9 })));
-	}
+	// ------------------------------------------------------------ low mountains and the city down the road
+	buildRidges(group); buildCity(group, Q);
 
 	// ------------------------------------------------------------ environment map for outside: sky, forest band, ground
 	const envScene = new THREE.Scene();

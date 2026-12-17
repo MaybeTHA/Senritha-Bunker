@@ -8,6 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { buildTextures } from './textures.js';
+import { loadAssets } from './assets.js';
 import { DirtSystem, dirtShared, setBaseCoat } from './dirt.js';
 import { buildMaus, D, COL } from './maus.js';
 import { buildInterior } from './interior.js';
@@ -40,9 +41,9 @@ const store = {
 	set(k, v) { try { localStorage.setItem('maus.' + k, JSON.stringify(v)); } catch { /* ignore */ } },
 };
 const QUALITY = {
-	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 900, flashShadow: true, tex: 1024 },
-	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 480, flashShadow: false, tex: 1024 },
-	low: { pr: 0.8, msaa: 0, sun: 1024, spotShadows: false, spotShadowSize: 256, ao: false, bloom: false, motes: 160, flashShadow: false, tex: 512 },
+	high: { pr: Math.min(devicePixelRatio || 1, 1.5), msaa: 4, sun: 4096, spotShadows: true, spotShadowSize: 1024, ao: true, bloom: true, motes: 900, flashShadow: true, tex: 1024, detail: 2 },
+	medium: { pr: Math.min(devicePixelRatio || 1, 1), msaa: 4, sun: 2048, spotShadows: true, spotShadowSize: 512, ao: false, bloom: true, motes: 480, flashShadow: false, tex: 1024, detail: 1 },
+	low: { pr: 0.8, msaa: 0, sun: 1024, spotShadows: false, spotShadowSize: 256, ao: false, bloom: false, motes: 160, flashShadow: false, tex: 512, detail: 0 },
 };
 const qName = new URLSearchParams(location.search).get('q') || store.get('quality', 'high');
 const Q = QUALITY[qName] || QUALITY.high;
@@ -91,7 +92,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 $('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xb4a48a, 0.0065);
-const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.03, 400); scene.add(camera);
+const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.03, 620); scene.add(camera);
 const viewScene = new THREE.Scene(); const viewCam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.01, 10);
 viewScene.add(new THREE.HemisphereLight(0xe8e4dc, 0x45403a, 1.4)); { const d = new THREE.DirectionalLight(0xfff0e0, 1.6); d.position.set(1, 2, 1); viewScene.add(d); }
 
@@ -149,7 +150,7 @@ const input = { f: false, b: false, l: false, r: false, run: false, crouch: fals
 
 async function build() {
 	await setLoad(0.04, 'Generating materials');
-	T = buildTextures(Q);
+	T = buildTextures(Q); T.A = await loadAssets();
 	renderer.initTexture && renderer.initTexture(T.concrete);
 	sys = new DirtSystem(T);
 	await setLoad(0.14, 'Building the maintenance hall');

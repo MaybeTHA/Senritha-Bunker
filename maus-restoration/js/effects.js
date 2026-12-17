@@ -89,29 +89,56 @@ export class Particles {
 
 // ---------------------------------------------------------------- sun shafts and motes
 export function buildAtmosphere(scene, Q) {
-	const group = new THREE.Group(); scene.add(group);
-	// light shafts: parallelepipeds from each east window along the sun direction
+	const group = new THREE.Group(); scene.add(group); const shafts = [];
+	// light shafts: one parallelepiped per east window along the sun direction. The shader works out how far
+	// the view ray runs inside the beam (above the floor) and integrates the haze along it, so the beam has
+	// soft edges and depth instead of flat faces; the window bars cut it into panes that blur with distance.
+	const L = 17;
 	const shaftMat = new THREE.ShaderMaterial({
 		transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-		uniforms: { uTime: { value: 0 }, uStrength: { value: Q.ao ? 0.085 : 0.065 } },
-		vertexShader: `varying vec3 vW; varying float vT; attribute float along; void main(){ vT = along; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-		fragmentShader: `uniform float uTime; uniform float uStrength; varying vec3 vW; varying float vT;
+		uniforms: { uTime: { value: 0 }, uStrength: { value: Q.ao ? 0.085 : 0.065 }, uSun: { value: SUN_DIR.clone() }, uZc: { value: 0 } },
+		vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+		fragmentShader: `uniform float uTime; uniform float uStrength; uniform vec3 uSun; uniform float uZc; varying vec3 vW;
 			float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
 			float n3(vec3 p){ vec3 i=floor(p); vec3 f=fract(p); f=f*f*(3.0-2.0*f);
 				return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
-			void main(){ float n = n3(vW * 0.9 + vec3(uTime*0.05, uTime*0.02, 0.0)) * 0.6 + n3(vW * 2.7 - vec3(0.0, uTime*0.04, uTime*0.03)) * 0.4;
-				float a = uStrength * (1.0 - vT) * (0.55 + 0.9 * n) * smoothstep(0.0, 0.08, vT) * smoothstep(-0.05, 0.6, vW.y);
-				gl_FragColor = vec4(vec3(1.0, 0.86, 0.64) * a, 1.0); }`,
+			vec3 sp(vec3 p){ float t = (p.x - 15.0) / uSun.x; return vec3(p.z - uSun.z * t, p.y - uSun.y * t, t); }
+			vec3 sd(vec3 d){ float t = d.x / uSun.x; return vec3(d.z - uSun.z * t, d.y - uSun.y * t, t); }
+			void slab(float o, float d, float lo, float hi, inout float a, inout float b){
+				if (abs(d) < 1e-5) { if (o < lo || o > hi) { a = 1e9; b = -1e9; } return; }
+				float s0 = (lo - o) / d, s1 = (hi - o) / d; a = max(a, min(s0, s1)); b = min(b, max(s0, s1)); }
+			void main(){
+				vec3 o = cameraPosition; vec3 d = normalize(vW - o); float sf = length(vW - o);
+				vec3 mo = sp(o), md = sd(d);
+				float a = 0.0, b = 1e9;
+				slab(mo.x, md.x, uZc - ${(WIN_W / 2).toFixed(2)}, uZc + ${(WIN_W / 2).toFixed(2)}, a, b);
+				slab(mo.y, md.y, ${WIN_Y0.toFixed(2)}, ${WIN_Y1.toFixed(2)}, a, b);
+				slab(mo.z, md.z, 0.0, ${L.toFixed(1)}, a, b);
+				slab(o.y, d.y, 0.02, 20.0, a, b);
+				slab(o.x, d.x, -14.9, 14.95, a, b);
+				float s0, s1;
+				if (abs(sf - a) < abs(sf - b)) { s0 = sf; s1 = b; } else { if (a > 0.02) discard; s0 = 0.0; s1 = min(sf, b); }
+				float len = max(s1 - s0, 0.0); if (len < 1e-3) discard;
+				vec3 mid = o + d * (s0 + s1) * 0.5; vec3 m = sp(mid); float along = clamp(m.z / ${L.toFixed(1)}, 0.0, 1.0);
+				// window bars: four panes across, three up; the bar shadows soften further from the glass
+				float pu = (m.x - (uZc - ${(WIN_W / 2).toFixed(2)})) / ${(WIN_W / 4).toFixed(3)}, pv = (m.y - ${WIN_Y0.toFixed(2)}) / ${((WIN_Y1 - WIN_Y0) / 3).toFixed(3)};
+				float bw = 0.05 + along * 0.22;
+				float mask = smoothstep(0.0, bw, fract(pu)) * smoothstep(1.0, 1.0 - bw, fract(pu)) * smoothstep(0.0, bw, fract(pv)) * smoothstep(1.0, 1.0 - bw, fract(pv));
+				mask = mix(0.35, 1.0, mask);
+				float n = n3(mid * 0.9 + vec3(uTime*0.05, uTime*0.02, 0.0)) * 0.6 + n3(mid * 2.7 - vec3(0.0, uTime*0.04, uTime*0.03)) * 0.4;
+				float k = uStrength * 0.75 * (1.0 - exp(-len * 0.9)) * (1.0 - along * 0.75) * (0.5 + 0.9 * n) * mask * smoothstep(0.0, 0.06, along);
+				gl_FragColor = vec4(vec3(1.0, 0.86, 0.64) * k, 1.0); }`,
 	});
-	const L = 17;
 	for (const zc of WINDOWS_E) {
 		const corners = [[15, WIN_Y0, zc - WIN_W / 2], [15, WIN_Y0, zc + WIN_W / 2], [15, WIN_Y1, zc + WIN_W / 2], [15, WIN_Y1, zc - WIN_W / 2]].map((a) => new THREE.Vector3(...a));
 		const far = corners.map((c) => c.clone().addScaledVector(SUN_DIR, L));
-		const pos = [], along = [];
-		const quad = (a, b, c, d, ta, tb, tc, td) => { pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray()); along.push(ta, tb, tc, ta, tc, td); };
-		for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(corners[i], corners[j], far[j], far[i], 0, 0, 1, 1); }
-		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('along', new THREE.Float32BufferAttribute(along, 1));
-		const m = new THREE.Mesh(g, shaftMat); m.renderOrder = 4; m.frustumCulled = false; group.add(m);
+		const pos = [];
+		const quad = (a, b, c, d) => { pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...a.toArray(), ...c.toArray(), ...d.toArray()); };
+		for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(corners[i], corners[j], far[j], far[i]); }
+		quad(far[0], far[1], far[2], far[3]);
+		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+		const mat = shaftMat.clone(); mat.uniforms = { ...shaftMat.uniforms, uZc: { value: zc } };
+		const m = new THREE.Mesh(g, mat); m.renderOrder = 4; m.frustumCulled = false; m.userData.noAO = true; group.add(m); shafts.push(mat);
 	}
 	// motes: bright inside the sun shafts, faint elsewhere
 	const N = Q.motes;

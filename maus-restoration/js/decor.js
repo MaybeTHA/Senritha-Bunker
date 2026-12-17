@@ -115,7 +115,7 @@ const caseGeo = (open = false, seg = 16) => lathe(open ? CASE_OPEN : CASE, seg);
 const shotGeo = (seg = 16) => lathe(SHOT, seg);
 function shell(k, P, kind, x, y, z, rx = 0, ry = 0, rz = 0) {
 	// kind: 'ap' black armour piercing, 'he' field grey high explosive, 'case' brass case, 'spent' empty case
-	if (kind === 'case' || kind === 'spent') { k.add(P.brass, place(caseGeo(kind === 'spent', kind === 'spent' ? 12 : 16), x, y, z, rx, ry, rz)); return; }
+	if (kind === 'case' || kind === 'spent') { k.add(P.brassOld || P.brass, place(caseGeo(kind === 'spent', kind === 'spent' ? 12 : 16), x, y, z, rx, ry, rz)); return; }
 	k.add(kind === 'ap' ? P.black : P.olive, place(shotGeo(), x, y, z, rx, ry, rz));
 	k.add(P.copper, place(cyl(0.066, 0.066, 0.03, 16).translate(0, 0.075, 0), x, y, z, rx, ry, rz));
 	k.add(kind === 'ap' ? P.white : P.yellow, place(cyl(0.0645, 0.0645, 0.015, 16).translate(0, 0.24, 0), x, y, z, rx, ry, rz));
@@ -124,6 +124,16 @@ function shell(k, P, kind, x, y, z, rx = 0, ry = 0, rz = 0) {
 // ---------------------------------------------------------------- build
 export function buildDecor(group, colliders, T, Q) {
 	const P = palette(T); const k = new Kit(group, colliders); const r = rng(1234);
+	// cartridge brass that has been handled and stored: dull, tarnished, darker streaks and finger marks
+	{
+		const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'); const q = rng(77);
+		x.fillStyle = '#b8954e'; x.fillRect(0, 0, 64, 256);
+		for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${60 + q() * 40 | 0},${45 + q() * 30 | 0},${20 + q() * 15 | 0},${0.08 + q() * 0.18})`; x.fillRect(q() * 64, q() * 256, 2 + q() * 10, 6 + q() * 60); }
+		for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(70,90,60,0.12)'; x.beginPath(); x.ellipse(q() * 64, q() * 256, 3 + q() * 5, 4 + q() * 8, 0, 0, 7); x.fill(); }
+		const g = x.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, 'rgba(40,30,15,0.5)'); g.addColorStop(1, 'rgba(40,30,15,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 30);
+		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+		P.brassOld = new THREE.MeshStandardMaterial({ map: t, color: 0xd8c8a8, roughness: 0.42, metalness: 0.85 });
+	}
 	const lights = [];
 	const M = (o) => new THREE.MeshStandardMaterial(o);
 	const crateM = M({ map: planks('#5d6147', 4, 11, 0.6), roughness: 0.82 });
@@ -211,7 +221,21 @@ export function buildDecor(group, colliders, T, Q) {
 			return Math.min(pd(a[0], a[1], b), pd(a[2], a[3], b), pd(b[0], b[1], a), pd(b[2], b[3], a));
 		};
 		const hitsProp = (sg) => { for (let t = 0; t <= 1; t += 0.25) { const x = sg[0] + (sg[2] - sg[0]) * t, z = sg[1] + (sg[3] - sg[1]) * t; for (const b of keep) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) return true; } return false; };
-		const zones = [[1.5, 9.5, -15.0, -12.6, 22], [-7.6, -5.5, -14.0, -11.5, 10], [5.8, 8.8, 8.3, 10.0, 6], [-11, -8.4, 12, 15, 6]];
+		// spent cases are collected: a pallet of them stood upright and strapped, a few left lying by the bin
+		{
+			k.at(5.2, -13.9, 0.08);
+			const pw = 1.2, pd = 0.8;
+			for (const z of [-pd / 2, 0, pd / 2 - 0.1]) k.add(rawWood, boxMM(-pw / 2, 0, z, pw / 2, 0.1, z + 0.1));
+			for (let i = 0; i < 7; i++) { const x0 = -pw / 2 + i * (pw - 0.1) / 6; k.add(rawWood, boxMM(x0, 0.1, -pd / 2, x0 + 0.1, 0.122, pd / 2)); }
+			for (const x0 of [-pw / 2, -0.05, pw / 2 - 0.1]) k.add(rawWood, boxMM(x0, 0.122, -pd / 2, x0 + 0.1, 0.144, pd / 2));
+			for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) shell(k, P, 'spent', -0.48 + i * 0.19 + (j % 2) * 0.02, 0.144, -0.29 + j * 0.19, (r() - 0.5) * 0.02, r() * 6, (r() - 0.5) * 0.02);
+			const band = P.dark; for (const y of [0.35, 0.7]) { k.add(band, boxMM(-0.6, y, -0.39, 0.6, y + 0.025, -0.385)); k.add(band, boxMM(-0.6, y, 0.385, 0.6, y + 0.025, 0.39)); k.add(band, boxMM(-0.6, y, -0.39, -0.595, y + 0.025, 0.39)); k.add(band, boxMM(0.595, y, -0.39, 0.6, y + 0.025, 0.39)); }
+			for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(P.steel, boxMM(sx * 0.6 - 0.02, 0.144, sz * 0.39 - 0.02, sx * 0.6 + 0.02, 0.9, sz * 0.39 + 0.02).translate(-sx * 0.0, 0, 0));
+			k.plane(P.sign(['LEERHÜLSEN 12,8 cm', '24 STÜCK'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 128 }), 0.34, 0.17, 0, 0.5, 0.41, 0);
+			k.col(-0.62, 0, -0.42, 0.62, 0.92, 0.42, 'wood');
+			k.at(0, 0, 0);
+		}
+		const zones = [[7.2, 9.6, -16.4, -15.2, 3], [5.8, 8.8, 8.3, 10.0, 1]];
 		for (const [xa, xb, za, zb, n] of zones) for (let i = 0; i < n; i++) {
 			for (let tries = 0; tries < 40; tries++) {
 				const x = xa + r() * (xb - xa), z = za + r() * (zb - za), a = r() * Math.PI * 2, lying = r() < 0.9;
