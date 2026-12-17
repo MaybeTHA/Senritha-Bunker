@@ -278,6 +278,19 @@ export const TH = {
 	': follow the edge': ': ไล่ตามขอบ',
 	'Start the arc where the bead ends (orange ring)': 'เริ่มอาร์กตรงจุดที่แนวเชื่อมสิ้นสุด (วงสีส้ม)',
 	'Priming the repair': 'กำลังรองพื้นจุดซ่อม',
+	// ricochet gouges
+	'Ricochet gouge': 'รอยกระสุนเด้ง',
+	'Grind the gouge and its torn lip back to clean steel': 'เจียรอยบุ๋มและขอบเหล็กที่ปลิ้นจนเหลือเนื้อเหล็กสะอาด',
+	'Fill the gouge with weld beads until it stands proud': 'เชื่อมเติมรอยบุ๋มจนแนวเชื่อมนูนเกินผิว',
+	'Grind the weld flush with the armour': 'เจียแนวเชื่อมให้เรียบเสมอผิวเกราะ',
+	'Grind the gouge': 'เจียรอยบุ๋ม', 'Welding the gouge full': 'กำลังเชื่อมเติมรอยบุ๋ม', 'Grind the weld flush': 'เจียแนวเชื่อมให้เรียบ',
+	'Ricochet gouge on the glacis': 'รอยกระสุนเด้งที่เกราะหน้า', 'Ricochet gouge on the turret front': 'รอยกระสุนเด้งที่หน้าป้อมปืน',
+	'Ricochet gouge on the right turret side': 'รอยกระสุนเด้งที่ด้านข้างป้อมปืนขวา', 'Ricochet gouge on the left turret side': 'รอยกระสุนเด้งที่ด้านข้างป้อมปืนซ้าย',
+	'Ricochet gouge on the right hull side': 'รอยกระสุนเด้งที่ด้านข้างตัวถังขวา', 'Ricochet gouge on the left hull side': 'รอยกระสุนเด้งที่ด้านข้างตัวถังซ้าย',
+	'Ricochet gouge on the training plate': 'รอยกระสุนเด้งบนแผ่นเกราะฝึก',
+	'A round glanced off and scooped a gouge out of the face. It did not go through, so no patch: grind it clean, weld it full, grind flush, prime.<br><b>Now:</b> {now}.': 'กระสุนกระทบแล้วเด้งออก ทิ้งรอยบุ๋มไว้บนผิวเกราะ แต่ไม่ทะลุ จึงไม่ต้องปะแผ่น: เจียให้สะอาด เชื่อมเติมให้เต็ม เจียให้เรียบ แล้วรองพื้น<br><b>ตอนนี้:</b> {now}',
+	'Holes repaired: {a} of {b} | Gouges repaired: {c} of {d}': 'ซ่อมรูแล้ว: {a} จาก {b} | ซ่อมรอยบุ๋มแล้ว: {c} จาก {d}',
+	'Ricochet gouges filled': 'เติมรอยกระสุนเด้งแล้ว',
 
 	// ---------------------------------------------------------------- crane
 	'Bridge crane 2 | 250 t': 'เครนสะพาน 2 | 250 ตัน',

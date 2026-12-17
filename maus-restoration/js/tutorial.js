@@ -3,7 +3,7 @@
 // world with a beacon), tracks progress on the plate and moves on by itself. It ends at the hall doors.
 import * as THREE from 'three';
 import { TOOL_BY_ID } from './tools.js';
-import { STEPS as REPAIR } from './damage.js';
+import { STEPS as REPAIR, GSTEPS } from './damage.js';
 import { icon } from './ui.js';
 import { tr } from './i18n.js';
 
@@ -15,6 +15,7 @@ export class Tutorial {
 		Object.assign(this, { scene, tools, player, plate, repair, outdoor, doors, audio, ui });
 		this.step = 0; this.done = false; this.active = false; this.base = null; this.peakBare = 0; this.doorT = 0; this.doorOpening = false;
 		this.hole = repair.jobs.find((j) => j.site === 'outdoor');
+		this.gouge = repair.gouges.find((j) => j.site === 'outdoor');
 		this.beacons = Array.from({ length: 4 }, () => this.makeBeacon());
 		this.el = document.createElement('section'); this.el.id = 'tutor'; this.el.className = 'panel'; this.el.hidden = true;
 		this.el.innerHTML = '<div class="k"><span class="tu-n"></span><span class="tu-key">Skip in the pause menu</span></div><h2 class="tu-title"></h2><p class="tu-text"></p><div class="tu-tools"></div><div class="bar"><i class="tu-bar"></i></div><p class="tu-sub"></p>';
@@ -37,6 +38,8 @@ export class Tutorial {
 				prog: () => { const b = this.st().bare; this.peakBare = Math.max(this.peakBare, b); return this.peakBare > 1e-4 ? red(this.peakBare, b) / 0.9 : 1; } },
 			{ id: 'hole', title: 'Armour piercing hit', text: '', tools: [], hole: true,
 				prog: () => (this.hole ? this.hole.stage / 10 : 1) },
+			{ id: 'gouge', title: 'Ricochet gouge', text: '', tools: [], gouge: true,
+				prog: () => (this.gouge ? this.gouge.stage / 4 : 1) },
 			{ id: 'wipe', title: 'Final wipe', text: 'Dust and water spots are all that is left. Wipe the plate down with the <b>cloth</b> until it is clean.', tools: ['cloth'],
 				prog: () => Math.min(1, this.st().clean / 0.9) },
 			{ id: 'door', title: 'Training complete', text: 'Well done. Open the hall doors with the <b>control box</b> to the right of the doors. The Maus is waiting inside.', where: [this.outdoor.doorBox.position.clone().setY(0)],
@@ -84,18 +87,20 @@ export class Tutorial {
 
 	// ------------------------------------------------------------ panel
 	stepText(S) {
+		if (S.gouge) { const g = this.gouge; const st = g ? GSTEPS[Math.min(g.stage, 4)] : GSTEPS[4]; return `A round glanced off and scooped a gouge out of the face. It did not go through, so no patch: grind it clean, weld it full, grind flush, prime.<br><b>Now:</b> ${st.text}.`; }
 		if (!S.hole) return S.text;
 		const j = this.hole; const st = j ? REPAIR[Math.min(j.stage, 10)] : REPAIR[10];
 		return `A round went straight through. Patch it like the depot does: grind, template, cut, fit, weld, grind flush, prime.<br><b>Now:</b> ${st.text}.`;
 	}
 	stepTools(S) {
+		if (S.gouge) { const g = this.gouge; if (!g || g.stage >= 4) return []; return [GSTEPS[g.stage].tool]; }
 		if (!S.hole) return S.tools || [];
 		const j = this.hole; if (!j || j.stage >= 10) return [];
 		const t = REPAIR[j.stage].tool; return t ? [t] : (j.stage === 4 ? ['patch'] : []);
 	}
 	render(force = false) {
 		const S = this.STEPS[this.step]; if (!S) return;
-		const key = this.step + '|' + (S.hole && this.hole ? this.hole.stage : '') + '|' + [...this.tools.owned].join(',');
+		const key = this.step + '|' + (S.hole && this.hole ? this.hole.stage : '') + '|' + (S.gouge && this.gouge ? this.gouge.stage : '') + '|' + [...this.tools.owned].join(',');
 		if (!force && key === this._key) return; this._key = key;
 		this.el.querySelector('.tu-n').textContent = `Training ${this.step + 1} of ${this.STEPS.length}`;
 		this.el.querySelector('.tu-title').textContent = S.title;
@@ -108,7 +113,7 @@ export class Tutorial {
 		const p = Math.max(0, Math.min(1, S.prog()));
 		this.el.querySelector('.tu-bar').style.width = Math.round(p * 100) + '%';
 		let sub = '';
-		if (S.hole && this.hole && this.repair.prompt) sub = this.repair.prompt;
+		if ((S.hole || S.gouge) && this.repair.prompt) sub = this.repair.prompt;
 		if (this._sub !== sub) { this._sub = sub; this.el.querySelector('.tu-sub').innerHTML = tr(sub); } // repair prompts carry <b> markup
 		this.render();
 		// beacons on the equipment the step needs (not on what is already in hand), or on the target place
@@ -125,8 +130,9 @@ export class Tutorial {
 			}
 			if (j.stage === 4 && this.tools.tables.outdoor) { const w = this.tools.tables.outdoor.center.clone(); targets.push([w, w.y]); }
 		}
+		if (S.gouge && this.gouge && this.gouge.stage < 4 && this.tools.owned.has(GSTEPS[this.gouge.stage].tool)) { const w = this.repair.center(this.gouge); targets.push([w, w.y]); }
 		if (S.where) for (const w of S.where) targets.push([w, S.id === 'door' ? 1.6 : 0]);
-		if (!targets.length && this.step >= 1 && this.step <= 8 && this.distTo(0, 32.6) > 4) targets.push([new THREE.Vector3(0, 0, 31.6), 2.0]);
+		if (!targets.length && this.step >= 1 && this.step <= 9 && this.distTo(0, 32.6) > 4) targets.push([new THREE.Vector3(0, 0, 31.6), 2.0]);
 		this.beacons.forEach((b, i) => { if (targets[i]) this.setBeacon(b, targets[i][0], targets[i][1], time); else b.g.visible = false; });
 		// step complete
 		if (S.ok ? S.ok() : p >= 1) this.next();

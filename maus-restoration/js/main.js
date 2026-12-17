@@ -83,7 +83,7 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const setLoad = async (p, text) => { $('loadBar').style.width = Math.round(p * 100) + '%'; $('loadText').textContent = text; await nextFrame(); await nextFrame(); };
 
 // ---------------------------------------------------------------- renderer
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: true });
 renderer.setPixelRatio(Q.pr); renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
@@ -113,12 +113,12 @@ const GradeShader = {
 			gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }`,
 };
 function setupComposer() {
-	const rt = new THREE.WebGLRenderTarget(innerWidth * Q.pr, innerHeight * Q.pr, { type: THREE.HalfFloatType, samples: Q.msaa });
+	const rt = new THREE.WebGLRenderTarget(innerWidth * Q.pr, innerHeight * Q.pr, { type: THREE.HalfFloatType, samples: Q.msaa, stencilBuffer: true });
 	composer = new EffectComposer(renderer, rt); composer.setPixelRatio(Q.pr); composer.setSize(innerWidth, innerHeight);
 	composer.addPass(new RenderPass(scene, camera));
 	if (Q.ao) { const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.blendIntensity = 0.85; ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1 });
 		// light shafts, glass and other see-through surfaces must not darken the AO
-		const ov = ao.overrideVisibility.bind(ao); ao.overrideVisibility = () => { ov(); scene.traverse((o) => { if (o.material && o.material.transparent && !o.material.depthWrite) o.visible = false; }); };
+		const ov = ao.overrideVisibility.bind(ao); ao.overrideVisibility = () => { ov(); scene.traverse((o) => { if ((o.material && o.material.transparent && !o.material.depthWrite) || o.userData.noAO) o.visible = false; }); };
 		composer.addPass(ao); }
 	const vp = new RenderPass(viewScene, viewCam); vp.clear = false; vp.clearDepth = true; composer.addPass(vp);
 	if (Q.bloom) { bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.5, 0.88); composer.addPass(bloom); }
@@ -264,6 +264,7 @@ function addDamage() {
 	const shoot = (ids, o, d) => { rc.set(new THREE.Vector3(...o), new THREE.Vector3(...d).normalize()); rc.far = 12; const h = rc.intersectObjects(meshes(ids), false)[0]; if (!h) return null; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.dot(rc.ray.direction) > 0) n.negate(); return { mesh: h.object, point: h.point, n }; };
 	const blast = (ids, o, d, opt) => { const h = shoot(ids, o, d); if (h) repair.addBlast(h.mesh, h.point, h.n, opt); };
 	const hole = (id, ids, o, d, opt) => { const h = shoot(ids, o, d); if (h) repair.addHole(id, h.mesh, h.point, h.n, opt); };
+	const gouge = (id, ids, o, d, opt) => { const h = shoot(ids, o, d); if (h) repair.addGouge(id, h.mesh, h.point, h.n, opt); else console.warn('gouge missed', id); };
 	blast(['hull'], [-0.95, 1.45, 7], [0, 0, -1], { r: 0.6, scorch: 0.24, seed: 11 });
 	blast(['turret'], [-3.5, 2.85, -2.3], [1, 0, 0], { r: 0.55, scorch: 0.2, seed: 12 });
 	blast(['hull'], [0.9, 1.35, -7], [0, 0, 1], { r: 0.5, scorch: 0.18, seed: 13 });
@@ -271,9 +272,17 @@ function addDamage() {
 	hole('hullL', ['hull'], [3.5, 1.45, 1.2], [-1, 0, 0], { label: 'Hole in the left hull side', seed: 21 });
 	hole('turretL', ['turret'], [3.5, 2.7, -1.6], [-1, 0, 0], { label: 'Hole in the left turret side', seed: 22 });
 	hole('glacis', ['hull'], [0.6, 1.55, 7], [0, -0.15, -1], { label: 'Hole in the upper glacis', seed: 23 });
-	// training plate: one blast and one hole, fixed in the tutorial
+	// ricochets: rounds that glanced off and scooped the face (dir: the way the round went on)
+	gouge('gGlacisR', ['hull'], [1.25, 1.5, 7], [0, -0.15, -1], { dir: [0.3, 1, 0], label: 'Ricochet gouge on the glacis', seed: 41 });
+	gouge('gTurretF', ['turret'], [0.9, 2.6, 7], [0, 0, -1], { dir: [1, 0.35, 0], A: 0.055, B: 0.036, D: 0.026, label: 'Ricochet gouge on the turret front', seed: 42 });
+	gouge('gTurretR', ['turret'], [-3.5, 2.6, -0.6], [1, 0, 0], { dir: [0, 0.3, -1], label: 'Ricochet gouge on the right turret side', seed: 43 });
+	gouge('gHullR', ['hull'], [-3.5, 1.7, 2.5], [1, 0, 0], { dir: [0, -0.2, -1], A: 0.04, B: 0.028, label: 'Ricochet gouge on the right hull side', seed: 44 });
+	gouge('gHullL', ['hull'], [3.5, 1.6, -3.0], [-1, 0, 0], { dir: [0, 0.2, -1], label: 'Ricochet gouge on the left hull side', seed: 45 });
+	gouge('gTurretL', ['turret'], [3.5, 2.9, 0.4], [-1, 0, 0], { dir: [0, 0.4, -1], A: 0.05, B: 0.032, D: 0.018, label: 'Ricochet gouge on the left turret side', seed: 46 });
+	// training plate: one blast, one hole and one gouge, fixed in the tutorial
 	blast(['plate'], [0.08, PLATE.y0 + 0.78, PLATE.z + 2], [0, 0, -1], { r: 0.34, scorch: 0.13, seed: 31 });
 	hole('plate', ['plate'], [-0.62, PLATE.y0 + 0.55, PLATE.z + 2], [0, 0, -1], { label: 'Hole in the training plate', site: 'outdoor', seed: 32 });
+	gouge('gPlate', ['plate'], [0.55, PLATE.y0 + 0.4, PLATE.z + 2], [0, 0, -1], { dir: [1, 0.3, 0], A: 0.05, B: 0.033, D: 0.018, label: 'Ricochet gouge on the training plate', site: 'outdoor', seed: 47 });
 	for (const c of sys.comps) c.statsDirty = true;
 }
 
@@ -297,7 +306,7 @@ function stageProgress(i, G) {
 		case 'mud': { const h = heavyMud(); if (heavy0 === null) heavy0 = Math.max(h, 0.05); return Math.min(1, (1 - h / heavy0) / 0.94); }
 		case 'wash': return Math.min(1, g.hull.clean / 0.95);
 		case 'turret': return Math.min(1, (Math.min(1, g.turret.clean / 0.95) + Math.min(1, g.gun.clean / 0.95)) / 2);
-		case 'damage': { const lv = damageLevel(); if (dmg0 === null) dmg0 = Math.max(lv, 1e-3); const holes = repair.done('garage') / Math.max(1, repair.count('garage')); return Math.min(1, holes * 0.6 + Math.min(1, (1 - lv / dmg0) / 0.9) * 0.4); }
+		case 'damage': { const lv = damageLevel(); if (dmg0 === null) dmg0 = Math.max(lv, 1e-3); const holes = (repair.done('garage') + repair.gDone('garage')) / Math.max(1, repair.count('garage') + repair.gCount('garage')); return Math.min(1, holes * 0.6 + Math.min(1, (1 - lv / dmg0) / 0.9) * 0.4); }
 		case 'tracks': return Math.min(1, (Math.min(1, g.tracks.clean / 0.93) + Math.min(1, g.suspension.clean / 0.93)) / 2);
 		case 'engine': return Math.min(1, g.engine.clean / 0.95);
 		case 'interior': return Math.min(1, g.interior.clean / 0.95);
@@ -331,7 +340,7 @@ function updateStats(dt) {
 	let extra = '';
 	if (STAGES[si].id === 'inspect') extra = `${W.inspected.size} of ${inspectTags.length} tags inspected`;
 	if (STAGES[si].id === 'final') extra = `Polish ${Math.round(Math.min(1, polishLevel(G) / 0.6) * 100)}%`;
-	if (STAGES[si].id === 'damage') extra = `Holes repaired: ${repair.done('garage')} of ${repair.count('garage')}`;
+	if (STAGES[si].id === 'damage') extra = `Holes repaired: ${repair.done('garage')} of ${repair.count('garage')} | Gouges repaired: ${repair.gDone('garage')} of ${repair.gCount('garage')}`;
 	ui.setStage(si, STAGES.length, STAGES[si], W.complete ? 1 : stageProgress(si, G), W.complete ? 'Restoration complete' : extra);
 	const showI = tutorial.done && !W.complete; $('insp').hidden = !showI;
 	if (showI) { const h = story.hud(overall(G)); $('inspT').textContent = h.time; $('inspG').textContent = h.gain; $('inspG').classList.toggle('ok', h.ok); }
@@ -353,7 +362,7 @@ function showReport() {
 		<div class="k">Handover report | Heeresmuseum Eichenfeld</div>
 		<h1>Panzer VIII Maus</h1>
 		<div class="rating"><b class="grade g${r.grade}">${r.grade}</b><div><span>Final rating</span><strong>${r.score} of 100</strong></div></div>
-		<ul class="report"><li><span>Inspections passed</span><b>${r.passed} of ${r.visits}</b></li><li><span>Targets missed</span><b>${r.failed}</b></li><li><span>Armour holes patched</span><b>${repair.done('garage')} of ${repair.count('garage')}</b></li><li><span>Working time</span><b>${h ? `${h} h ` : ''}${m} min</b></li></ul>
+		<ul class="report"><li><span>Inspections passed</span><b>${r.passed} of ${r.visits}</b></li><li><span>Targets missed</span><b>${r.failed}</b></li><li><span>Armour holes patched</span><b>${repair.done('garage')} of ${repair.count('garage')}</b></li><li><span>Ricochet gouges filled</span><b>${repair.gDone('garage')} of ${repair.gCount('garage')}</b></li><li><span>Working time</span><b>${h ? `${h} h ` : ''}${m} min</b></li></ul>
 		<p><b>Oberst Kramer:</b> ${quote}</p>
 		<button id="btnAdmire" class="primary">Walk around the display</button>
 	</div>`;
