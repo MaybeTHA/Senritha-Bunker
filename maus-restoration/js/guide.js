@@ -1,7 +1,7 @@
 // Guide Book (I): everything the player may forget, in tabs. Tools carry a Find button that makes the
 // tool glow through walls until it is picked up. Text is written in both languages here.
 import { TOOLS, TOOL_BY_ID } from './tools.js';
-import { STEPS as REPAIR } from './damage.js';
+import { STEPS as REPAIR, GSTEPS } from './damage.js';
 import { icon } from './ui.js';
 import { LANG, tr } from './i18n.js';
 
@@ -16,6 +16,7 @@ const DIRT = [
 	{ n: ['Blast soot', 'เขม่าระเบิด'], how: ['Water only smears it. Spray soot remover gel, wait until it turns grey, scrub with a brush, rinse with water.', 'น้ำทำให้เลอะอย่างเดียว พ่นเจลขจัดเขม่า รอจนเป็นสีเทา ขัดด้วยแปรง แล้วล้างน้ำ'], tools: ['sootgel', 'brushL', 'hose'] },
 	{ n: ['Burnt paint', 'สีไหม้'], how: ['No cleaner brings it back. Grind it off to bare steel with the angle grinder, then prime the steel.', 'น้ำยาใดๆ ก็เอาคืนไม่ได้ ใช้เครื่องเจียเจียออกจนถึงเนื้อเหล็ก แล้วพ่นรองพื้น'], tools: ['grinder', 'primer'] },
 	{ n: ['Bare steel', 'เหล็กเปลือย'], how: ['Bare armour rusts within days. Cover every bright patch with red oxide primer in even passes.', 'เกราะเปลือยขึ้นสนิมได้ในไม่กี่วัน พ่นรองพื้นกันสนิมทับทุกจุดที่เป็นเหล็กเงาให้สม่ำเสมอ'], tools: ['primer'] },
+	{ n: ['Ricochet gouge', 'รอยกระสุนเด้ง'], how: ['A round glanced off and scooped a shiny dent out of the armour, with splashes of molten steel around it. Grind it clean, fill it with weld, grind flush, prime. Details in the Repair tab.', 'กระสุนกระทบแล้วเด้งออก ทิ้งรอยบุ๋มเงาบนเกราะและหยดเหล็กหลอมรอบๆ เจียให้สะอาด เชื่อมเติมให้เต็ม เจียให้เรียบ แล้วรองพื้น ดูรายละเอียดในแท็บซ่อม'], tools: ['grinder', 'welder', 'primer'] },
 	{ n: ['Water spots', 'คราบน้ำ'], how: ['Left after washing. Wipe with the cloth or buff with metal polish.', 'เหลือหลังล้าง เช็ดด้วยผ้าหรือขัดด้วยน้ำยาขัดเงา'], tools: ['cloth', 'polish'] },
 	{ n: ['Final shine', 'ขัดเงาสุดท้าย'], how: ['Only on clean, dry paint: buff hull, turret and gun with metal polish.', 'ใช้กับสีที่สะอาดและแห้งเท่านั้น: ขัดตัวถัง ป้อมปืน และปืนด้วยน้ำยาขัดเงาโลหะ'], tools: ['polish'] },
 ];
@@ -30,6 +31,13 @@ const REPAIR_TIPS = {
 	weld: ['Run the seam all the way round, starting where the bead ends.', 'เดินแนวเชื่อมให้รอบ เริ่มตรงที่แนวเชื่อมค้างไว้'],
 	flush: ['Grind the bead flat.', 'เจียแนวเชื่อมให้เรียบ'],
 	prime: ['Prime the bright steel until it is evenly red.', 'พ่นรองพื้นบนเหล็กเงาจนแดงสม่ำเสมอ'],
+};
+
+const GTIPS = {
+	ggrind: ['Grinder on the gouge until the torn lip is gone and the scoop is bright.', 'จ่อเครื่องเจียที่รอยบุ๋มจนขอบที่ปลิ้นหายและในรอยเงาสะอาด'],
+	gfill: ['Welder on the gouge: hold it until the beads fill the whole scoop.', 'จ่อปืนเชื่อมที่รอยบุ๋มค้างไว้จนแนวเชื่อมเต็มรอย'],
+	gflush: ['Grind the weld down flat with the armour face.', 'เจียแนวเชื่อมลงจนเรียบเสมอผิวเกราะ'],
+	gprime: ['Prime the bright steel until it is evenly red.', 'พ่นรองพื้นบนเหล็กเงาจนแดงสม่ำเสมอ'],
 };
 
 export class GuideBook {
@@ -67,7 +75,7 @@ export class GuideBook {
 		return tr('Found at: {x}', { x: tr(ST[t.id] || '') });
 	}
 	render() {
-		const tabs = [['tools', L('Tools', 'เครื่องมือ')], ['dirt', L('Dirt and damage', 'คราบและความเสียหาย')], ['repair', L('Hole repair', 'ซ่อมรู')], ['crane', L('Crane', 'เครน')], ['job', L('Job and inspections', 'งานและการตรวจ')], ['keys', L('Controls', 'ปุ่มควบคุม')]];
+		const tabs = [['tools', L('Tools', 'เครื่องมือ')], ['dirt', L('Dirt and damage', 'คราบและความเสียหาย')], ['repair', L('Hole and gouge repair', 'ซ่อมรูและรอยบุ๋ม')], ['crane', L('Crane', 'เครน')], ['job', L('Job and inspections', 'งานและการตรวจ')], ['keys', L('Controls', 'ปุ่มควบคุม')]];
 		const head = `<nav class="gb-tabs">${tabs.map(([id, n]) => `<button data-tab="${id}" class="${id === this.tab ? 'on' : ''}">${n}</button>`).join('')}</nav>`;
 		this.el.innerHTML = head + `<div class="gb-body">${this['tab_' + this.tab]()}</div>`;
 	}
@@ -91,7 +99,9 @@ export class GuideBook {
 	}
 	tab_repair() {
 		return `<p class="g-note">${L('Armour piercing holes are patched in ten steps. The repair bay (cutting table, plasma, welder, grinder, template, primer) is on the east side of the hall, and on the east side of the training yard.', 'รูจากกระสุนเจาะเกราะต้องปะสิบขั้นตอน โซนซ่อม (โต๊ะตัด พลาสมา เครื่องเชื่อม เครื่องเจีย แบบทาบ รองพื้น) อยู่ฝั่งตะวันออกของโรงซ่อม และฝั่งตะวันออกของลานฝึก')}</p><ol class="gb-steps">` +
-			REPAIR.filter((s) => s.id !== 'done').map((s) => `<li><b>${tr(s.text)}</b>${s.tool ? ` <span class="gb-t">${icon(s.tool)}${tr(TOOL_BY_ID[s.tool].name)}</span>` : ''}<p>${L(...REPAIR_TIPS[s.id])}</p></li>`).join('') + '</ol>';
+			REPAIR.filter((s) => s.id !== 'done').map((s) => `<li><b>${tr(s.text)}</b>${s.tool ? ` <span class="gb-t">${icon(s.tool)}${tr(TOOL_BY_ID[s.tool].name)}</span>` : ''}<p>${L(...REPAIR_TIPS[s.id])}</p></li>`).join('') + '</ol>' +
+			`<p class="g-note">${L('Ricochet gouges did not go through: no patch is needed. The scoop is filled with weld in four steps.', 'รอยกระสุนเด้งไม่ทะลุเกราะ จึงไม่ต้องปะแผ่น ใช้การเชื่อมเติมรอยบุ๋มสี่ขั้นตอน')}</p><ol class="gb-steps">` +
+			GSTEPS.filter((s) => s.id !== 'done').map((s) => `<li><b>${tr(s.text)}</b> <span class="gb-t">${icon(s.tool)}${tr(TOOL_BY_ID[s.tool].name)}</span><p>${L(...GTIPS[s.id])}</p></li>`).join('') + '</ol>';
 	}
 	tab_crane() {
 		const pts = L(
