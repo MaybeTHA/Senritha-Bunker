@@ -212,7 +212,15 @@ export function v12(k, P) {
 		k.add(E.alu, q(rbox(-L + 0.08, 0.36, -0.11, L - 0.08, 0.44, 0.11, 0.035)));
 		for (let i = 0; i < 4; i++) k.add(E.alu, q(boxMM(-L + 0.12, 0.43, -0.075 + i * 0.05, L - 0.12, 0.455, -0.065 + i * 0.05)));
 		for (let i = 0; i < 8; i++) for (const zz of [-0.1, 0.1]) k.add(P.steel, q(cyl(0.01, 0.01, 0.02, 6).translate(-L + 0.12 + i * 0.16, 0.445, zz)));
-		for (let i = 0; i < 6; i++) { const xx = -L + 0.13 + i * 0.21; k.add(P.black, q(cyl(0.016, 0.016, 0.06, 8).translate(xx, 0.33, s * 0.15))); k.add(P.black, q(tube([[xx, 0.36, s * 0.15], [xx, 0.48, s * 0.12], [xx + 0.05, 0.5, 0]], 0.007, 5, 8))); }
+		// spark plugs screwed into the outer side of the head, short leads into a harness conduit clipped to the head
+		const hz = s * 0.205, hy = 0.255;
+		for (let i = 0; i < 6; i++) {
+			const xx = -L + 0.13 + i * 0.21;
+			k.add(P.black, q(cyl(0.014, 0.014, 0.04, 8, 'z').translate(xx, 0.315, s * 0.16)));
+			k.add(P.black, q(tube([[xx, 0.315, s * 0.178], [xx, 0.3, s * 0.2], [xx + 0.02, hy + 0.01, hz]], 0.007, 5, 6)));
+		}
+		k.add(P.black, q(tube([[-L + 0.02, hy - 0.05, s * 0.14], [-L + 0.08, hy, hz], [L - 0.08, hy, hz], [L - 0.02, hy - 0.05, s * 0.14]], 0.016, 8, 24)));
+		for (const xx of [-0.4, 0, 0.4]) k.add(P.steel, q(boxMM(xx - 0.012, hy - 0.012, s > 0 ? 0.13 : -hz, xx + 0.012, hy + 0.012, s > 0 ? hz : -0.13)));
 		// exhaust stubs into a log manifold on the outside
 		for (let i = 0; i < 6; i++) { const xx = -L + 0.13 + i * 0.21; k.add(E.rust, q(tube([[xx, 0.14, s * 0.13], [xx, 0.12, s * 0.2], [xx, 0.06, s * 0.24]], 0.028, 8, 6))); }
 		k.add(E.rust, q(cyl(0.05, 0.05, 2 * L - 0.1, 14, 'x').translate(0, 0.04, s * 0.25)));
