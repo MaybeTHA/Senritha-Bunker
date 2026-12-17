@@ -48,7 +48,7 @@ const R = (g, rx = 0, ry = 0, rz = 0) => { g.rotateX(rx); g.rotateY(ry); g.rotat
 
 // extra materials, created once
 let X = null;
-function extra() {
+export function extra() {
 	if (X) return X;
 	const M = (c, r, m, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
 	X = {

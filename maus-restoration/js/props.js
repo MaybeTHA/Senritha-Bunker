@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { boxMM, cyl, lathe, tube, place, rng } from './util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { migWelder, plasmaUnit, sink } from './detailprops.js';
+import { migWelder, plasmaUnit, sink, drumGeos, trackLink, rbox as rboxD, latheO, rod as rod2, prismZY } from './detailprops.js';
+import { adder, rollerCab, topChest, wallCab, cardboardBox, woodCrate, cableReel, liftTable, steelBox, bottleJack, partsWasher, roadWheel, spillBin, wheelieBin, engineHoist, compressor, lockers, benchVise, spanner, screwdriver, mats2 } from './detailprops2.js';
 
 const M = (color, rough = 0.5, metal = 0.2, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 let P = null;
@@ -214,8 +215,7 @@ export function buildStations(group, colliders, T, st, opts = {}) {
 	if (O.desk) {
 		const [cx, cz] = O.desk; k.at(cx, cz, 0);
 		k.rbox(P.dark, -0.6, 0.76, -0.38, 0.6, 0.8, 0.38, 0.016);
-		k.rbox(P.grey, 0.18, 0, -0.36, 0.58, 0.76, 0.36, 0.02);
-		for (let i = 0; i < 3; i++) { k.rbox(P.greyLight, 0.575, 0.06 + i * 0.24, -0.34, 0.592, 0.28 + i * 0.24, 0.34, 0.006); k.tube(P.steel, [[0.592, 0.21 + i * 0.24, -0.1], [0.615, 0.21 + i * 0.24, -0.09], [0.615, 0.21 + i * 0.24, 0.09], [0.592, 0.21 + i * 0.24, 0.1]], 0.008, 6, 12); }
+		{ const A = adder(k, (g) => g.rotateY(Math.PI / 2).translate(0.38, 0, 0)); rollerCab(A, P, { w: 0.7, d: 0.4, h: 0.76, n: 3, body: P.grey, front: P.greyLight, casters: false, mat: false }); }
 		for (const [px, pz] of [[-0.56, -0.34], [-0.56, 0.34]]) { k.cyl(P.dark, 0.022, 0.74, px, 0.39, pz, 'y', 14); k.cyl(P.rubber, 0.026, 0.02, px, 0.01, pz, 'y', 14); }
 		k.cyl(P.dark, 0.016, 0.68, -0.56, 0.14, 0, 'z', 10);
 		// charging dock
@@ -238,24 +238,37 @@ export function buildStations(group, colliders, T, st, opts = {}) {
 	if (O.bench) {
 		const [bx, bz] = O.bench; k.at(bx, bz, 0);
 		const hd = 2.6;
-		k.rbox(P.wood, -0.55, 0.86, -hd, 0.55, 0.92, hd, 0.014); k.rbox(P.woodDark, -0.53, 0.82, -hd + 0.02, 0.53, 0.865, hd - 0.02, 0.01);
-		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) { k.rbox(P.dark, px - 0.03, 0, pz - 0.03, px + 0.03, 0.82, pz + 0.03, 0.008); k.cyl(P.rubber, 0.04, 0.02, px, 0.01, pz, 'y', 12); }
-		k.box(P.dark, -0.5, 0.12, -hd + 0.06, 0.5, 0.15, hd - 0.06);
-		// drawer unit
-		k.box(P.red, -0.5, 0.15, -1.6, 0.5, 0.82, -0.6);
-		for (let i = 0; i < 4; i++) { k.box(P.redDark, 0.5, 0.18 + i * 0.16, -1.57, 0.505, 0.32 + i * 0.16, -0.63); k.box(P.chrome, 0.505, 0.29 + i * 0.16, -1.3, 0.52, 0.305 + i * 0.16, -0.9); }
-		// bench vise
-		k.box(P.blue, 0.3, 0.92, 1.4, 0.55, 1.05, 1.6); k.box(P.blue, 0.55, 0.92, 1.42, 0.62, 1.08, 1.58); k.cyl(P.chrome, 0.012, 0.35, 0.72, 0.98, 1.5, 'x', 8); k.cyl(P.chrome, 0.012, 0.18, 0.86, 0.98, 1.5, 'z', 8);
-		// pegboard with tools
-		k.box(P.peg, -1.06, 1.05, -hd + 0.1, -1.04, 2.25, hd - 0.1);
-		for (let i = 0; i < 8; i++) { const z = -2.2 + i * 0.16; k.box(P.chrome, -1.03, 1.55 - i * 0.02, z - 0.012, -1.01, 1.95, z + 0.012); k.torus(P.chrome, 0.025, 0.007, -1.02, 1.97, z, 0, Math.PI / 2, 0); }
-		for (let i = 0; i < 6; i++) { const z = -0.6 + i * 0.12; k.cyl([P.red, P.yellow, P.blue][i % 3], 0.014, 0.12, -1.02, 1.62, z, 'y', 10); k.cyl(P.chrome, 0.004, 0.14, -1.02, 1.49, z, 'y', 6); }
-		k.box(P.woodDark, -1.03, 1.7, 0.4, -1.0, 1.73, 0.75); k.box(P.dark, -1.04, 1.5, 0.55, -1.0, 1.9, 0.6);
-		k.cyl(P.red, 0.15, 0.06, -1.0, 1.8, 1.4, 'x', 22); k.cyl(P.black, 0.05, 0.07, -1.0, 1.8, 1.4, 'x', 12);
-		// shelf above with jars and a lamp
-		k.box(P.woodDark, -1.05, 2.3, -hd + 0.1, -0.8, 2.33, hd - 0.1);
-		const r = rng(41); for (let i = 0; i < 14; i++) { const z = -2.3 + i * 0.34 + r() * 0.05; const h = 0.12 + r() * 0.1; k.add([P.clear, P.glassG, P.orange, P.blue][i % 4], cyl(0.045, 0.045, h, 12).translate(-0.93, 2.33 + h / 2, z)); }
-		for (const pz of [-1.6, 0.6]) { k.box(P.dark, -1.0, 2.0, pz - 0.6, -0.9, 2.04, pz + 0.6); k.add(P.lampOn, boxMM(-0.97, 1.995, pz - 0.55, -0.93, 2.0, pz + 0.55)); }
+		const A = adder(k); const Y2 = mats2();
+		k.rbox(P.wood, -0.55, 0.86, -hd, 0.55, 0.92, hd, 0.014);
+		for (let i = 0; i < 11; i++) k.add(P.woodDark, boxMM(-0.55, 0.862, -hd + 0.02 + i * 0.47, 0.55, 0.918, -hd + 0.024 + i * 0.47).translate(0.001, 0, 0));
+		k.rbox(P.dark, -0.53, 0.8, -hd + 0.02, 0.53, 0.86, hd - 0.02, 0.006);
+		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) { k.rbox(P.dark, px - 0.03, 0.03, pz - 0.03, px + 0.03, 0.8, pz + 0.03, 0.008); k.add(P.rubber, rboxD(px - 0.045, 0, pz - 0.045, px + 0.045, 0.03, pz + 0.045, 0.008)); }
+		for (const pz of [-hd + 0.06, 0, hd - 0.06]) for (const px of [-0.5, 0.5]) for (const e of [-1, 1]) if (Math.abs(pz + e * 0.25) < hd) k.add(P.dark, rod2([px, 0.55, pz + e * 0.03], [px, 0.79, pz + e * 0.25], 0.012, 6));
+		k.rbox(P.dark, -0.5, 0.12, -hd + 0.06, 0.5, 0.15, hd - 0.06, 0.004);
+		for (let i = 0; i < 10; i++) k.add(P.ply, rboxD(-0.48, 0.15, -hd + 0.09 + i * 0.5, 0.48, 0.168, -hd + 0.585 + i * 0.5, 0.004));
+		// drawer unit under the top, drawers toward +x
+		rollerCab(adder(k, (g) => g.rotateY(Math.PI / 2).translate(0.03, 0.165, -1.1)), P, { w: 1.0, d: 0.9, h: 0.635, n: 4, casters: false, mat: false });
+		// bench vise on the front right
+		benchVise(A, P, 0.36, 0.92, 1.5);
+		// pegboard: perforated hardboard on a frame, with hooks, spanners, screwdrivers, a hammer and pliers
+		k.add(Y2.pegboard, boxMM(-1.06, 1.05, -hd + 0.1, -1.045, 2.25, hd - 0.1));
+		for (const [y0, y1] of [[1.02, 1.05], [2.25, 2.28]]) k.rbox(P.woodDark, -1.07, y0, -hd + 0.08, -1.03, y1, hd - 0.08, 0.006);
+		for (const pz of [-hd + 0.08, hd - 0.08]) k.rbox(P.woodDark, -1.07, 1.02, pz - 0.02, -1.03, 2.28, pz + 0.02, 0.006);
+		for (let i = 0; i < 8; i++) { const z = -2.2 + i * 0.16, l = 0.2 + i * 0.025; k.add(P.chrome, rod2([-1.045, 1.97, z], [-1.0, 1.98, z], 0.003, 5)); spanner(A, P, -1.02, 1.985, z, l); }
+		for (let i = 0; i < 6; i++) { const z = -0.6 + i * 0.12; screwdriver(A, [P.red, P.yellow, P.blue][i % 3], P, -1.02, 1.7, z, 0.18 + (i % 3) * 0.04); }
+		k.rbox(P.dark, -1.045, 1.71, -0.66, -0.99, 1.73, 0.08, 0.004);
+		// hammer and pliers
+		k.add(P.woodDark, latheO([[0, 0], [0.013, 0], [0.016, 0.1], [0.013, 0.3], [0, 0.3]], 8).translate(-1.015, 1.35, 0.5));
+		k.add(P.dark, rboxD(-1.04, 1.64, 0.43, -0.99, 1.68, 0.57, 0.008)); k.add(P.chrome, rod2([-1.045, 1.69, 0.5], [-1.0, 1.7, 0.5], 0.003, 5));
+		for (const s2 of [-1, 1]) { k.add(Y2.grip, rod2([-1.02, 1.42, 0.7 + s2 * 0.006], [-1.02, 1.6, 0.7 + s2 * 0.03], 0.008, 6)); k.add(P.dark, rod2([-1.02, 1.6, 0.7 + s2 * 0.03], [-1.02, 1.68, 0.7], 0.007, 6)); }
+		// air hose reel
+		k.add(P.red, latheO([[0.05, -0.04], [0.15, -0.04], [0.155, -0.03], [0.07, -0.03], [0.07, 0.03], [0.155, 0.03], [0.15, 0.04], [0.05, 0.04]], 24, 'x').translate(-0.97, 1.8, 1.4));
+		k.add(P.hoseB || P.black, latheO([[0.075, -0.028], [0.13, -0.028], [0.13, 0.028], [0.075, 0.028]], 24, 'x').translate(-0.97, 1.8, 1.4)); k.rbox(P.dark, -1.04, 1.7, 1.32, -0.99, 1.9, 1.48, 0.006);
+		// shelf above: board on steel brackets, jars with lids
+		k.rbox(P.woodDark, -1.05, 2.3, -hd + 0.1, -0.8, 2.33, hd - 0.1, 0.006);
+		for (const pz of [-2.4, -1.2, 0, 1.2, 2.4]) { k.add(P.dark, boxMM(-1.045, 2.1, pz - 0.012, -1.035, 2.3, pz + 0.012)); k.add(P.dark, rod2([-1.04, 2.12, pz], [-0.84, 2.295, pz], 0.008, 6)); k.add(P.dark, boxMM(-1.04, 2.285, pz - 0.012, -0.82, 2.3, pz + 0.012)); }
+		const r = rng(41); for (let i = 0; i < 14; i++) { const z = -2.3 + i * 0.34 + r() * 0.05; const h = 0.12 + r() * 0.1; k.add([P.clear, P.glassG, P.orange, P.blue][i % 4], latheO([[0, 0], [0.042, 0], [0.045, 0.01], [0.045, h - 0.02], [0.035, h - 0.01], [0, h - 0.01]], 14).translate(-0.93, 2.33, z)); k.add([P.red, P.dark, P.white][i % 3], cyl(0.036, 0.036, 0.022, 14).translate(-0.93, 2.33 + h - 0.001, z)); }
+		for (const pz of [-1.6, 0.6]) { k.rbox(P.dark, -1.0, 2.0, pz - 0.6, -0.9, 2.04, pz + 0.6, 0.008); k.add(P.lampOn, boxMM(-0.97, 1.995, pz - 0.55, -0.93, 2.0, pz + 0.55)); for (const e of [-1, 1]) k.add(P.dark, rod2([-0.95, 2.04, pz + e * 0.5], [-0.95, 2.3, pz + e * 0.5], 0.003, 4)); }
 		// brush rack, cloth tray, polish shelf on the bench
 		k.box(P.dark, -0.5, 0.92, -2.45, -0.44, 1.5, -2.05); for (const pz of [-2.38, -2.12]) k.tube(P.chrome, [[-0.44, 1.35, pz], [-0.3, 1.36, pz], [-0.28, 1.42, pz]], 0.008, 6, 8);
 		k.box(P.grey, -0.15, 0.92, -0.38, 0.25, 0.95, 0.02); k.box(P.grey, -0.15, 0.95, -0.38, 0.25, 0.97, -0.36); k.box(P.grey, -0.15, 0.95, 0.0, 0.25, 0.97, 0.02);
@@ -291,11 +304,25 @@ function buildRepairBay(k, P, st, x, z, rotY = 0) {
 	k.at(x, z, rotY);
 	// cutting table: frame, slat grid, water tray, stock plate rests on the slats
 	const tw = 1.4, td = 0.9, th = 0.82;
-	k.rbox(P.dark, -tw / 2, th - 0.08, -td / 2, tw / 2, th - 0.02, td / 2, 0.01);
-	for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.rbox(P.dark, px * (tw / 2 - 0.05) - 0.035, 0, pz * (td / 2 - 0.05) - 0.035, px * (tw / 2 - 0.05) + 0.035, th - 0.08, pz * (td / 2 - 0.05) + 0.035, 0.006);
-	k.box(P.grey, -tw / 2 + 0.05, 0.25, -td / 2 + 0.05, tw / 2 - 0.05, 0.28, td / 2 - 0.05);
-	k.box(P.black, -tw / 2 + 0.04, th - 0.2, -td / 2 + 0.04, tw / 2 - 0.04, th - 0.08, td / 2 - 0.04);
-	for (let i = 0; i < 12; i++) { const lx = -tw / 2 + 0.08 + i * (tw - 0.16) / 11; k.box(P.steel, lx - 0.004, th - 0.1, -td / 2 + 0.04, lx + 0.004, th, td / 2 - 0.04); }
+	for (const sz of [-1, 1]) k.rbox(P.dark, -tw / 2, th - 0.2, sz * td / 2 - 0.04 * (sz > 0 ? 1 : 0), tw / 2, th - 0.02, sz * td / 2 + 0.04 * (sz < 0 ? 1 : 0), 0.004);
+	for (const sx of [-1, 1]) k.rbox(P.dark, sx * tw / 2 - (sx > 0 ? 0.04 : 0), th - 0.2, -td / 2, sx * tw / 2 + (sx < 0 ? 0.04 : 0), th - 0.02, td / 2, 0.004);
+	for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+		const lx = px * (tw / 2 - 0.05), lz = pz * (td / 2 - 0.05);
+		k.rbox(P.dark, lx - 0.03, 0.02, lz - 0.03, lx + 0.03, th - 0.2, lz + 0.03, 0.005);
+		k.add(P.steel, cyl(0.045, 0.045, 0.012, 12).translate(lx, 0.006, lz)); k.add(P.steel, cyl(0.008, 0.008, 0.05, 6).translate(lx, 0.035, lz));
+	}
+	for (const pz of [-1, 1]) k.add(P.dark, rod2([-tw / 2 + 0.05, 0.3, pz * (td / 2 - 0.05)], [tw / 2 - 0.05, 0.3, pz * (td / 2 - 0.05)], 0.018));
+	for (const px of [-1, 1]) k.add(P.dark, rod2([px * (tw / 2 - 0.05), 0.3, -td / 2 + 0.05], [px * (tw / 2 - 0.05), 0.3, td / 2 - 0.05], 0.018));
+	k.rbox(P.grey, -tw / 2 + 0.06, 0.32, -td / 2 + 0.06, tw / 2 - 0.06, 0.34, td / 2 - 0.06, 0.004);
+	k.box(P.black, -tw / 2 + 0.04, th - 0.19, -td / 2 + 0.04, tw / 2 - 0.04, th - 0.12, td / 2 - 0.04);
+	// replaceable saw-tooth slats, worn and slag-crusted on the top edge
+	for (let i = 0; i < 12; i++) {
+		const lx = -tw / 2 + 0.08 + i * (tw - 0.16) / 11, pts = []; const n = 14, L = td - 0.08;
+		for (let j = 0; j <= n; j++) { const zz = -L / 2 + j * L / n; pts.push([zz, th - (j % 2 ? 0.0 : 0.018)]); }
+		pts.push([L / 2, th - 0.12], [-L / 2, th - 0.12]);
+		k.add(i % 4 === 1 ? P.dark : P.steel, prismZY(pts, lx - 0.003, lx + 0.003));
+	}
+	k.add(P.black, cyl(0.02, 0.02, 0.06, 10, 'z').translate(tw / 2 - 0.12, th - 0.17, td / 2 + 0.02));
 	k.plane(P.sign(['BRENNSCHNEIDTISCH'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 96 }), 0.7, 0.13, 0, th - 0.05, td / 2 + 0.002, 0);
 	k.col(-tw / 2, 0, -td / 2, tw / 2, th, td / 2);
 	// plasma cutter unit beside the table
@@ -312,9 +339,9 @@ function buildRepairBay(k, P, st, x, z, rotY = 0) {
 	st.welder = { pos: W(wx + 0.34, 0.68, 0.0), rotY: rotY - Math.PI / 2, rotX: -Math.PI / 2 + 0.15 };
 	// tool cabinet: grinder, template kit, primer
 	const cx = -tw / 2 - 0.2, cz = -td / 2 - 0.55;
-	k.rbox(P.greyLight, cx - 0.45, 0, cz - 0.25, cx + 0.45, 0.85, cz + 0.25, 0.015); k.box(P.dark, cx - 0.47, 0.85, cz - 0.27, cx + 0.47, 0.88, cz + 0.27);
-	for (let i = 0; i < 3; i++) { k.box(P.grey, cx - 0.42, 0.08 + i * 0.25, cz + 0.25, cx + 0.42, 0.3 + i * 0.25, cz + 0.255); k.box(P.chrome, cx - 0.12, 0.25 + i * 0.25, cz + 0.255, cx + 0.12, 0.265 + i * 0.25, cz + 0.27); }
-	k.plane(P.sign(['SCHLEIFEN | SCHABLONE | GRUNDIERUNG'], { bg: '#e8a714', fg: '#1a1a1a', w: 512, h: 64 }), 0.88, 0.07, cx, 0.81, cz + 0.256, 0);
+	rollerCab(adder(k, (g) => g.translate(cx, 0, cz)), P, { w: 0.9, d: 0.5, h: 0.85, n: 3, body: P.greyLight, front: P.grey, casters: false, header: 0.08, mat: true });
+	k.add(P.dark, rboxD(cx - 0.47, 0.85, cz - 0.27, cx + 0.47, 0.88, cz + 0.27, 0.006));
+	k.plane(P.sign(['SCHLEIFEN | SCHABLONE | GRUNDIERUNG'], { bg: '#e8a714', fg: '#1a1a1a', w: 512, h: 64 }), 0.7, 0.055, cx - 0.04, 0.765, cz + 0.264, 0);
 	k.col(cx - 0.47, 0, cz - 0.27, cx + 0.47, 0.88, cz + 0.27);
 	st.grinder = { pos: W(cx - 0.25, 0.93, cz), rotY: rotY + 0.4 };
 	st.template = { pos: W(cx + 0.05, 0.89, cz + 0.02), rotY: rotY - 0.2 };
@@ -331,29 +358,31 @@ export function buildDressing(group, colliders, T) {
 	const P = palette(T); const k = new Kit(group, colliders);
 	const r = rng(77);
 
+	// red tool cabinets with a wall hutch on the west wall (fronts toward +x)
+	for (const z of [9.4, 10.4]) { k.at(-14.225, z, Math.PI / 2); rollerCab(adder(k), P, { w: 0.88, d: 0.74, h: 1.05, n: 6 }); k.col(-0.45, 0, -0.375, 0.45, 1.05, 0.375); }
+	k.at(-14.4, 9.9, Math.PI / 2); { const A = adder(k); wallCab(A, P, { w: 1.8, d: 0.4, y0: 1.15, h: 0.75 }); for (const s of [-1, 1]) A(P.dark, rboxD(s * 0.86 - 0.02, 1.05, -0.2, s * 0.86 + 0.02, 1.15, 0.0, 0.004)); }
+	k.col(-0.9, 1.05, -0.2, 0.9, 1.9, 0.2);
+	// wooden crates in the south-west corner
+	for (const [x, z, y, s] of [[-12, -16, 0, 1.1], [-10.7, -16.2, 0, 1.0], [-11.5, -16.1, 1.1, 0.9], [-12.2, -14.6, 0, 0.8]]) {
+		k.at(x, z, 0); woodCrate(adder(k), P, -s / 2, y, -s / 2, s / 2, y + s, s / 2); k.col(-s / 2, y, -s / 2, s / 2, y + s, s / 2, 'wood');
+	}
+	// hydraulic bottle jacks and a scissor lift table with a steel parts box
+	for (const [x, z, ry] of [[2.6, -3.0, 0.3], [-2.6, 2.6, 2.2], [-2.6, 0.2, -1.1]]) { k.at(x, z, ry); bottleJack(adder(k), P); k.col(-0.12, 0, -0.1, 0.16, 0.58, 0.1); }
+	k.at(6.1, -2.8, 0); { const A = adder(k); liftTable(A, P, 0.6); steelBox(A, P, -0.4, 0.6, -0.3, 0.4, 0.25, 0.3); }
+	k.col(-0.6, 0, -0.4, 0.6, 0.85, 0.4);
+
 	// rolling tool chests
 	for (const [x, z, ry] of [[6.2, -6.4, -0.3], [-6.4, 9.6, 0.4], [13.6, -2.6, -Math.PI / 2]]) {
 		k.at(x, z, ry);
-		k.box(P.red, -0.4, 0.14, -0.3, 0.4, 0.98, 0.3); k.box(P.dark, -0.42, 0.98, -0.32, 0.42, 1.01, 0.32);
-		for (let i = 0; i < 6; i++) { const y0 = 0.17 + i * 0.135; k.box(P.redDark, -0.38, y0, 0.3, 0.38, y0 + 0.12, 0.305); k.box(P.chrome, -0.25, y0 + 0.085, 0.305, 0.25, y0 + 0.1, 0.32); }
-		k.box(P.red, -0.4, 1.01, -0.3, 0.4, 1.42, 0.0); k.box(P.redDark, -0.4, 1.4, -0.3, 0.4, 1.44, 0.02);
-		for (let i = 0; i < 3; i++) { const y0 = 1.04 + i * 0.12; k.box(P.redDark, -0.38, y0, 0.0, 0.38, y0 + 0.1, 0.005); k.box(P.chrome, -0.15, y0 + 0.07, 0.005, 0.15, y0 + 0.08, 0.018); }
-		k.tube(P.chrome, [[-0.46, 0.9, -0.2], [-0.5, 0.9, -0.2], [-0.5, 0.9, 0.2], [-0.46, 0.9, 0.2]], 0.014, 6, 10);
-		for (const [px, pz] of [[-0.33, -0.23], [0.33, -0.23], [-0.33, 0.23], [0.33, 0.23]]) caster(k, P, px, pz, 0.055);
-		k.box(P.black, -0.2, 1.01, 0.05, 0.05, 1.06, 0.25); k.cyl(P.chrome, 0.01, 0.25, 0.2, 1.02, 0.15, 'x', 8);
+		const A = adder(k); rollerCab(A, P, { w: 0.82, d: 0.6, h: 1.0, n: 6 }); topChest(A, P, { w: 0.8, d: 0.42, y: 1.0, h: 0.42, z0: -0.08 });
+		A(P.black, boxMM(-0.2, 1.42, 0.0, 0.05, 1.46, 0.18)); A(P.chrome, cyl(0.01, 0.01, 0.25, 8, 'x').translate(0.2, 1.43, 0.08));
 		k.col(-0.45, 0, -0.32, 0.45, 1.44, 0.32);
 	}
 
 	// air compressor on the east wall
 	{
 		k.at(13.9, 3.4, -Math.PI / 2);
-		k.add(P.red, lathe([[0, -0.6], [0.2, -0.6], [0.28, -0.55], [0.3, -0.45], [0.3, 0.45], [0.28, 0.55], [0.2, 0.6], [0, 0.6]], 24, 'x').translate(0, 0.42, 0));
-		for (const s of [-1, 1]) { k.box(P.dark, s * 0.45 - 0.05, 0, -0.25, s * 0.45 + 0.05, 0.2, 0.25); }
-		k.box(P.dark, -0.4, 0.72, -0.2, 0.0, 0.95, 0.2); k.cyl(P.dark, 0.13, 0.35, 0.25, 0.88, 0, 'x', 18);
-		for (let i = 0; i < 6; i++) k.cyl(P.dark, 0.15, 0.015, 0.12 + i * 0.05, 0.88, 0, 'x', 18);
-		k.cyl(P.black, 0.18, 0.04, -0.45, 0.88, 0.22, 'z', 22); k.cyl(P.chrome, 0.04, 0.05, 0.05, 1.02, -0.1, 'y', 12);
-		k.cyl(P.chrome, 0.04, 0.02, -0.2, 1.0, 0.21, 'z', 16); k.plane(P.gauge('BAR'), 0.07, 0.07, -0.2, 1.0, 0.221, 0);
-		k.tube(P.copper, [[-0.4, 0.85, 0.15], [-0.55, 0.8, 0.15], [-0.55, 0.62, 0.1], [-0.45, 0.6, 0.0]], 0.012, 6, 12);
+		compressor(adder(k), P); k.plane(P.gauge('BAR'), 0.06, 0.06, -0.2, 1.0, 0.23, 0);
 		k.col(-0.62, 0, -0.3, 0.62, 1.05, 0.3);
 	}
 
@@ -383,10 +412,10 @@ export function buildDressing(group, colliders, T) {
 					for (let s = 0; s < 3; s++) k.box(P.woodDark, px, y, -0.4 + s * 0.38, px + 1.15, y + 0.025, -0.32 + s * 0.38);
 					k.box(P.wood, px, y + 0.025, -0.42, px + 1.15, y + 0.12, 0.42);
 					const kind = (bay * 7 + p * 3 + Math.round(y)) % 4;
-					if (kind === 0) { for (let i = 0; i < 4; i++) k.box(P.card, px + 0.05 + (i % 2) * 0.55, y + 0.12 + Math.floor(i / 2) * 0.42, -0.38, px + 0.55 + (i % 2) * 0.55, y + 0.52 + Math.floor(i / 2) * 0.42, 0.38); }
-					else if (kind === 1) { k.box(P.ply, px + 0.05, y + 0.12, -0.4, px + 1.1, y + 0.95, 0.4); k.plane(P.sign(['ERSATZTEILE'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 96 }), 0.6, 0.22, px + 0.57, y + 0.6, 0.405, 0); }
-					else if (kind === 2) { for (let i = 0; i < 2; i++) k.add([P.blue, P.olive][i], lathe([[0, 0], [0.28, 0], [0.29, 0.02], [0.29, 0.86], [0.28, 0.88], [0, 0.88]], 18).translate(px + 0.3 + i * 0.58, y + 0.12, 0)); }
-					else { for (let i = 0; i < 3; i++) k.cyl(P.olive, 0.24, 0.12, px + 0.57, y + 0.18 + i * 0.13, 0, 'y', 22); }
+					if (kind === 0) { for (let i = 0; i < 4; i++) cardboardBox(adder(k), P, px + 0.3 + (i % 2) * 0.55, y + 0.12 + Math.floor(i / 2) * 0.41, 0, 0.5, 0.4, 0.76, (r() - 0.5) * 0.06); }
+					else if (kind === 1) { woodCrate(adder(k), P, px + 0.05, y + 0.12, -0.4, px + 1.1, y + 0.95, 0.4); k.plane(P.sign(['ERSATZTEILE'], { bg: '#c8a878', fg: '#2a2a2a', w: 256, h: 96 }), 0.5, 0.18, px + 0.57, y + 0.62, 0.4235, 0); }
+					else if (kind === 2) { for (let i = 0; i < 2; i++) { const dg = drumGeos(); const ry = r() * 6; k.add([P.blue, P.olive][i], dg.body.rotateY(ry).translate(px + 0.28 + i * 0.6, y + 0.12, 0)); for (const b of dg.bungs) k.add(P.steel, b.rotateY(ry).translate(px + 0.28 + i * 0.6, y + 0.12, 0)); } }
+					else { cableReel(adder(k), P, px + 0.57, y + 0.12, 0, 0.36, 0.5); }
 				}
 			}
 			k.col(-0.05, 0, -0.5, 2.75, 4.2, 0.5);
@@ -396,15 +425,7 @@ export function buildDressing(group, colliders, T) {
 	// lockers by the doors (east wall)
 	{
 		k.at(14.6, 15.0, -Math.PI / 2);
-		for (let i = 0; i < 6; i++) {
-			const x = -1.5 + i * 0.5;
-			k.box(P.greyLight, x, 0.1, -0.25, x + 0.48, 1.9, 0.25); k.box(P.grey, x + 0.02, 0.15, 0.25, x + 0.46, 1.85, 0.26);
-			for (let v = 0; v < 5; v++) k.box(P.dark, x + 0.12, 1.6 + v * 0.04, 0.26, x + 0.36, 1.615 + v * 0.04, 0.262);
-			k.box(P.chrome, x + 0.38, 0.95, 0.26, x + 0.41, 1.1, 0.28);
-			k.plane(P.sign([String(i + 1)], { bg: '#e8e4d8', fg: '#22282b', w: 64, h: 48 }), 0.08, 0.06, x + 0.24, 1.5, 0.263, 0);
-		}
-		k.box(P.dark, -1.5, 0, -0.25, 1.5, 0.1, 0.25);
-		k.box(P.woodDark, -1.4, 0.4, 0.45, 1.4, 0.45, 0.75); for (const x of [-1.2, 0, 1.2]) k.box(P.dark, x - 0.03, 0, 0.55, x + 0.03, 0.4, 0.65);
+		lockers(adder(k), P, (i) => P.sign([String(i + 1)], { bg: '#e8e4d8', fg: '#22282b', w: 64, h: 48 }));
 		k.col(-1.5, 0, -0.25, 1.5, 1.9, 0.78);
 	}
 
@@ -418,29 +439,23 @@ export function buildDressing(group, colliders, T) {
 	// engine hoist (folding shop crane)
 	{
 		k.at(8.0, 6.0, Math.PI);
-		for (const s of [-1, 1]) { k.box(P.red, s * 0.45 - 0.04, 0.06, -0.9, s * 0.45 + 0.04, 0.14, 0.4); caster(k, P, s * 0.45, -0.85, 0.06); caster(k, P, s * 0.45, 0.35, 0.06); }
-		k.box(P.red, -0.5, 0.06, 0.32, 0.5, 0.16, 0.44);
-		k.box(P.red, -0.06, 0.16, 0.32, 0.06, 1.75, 0.44);
-		for (const s of [-1, 1]) { const b = boxMM(-0.02, -0.02, 0, 0.02, 0.02, 0.62); place(b, s * 0.05, 0.15, 0.36, -0.78, s * 0.6, 0); k.add(P.red, b); }
-		const boom = boxMM(-0.05, -0.06, 0, 0.05, 0.06, 1.55); place(boom, 0, 1.7, 0.4, 0.35, Math.PI, 0); k.add(P.red, boom);
-		const ram = cyl(0.04, 0.04, 0.9, 12); place(ram, 0, 1.05, 0.05, -0.55, 0, 0); k.add(P.dark, ram);
-		const rod = cyl(0.02, 0.02, 0.5, 10); place(rod, 0, 1.5, -0.2, -0.55, 0, 0); k.add(P.chrome, rod);
-		k.tube(P.steel, [[0, 1.2, -1.02], [0, 0.85, -1.02]], 0.008, 4, 6); k.torus(P.steel, 0.04, 0.009, 0, 0.8, -1.02, 0, 0, 0, Math.PI * 1.4);
+		engineHoist(adder(k), P);
 		k.col(-0.55, 0, -1.1, 0.55, 1.8, 0.48);
 	}
 
 	// spare running gear: road wheel stand and a stack of track links on a pallet
 	{
 		k.at(11.6, -9.0, 0);
-		k.box(P.dark, -0.6, 0, -0.5, 0.6, 0.06, 0.5); for (const s of [-1, 1]) k.box(P.dark, s * 0.55 - 0.03, 0.06, -0.03, s * 0.55 + 0.03, 0.75, 0.03);
-		k.cyl(P.steel, 0.03, 1.2, 0, 0.7, 0, 'x', 10);
-		for (let i = 0; i < 4; i++) { const x = -0.38 + i * 0.25; k.cyl(P.olive, 0.24, 0.12, x, 0.7, 0, 'x', 26); k.cyl(P.rubber, 0.245, 0.06, x, 0.7, 0, 'x', 26); k.cyl(P.dark, 0.06, 0.14, x, 0.7, 0, 'x', 12); }
+		k.add(P.dark, rboxD(-0.6, 0, -0.45, 0.6, 0.05, 0.45, 0.01));
+		for (const s of [-1, 1]) { k.add(P.dark, rod2([s * 0.56, 0.05, -0.35], [s * 0.56, 0.7, 0], 0.022)); k.add(P.dark, rod2([s * 0.56, 0.05, 0.35], [s * 0.56, 0.7, 0], 0.022)); k.add(P.dark, rboxD(s * 0.56 - 0.03, 0.66, -0.05, s * 0.56 + 0.03, 0.72, 0.05, 0.008)); }
+		k.cyl(P.steel, 0.03, 1.22, 0, 0.7, 0, 'x', 12);
+		for (let i = 0; i < 4; i++) roadWheel(adder(k, (g) => g.translate(-0.39 + i * 0.26, 0.7, 0)), P, 0.27, 0.12);
 		k.col(-0.62, 0, -0.5, 0.62, 0.95, 0.5);
 		k.at(12.2, -11.2, 0.2);
 		for (let s = 0; s < 3; s++) k.box(P.woodDark, -0.6, 0, -0.5 + s * 0.45, 0.6, 0.12, -0.4 + s * 0.45);
-		k.box(P.wood, -0.6, 0.12, -0.52, 0.6, 0.14, 0.52);
-		for (let i = 0; i < 16; i++) { const y = 0.14 + Math.floor(i / 4) * 0.075; const z = -0.38 + (i % 4) * 0.25; const g = boxMM(-0.53, 0, -0.1, 0.53, 0.07, 0.1); place(g, (r() - 0.5) * 0.05, y, z, 0, (r() - 0.5) * 0.08, 0); k.add(P.dark, g); for (const s of [-1, 1]) k.cyl(P.steel, 0.025, 0.08, s * 0.36, y + 0.07, z, 'y', 8); }
-		k.col(-0.62, 0, -0.55, 0.62, 0.45, 0.55);
+		for (let i = 0; i < 7; i++) k.box(P.wood, -0.6, 0.12, -0.52 + i * 0.155, 0.6, 0.14, -0.42 + i * 0.155);
+		for (let i = 0; i < 8; i++) { const lv = i >> 2; trackLink(k, null, 0, 0.17 + lv * 0.2, -0.36 + (i % 4) * 0.24 + lv * 0.06, Math.PI / 2, 1.06, 0.2, [-0.26, 0.26]); }
+		k.col(-0.62, 0, -0.55, 0.62, 0.55, 0.55);
 	}
 
 	// safety: cones, barrier chain round the pit, fire points, spill kit, bins, first aid, clock
@@ -453,8 +468,8 @@ export function buildDressing(group, colliders, T) {
 		k.tube(P.yellow, links, 0.012, 6, 30); k.tube(P.red, links.map(([x, y, z]) => [x, y - 0.002, z + 0.004]), 0.0125, 6, 30);
 		const fire = (x, z, ry) => { k.at(x, z, ry); k.box(P.red, -0.3, 1.5, -0.05, 0.3, 2.1, 0.0); k.plane(P.sign(['FEUERLÖSCHER'], { bg: '#b01c14', fg: '#ffffff', w: 256, h: 96 }), 0.5, 0.18, 0, 1.85, 0.005, 0); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(-0.12, 0.85, 0.12)); k.cyl(P.black, 0.02, 0.08, -0.12, 1.45, 0.12, 'y', 8); k.add(P.red, lathe([[0, 0], [0.08, 0], [0.08, 0.5], [0.05, 0.56], [0, 0.57]], 16).translate(0.12, 0.85, 0.12)); k.box(P.dark, -0.25, 0.8, 0.0, 0.25, 0.85, 0.22); k.col(-0.3, 0.8, 0, 0.3, 1.45, 0.25); };
 		fire(14.9, -4.0, -Math.PI / 2); fire(-14.9, 2.0, Math.PI / 2); fire(-4.0, -19.9, 0);
-		k.at(10.0, -18.9, 0); k.box(P.yellow, -0.45, 0, -0.35, 0.45, 0.8, 0.35); k.box(P.dark, -0.47, 0.8, -0.37, 0.47, 0.84, 0.37); k.plane(P.sign(['ÖLBINDER'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 96 }), 0.5, 0.18, 0, 0.55, 0.355, 0); k.col(-0.47, 0, -0.37, 0.47, 0.84, 0.37);
-		for (const [x, z, c] of [[-13.6, -12.5, P.green], [-13.6, -13.4, P.blue], [9.0, 14.2, P.dark]]) { k.at(x, z, 0); k.add(c, lathe([[0, 0], [0.26, 0], [0.29, 0.95], [0.3, 0.97], [0, 0.97]], 18)); k.add(c, lathe([[0, 0.97], [0.31, 0.97], [0.3, 1.02], [0, 1.03]], 18)); k.col(-0.3, 0, -0.3, 0.3, 1.03, 0.3); }
+		k.at(10.0, -18.9, 0); spillBin(adder(k), P, P.sign(['ÖLBINDER'], { bg: '#e8c21a', fg: '#141414', w: 256, h: 96 })); k.col(-0.47, 0, -0.37, 0.47, 0.84, 0.37);
+		for (const [x, z, c] of [[-13.6, -12.5, P.green], [-13.6, -13.4, P.blue], [9.0, 14.2, P.dark]]) { k.at(x, z, x < 0 ? Math.PI / 2 : Math.PI); wheelieBin(adder(k), P, c); k.col(-0.3, 0, -0.36, 0.3, 0.95, 0.33); }
 		k.at(-14.93, 4.5 - 7.4, Math.PI / 2); k.box(P.white, -0.2, 1.6, -0.03, 0.2, 1.9, 0.0); k.plane(P.sign(['+'], { bg: '#2a8a3a', fg: '#ffffff', w: 64, h: 64 }), 0.12, 0.12, 0, 1.75, 0.003, 0);
 		k.at(0, -19.95, 0); k.cyl(P.white, 0.25, 0.05, 0, 6.2, 0, 'z', 28); k.cyl(P.black, 0.27, 0.04, 0, 6.2, -0.01, 'z', 28); k.box(P.black, -0.01, 6.2, 0.03, 0.01, 6.38, 0.035); k.box(P.black, -0.012, 6.2, 0.035, 0.11, 6.215, 0.04);
 	}
@@ -468,9 +483,7 @@ export function buildDressing(group, colliders, T) {
 		k.cyl(P.rubber, 0.08, 0.06, 0, 0.08, -0.05, 'x', 14);
 		k.col(-0.35, 0, -0.35, 0.35, 1.2, 1.48);
 		k.at(-11.8, -6.2, Math.PI / 2);
-		k.box(P.red, -0.5, 0, -0.35, 0.5, 0.75, 0.35); k.add(P.stainless, boxMM(-0.48, 0.75, -0.33, 0.48, 0.95, 0.33));
-		k.box(P.red, -0.5, 0.95, 0.3, 0.5, 1.5, 0.36); k.tube(P.chrome, [[0.3, 0.95, 0.2], [0.3, 1.3, 0.1], [0.1, 1.35, 0.0]], 0.012, 6, 10);
-		k.plane(P.sign(['TEILEWASCHER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }), 0.5, 0.12, 0, 0.55, -0.355, Math.PI);
+		partsWasher(adder(k), P, P.sign(['TEILEWASCHER'], { bg: '#22282b', fg: '#e8a714', w: 256, h: 64 }));
 		k.col(-0.5, 0, -0.35, 0.5, 1.5, 0.36);
 		// floor hose runs (air line, water line) are drawn as hoses: see service.js buildFloorHoses
 	}

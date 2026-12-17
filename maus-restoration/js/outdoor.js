@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { boxMM, cyl, lathe, tube, rng, clamp, fbm3, vnoise3, paint } from './util.js';
 import { Kit, palette } from './props.js';
 import { forklift, transporter, trackLink, drumGeos, pineCrown, birchCrown, bushGeo, foliageMats } from './detailprops.js';
+import { adder, container, guardHut, floodMast } from './detailprops2.js';
 import { COL } from './maus.js';
 import { HALL, WINDOWS_E, WIN_Y0, WIN_Y1, WIN_W } from './garage.js';
 
@@ -144,9 +145,7 @@ export function buildOutdoor(scene, sys, T, Q) {
 		k.col(-4.5, 0, -0.1, 4.5, 2.0, 0.1);
 		// guard hut outside the gate
 		k.at(7.5, YARD.z1 + 2.6, 0);
-		k.rbox(P.greyLight, -1.2, 0, -1.0, 1.2, 2.5, 1.0, 0.03); k.box(P.dark, -1.35, 2.5, -1.15, 1.35, 2.62, 1.15);
-		k.add(P.glassG, boxMM(-1.21, 1.1, -0.7, -1.19, 2.0, 0.7)); k.add(P.glassG, boxMM(-0.9, 1.1, -1.01, 0.9, 2.0, -0.99));
-		k.plane(P.sign(['WACHE'], { bg: '#22282b', fg: '#ffffff', w: 256, h: 64 }), 0.7, 0.18, 0, 2.3, -1.012, Math.PI);
+		guardHut(adder(k), P, P.sign(['WACHE'], { bg: '#22282b', fg: '#ffffff', w: 256, h: 64 }));
 		k.col(-1.2, 0, -1.0, 1.2, 2.6, 1.0);
 	}
 
@@ -264,9 +263,8 @@ export function buildOutdoor(scene, sys, T, Q) {
 	// ------------------------------------------------------------ floodlight masts
 	const lights = [];
 	for (const [x, z] of [[-20, 22.5], [20, 22.5], [-20, 44], [20, 44]]) {
-		k.at(x, z, 0);
-		k.cyl(P.grey, 0.12, 9.5, 0, 4.75, 0, 'y', 12, 0.08); k.box(P.grey, -0.6, 9.4, -0.06, 0.6, 9.5, 0.06);
-		for (const s of [-0.4, 0.4]) { k.box(P.dark, s - 0.18, 9.2, -0.15, s + 0.18, 9.45, 0.15); k.add(P.lampOn, boxMM(s - 0.15, 9.19, -0.12, s + 0.15, 9.2, 0.12)); }
+		k.at(x, z, Math.atan2(-x, 34 - z));
+		floodMast(adder(k), P, 9.5);
 		k.col(-0.15, 0, -0.15, 0.15, 9.5, 0.15);
 	}
 
@@ -274,10 +272,7 @@ export function buildOutdoor(scene, sys, T, Q) {
 	{
 		// shipping container used as a store
 		k.at(19.5, 27.5, Math.PI / 2);
-		const ct = []; for (let i = 0; i < 20; i++) ct.push(boxMM(-3.05 + i * 0.305, 0.05, 1.2, -2.95 + i * 0.305, 2.55, 1.24), boxMM(-3.05 + i * 0.305, 0.05, -1.24, -2.95 + i * 0.305, 2.55, -1.2));
-		k.box(P.green, -3.05, 0, -1.2, 3.05, 2.6, 1.2); for (const g of ct) k.add(P.green, g);
-		k.box(P.dark, 3.05, 0, -1.22, 3.1, 2.6, 1.22); for (const zz of [-0.6, 0.6]) k.cyl(P.steel, 0.02, 2.4, 3.12, 1.3, zz, 'y', 8);
-		k.plane(P.sign(['LAGER 3'], { bg: '#22282b', fg: '#ffffff', w: 256, h: 64 }), 1.0, 0.25, 3.11, 2.2, 0, Math.PI / 2);
+		container(adder(k), P, P.sign(['LAGER 3'], { bg: '#22282b', fg: '#ffffff', w: 256, h: 64 }));
 		k.col(-3.1, 0, -1.25, 3.1, 2.6, 1.25);
 		// pallets with spare track links, oil drums, sandbags, jersey barriers, cones
 		for (const [px, pz, ry] of [[15.5, 37.5, 0.1], [17.2, 39.2, -0.2]]) {

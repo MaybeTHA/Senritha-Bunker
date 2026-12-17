@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { boxMM, cyl, lathe, tube, place, rng, clamp } from './util.js';
 import { Kit, palette } from './props.js';
 import { v12, jerrycan, trackLink, rbox, latheO, rod } from './detailprops.js';
+import { adder, roadWheel } from './detailprops2.js';
 
 // ---------------------------------------------------------------- canvas textures
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -359,7 +360,7 @@ export function buildDecor(group, colliders, T, Q) {
 		for (let i = 0; i < 9; i++) trackLink(k, null, -1.5 + i * 0.36, 0.03, 0, 0, 1.1, 0.34, [-0.28, 0.28]);
 		k.col(-1.7, 0, -0.56, 1.7, 0.18, 0.56);
 		k.at(-14.6, -15.8, Math.PI / 2);
-		for (let i = 0; i < 3; i++) { const g = cyl(0.42, 0.42, 0.13, 28, 'z'); place(g, -0.6 + i * 0.6, 0.42, 0.12, -0.18, 0, 0); k.add(P.olive, g); const g2 = cyl(0.43, 0.43, 0.06, 28, 'z'); place(g2, -0.6 + i * 0.6, 0.42, 0.12, -0.18, 0, 0); k.add(P.rubber, g2); }
+		for (let i = 0; i < 3; i++) roadWheel(adder(k, (g) => g.rotateY(Math.PI / 2).rotateX(-0.18).translate(-0.6 + i * 0.6, 0.42, 0.12)), P, 0.42, 0.13, { rim: i === 1 ? P.rubber : P.dark });
 		k.col(-1.05, 0, -0.1, 1.05, 0.85, 0.3);
 	}
 

@@ -283,13 +283,7 @@ export function buildGarage(sys, T, Q) {
 	// ------------------------------------------------------------------ props: benches, cabinets, shelves, parts, hydraulics
 	const props = [];
 	const box = (x0, y0, z0, x1, y1, z1, mat, col = true, surface = 'metal') => { const m = new THREE.Mesh(boxMM(x0, y0, z0, x1, y1, z1), mat); add(m, { col, surface }); return m; };
-	// red tool cabinets
-	for (const z of [9.4, 10.4]) {
-		box(-14.6, 0, z - 0.45, -13.85, 1.05, z + 0.45, mats.red);
-		const dr = []; for (let i = 0; i < 6; i++) dr.push(boxMM(-13.86, 0.12 + i * 0.15, z - 0.4, -13.83, 0.24 + i * 0.15, z + 0.4));
-		add(new THREE.Mesh(mergeGeo(dr), mats.steel), { cast: false });
-	}
-	box(-14.6, 1.05, 9.0, -13.85, 1.9, 10.8, mats.red);
+	// red tool cabinets, crates, bottle jacks and the lift table: built in props.js buildDressing
 	// shelving with cleaning products
 	{
 		for (const y of [0.1, 0.7, 1.3, 1.9]) box(-14.65, y, -2.2, -14.0, y + 0.04, 1.2, mats.steel, y < 0.2);
@@ -308,19 +302,6 @@ export function buildGarage(sys, T, Q) {
 	{
 		const r = rng(9); const dg = drumGeos();
 		for (let i = 0; i < 7; i++) { const x = 11.2 + (i % 3) * 0.66 + r() * 0.05, z = -16.5 + Math.floor(i / 3) * 0.66; const ry = r() * 6; add(new THREE.Mesh(dg.body.clone().rotateY(ry).translate(x, 0, z), [mats.blue, mats.olive, mats.red][i % 3]), { col: true, surface: 'metal' }); add(new THREE.Mesh(merge(dg.bungs.map((g) => g.clone().rotateY(ry).translate(x, 0, z))), mats.steel), { cast: false }); }
-	}
-	// wooden crates
-	for (const [x, z, y, s] of [[-12, -16, 0, 1.1], [-10.7, -16.2, 0, 1.0], [-11.5, -16.1, 1.1, 0.9], [-12.2, -14.6, 0, 0.8]]) box(x - s / 2, y, z - s / 2, x + s / 2, y + s, z + s / 2, mats.wood, true, 'wood');
-	// hydraulic bottle jacks and a lift table
-	for (const [x, z] of [[2.6, -3.0], [-2.6, 2.6], [-2.6, 0.2]]) {
-		const m = new THREE.Mesh(mergeGeo([cyl(0.14, 0.14, 0.45, 16).translate(x, 0.225, z), cyl(0.07, 0.07, 0.3, 12).translate(x, 0.6, z), boxMM(x - 0.2, 0, z - 0.14, x + 0.2, 0.06, z + 0.14), cyl(0.012, 0.012, 0.6, 6, 'x').translate(x + 0.4, 0.1, z)]), mats.red);
-		add(m, { col: true, surface: 'metal' });
-	}
-	{
-		const g = [boxMM(5.5, 0.55, -3.2, 6.7, 0.6, -2.4), boxMM(5.5, 0, -3.2, 6.7, 0.08, -2.4)];
-		for (const s of [1, -1]) { const a = boxMM(-0.03, -0.03, -0.55, 0.03, 0.03, 0.55); a.rotateX(s * 0.7); a.translate(6.1, 0.32, -2.8); g.push(a); }
-		add(new THREE.Mesh(mergeGeo(g), mats.yellow), { col: true, surface: 'metal' });
-		add(new THREE.Mesh(boxMM(5.7, 0.6, -3.1, 6.5, 0.85, -2.5), mats.olive), { col: true, surface: 'metal' });
 	}
 	// buckets near the tank
 	for (const [x, z, c] of [[-2.9, 3.9, 0x3a6ab0], [3.4, -5.2, 0xd8a21c], [-2.3, -6.6, 0x8a8f90]]) {
