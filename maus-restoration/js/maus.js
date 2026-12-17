@@ -154,7 +154,33 @@ export function buildMaus(sys, T) {
 	for (const [x, z] of [[1.55, 3.4], [-1.55, 3.4], [1.62, -3.7], [-1.62, -3.7]]) {
 		const t = new THREE.TorusGeometry(0.06, 0.02, 6, 12, Math.PI); place(t, x, DECK, z, 0, Math.PI / 2, 0); front.push(STEEL(t));
 	}
+	// headlights on the front deck corners: lamp housing on a bracket, glass lens, cable conduit to the deck
+	for (const s of [1, -1]) {
+		const x = s * 1.42, z = 3.43;
+		front.push(P(boxMM(x - 0.03, DECK, z - 0.04, x + 0.03, DECK + 0.12, z + 0.04)));
+		front.push(P(lathe([[0, -0.07], [0.085, -0.07], [0.095, -0.02], [0.095, 0.05], [0.09, 0.06], [0, 0.06]], 18, 'z').translate(x, DECK + 0.2, z + 0.02)));
+		front.push(paint(cyl(0.082, 0.082, 0.012, 18, 'z').translate(x, DECK + 0.2, z + 0.083), [0.55, 0.56, 0.52], 0.08, 0.2));
+		front.push(paint(tube([[x, DECK + 0.13, z - 0.06], [x - s * 0.02, DECK + 0.03, z - 0.14], [x - s * 0.08, DECK + 0.012, z - 0.4]], 0.012, 6, 10), COL.dark, 0.6, 0.2));
+	}
+	// bolted inspection plates beside the engine opening: hex bolt heads along the seams
+	for (const s of [1, -1]) for (let z = D.OPEN0 + 0.12; z < D.OPEN1 - 0.05; z += 0.22) for (const x of [s * 1.5, s * 1.65]) front.push(STEEL(cyl(0.017, 0.017, 0.014, 6).translate(x, DECK + 0.007, z)));
+	for (const s of [1, -1]) for (let x = 0.3; x < 1.45; x += 0.22) front.push(STEEL(cyl(0.017, 0.017, 0.014, 6).translate(s * x, DECK + 0.007, D.OPEN0 - 0.12)));
 	hull.add(mergePainted(front));
+
+	// tow cables along both hull sides: laid steel rope in clamps, thimble eyes at the ends
+	{
+		const ropes = [];
+		for (const s of [1, -1]) {
+			const x = s * (HW + 0.03), y = 1.58;
+			for (const dy of [0, 0.075]) {
+				const pts = []; for (let z = -2.9; z <= 2.91; z += 0.29) pts.push([x + s * 0.004 * Math.sin(z * 9 + dy * 40), y + dy + 0.004 * Math.cos(z * 7), z]);
+				ropes.push(STEEL(tube(pts, 0.019, 7, 90)));
+				for (const ze of [-3.02, 3.02]) { const t = new THREE.TorusGeometry(0.06, 0.016, 6, 14); place(t, x, y + dy, ze, 0, Math.PI / 2, 0); ropes.push(STEEL(t)); }
+			}
+			for (const z of [-2.4, -0.8, 0.8, 2.4]) { ropes.push(P(boxMM(Math.min(x, s * HW), y - 0.05, z - 0.04, Math.max(x + s * 0.03, s * HW), y + 0.13, z + 0.04))); ropes.push(STEEL(cyl(0.012, 0.012, 0.02, 6, 'x').translate(x + s * 0.03, y + 0.04, z))); }
+		}
+		hull.add(mergePainted(ropes));
+	}
 
 	// rear: exhaust outlets with guards, tow coupling, motor access plates
 	const rear = [];
@@ -355,12 +381,19 @@ export function buildMaus(sys, T) {
 		return mergePainted(parts);
 	};
 	const linkGeo = (pitch) => {
-		const parts = [];
-		parts.push(STEEL(boxMM(-0.53, 0, -pitch * 0.46, 0.53, 0.04, pitch * 0.46)));
-		parts.push(STEEL(boxMM(-0.5, 0.04, -0.035, 0.5, 0.072, 0.035)));
-		for (const x of [-0.42, -0.14, 0.14, 0.42]) parts.push(STEEL(cyl(0.024, 0.024, 0.16, 8, 'x').translate(x, 0.018, pitch * 0.48)));
-		parts.push(STEEL(boxMM(-0.035, -0.11, -pitch * 0.28, 0.035, 0, pitch * 0.28)));
-		parts.push(STEEL(boxMM(-0.53, 0.0, -pitch * 0.12, -0.47, 0.06, pitch * 0.12)), STEEL(boxMM(0.47, 0.0, -pitch * 0.12, 0.53, 0.06, pitch * 0.12)));
+		// cast link: plate with chevron grousers outside, interleaving hinge knuckles at both ends with the pin,
+		// wheel paths and a tapered guide horn inside, end lugs
+		const parts = []; const h = pitch * 0.5;
+		parts.push(STEEL(boxMM(-0.53, 0, -h * 0.8, 0.53, 0.032, h * 0.8)));
+		for (const s of [1, -1]) {
+			const g = boxMM(-0.21, 0, -0.022, 0.21, 0.034, 0.022); g.rotateY(s * 0.32); g.translate(s * 0.27, 0.032, -0.01); parts.push(STEEL(g));
+			parts.push(STEEL(boxMM(s * 0.5 - 0.03, 0.0, -h * 0.3, s * 0.5 + 0.03, 0.055, h * 0.3)));
+			parts.push(STEEL(boxMM(Math.min(s * 0.5, s * 0.1), -0.018, -h * 0.55, Math.max(s * 0.5, s * 0.1), 0, h * 0.55)));
+		}
+		for (const x of [-0.45, -0.2, 0.05, 0.3]) parts.push(STEEL(cyl(0.028, 0.028, 0.13, 8, 'x').translate(x + 0.065, 0.016, h * 0.86)));
+		for (const x of [-0.32, -0.07, 0.18, 0.43]) parts.push(STEEL(cyl(0.028, 0.028, 0.11, 8, 'x').translate(x - 0.05, 0.016, -h * 0.86)));
+		parts.push(STEEL(cyl(0.012, 0.012, 1.08, 6, 'x').translate(0, 0.016, h * 0.98)));
+		parts.push(STEEL(boxMM(-0.04, -0.1, -h * 0.5, 0.04, -0.018, h * 0.5)), STEEL(boxMM(-0.026, -0.135, -h * 0.3, 0.026, -0.1, h * 0.3)));
 		return mergePainted(parts);
 	};
 

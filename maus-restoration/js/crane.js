@@ -146,7 +146,27 @@ export class Crane {
 			kb.box(P.yellow, s * 13.2 - 0.3, 8.56, -2.2, s * 13.2 + 0.3, 9.25, 2.2);
 			for (const z of [-1.7, 1.7]) kb.cyl(P.dark, 0.26, 0.2, s * 13.2, 8.79, z, 'x', 18);
 			kb.box(P.dark, s * 13.2 - 0.32, 8.6, -2.35, s * 13.2 + 0.32, 8.85, -2.2); kb.box(P.dark, s * 13.2 - 0.32, 8.6, 2.2, s * 13.2 + 0.32, 8.85, 2.35);
-			kb.box(P.dark, s * 12.3 - 0.3, 9.18, -0.5, s * 12.3 + 0.3, 9.6, 0.5); // travel drive
+			// travel drive: motor with cooling fins, brake, gearbox down to the wheel shaft
+			kb.rbox(P.dark, s * 12.55 - 0.22, 9.18, -0.42, s * 12.55 + 0.22, 9.62, 0.1, 0.03);
+			kb.cyl(P.grey, 0.16, 0.5, s * 12.55, 9.42, 0.38, 'z', 18); for (let i = 0; i < 8; i++) kb.cyl(P.grey, 0.18, 0.012, s * 12.55, 9.42, 0.18 + i * 0.055, 'z', 18);
+			kb.cyl(P.red, 0.13, 0.06, s * 12.55, 9.42, 0.66, 'z', 16);
+			// rubber buffers at both ends of the carriage
+			for (const z of [-2.35, 2.35]) { kb.cyl(P.dark, 0.06, 0.12, s * 13.2, 8.79, z + Math.sign(z) * 0.06, 'z', 10); kb.cyl(P.rubber, 0.13, 0.16, s * 13.2, 8.79, z + Math.sign(z) * 0.2, 'z', 16); }
+			// bolted end connection plates where girders meet the carriage
+			for (const z of [-0.85, 0.85]) { kb.box(P.yellow, s * 12.98 - 0.02, 8.52, z - 0.36, s * 12.98 + 0.02, 9.2, z + 0.36); for (const by of [8.62, 8.85, 9.08]) for (const bz of [-0.28, 0, 0.28]) kb.cyl(P.dark, 0.018, 0.03, s * 12.95, by, z + bz, 'x', 6); }
+		}
+		// walkway handrail (posts, top and knee rails, toe board)
+		for (let x = -12.5; x <= 12.51; x += 1.25) kb.box(P.yellow, x - 0.02, 9.21, -1.24, x + 0.02, 10.25, -1.2);
+		kb.box(P.yellow, -12.6, 10.21, -1.245, 12.6, 10.25, -1.195); kb.box(P.yellow, -12.6, 9.72, -1.235, 12.6, 9.75, -1.205); kb.box(P.yellow, -12.6, 9.21, -1.245, 12.6, 9.33, -1.235);
+		// control cabinet, flashing beacon and horn on the bridge
+		kb.rbox(P.grey, -0.5, 9.21, -1.1, 0.5, 9.95, -0.75, 0.02); kb.box(P.dark, -0.48, 9.94, -1.12, 0.48, 9.97, -0.73);
+		kb.cyl(P.dark, 0.05, 0.05, 0, 8.49, 1.13, 'y', 10); kb.cyl(P.orange, 0.07, 0.12, 0, 8.4, 1.13, 'y', 14);
+		kb.cyl(P.grey, 0.07, 0.12, 2.0, 8.48, 1.15, 'z', 14);
+		// festoon cable for the trolley: C rail under the walkway, cable loops bunched at the end
+		kb.box(P.steel, -12.6, 8.46, -1.17, 12.6, 8.52, -1.11);
+		for (let i = 0; i < 7; i++) {
+			const x0 = 10.0 + i * 0.36, x1 = x0 + 0.36; const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push([x0 + (x1 - x0) * t, 8.44 - Math.sin(t * Math.PI) * (0.55 + (i % 2) * 0.1), -1.14]); }
+			kb.tube(P.dark, pts, 0.018, 6, 14); kb.box(P.dark, x0 - 0.05, 8.38, -1.19, x0 + 0.05, 8.46, -1.09);
 		}
 		kb.box(P.grey, -12.6, 9.18, -1.25, 12.6, 9.21, -1.12); // walkway
 		for (let x = -12.5; x <= 12.5; x += 2.5) kb.box(P.yellow, x - 0.02, 9.21, -1.2, x + 0.02, 9.25, -1.15);
@@ -159,6 +179,8 @@ export class Crane {
 		kt.box(P.yellow, -1.15, 7.95, -0.55, 1.15, 8.5, 0.55);
 		for (const s of [1, -1]) for (const z of [-0.6, 0.6]) kt.cyl(P.dark, 0.11, 0.08, s * 0.9, 8.5, z, 'z', 12);
 		kt.cyl(P.steel, 0.32, 1.6, 0, 8.22, 0, 'x', 24); for (const s of [1, -1]) kt.cyl(P.dark, 0.38, 0.05, s * 0.82, 8.22, 0, 'x', 24);
+		for (let i = 0; i < 26; i++) kt.torus(P.steel, 0.322, 0.012, -0.72 + i * 0.0576, 8.22, 0, 0, Math.PI / 2, 0, Math.PI * 2, 18); // rope wraps on the drum
+		kt.cyl(P.grey, 0.2, 0.5, 1.45, 8.22, 0, 'x', 18); kt.cyl(P.red, 0.15, 0.06, 1.75, 8.22, 0, 'x', 16); // hoist motor and brake
 		kt.box(P.dark, 1.15, 8.0, -0.4, 1.75, 8.45, 0.4); kt.box(P.dark, -1.6, 8.05, -0.3, -1.15, 8.42, 0.3);
 		kt.flush();
 		// hoist ropes (four falls) and hook block
@@ -170,7 +192,12 @@ export class Crane {
 		for (const x of [-0.16, 0.16]) kh.cyl(P.dark, 0.2, 0.06, x, 0.86, 0, 'x', 20);
 		kh.add(P.hazard, boxMM(-0.43, 0.6, 0.241, 0.43, 0.7, 0.243)); kh.add(P.hazard, boxMM(-0.43, 0.6, -0.243, 0.43, 0.7, -0.241));
 		kh.cyl(P.dark, 0.06, 0.22, 0, 0.45, 0, 'y', 12);
-		kh.torus(P.dark, 0.16, 0.05, 0, 0.18, 0, 0, Math.PI / 2, 0, Math.PI * 1.45, 20);
+		{ // forged single hook: shank, bowl, tip, spring safety latch
+			const pts = [[0, 0.4, 0], [0, 0.3, 0]]; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI * 1.2; pts.push([0.15 + Math.cos(a) * 0.15, 0.17 + Math.sin(a) * 0.15, 0]); }
+			kh.tube(P.dark, pts, 0.045, 10, 30);
+			kh.add(P.steel, boxMM(-0.008, 0.0, -0.012, 0.008, 0.2, 0.012).rotateZ(-0.5).translate(0.06, 0.16, 0));
+			kh.add(P.hazard, boxMM(-0.05, 0.28, -0.051, 0.05, 0.33, 0.051));
+		}
 		kh.box(P.dark, -0.05, 0.3, -0.05, 0.05, 0.36, 0.05);
 		kh.flush();
 		this.hook.traverse((m) => { if (m.isMesh) m.castShadow = true; });

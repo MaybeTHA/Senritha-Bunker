@@ -22,6 +22,40 @@ function caster(x, z) {
 	return [cyl(0.065, 0.065, 0.045, 14, 'x').translate(x, 0.065, z), boxMM(x - 0.04, 0.06, z - 0.03, x + 0.04, 0.16, z + 0.03), cyl(0.02, 0.02, 0.05, 8).translate(x, 0.185, z)];
 }
 
+// pressed steel grating: bearing bars every 30 mm, twisted cross rods every 100 mm, open in between
+let GR = null;
+function gratingMat() {
+	if (GR) return GR;
+	const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+	x.clearRect(0, 0, S, S);
+	for (let i = 0; i < 8; i++) { const px = i * S / 8; const g = x.createLinearGradient(px, 0, px + 5, 0); g.addColorStop(0, '#8d9093'); g.addColorStop(0.5, '#c4c7c9'); g.addColorStop(1, '#6d7073'); x.fillStyle = g; x.fillRect(px, 0, 5, S); }
+	for (let j = 0; j < 2; j++) { const py = j * S / 2 + 10; x.fillStyle = '#9a9da0'; x.fillRect(0, py, S, 6); x.fillStyle = 'rgba(40,40,40,0.4)'; for (let i = 0; i < S; i += 8) x.fillRect(i, py + 1, 3, 4); }
+	// grime in the corners
+	const d = x.getImageData(0, 0, S, S); let sd = 3; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+	for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3] > 0) { const k = 0.8 + rr() * 0.25; d.data[i] *= k; d.data[i + 1] *= k; d.data[i + 2] *= k * 0.97; }
+	x.putImageData(d, 0, 0);
+	const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+	GR = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.75 });
+	return GR;
+}
+// grating panel between (x0, z0) and (x1, z1) at height y: top face and the bars' lower edge 30 mm below
+function gratePanel(x0, y, z0, x1, z1, alongX = false) {
+	const out = [];
+	for (const dy of [0, -0.03]) {
+		const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y + dy, (z0 + z1) / 2);
+		const p = g.attributes.position, uv = g.attributes.uv;
+		for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.24, v = p.getZ(i) / 0.24; if (alongX) uv.setXY(i, v, u); else uv.setXY(i, u, v); }
+		out.push(g);
+	}
+	return out;
+}
+// C channel along +z from the origin, web on the outer side (s = +1 or -1), height h
+function channel(L, h = 0.16, s = 1, w = 0.05) {
+	const xo = s * w / 2;
+	return [boxMM(xo - 0.003, -h, 0, xo + 0.003, 0, L), boxMM(-w / 2, -0.007, 0, w / 2, 0, L), boxMM(-w / 2, -h, 0, w / 2, -h + 0.007, L)];
+}
+const hexBolt = (x, y, z, axis = 'x') => cyl(0.012, 0.012, 0.012, 6, axis).translate(x, y, z);
+
 export function buildAccess(mats, T) {
 	const items = [];
 	const ghost = new THREE.MeshBasicMaterial({ visible: false });
@@ -40,16 +74,25 @@ export function buildAccess(mats, T) {
 		const zEnd = pz1 + (steps + 1) * run;
 		it.half = [hw, (zEnd - pz0) / 2]; it.center = new THREE.Vector3(0, 0, (zEnd + pz0) / 2);
 		// visible: platform grating, treads, stringers, legs, bracing, rails, casters, push handle, signs
-		it.add(new THREE.Mesh(boxMM(-hw, top - 0.06, pz0, hw, top, pz1), tread));
-		const sg = [];
-		for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const za = pz1 + i * run; sg.push(boxMM(-hw + 0.05, y - 0.04, za, hw - 0.05, y, za + run + 0.02)); }
-		it.add(new THREE.Mesh(mergeGeo(sg), tread));
+		const gr = gratingMat(); const gp = [...gratePanel(-hw + 0.03, top, pz0 + 0.03, hw - 0.03, pz1 - 0.03)];
+		const edge = [boxMM(-hw, top - 0.03, pz0, hw, top, pz0 + 0.03), boxMM(-hw, top - 0.03, pz1 - 0.03, hw, top, pz1), boxMM(-hw, top - 0.03, pz0, -hw + 0.03, top, pz1), boxMM(hw - 0.03, top - 0.03, pz0, hw, top, pz1)];
+		for (let i = 0; i < steps; i++) {
+			const y = top - (i + 1) * rise; const za = pz1 + i * run;
+			gp.push(...gratePanel(-hw + 0.06, y, za, hw - 0.06, za + run + 0.02, true));
+			// tread end plates bolted to the stringers, a nosing angle at the front
+			for (const sx of [-1, 1]) { edge.push(boxMM(sx * (hw - 0.06) - 0.003, y - 0.05, za, sx * (hw - 0.06) + 0.003, y, za + run + 0.02)); edge.push(hexBolt(sx * (hw - 0.045), y - 0.025, za + 0.06), hexBolt(sx * (hw - 0.045), y - 0.025, za + run - 0.04)); }
+			edge.push(boxMM(-hw + 0.06, y - 0.03, za + run - 0.005, hw - 0.06, y, za + run + 0.02));
+		}
+		it.add(new THREE.Mesh(mergeGeo(gp), gr));
+		it.add(new THREE.Mesh(mergeGeo(edge), steel));
 		const nos = []; for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const za = pz1 + i * run; nos.push(boxMM(-hw + 0.05, y - 0.005, za + run - 0.02, hw - 0.05, y + 0.004, za + run + 0.02)); }
 		it.add(new THREE.Mesh(mergeGeo(nos), new THREE.MeshStandardMaterial({ map: T.hazard, roughness: 0.6 })), { cast: false });
 		const fr = [];
 		for (const x of [-hw + 0.02, hw - 0.02]) {
 			fr.push(boxMM(x - 0.03, 0, pz0, x + 0.03, top - 0.06, pz0 + 0.06), boxMM(x - 0.03, 0, pz1 - 0.06, x + 0.03, top - 0.06, pz1));
-			const L = Math.hypot(zEnd - pz1, top); const str = boxMM(-0.03, -0.16, 0, 0.03, 0.0, L); str.rotateX(Math.atan2(top, zEnd - pz1)); str.translate(x, top, pz1); fr.push(str);
+			const L = Math.hypot(zEnd - pz1, top); for (const str of channel(L, 0.16, Math.sign(x))) { str.rotateX(Math.atan2(top, zEnd - pz1)); str.translate(x, top, pz1); fr.push(str); }
+			for (const [bz, by] of [[pz0 + 0.03, 0.16], [pz1 - 0.03, 0.16], [pz0 + 0.03, top - 0.1], [pz1 - 0.03, top - 0.1]]) fr.push(hexBolt(x + Math.sign(x) * 0.034, by, bz));
+			for (const bz of [pz0, pz1 - 0.06]) fr.push(boxMM(x - 0.05, 0.2, bz - 0.01, x + 0.05, 0.21, bz + 0.07));
 			const br = boxMM(-0.02, -0.02, 0, 0.02, 0.02, Math.hypot(pz1 - pz0, top - 0.3)); br.rotateX(-Math.atan2(top - 0.3, pz1 - pz0)); br.translate(x, 0.2, pz0); fr.push(br);
 		}
 		for (const z of [pz0, pz1]) fr.push(boxMM(-hw, 0.12, z - 0.03, hw, 0.2, z + 0.03));
@@ -82,7 +125,8 @@ export function buildAccess(mats, T) {
 		const steps = 10, run = 0.3, rise = top / (steps + 1), wz0 = sz0 + 0.2, wz1 = sz0 + 1.15;
 		const xEnd = x0 - (steps + 1) * run;
 		it.half = [(x1 - xEnd) / 2, (sz1 - sz0) / 2]; it.center = new THREE.Vector3((x1 + xEnd) / 2, 0, (sz0 + sz1) / 2);
-		it.add(new THREE.Mesh(boxMM(x0, top - 0.06, sz0, x1, top, sz1), tread));
+		const gr = gratingMat(); const gp = [...gratePanel(x0 + 0.03, top, sz0 + 0.03, x1 - 0.03, sz1 - 0.03, true)];
+		const edge = [boxMM(x0, top - 0.03, sz0, x1, top, sz0 + 0.03), boxMM(x0, top - 0.03, sz1 - 0.03, x1, top, sz1), boxMM(x0, top - 0.03, sz0, x0 + 0.03, top, sz1), boxMM(x1 - 0.03, top - 0.03, sz0, x1, top, sz1), boxMM((x0 + x1) / 2 - 0.015, top - 0.03, sz0, (x0 + x1) / 2 + 0.015, top, sz1)];
 		const fr = [];
 		for (const [x, z] of [[x0, sz0], [x1, sz0], [x0, sz1], [x1, sz1], [(x0 + x1) / 2, sz0], [(x0 + x1) / 2, sz1]]) fr.push(boxMM(x - 0.04, 0, z - 0.04, x + 0.04, top - 0.06, z + 0.04));
 		for (const y of [0.4, 1.2]) { fr.push(boxMM(x0, y, sz0 - 0.02, x1, y + 0.05, sz0 + 0.02), boxMM(x0, y, sz1 - 0.02, x1, y + 0.05, sz1 + 0.02), boxMM(x1 - 0.02, y, sz0, x1 + 0.02, y + 0.05, sz1)); }
@@ -90,8 +134,14 @@ export function buildAccess(mats, T) {
 		fr.push(boxMM(x0, top - 0.14, sz0, x1, top - 0.06, sz0 + 0.05), boxMM(x0, top - 0.14, sz1 - 0.05, x1, top - 0.06, sz1));
 		for (const z of [wz0 - 0.03, wz1 + 0.03]) { const L = Math.hypot(x0 - xEnd, top); const str = boxMM(-0.03, -0.16, 0, 0.03, 0, L); str.rotateY(-Math.PI / 2); str.rotateZ(Math.atan2(top, x0 - xEnd)); str.translate(x0, top, z); fr.push(str); }
 		it.add(new THREE.Mesh(mergeGeo(fr), yellow));
-		const sg = []; for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const xa = x0 - (i + 1) * run; sg.push(boxMM(xa - 0.02, y - 0.04, wz0, xa + run, y, wz1)); }
-		it.add(new THREE.Mesh(mergeGeo(sg), tread));
+		for (let i = 0; i < steps; i++) {
+			const y = top - (i + 1) * rise; const xa = x0 - (i + 1) * run;
+			gp.push(...gratePanel(xa - 0.02, y, wz0 + 0.01, xa + run, wz1 - 0.01));
+			for (const z of [wz0 + 0.01, wz1 - 0.01]) { edge.push(boxMM(xa - 0.02, y - 0.05, z - 0.003, xa + run, y, z + 0.003)); edge.push(hexBolt(xa + 0.04, y - 0.025, z + (z < (wz0 + wz1) / 2 ? -0.015 : 0.015), 'z'), hexBolt(xa + run - 0.06, y - 0.025, z + (z < (wz0 + wz1) / 2 ? -0.015 : 0.015), 'z')); }
+			edge.push(boxMM(xa - 0.02, y - 0.03, wz0 + 0.01, xa + 0.005, y, wz1 - 0.01));
+		}
+		it.add(new THREE.Mesh(mergeGeo(gp), gr));
+		it.add(new THREE.Mesh(mergeGeo(edge), steel));
 		const nos = []; for (let i = 0; i < steps; i++) { const y = top - (i + 1) * rise; const xa = x0 - (i + 1) * run; nos.push(boxMM(xa - 0.02, y - 0.005, wz0, xa + 0.02, y + 0.004, wz1)); }
 		it.add(new THREE.Mesh(mergeGeo(nos), new THREE.MeshStandardMaterial({ map: T.hazard, roughness: 0.6 })), { cast: false });
 		const hr = [tube([[x0, top + 1.0, sz1], [x1, top + 1.0, sz1], [x1, top + 1.0, sz0]], 0.025, 6, 20), tube([[x0, top + 0.5, sz1], [x1, top + 0.5, sz1], [x1, top + 0.5, sz0]], 0.018, 6, 20)];

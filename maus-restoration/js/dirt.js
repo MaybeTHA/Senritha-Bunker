@@ -79,6 +79,8 @@ const FRAG_DIRT = /* glsl */`
 	rough *= mix(0.85, 1.15, texture2D(uSteel, vDP.zy * 0.7).r * dW.x + texture2D(uSteel, vDP.xz * 0.7).r * dW.y + texture2D(uSteel, vDP.xy * 0.7).r * dW.z);
 	float fade = clamp((1.0 - uPaintRestore) * 0.25 * (n1.g), 0.0, 0.25);
 	col = mix(col, col * vec3(0.8, 0.77, 0.7) + 0.01, fade);
+	// cast and rolled armour is never one flat tone: broad mottling in the paint, faint mill scale under it
+	col *= mix(0.9, 1.07, n1.r * 0.65 + st.g * 0.35);
 	float h = (n3.r - 0.5) * 0.0006;
 	// rust (patches + streaks below them)
 	float rN = mix(n1.b, n2.g, 0.45); float rc = cover(rust, rN, 7.0);
@@ -117,9 +119,14 @@ const FRAG_DIRT = /* glsl */`
 	float mN = mix(n1.b, n2.g, 0.5) * 0.85 + n3.r * 0.15;
 	float mc = cover(mud, mN, 6.0);
 	float crack = smoothstep(0.47, 0.5, n3.a) * smoothstep(0.53, 0.5, n3.a) * (1.0 - wet);
-	vec3 mudCol = mix(SL(vec3(0.33, 0.255, 0.17)), SL(vec3(0.42, 0.34, 0.24)), n2.r) * (1.0 - crack * 0.5);
+	// dried mud: grey brown, darker and redder where it is thick, a pale dry crust on top, spatter at the edges
+	vec3 mudCol = mix(SL(vec3(0.25, 0.205, 0.15)), SL(vec3(0.38, 0.33, 0.255)), n2.r * 0.7 + n3.g * 0.3);
+	mudCol = mix(mudCol, SL(vec3(0.2, 0.15, 0.1)), clamp(mud - 0.6, 0.0, 0.4) * 1.2 * n1.g);
+	mudCol = mix(mudCol, SL(vec3(0.47, 0.43, 0.36)), clamp(vDN.y, 0.0, 1.0) * 0.35 * (1.0 - wet)) * (1.0 - crack * 0.45);
+	float spat = cover(mud * 0.55, n3.b * 0.7 + n3.r * 0.3, 14.0) * (1.0 - mc);
+	mc = max(mc, spat * 0.85);
 	col = mix(col, mudCol, mc); rough = mix(rough, 0.96, mc); metal = mix(metal, 0.0, mc);
-	h += mc * (0.004 + mud * 0.01) * (0.4 + n2.g + n3.r * 0.6) - crack * mc * 0.002;
+	h += mc * (0.0025 + mud * 0.0055) * (0.4 + n2.g + n3.r * 0.6) - crack * mc * 0.0016;
 	// water spots left after drying
 	float sc = cover(resid, n3.r * 0.9 + 0.08, 9.0) * 0.55;
 	col = mix(col, SL(vec3(0.78, 0.77, 0.73)), sc); rough = mix(rough, 0.85, sc * 0.6);
@@ -183,7 +190,7 @@ function patchMaterial(mat, uniforms) {
 	}
 	#include <aomap_fragment>`);
 	};
-	mat.customProgramCacheKey = () => 'maus-dirt-v6';
+	mat.customProgramCacheKey = () => 'maus-dirt-v7';
 }
 
 export class DirtSystem {

@@ -58,16 +58,24 @@ export function buildGarage(sys, T, Q) {
 
 	// ------------------------------------------------------------------ floor + inspection pit (dirt component)
 	const floorDirt = (x, y, z, nx, ny, nz) => {
-		const o = clamp((fbm3(x * 0.35, 0, z * 0.35, 4) - 0.55) * 3.5) * 0.85 + clamp((vnoise3(x * 1.7, 3, z * 1.7) - 0.7) * 4) * 0.4;
+		// oil: drip spots where vehicles and engines stood, a few older soaked-in stains, rubber and track
+		// marks in the lanes from the doors; dust drifts along the walls
+		const work = clamp(1.2 - Math.max(Math.abs(x) / 5, Math.abs(z + 1) / 8)) + 0.7 * clamp(1 - Math.hypot(x - 7.5, z + 9) / 3) + 0.6 * clamp(1 - Math.hypot(x + 9, z - 6) / 3) + 0.25;
+		const spots = clamp((vnoise3(x * 3.3, 7, z * 3.3) - 0.8) * 7) * clamp(work) + clamp((vnoise3(x * 9.1, 2, z * 9.1) - 0.86) * 8) * clamp(work) * 0.6;
+		const old = clamp((fbm3(x * 0.42, 0, z * 0.42, 4) - 0.64) * 3.2) * 0.55;
+		let lane = 0; for (const s of [1, -1]) { const dx = Math.abs(x - s * 1.17); if (z > 3.5 && dx < 0.6) lane = Math.max(lane, (1 - dx / 0.6) * 0.32 * (0.5 + fbm3(x * 3, 4, z * 0.8, 3))); }
+		const o = Math.max(spots, old, lane);
 		let m = 0;
 		if (Math.abs(x) < 3 && Math.abs(z) < 5.5) m = 0.35 * clamp((fbm3(x * 1.2, 1, z * 1.2, 3) - 0.35) * 2);
 		for (const s of [1, -1]) { const dx = Math.abs(x - s * 1.17); if (dx < 0.55 && z > 4) m = Math.max(m, 0.5 * clamp(1 - (z - 4) / 14) * clamp((fbm3(x * 4, 2, z * 2, 3) - 0.3) * 2.5)); }
-		const d = 0.12 + clamp((Math.abs(x) - 11) / 4) * 0.5 + clamp((Math.abs(z) - 16) / 4) * 0.4;
-		return [m, d, 0, clamp(o), 0];
+		const d = 0.16 + clamp((Math.abs(x) - 11.5) / 3.5) * 0.55 + clamp((Math.abs(z) - 16.5) / 3.5) * 0.45 + (fbm3(x * 0.8, 5, z * 0.8, 3) - 0.5) * 0.12;
+		return [m, clamp(d), 0, clamp(o), 0];
 	};
-	const floor = sys.comp('floor', { group: 'floor', swap: 0, label: 'Garage floor', density: 7, uv: true, init: floorDirt, envI: 0.6 });
-	floor.material.map = T.concrete; floor.material.normalMap = T.concreteNormal; floor.material.normalScale = new THREE.Vector2(0.6, 0.6);
-	const fl = (g) => paint(g, [0.82, 0.82, 0.8], 0.82, 0.0);
+	const floor = sys.comp('floor', { group: 'floor', swap: 0, label: 'Garage floor', density: 12, uv: true, init: floorDirt, envI: 0.6 });
+	const FA = T.A || {};
+	if (FA.concrete) { floor.material.map = FA.rep('concrete', 1.6, 1.6); floor.material.normalMap = FA.rep('concreteN', 1.6, 1.6); floor.material.normalScale = new THREE.Vector2(0.9, 0.9); }
+	else { floor.material.map = T.concrete; floor.material.normalMap = T.concreteNormal; floor.material.normalScale = new THREE.Vector2(0.6, 0.6); }
+	const fl = (g) => (FA.concrete ? paint(g, [0.9, 0.89, 0.86], 0.8, 0.0) : paint(g, [0.82, 0.82, 0.8], 0.82, 0.0));
 	const planeY = (x0, x1, z0, z1, y) => uvWorld(rect(1, 1, y, x0, x1, z0, z1), 'xz');
 	const parts = [];
 	const { x0, x1, z0, z1 } = HALL;
@@ -83,6 +91,13 @@ export function buildGarage(sys, T, Q) {
 	for (const p of parts) { const n = p.index ? p.toNonIndexed() : p; floor.add(fl(n), {}); }
 	// paint() strips uv: re-add world uvs after painting
 	for (const part of floor.parts) uvWorld(part.g, 'auto');
+	// saw cut joints in the slab every 5 m (not across the pit)
+	if (FA.concrete) {
+		const jt = []; const inPit = (x, z) => x > PIT.x0 - 0.05 && x < PIT.x1 + 0.05 && z > PIT.z0 - 0.05 && z < PIT.z1 + 0.05;
+		for (let x = HALL.x0 + 5; x < HALL.x1 - 0.5; x += 5) for (let z = HALL.z0; z < HALL.z1 - 0.01; z += 0.5) if (!inPit(x, z + 0.25)) jt.push(boxMM(x - 0.004, 0.0005, z, x + 0.004, 0.0015, z + 0.5));
+		for (let z = HALL.z0 + 5; z < HALL.z1 - 0.5; z += 5) for (let x = HALL.x0; x < HALL.x1 - 0.01; x += 0.5) if (!inPit(x + 0.25, z)) jt.push(boxMM(x, 0.0005, z - 0.004, x + 0.5, 0.0015, z + 0.004));
+		const jm = new THREE.Mesh(mergeGeo(jt), new THREE.MeshStandardMaterial({ color: 0x2a2826, roughness: 0.95 })); jm.receiveShadow = true; group.add(jm);
+	}
 
 	// pit edge hazard stripes, pit lamps, drains, floor lines
 	const decalMat = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, ...o });
@@ -183,12 +198,18 @@ export function buildGarage(sys, T, Q) {
 	}
 	// outside world seen through the door gap and windows
 	{
-		const sky = new THREE.Mesh(new THREE.SphereGeometry(390, 32, 16), new THREE.ShaderMaterial({
+		const skyT = T.A && T.A.sky;
+		const sky = new THREE.Mesh(new THREE.SphereGeometry(590, 48, 24), new THREE.ShaderMaterial({
 			side: THREE.BackSide, depthWrite: false, fog: false,
-			uniforms: { top: { value: new THREE.Color(0x3f7fd0) }, hor: { value: new THREE.Color(0xc4d6e2) }, sunDir: { value: SUN_DIR.clone().negate() } },
+			uniforms: { top: { value: new THREE.Color(0x3f7fd0) }, hor: { value: new THREE.Color(0xc4d6e2) }, sunDir: { value: SUN_DIR.clone().negate() }, pano: { value: skyT || null } },
 			vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-			// clear sky: deep blue overhead, pale haze on the horizon, a soft glow round the sun
-			fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(hor, top, pow(h, 0.45)); float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.86, 0.62) * (pow(s, 90.0) * 2.0 + pow(s, 8.0) * 0.22); c = mix(c, hor * 0.92, clamp(-d.y * 4.0, 0.0, 1.0)); gl_FragColor = vec4(c * 1.35, 1.0); }',
+			// photo sky (CC0 panorama, upper half; its own sun painted out and the game sun drawn at SUN_DIR), haze at the horizon
+			fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform sampler2D pano; varying vec3 vP;
+				void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0.0, 1.0); vec3 c;
+				${skyT ? `float el = asin(clamp(d.y, -1.0, 1.0)); float u = atan(d.x, -d.z) / 6.2831853 + 0.5 - 0.211; float v = 1.0 - (0.5 - el / 3.1415927) / 0.53125;
+				c = texture2D(pano, vec2(u, clamp(v, 0.004, 0.996))).rgb * 1.25; c = mix(c, hor * 0.95, smoothstep(0.08, -0.02, d.y) * 0.85);` : 'c = mix(hor, top, pow(h, 0.45));'}
+				float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.86, 0.62) * (pow(s, 900.0) * 30.0 + pow(s, 90.0) * 1.6 + pow(s, 8.0) * 0.18);
+				c = mix(c, hor * 0.92, clamp(-d.y * 4.0, 0.0, 1.0)); gl_FragColor = vec4(c * ${skyT ? '1.0' : '1.35'}, 1.0); }`,
 		}));
 		group.add(sky);
 		// the ground, the yard and the forest outside are built in outdoor.js
