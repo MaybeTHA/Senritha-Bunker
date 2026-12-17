@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { boxMM, cyl, lathe, tube, rng, clamp, fbm3, vnoise3, paint } from './util.js';
 import { Kit, palette } from './props.js';
+import { forklift, transporter, trackLink, drumGeos, pineCrown, birchCrown, bushGeo, foliageMats } from './detailprops.js';
 import { COL } from './maus.js';
 import { HALL, WINDOWS_E, WIN_Y0, WIN_Y1, WIN_W } from './garage.js';
 
@@ -280,11 +281,12 @@ export function buildOutdoor(scene, sys, T, Q) {
 		k.col(-3.1, 0, -1.25, 3.1, 2.6, 1.25);
 		// pallets with spare track links, oil drums, sandbags, jersey barriers, cones
 		for (const [px, pz, ry] of [[15.5, 37.5, 0.1], [17.2, 39.2, -0.2]]) {
-			k.at(px, pz, ry); for (let s = 0; s < 3; s++) k.box(P.woodDark, -0.6, 0, -0.5 + s * 0.45, 0.6, 0.12, -0.4 + s * 0.45); k.box(P.wood, -0.6, 0.12, -0.52, 0.6, 0.14, 0.52);
-			for (let i = 0; i < 12; i++) { const y = 0.14 + Math.floor(i / 4) * 0.075; const zz = -0.38 + (i % 4) * 0.25; k.box(P.dark, -0.53, y, zz - 0.09, 0.53, y + 0.07, zz + 0.09); }
-			k.col(-0.62, 0, -0.55, 0.62, 0.4, 0.55);
+			k.at(px, pz, ry); for (let s = 0; s < 3; s++) k.box(P.woodDark, -0.6, 0, -0.5 + s * 0.45, 0.6, 0.12, -0.4 + s * 0.45);
+			for (let i = 0; i < 7; i++) k.box(P.wood, -0.6, 0.12, -0.52 + i * 0.155, 0.6, 0.14, -0.42 + i * 0.155);
+			for (let i = 0; i < 8; i++) { const lv = i >> 2; trackLink(k, null, 0, 0.17 + lv * 0.2, -0.36 + (i % 4) * 0.24 + lv * 0.06, Math.PI / 2, 1.06, 0.2, [-0.26, 0.26]); }
+			k.col(-0.62, 0, -0.55, 0.62, 0.55, 0.55);
 		}
-		for (let i = 0; i < 7; i++) { const px = -21.5 + (i % 4) * 0.66, pz = 37 + Math.floor(i / 4) * 0.66; k.at(px, pz, r() * 3); k.add([P.blue, P.green, P.red][i % 3], lathe([[0, 0], [0.29, 0], [0.3, 0.02], [0.3, 0.88], [0.29, 0.9], [0, 0.9]], 18)); k.col(-0.3, 0, -0.3, 0.3, 0.9, 0.3); }
+		for (let i = 0; i < 7; i++) { const px = -21.5 + (i % 4) * 0.66, pz = 37 + Math.floor(i / 4) * 0.66; k.at(px, pz, r() * 3); const dg = drumGeos(); k.add([P.blue, P.green, P.red][i % 3], dg.body); for (const b of dg.bungs) k.add(P.steel, b); k.col(-0.3, 0, -0.3, 0.3, 0.9, 0.3); }
 		k.at(-20.5, 44.5, 0.3); for (let row = 0; row < 3; row++) for (let i = 0; i < 6 - row; i++) { const g = new RoundedBoxGeometry(0.62, 0.2, 0.36, 2, 0.06); g.translate(-1.5 + i * 0.6 + row * 0.3, 0.1 + row * 0.19, 0); k.add(P.ply, g); }
 		k.col(-1.9, 0, -0.25, 1.9, 0.6, 0.25);
 		for (const [px, pz, ry] of [[-6, 46.2, 0], [-2.6, 46.2, 0], [3.0, 46.2, 0]]) {
@@ -295,20 +297,10 @@ export function buildOutdoor(scene, sys, T, Q) {
 		for (const [cx, cz] of [[-4.2, 24.0], [4.2, 24.0], [6.2, 36.5], [-6.5, 37.0]]) cone(cx, cz);
 		// tank transporter: tractor unit and low loader trailer parked along the east side
 		k.at(13.0, 42.0, -Math.PI / 2);
-		k.box(P.olive, -1.3, 0.55, -6.0, 1.3, 1.25, 4.0); k.box(P.dark, -1.3, 0.35, -6.0, 1.3, 0.55, 4.0);
-		k.box(P.olive, -1.3, 1.25, -6.0, -1.15, 1.45, 4.0); k.box(P.olive, 1.15, 1.25, -6.0, 1.3, 1.45, 4.0);
-		for (let i = 0; i < 4; i++) for (const s of [-1, 1]) k.cyl(P.rubber, 0.45, 0.4, s * 1.05, 0.45, -5.0 + i * 1.05, 'x', 20);
-		k.box(P.olive, -1.25, 0.6, 4.0, 1.25, 2.9, 6.6); k.add(P.glassG, boxMM(-1.1, 1.9, 6.6, 1.1, 2.7, 6.62)); k.box(P.dark, -1.27, 0.4, 6.6, 1.27, 0.9, 6.75);
-		for (const s of [-1, 1]) for (const zz of [4.6, 5.9]) k.cyl(P.rubber, 0.52, 0.45, s * 1.05, 0.52, zz, 'x', 20);
-		k.plane(P.sign(['SCHWERTRANSPORT'], { bg: '#e8a714', fg: '#1a1a1a', w: 512, h: 96 }), 1.6, 0.3, 0, 2.8, 6.625, 0);
+		transporter(k, P, P.sign(['SCHWERTRANSPORT'], { bg: '#e8a714', fg: '#1a1a1a', w: 512, h: 96 }));
 		k.col(-1.35, 0, -6.0, 1.35, 1.45, 4.0); k.col(-1.3, 0, 4.0, 1.3, 2.9, 6.75);
 		// forklift by the container
-		k.at(17.0, 33.8, -0.4);
-		k.box(P.yellow, -0.55, 0.25, -0.9, 0.55, 1.15, 0.7); k.box(P.dark, -0.6, 0.15, 0.4, 0.6, 1.0, 0.95);
-		for (const s of [-1, 1]) { k.box(P.dark, s * 0.5 - 0.04, 1.15, -0.85, s * 0.5 + 0.04, 2.15, -0.8); k.box(P.dark, s * 0.5 - 0.04, 1.15, 0.0, s * 0.5 + 0.04, 2.15, 0.05); }
-		k.box(P.dark, -0.55, 2.1, -0.85, 0.55, 2.15, 0.05);
-		for (const s of [-1, 1]) { k.box(P.dark, s * 0.25 - 0.06, 0.05, -2.0, s * 0.25 + 0.06, 0.1, -0.95); k.box(P.dark, s * 0.25 - 0.06, 0.05, -1.05, s * 0.25 + 0.06, 1.2, -0.95); }
-		for (const s of [-1, 1]) for (const zz of [-0.6, 0.5]) k.cyl(P.rubber, 0.28, 0.22, s * 0.6, 0.28, zz, 'x', 16);
+		k.at(17.0, 33.8, -0.4); forklift(k, P);
 		k.col(-0.65, 0, -2.0, 0.65, 2.15, 0.95);
 		// benches and a smoking spot by the hall wall
 		k.at(-12.5, 20.9, 0); k.box(P.wood, -1.0, 0.42, -0.2, 1.0, 0.46, 0.2); for (const s of [-1, 1]) k.box(P.dark, s * 0.85 - 0.04, 0, -0.18, s * 0.85 + 0.04, 0.42, 0.18); k.col(-1.0, 0, -0.2, 1.0, 0.46, 0.2);
@@ -327,25 +319,32 @@ export function buildOutdoor(scene, sys, T, Q) {
 			if (Math.abs(x) < 9 && z > 0) continue;
 			(q() < 0.8 ? pinesT : birchT).push([x, z, 0.75 + q() * 0.6, q() * 6]);
 		}
-		const bark = M({ color: 0x4a3a2c, roughness: 1 }), birchBark = M({ color: 0xd8d4c8, roughness: 0.9 });
-		const needles = M({ color: 0x2f4a2c, roughness: 0.95, flatShading: true }), leaves = M({ color: 0x5a7a34, roughness: 0.9, flatShading: true });
+		const bark = M({ color: 0x4a3a2c, roughness: 1 }), birchBark = M({ color: 0xffffff, roughness: 0.9, map: canvasTex(64, 256, (x, w, h) => {
+			x.fillStyle = '#dcd8cc'; x.fillRect(0, 0, w, h); const q2 = rng(5);
+			for (let i = 0; i < 70; i++) { x.fillStyle = q2() < 0.75 ? 'rgba(30,28,26,0.85)' : 'rgba(120,110,95,0.5)'; const y = q2() * h, ww = 4 + q2() * 26; x.fillRect(q2() * w, y, ww, 1 + q2() * 3); }
+			const g = x.createLinearGradient(0, h * 0.8, 0, h); g.addColorStop(0, 'rgba(40,35,30,0)'); g.addColorStop(1, 'rgba(40,35,30,0.9)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+		}, { repeat: [2, 1] }) });
+		const { needles, leaves } = foliageMats();
 		const inst = (geo, mat, list, fn, shadow) => {
 			const m = new THREE.InstancedMesh(geo, mat, list.length); const o = new THREE.Object3D();
 			list.forEach((t, i) => { fn(o, t); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
 			m.castShadow = shadow; m.receiveShadow = true; group.add(m); return m;
 		};
-		const trunk = cyl(0.16, 0.24, 7, 6).translate(0, 3.5, 0);
+		const trunk = cyl(0.13, 0.26, 7.6, 8).translate(0, 3.8, 0);
 		inst(trunk, bark, pinesT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.2, s); o.rotation.set(0, rr, 0); }, true);
-		const layers = [[2.4, 3.6, 2.6], [1.9, 3.0, 4.6], [1.35, 2.6, 6.3], [0.8, 2.2, 7.8]];
-		const crown = mergeGeometries(layers.map(([rad, hh, y]) => ni(new THREE.ConeGeometry(rad, hh, 9, 1).translate(0, y + hh / 2, 0))));
-		inst(crown, needles, pinesT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.2, s); o.rotation.set(0, rr, 0); }, true);
-		const btr = cyl(0.09, 0.13, 6, 6).translate(0, 3, 0);
+		// near pines get the full crown and cast shadows, the far forest a lighter crown without shadows
+		const near = pinesT.filter(([x, z]) => Math.hypot(x, z - 12) < 75), far = pinesT.filter(([x, z]) => Math.hypot(x, z - 12) >= 75);
+		const pineXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s * 1.2, s); o.rotation.set(0, rr, 0); };
+		inst(pineCrown(0), needles, near, pineXf, true);
+		inst(pineCrown(1), needles, far, pineXf, false);
+		const btr = cyl(0.07, 0.14, 6.4, 8).translate(0, 3.2, 0);
 		inst(btr, birchBark, birchT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0.03); }, true);
-		const bc = mergeGeometries([new THREE.IcosahedronGeometry(1.6, 1).translate(0, 5.4, 0), new THREE.IcosahedronGeometry(1.2, 1).translate(0.8, 4.6, 0.3), new THREE.IcosahedronGeometry(1.1, 1).translate(-0.7, 6.3, -0.2)].map((g) => ni(g)));
-		inst(bc, leaves, birchT, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0); }, true);
+		const birchXf = (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s, s, s); o.rotation.set(0, rr, 0); };
+		inst(birchCrown(0), leaves, birchT.filter(([x, z]) => Math.hypot(x, z - 12) < 75), birchXf, true);
+		inst(birchCrown(1), leaves, birchT.filter(([x, z]) => Math.hypot(x, z - 12) >= 75), birchXf, false);
 		// undergrowth: low bushes along the fence and the forest edge
 		const bushes = []; for (let i = 0; i < 260; i++) { const x = (q() - 0.5) * 120, z = -30 + q() * 110; if (inside(x, z)) continue; bushes.push([x, z, 0.5 + q() * 0.8, q() * 6]); }
-		inst(new THREE.IcosahedronGeometry(0.9, 0).translate(0, 0.4, 0), M({ color: 0x3e5a2c, roughness: 1, flatShading: true }), bushes, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s * 1.3, s * 0.8, s); o.rotation.set(0, rr, 0); }, false);
+		inst(bushGeo(), leaves, bushes, (o, [x, z, s, rr]) => { o.position.set(x, 0, z); o.scale.set(s * 1.3, s * 0.8, s); o.rotation.set(0, rr, 0); }, false);
 		// distant hills
 		const hills = []; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.2; const d = 230 + (i % 3) * 30; hills.push(ni(new THREE.ConeGeometry(70 + (i % 4) * 20, 28 + (i % 5) * 7, 10, 1).translate(Math.cos(a) * d, 12, 12 + Math.sin(a) * d))); }
 		group.add(new THREE.Mesh(mergeGeometries(hills), M({ color: 0x3c4a34, roughness: 1, flatShading: true })));

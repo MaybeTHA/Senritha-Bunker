@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { boxMM, cyl, lathe, tube, place, rng, clamp } from './util.js';
 import { Kit, palette } from './props.js';
+import { v12, jerrycan, trackLink, rbox, latheO, rod } from './detailprops.js';
 
 // ---------------------------------------------------------------- canvas textures
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -261,17 +262,8 @@ export function buildDecor(group, colliders, T, Q) {
 	{
 		k.at(10.4, 0.9, Math.PI / 2);
 		for (const s of [-1, 1]) { k.box(P.red, -0.9, 0.0, s * 0.42 - 0.04, 0.9, 0.08, s * 0.42 + 0.04); caster(k, P, -0.82, s * 0.42); caster(k, P, 0.82, s * 0.42); }
-		for (const x of [-0.75, 0.75]) { k.box(P.red, x - 0.04, 0.08, -0.04, x + 0.04, 0.75, 0.04); k.box(P.red, x - 0.04, 0.0, -0.42, x + 0.04, 0.08, 0.42); }
-		k.box(P.dark, -0.68, 0.5, -0.3, 0.68, 0.95, 0.3); k.box(P.dark, -0.62, 0.38, -0.22, 0.62, 0.5, 0.22);
-		for (const s of [-1, 1]) {
-			const bank = boxMM(-0.66, 0, -0.14, 0.66, 0.36, 0.14); place(bank, 0, 0.9, s * 0.16, s * 0.5, 0, 0); k.add(P.dark, bank);
-			const cov = boxMM(-0.62, 0.36, -0.11, 0.62, 0.42, 0.11); place(cov, 0, 0.9, s * 0.16, s * 0.5, 0, 0); k.add(P.alu, cov);
-			k.tube(P.copper, [[-0.62, 1.04, s * 0.45], [0.0, 1.05, s * 0.47], [0.62, 1.02, s * 0.45], [0.78, 0.85, s * 0.35]], 0.04, 8, 20);
-			for (let i = 0; i < 6; i++) k.tube(P.copper, [[-0.5 + i * 0.2, 1.12, s * 0.33], [-0.5 + i * 0.2, 1.08, s * 0.42], [-0.5 + i * 0.2, 1.05, s * 0.46]], 0.025, 6, 6);
-		}
-		k.box(P.alu, -0.5, 1.2, -0.07, 0.5, 1.3, 0.07); for (const x of [-0.28, 0.28]) k.cyl(P.olive, 0.13, 0.15, x, 1.38, 0, 'y', 20);
-		k.cyl(P.dark, 0.33, 0.12, 0.74, 0.75, 0, 'x', 28); k.cyl(P.steel, 0.3, 0.02, 0.81, 0.75, 0, 'x', 28);
-		k.cyl(P.dark, 0.12, 0.2, -0.78, 0.8, 0, 'x', 18); k.torus(P.black, 0.12, 0.015, -0.9, 0.8, 0, 0, Math.PI / 2, 0);
+		for (const x of [-0.86, 0.9]) k.box(P.red, x - 0.04, 0.0, -0.42, x + 0.04, 0.08, 0.42);
+		v12(k, P);
 		k.plane(P.sign(['MB 509  V12', 'ERSATZMOTOR  |  ÜBERHOLUNG'], { bg: '#e9e2cc', fg: '#2a2218', w: 512, h: 192 }), 0.5, 0.19, 0, 0.3, 0.465, 0);
 		// drip tray
 		k.box(P.dark, -0.7, 0.0, -0.35, 0.7, 0.04, 0.35);
@@ -281,9 +273,12 @@ export function buildDecor(group, colliders, T, Q) {
 	// ---------------- office corner on the east wall: desk, chair, filing cabinet, radio, lamp
 	{
 		k.at(13.95, 10.8, -Math.PI / 2);
-		k.add(darkWood, boxMM(-0.8, 0.74, -0.4, 0.8, 0.78, 0.4));
-		for (const s of [-1, 1]) k.add(darkWood, boxMM(s * 0.78 - 0.03, 0, -0.38, s * 0.78 + 0.03, 0.74, 0.38));
-		k.add(darkWood, boxMM(0.3, 0.1, -0.38, 0.75, 0.74, 0.38)); for (let i = 0; i < 3; i++) k.box(P.brass, 0.48, 0.25 + i * 0.2, 0.385, 0.58, 0.27 + i * 0.2, 0.395);
+		// desk: thick top with a rounded edge, drawer pedestal, panel leg, modesty board, kick plinth
+		k.add(darkWood, rbox(-0.8, 0.735, -0.4, 0.8, 0.78, 0.4, 0.012));
+		k.add(darkWood, rbox(0.28, 0.06, -0.38, 0.76, 0.735, 0.37, 0.008)); k.add(P.woodDark, boxMM(0.29, 0.0, -0.36, 0.75, 0.06, 0.35));
+		for (let i = 0; i < 3; i++) { const y0 = 0.08 + i * 0.215; k.add(darkWood, rbox(0.3, y0, 0.36, 0.74, y0 + 0.2, 0.385, 0.006)); k.add(P.brass, tube([[0.46, y0 + 0.12, 0.385], [0.47, y0 + 0.12, 0.405], [0.55, y0 + 0.12, 0.405], [0.56, y0 + 0.12, 0.385]], 0.007, 6, 8)); k.box(P.brass, 0.49, y0 + 0.155, 0.385, 0.53, y0 + 0.175, 0.388); }
+		k.add(darkWood, rbox(-0.78, 0.0, -0.38, -0.72, 0.735, 0.37, 0.008)); k.add(darkWood, boxMM(-0.72, 0.3, -0.36, 0.28, 0.7, -0.33));
+		k.add(darkWood, rbox(-0.7, 0.66, 0.3, 0.26, 0.735, 0.37, 0.006)); k.box(P.brass, -0.25, 0.69, 0.37, -0.19, 0.7, 0.385);
 		// typewriter
 		k.box(P.black, -0.35, 0.78, -0.05, 0.0, 0.88, 0.2); k.cyl(P.black, 0.035, 0.42, -0.175, 0.9, -0.02, 'x', 14); k.box(P.white, -0.3, 0.88, -0.06, -0.05, 1.0, -0.055);
 		for (let i = 0; i < 4; i++) for (let j = 0; j < 9; j++) k.cyl(P.white, 0.008, 0.01, -0.33 + j * 0.035, 0.885 + i * 0.012, 0.18 - i * 0.04, 'y', 6);
@@ -298,13 +293,21 @@ export function buildDecor(group, colliders, T, Q) {
 		k.add(P.lampOn, place(new THREE.CircleGeometry(0.085, 16).rotateX(Math.PI / 2), -0.42, 1.19, 0.11, 0.4, 0, 0));
 		// chair
 		k.at(13.15, 10.8, Math.PI / 2);
-		k.add(darkWood, boxMM(-0.22, 0.45, -0.22, 0.22, 0.49, 0.22)); for (const [px, pz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) k.add(darkWood, boxMM(px - 0.02, 0, pz - 0.02, px + 0.02, 0.45, pz + 0.02));
-		k.add(darkWood, boxMM(-0.22, 0.49, -0.24, 0.22, 0.95, -0.2));
+		// bentwood office chair: dished seat, splayed tapered legs with a ring stretcher, curved back rail and spindles
+		k.add(darkWood, latheO([[0, 0.45], [0.2, 0.45], [0.215, 0.46], [0.215, 0.48], [0.19, 0.49], [0.1, 0.475], [0, 0.47]], 24));
+		for (const [px, pz] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) k.add(darkWood, tube([[px, 0.45, pz], [px * 1.3, 0.2, pz * 1.3], [px * 1.45, 0, pz * 1.45]], 0.018, 8, 6));
+		k.add(darkWood, new THREE.TorusGeometry(0.235, 0.01, 6, 24).rotateX(Math.PI / 2).translate(0, 0.18, 0));
+		k.add(darkWood, new THREE.TorusGeometry(0.21, 0.022, 8, 20, Math.PI * 0.9).rotateX(Math.PI / 2).rotateY(Math.PI * 0.95).translate(0, 0.88, 0.02));
+		for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) { const x = Math.sin(a) * 0.2, z = -Math.cos(a) * 0.2 + 0.02; k.add(darkWood, rod([x * 0.92, 0.48, z * 0.92], [x, 0.88, z], a === 0 ? 0.02 : 0.011, 8)); }
 		k.col(-0.24, 0, -0.26, 0.24, 0.95, 0.24, 'wood');
 		k.at(13.95, 10.8, -Math.PI / 2); k.col(-0.8, 0, -0.4, 0.8, 1.05, 0.4, 'wood');
 		// filing cabinet
 		k.at(14.65, 12.6, -Math.PI / 2);
-		k.box(P.olive, -0.25, 0, -0.32, 0.25, 1.32, 0.32); for (let i = 0; i < 4; i++) { k.box(P.dark, -0.23, 0.05 + i * 0.32, 0.32, 0.23, 0.33 + i * 0.32, 0.325); k.box(P.chrome, -0.07, 0.25 + i * 0.32, 0.325, 0.07, 0.27 + i * 0.32, 0.345); }
+		// steel four-drawer cabinet: rounded shell, plinth, inset drawer fronts with label frames and cup pulls
+		k.add(P.olive, rbox(-0.25, 0.04, -0.32, 0.25, 1.32, 0.31, 0.015)); k.box(P.dark, -0.24, 0, -0.31, 0.24, 0.04, 0.3);
+		for (let i = 0; i < 4; i++) { const y0 = 0.06 + i * 0.315; k.add(P.olive, rbox(-0.225, y0, 0.3, 0.225, y0 + 0.295, 0.325, 0.008)); k.box(P.chrome, -0.05, y0 + 0.21, 0.325, 0.05, y0 + 0.25, 0.328); k.box(P.white, -0.042, y0 + 0.217, 0.3282, 0.042, y0 + 0.243, 0.3285);
+			k.add(P.chrome, latheO([[0.0, 0.0], [0.05, 0.0], [0.05, 0.004], [0.004, 0.022], [0, 0.022]], 4, 'z').scale(1.3, 0.35, 1).translate(0, y0 + 0.17, 0.325)); }
+		k.add(P.chrome, cyl(0.012, 0.012, 0.01, 10, 'z').translate(0, 1.29, 0.31));
 		k.col(-0.25, 0, -0.32, 0.25, 1.32, 0.35);
 		if (Q.spotShadows) { const l = new THREE.PointLight(0xffc98a, 1.4, 4, 2); l.position.set(13.84, 1.1, 10.38); lights.push(l); }
 	}
@@ -341,9 +344,7 @@ export function buildDecor(group, colliders, T, Q) {
 		for (const px of [-0.93, 0.93]) for (const pz of [-0.28, 0.28]) k.box(P.dark, px - 0.02, 0, pz - 0.02, px + 0.02, 0.8, pz + 0.02);
 		for (let lvl = 0; lvl < 2; lvl++) for (let i = 0; i < 6; i++) {
 			const x = -0.8 + i * 0.32, y = lvl ? 0.79 : 0.05; const c = [P.olive, P.olive, P.red, P.olive][(i + lvl) % 4];
-			k.add(c, boxMM(x - 0.08, y, -0.17, x + 0.08, y + 0.47, 0.17));
-			for (const s of [-1, 1]) k.add(c, boxMM(x - 0.085, y + 0.06, s * 0.1 - 0.015, x + 0.085, y + 0.4, s * 0.1 + 0.015));
-			k.add(c, boxMM(x - 0.02, y + 0.47, -0.16, x + 0.02, y + 0.52, 0.12)); k.cyl(P.steel, 0.022, 0.05, x, y + 0.5, 0.13, 'y', 10);
+			jerrycan(k, P, c, x, y, 0);
 		}
 		k.col(-0.96, 0, -0.3, 0.96, 1.32, 0.3);
 		k.at(13.0, -19.55, 0);
@@ -355,11 +356,7 @@ export function buildDecor(group, colliders, T, Q) {
 	// ---------------- spare track run on the floor, road wheels leaning on the wall
 	{
 		k.at(-8.6, -10.2, 0.08);
-		for (let i = 0; i < 9; i++) {
-			const x = -1.5 + i * 0.36; k.box(P.dark, x - 0.16, 0, -0.55, x + 0.16, 0.07, 0.55);
-			for (const s of [-1, 1]) k.box(P.dark, x - 0.04, 0.07, s * 0.28 - 0.06, x + 0.04, 0.17, s * 0.28 + 0.06);
-			k.cyl(P.steel, 0.022, 1.15, x + 0.18, 0.035, 0, 'z', 8);
-		}
+		for (let i = 0; i < 9; i++) trackLink(k, null, -1.5 + i * 0.36, 0.03, 0, 0, 1.1, 0.34, [-0.28, 0.28]);
 		k.col(-1.7, 0, -0.56, 1.7, 0.18, 0.56);
 		k.at(-14.6, -15.8, Math.PI / 2);
 		for (let i = 0; i < 3; i++) { const g = cyl(0.42, 0.42, 0.13, 28, 'z'); place(g, -0.6 + i * 0.6, 0.42, 0.12, -0.18, 0, 0); k.add(P.olive, g); const g2 = cyl(0.43, 0.43, 0.06, 28, 'z'); place(g2, -0.6 + i * 0.6, 0.42, 0.12, -0.18, 0, 0); k.add(P.rubber, g2); }

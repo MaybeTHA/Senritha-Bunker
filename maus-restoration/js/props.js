@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { boxMM, cyl, lathe, tube, place, rng } from './util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { migWelder, plasmaUnit, sink } from './detailprops.js';
 
 const M = (color, rough = 0.5, metal = 0.2, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
 let P = null;
@@ -299,25 +300,13 @@ function buildRepairBay(k, P, st, x, z, rotY = 0) {
 	k.col(-tw / 2, 0, -td / 2, tw / 2, th, td / 2);
 	// plasma cutter unit beside the table
 	k.at(x, z, rotY);
-	k.rbox(P.blue, tw / 2 + 0.1, 0.0, -0.25, tw / 2 + 0.55, 0.55, 0.2, 0.02); k.box(P.black, tw / 2 + 0.12, 0.3, 0.2, tw / 2 + 0.53, 0.5, 0.205);
-	k.add(P.ledG, boxMM(tw / 2 + 0.2, 0.44, 0.205, tw / 2 + 0.23, 0.46, 0.21)); k.cyl(P.yellow, 0.025, 0.02, tw / 2 + 0.4, 0.42, 0.21, 'z', 12);
-	k.plane(P.sign(['PLASMA 60'], { bg: '#1d3d64', fg: '#ffffff', w: 256, h: 64 }), 0.3, 0.075, tw / 2 + 0.33, 0.24, 0.206, 0);
-	k.box(P.dark, tw / 2 + 0.5, 0.55, -0.05, tw / 2 + 0.53, 0.75, 0.05); k.tube(P.dark, [[tw / 2 + 0.53, 0.75, 0], [tw / 2 + 0.6, 0.78, 0]], 0.01, 6, 4);
+	plasmaUnit(k, P, tw / 2 + 0.1, P.sign(['PLASMA 60'], { bg: '#1d3d64', fg: '#ffffff', w: 256, h: 64 }));
 	k.col(tw / 2 + 0.1, 0, -0.25, tw / 2 + 0.55, 0.75, 0.2);
 	st.plasmaUnit = { pos: W(tw / 2 + 0.33, 0, 0), outlet: W(tw / 2 + 0.33, 0.3, 0.21) };
 	st.plasma = { pos: W(tw / 2 + 0.6, 0.66, 0.0), rotY: rotY + Math.PI / 2, rotX: -Math.PI / 2 + 0.1 };
 	// MIG welder on its cart with a gas bottle
 	const wx = -tw / 2 - 0.75;
-	k.rbox(P.red, wx - 0.3, 0.12, -0.32, wx + 0.3, 0.2, 0.32, 0.01);
-	for (const [px, pz] of [[-0.25, -0.27], [0.25, -0.27]]) caster(k, P, wx + px, pz, 0.06);
-	k.cyl(P.dark, 0.1, 0.06, wx - 0.22, 0.1, 0.27, 'x', 16); k.cyl(P.dark, 0.1, 0.06, wx + 0.22, 0.1, 0.27, 'x', 16);
-	k.rbox(P.red, wx - 0.25, 0.2, -0.2, wx + 0.25, 0.75, 0.25, 0.02); k.box(P.black, wx - 0.22, 0.55, 0.25, wx + 0.22, 0.72, 0.255);
-	for (let i = 0; i < 2; i++) k.cyl(P.yellow, 0.028, 0.025, wx - 0.1 + i * 0.2, 0.63, 0.265, 'z', 14);
-	k.plane(P.sign(['MIG/MAG 250'], { bg: '#5e130e', fg: '#ffffff', w: 256, h: 64 }), 0.3, 0.075, wx, 0.45, 0.256, 0);
-	k.add(P.green, lathe([[0, 0], [0.11, 0], [0.11, 1.05], [0.07, 1.15], [0.03, 1.18], [0, 1.18]], 18).translate(wx, 0.2, -0.27));
-	k.cyl(P.brass, 0.025, 0.08, wx, 1.42, -0.27, 'y', 10); k.cyl(P.steel, 0.03, 0.05, wx + 0.04, 1.38, -0.22, 'z', 10);
-	k.tube(P.dark, [[wx - 0.3, 0.75, -0.3], [wx - 0.3, 1.1, -0.3], [wx + 0.3, 1.1, -0.3], [wx + 0.3, 0.75, -0.3]], 0.014, 6, 16);
-	k.box(P.dark, wx + 0.25, 0.55, -0.02, wx + 0.29, 0.75, 0.04);
+	migWelder(k, P, wx, P.sign(['MIG/MAG 250'], { bg: '#5e130e', fg: '#ffffff', w: 256, h: 64 }));
 	k.col(wx - 0.32, 0, -0.42, wx + 0.32, 1.45, 0.34);
 	st.welderUnit = { pos: W(wx, 0, 0), outlet: W(wx, 0.5, 0.27) };
 	st.welder = { pos: W(wx + 0.34, 0.68, 0.0), rotY: rotY - Math.PI / 2, rotX: -Math.PI / 2 + 0.15 };
@@ -422,12 +411,7 @@ export function buildDressing(group, colliders, T) {
 	// wash sink with drying rack (west wall)
 	{
 		k.at(-14.55, -9.2, Math.PI / 2);
-		k.box(P.stainless, -0.6, 0.85, -0.3, 0.6, 0.9, 0.3);
-		k.add(P.stainless, boxMM(-0.5, 0.6, -0.22, 0.5, 0.86, 0.22));
-		for (const [px, pz] of [[-0.55, -0.25], [0.55, -0.25], [-0.55, 0.25], [0.55, 0.25]]) k.cyl(P.stainless, 0.02, 0.85, px, 0.425, pz, 'y', 8);
-		k.tube(P.chrome, [[0, 0.9, -0.28], [0, 1.25, -0.28], [0, 1.3, -0.2], [0, 1.2, -0.05]], 0.014, 8, 12);
-		k.cyl(P.blue, 0.025, 0.03, -0.08, 0.98, -0.28, 'y', 10); k.cyl(P.red, 0.025, 0.03, 0.08, 0.98, -0.28, 'y', 10);
-		k.box(P.white, 0.3, 1.2, -0.3, 0.5, 1.45, -0.27); k.plane(P.sign(['HÄNDE WASCHEN'], { bg: '#2a8a3a', fg: '#ffffff', w: 256, h: 64 }), 0.5, 0.12, 0, 1.6, -0.29, 0);
+		sink(k, P); k.plane(P.sign(['HÄNDE WASCHEN'], { bg: '#2a8a3a', fg: '#ffffff', w: 256, h: 64 }), 0.5, 0.12, 0, 1.6, -0.29, 0);
 		k.col(-0.6, 0, -0.3, 0.6, 0.9, 0.3);
 	}
 

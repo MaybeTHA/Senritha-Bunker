@@ -2,7 +2,7 @@
 // steel walls with tall windows, steel trusses, overhead crane, high-bay lamps, ventilation, workbenches,
 // tool cabinets, hydraulic equipment, spare running gear, mobile access stairs and a gun scaffold.
 import * as THREE from 'three';
-import { boxMM, cyl, lathe, tube, place, rect, roomBox, paint, mergePainted, rng, fbm3, vnoise3, clamp } from './util.js';
+import { boxMM, cyl, lathe, tube, place, rect, roomBox, paint, mergePainted, merge, rng, fbm3, vnoise3, clamp } from './util.js';
 
 export const HALL = { x0: -15, x1: 15, z0: -20, z1: 20, h: 10, ridge: 12.5 };
 export const PIT = { x0: -0.55, x1: 0.55, z0: -7.0, z1: 3.6, y: -1.5 };
@@ -294,20 +294,20 @@ export function buildGarage(sys, T, Q) {
 	{
 		for (const y of [0.1, 0.7, 1.3, 1.9]) box(-14.65, y, -2.2, -14.0, y + 0.04, 1.2, mats.steel, y < 0.2);
 		for (const z of [-2.2, 1.2]) for (const x of [-14.65, -14.0]) box(x - 0.025, 0, z - 0.025, x + 0.025, 2.0, z + 0.025, mats.frame, false);
-		const r = rng(3); const bottles = [];
-		const cols = [0x2d6cb0, 0xd04020, 0xe0c030, 0x30a050, 0xdddddd, 0x404040];
-		for (const y of [0.74, 1.34, 1.94]) for (let i = 0; i < 9; i++) {
-			const z = -2.0 + i * 0.36 + r() * 0.05; const h = 0.2 + r() * 0.15;
-			const m = new THREE.Mesh(cyl(0.06, 0.06, h, 10).translate(-14.35 + r() * 0.15, y + h / 2, z), M({ color: cols[(r() * cols.length) | 0], roughness: 0.4 })); add(m, { cast: false });
+		// canisters, trigger sprays and bottles on the shelves, buckets on the bottom: merged per material
+		const r = rng(3); const byMat = new Map(); const put = (list, x, y, z, ry) => { for (const [g, m] of list) { g.rotateY(ry).translate(x, y, z); if (!byMat.has(m)) byMat.set(m, []); byMat.get(m).push(g); } };
+		for (const y of [0.74, 1.34, 1.94]) for (let z = -2.05; z < 1.0;) {
+			const kind = ['jug', 'spray', 'spray', 'bottle', 'bottle', 'jug'][(r() * 6) | 0]; const w = kind === 'jug' ? 0.24 : 0.12;
+			put(product(kind, r), -14.33 + (r() - 0.5) * 0.12, y, z + w / 2, kind === 'jug' ? Math.PI / 2 + (r() - 0.5) * 0.3 : Math.PI / 2 + (r() - 0.5) * 0.8); z += w + 0.03 + r() * 0.06;
 		}
-		for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(lathe([[0, 0], [0.15, 0], [0.18, 0.3], [0.17, 0.3], [0.14, 0.02], [0, 0.02]], 16).translate(-14.3, 0.14, -1.6 + i * 0.6), M({ color: [0x2a5a9a, 0x8a8f90, 0xd8a21c][i], roughness: 0.5, metalness: 0.3 })); add(m, { cast: false }); }
-		void bottles;
+		for (let i = 0; i < 3; i++) put(product('bucket', r), -14.3, 0.14, -1.6 + i * 0.6, r() * 3);
+		for (const [m, list] of byMat) add(new THREE.Mesh(merge(list), m), { cast: false });
 		const s1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshStandardMaterial({ map: T.sign(['REINIGUNGSMITTEL'], { bg: '#22282b', fg: '#e8a714', w: 512, h: 128 }) })); s1.rotation.y = Math.PI / 2; s1.position.set(-14.94, 2.4, -0.5); add(s1, { cast: false });
 	}
 	// oil drums
 	{
-		const r = rng(9); const drum = lathe([[0, 0], [0.29, 0], [0.3, 0.02], [0.3, 0.3], [0.31, 0.31], [0.3, 0.32], [0.3, 0.58], [0.31, 0.59], [0.3, 0.6], [0.3, 0.88], [0.29, 0.9], [0, 0.9]], 20);
-		for (let i = 0; i < 7; i++) { const x = 11.2 + (i % 3) * 0.66 + r() * 0.05, z = -16.5 + Math.floor(i / 3) * 0.66; const m = new THREE.Mesh(drum.clone().translate(x, 0, z), [mats.blue, mats.olive, mats.red][i % 3]); add(m, { col: true, surface: 'metal' }); }
+		const r = rng(9); const dg = drumGeos();
+		for (let i = 0; i < 7; i++) { const x = 11.2 + (i % 3) * 0.66 + r() * 0.05, z = -16.5 + Math.floor(i / 3) * 0.66; const ry = r() * 6; add(new THREE.Mesh(dg.body.clone().rotateY(ry).translate(x, 0, z), [mats.blue, mats.olive, mats.red][i % 3]), { col: true, surface: 'metal' }); add(new THREE.Mesh(merge(dg.bungs.map((g) => g.clone().rotateY(ry).translate(x, 0, z))), mats.steel), { cast: false }); }
 	}
 	// wooden crates
 	for (const [x, z, y, s] of [[-12, -16, 0, 1.1], [-10.7, -16.2, 0, 1.0], [-11.5, -16.1, 1.1, 0.9], [-12.2, -14.6, 0, 0.8]]) box(x - s / 2, y, z - s / 2, x + s / 2, y + s, z + s / 2, mats.wood, true, 'wood');
@@ -398,3 +398,4 @@ import { buildAccess } from './access.js';
 import { buildDressing } from './props.js';
 import { buildDecor } from './decor.js';
 import { buildPaintShop, addPaintStations } from './paintshop.js';
+import { product, drumGeos } from './detailprops.js';
