@@ -75,11 +75,11 @@ const UNITS={
   a:{name:'นักธนู',price:120,cap:2,move:'เดินหน้าทีละ 1 ช่อง ถึงแถวสุดท้ายของศัตรูแล้วเดินอีกครั้งจะวาปกลับแถวบ้าน',
     skill:'เลือกคู่หูก่อน (ใช้ 1 ตา) แล้วยิงศัตรูที่อยู่รอบตัวคู่หูได้โดยไม่ต้องเข้าไปใกล้',flaw:'ยิงช่องไหนแล้วยิงช่องนั้นซ้ำไม่ได้ทั้งเกม และกินหมากด้วยการเดินไม่ได้'},
   z:{name:'ซาปาต้า',price:150,cap:2,move:'เดินหน้า 1 ถึง 2 ช่อง หรือถอยทแยงซ้ายล่าง ขวาล่าง 1 ถึง 2 ช่อง กินด้วยท่าเดินนี้ได้',
-    skill:'แทงศัตรู 2 ตัวที่เรียงติดกันในแนวเดียวกับตัวเองได้ทีเดียว โดยไม่ต้องขยับ',flaw:'ต้องเรียงกันสองตัวพอดีถึงจะแทงได้'},
+    skill:'แทงศัตรูที่อยู่ติดตัวได้โดยไม่ต้องขยับ ถ้ามีตัวที่สองเรียงต่อในแนวเดียวกันจะทะลุไปโดนทั้งสองตัว',flaw:'แทงได้แค่ระยะประชิด แทงคิงไม่ได้'},
   c:{name:'เนโครแมนเซอร์',price:220,cap:1,move:'เดินทแยงซ้ายบน ขวาบน 1 ถึง 2 ช่อง ถึงแถวสุดท้ายของศัตรูจะวาปไปจุดที่มีการตายล่าสุด',
     skill:'กินศัตรูแล้วปลุกตัวนั้นขึ้นมาเป็นเบี้ยฝั่งเรา อยู่ได้ 3 ตาแล้วล้มไป',flaw:'เดินได้แค่ไปข้างหน้า ถอยไม่ได้'},
-  s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้',
-    skill:'วาปหมากฝั่งเราตัวไหนก็ได้ในสนาม (ยกเว้นคิง) มาลงรอบตัว ตาละ 2 ตัว',flaw:'ใช้สกิลแล้วเสีย 1 ตา ตัวเองไม่ได้ขยับ'},
+  s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องว่างที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้',
+    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู ซาปาต้า) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินหมากไม่ได้เลย และเรียกเรือ ควีน เนโครแมนเซอร์ไม่ได้'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'ซาปาต้า',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'};
@@ -342,7 +342,7 @@ function boardMarks(){
     if(m.from!==sel||m.flag==='a'||m.flag==='m')continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'?'tgt raise':f==='t'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
-    if(f==='t'&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
+    if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
   }
   return out;
 }
@@ -361,7 +361,7 @@ function captured(color){ /* pieces of `color` taken by the other side */
   for(const t of['p','n','b','r','q','a','c','z','s']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
   return out;
 }
-const VAL={p:1,n:3,b:3,r:5,q:9,a:3,c:4,z:4,s:5,u:1};
+const VAL={p:1,n:3,b:3,r:5,q:9,a:2,c:5,z:3,s:5,u:1};
 function material(c){let s=0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
@@ -434,7 +434,8 @@ function renderSkill(){
       body=G.sumPick>=0?'แตะช่องว่างรอบซัมมอนเนอร์เพื่อวางหมากตัวนี้':`แตะหมากฝั่งเราที่จะวาปมา (เลือกแล้ว ${G.sum.length} จาก 2)`;
       btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="go"${G.sum.length?'':' disabled'}>ซัมมอน ${G.sum.length||''}${G.sum.length?' ตัว':''}</button>`;
     }else{body=UNITS.s.skill;btns=`<button class="btn primary" data-sk="summon"${mv('m')?'':' disabled'}>ซัมมอน</button>`}
-  }else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย เหลืออีก <b>${st.dat[sel]}</b> ตาก่อนล้ม`;
+  }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
+  else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย เหลืออีก <b>${st.dat[sel]}</b> ตาก่อนล้ม`;
   else body=UNITS[t].skill;
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
@@ -536,7 +537,7 @@ function describe(m,mover,san,prev,score){
     const sp=m.flag;
     if(sp==='s')add(pick([`นักธนู${S}ยิงโดน${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`ลูกธนูพุ่งเข้าเป้า! ${TH[capT]}${O}ล่วงแล้ว`]),capV>=5?3:2);
     else if(sp==='r')add(pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาเป็นทหารของตัวเอง!`,`คืนชีพ! ${TH[capT]}${O}กลายเป็นทหาร${S}ไปแล้ว`]),capV>=5?3:2);
-    else if(sp==='t')add(`ซาปาต้า${S}แทงทีเดียวสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`,3);
+    else if(sp==='t')add(m.cap1?`ซาปาต้า${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`ซาปาต้า${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
     else if(sp==='m')add(`ซัมมอนเนอร์${S}วาปพวกมาข้างตัว ${m.sum[2]>=0?2:1} ตัว!`,2);
     else if(sp==='a')add(`นักธนู${S}จับคู่กับ${TH[C.typ(G.st.board[m.to])]}แล้ว ระวังลูกธนู!`,1);
     else if(sp==='h')add(`นักธนู${S}วาปกลับบ้าน`,1);
@@ -675,7 +676,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='a'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+120,'pr');return}
     if(f==='s'){this.arrow(m.from,m.to,dur*.8,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'cap');return}
     if(f==='r'){this.ring(m.from,delay,'raise');this.vanish(m.to,m.captured,delay+dur*.35,true);this.rise(m.to,delay+dur*.55);this.ring(m.to,delay+dur*.55,'raise');return}
-    if(f==='t'){this.lunge(m.from,m.capSq,dur*.7,delay);this.vanish(m.capSq,m.cap1,delay+dur*.35,true);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
+    if(f==='t'){this.lunge(m.from,m.capSq>=0?m.capSq:m.to,dur*.7,delay);if(m.cap1)this.vanish(m.capSq,m.cap1,delay+dur*.35,true);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='m'){
       this.ring(m.from,delay,'pr');
       const q=[[m.sum[0],m.sum[1]]];if(m.sum[2]>=0)q.push([m.sum[2],m.sum[3]]);
@@ -840,7 +841,7 @@ const Sfx={ctx:null,out:null,noise:null,
     if(f==='a')this.chime(land);
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
-    else if(f==='t'){this.capture(land-90,VAL[C.typ(m.cap1)]);this.capture(land+20,VAL[C.typ(m.captured)])}
+    else if(f==='t'){if(m.cap1)this.capture(land-90,VAL[C.typ(m.cap1)]);this.capture(land+20,VAL[C.typ(m.captured)])}
     else if(f==='m'||f==='h'||f==='w'){this.warp(land-140);if(f==='m'&&m.sum[2]>=0)this.warp(land+20)}
     else if(m.flag==='k'||m.flag==='q')this.castle(land);
     else if(m.captured)this.capture(land,VAL[C.typ(m.captured)]);
@@ -867,8 +868,10 @@ function sqFromPoint(x,y){
 }
 const ownPiece=sq=>{const p=G.st.board[sq];return p&&C.isW(p)===(G.st.turn==='w')};
 function tryMove(from,to,dragged){
-  const ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m');
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m');
   if(!ms.length)return false;
+  /* a zapata next to a target can stab it (tap) or step onto it (drag) */
+  if(ms.some(m=>m.flag==='t')&&ms.some(m=>m.flag!=='t'))ms=ms.filter(m=>dragged?m.flag!=='t':m.flag==='t');
   if(ms.length>1&&ms[0].promo){askPromotion(ms);return true}
   play(ms[0],!dragged||!!C.SPEC[ms[0].flag]||ms[0].flag==='h'||ms[0].flag==='w');
   return true;
@@ -1151,7 +1154,7 @@ function hireHTML(){
   <div class="units">${Object.entries(UNITS).map(([t,u])=>{
     const full=K.units[t]>=u.cap,poor=K.gold<u.price;
     return`<article class="unit"><div class="u-top"><div class="u-ic">${sk(t.toUpperCase())}</div><div><h4>${u.name}</h4><small>มีแล้ว ${K.units[t]} จาก ${u.cap}</small></div></div>
-    <dl><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
+    <dl><dt>แต้ม</dt><dd>${VAL[t]}</dd><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
     <button class="btn${full?'':' primary'}" data-hire="${t}"${full||poor?' disabled':''}>${full?'ครบจำนวนแล้ว':`${COIN}จ้าง ${u.price}`}</button></article>`;
   }).join('')}</div>`;
 }

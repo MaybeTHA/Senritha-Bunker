@@ -169,11 +169,10 @@ function attacked(v,b,sq,by){
   for(const ray of v.RR[sq])for(const s of ray){const p=b[s];if(p){if(p===R||p===Q)return true;break}}
   for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if(p===B||p===Q)return true;break}}
   if(v.kd){
-    const U=w?'U':'u',Cn=w?'C':'c',Zp=w?'Z':'z',S=w?'S':'s';
+    const U=w?'U':'u',Cn=w?'C':'c',Zp=w?'Z':'z'; /* archers and summoners never capture by moving, so never check */
     for(const s of v.PA[w?'b':'w'][sq])if(b[s]===U)return true;
     for(const ray of v.CA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Cn)return true;break}}
     for(const ray of v.ZA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Zp)return true;break}}
-    for(const s of v.RING[sq])if(b[s]===S)return true;
   }
   return false;
 }
@@ -183,7 +182,7 @@ function inCheck(st){return attacked(st.v,st.board,kingSq(st,st.turn),other(st.t
 /* ---------- Moves ---------- */
 /* flag: n normal, c capture, b pawn multi-step, e en passant, k castle king side, q castle queen side;
    kingdom: a archer binds a partner, s archer shot, h archer warps home, r necromancer raise, w necromancer warp,
-   t zapata double stab (capSq near, to far, cap1 the near piece), m summon (sum=[f1,t1,f2,t2], f2=-1 for one) */
+   t zapata stab (one piece: to; two in a line: capSq near, to far, cap1 the near piece), m summon (sum=[f1,t1,f2,t2], f2=-1 for one) */
 const SPEC={a:1,s:1,r:1,t:1,m:1};
 const mv=(from,to,piece,captured,flag,promo,capSq)=>({from,to,piece,captured:captured||null,flag,promo:promo||null,capSq:capSq==null?-1:capSq,o:0});
 function gen(st,capsOnly,bot){
@@ -251,20 +250,28 @@ function genK(st,s,p,t,capsOnly,out,bot){
     }
   }else if(t==='z'){
     for(const ray of v.ZM[us][s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}
-    for(const ray of v.D2[s]){if(ray.length<2)continue;const n1=b[ray[0]],n2=b[ray[1]];if(foe(n1)&&foe(n2)){const m=mv(s,ray[1],p,n2,'t',null,ray[0]);m.cap1=n1;out.push(m)}}
+    for(const ray of v.D2[s]){
+      const n1=b[ray[0]];if(!foe(n1))continue;
+      const n2=ray.length>1?b[ray[1]]:null;
+      if(foe(n2)){const m=mv(s,ray[1],p,n2,'t',null,ray[0]);m.cap1=n1;out.push(m)}
+      else out.push(mv(s,ray[0],p,n1,'t'));
+    }
   }else if(t==='s'){
-    for(const to of v.RING[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
+    if(!capsOnly)for(const to of v.RING[s])if(b[to]==null)out.push(mv(s,to,p,null,'n'));
     if(!capsOnly)summons(st,s,p,out,bot);
   }
 }
 const cheb=(v,a,b)=>Math.max(Math.abs(a%v.W-b%v.W),Math.abs(((a/v.W)|0)-((b/v.W)|0)));
 const smv=(s,p,f1,t1,f2,t2)=>{const m=mv(s,t1,p,null,'m');m.sum=[f1,t1,f2,t2];return m};
-/* a pawn may not be summoned onto the first or last rank */
+/* only pieces worth under 4 points come (pawn, knight, bishop, archer, zapata, raised pawn);
+   a pawn may not be summoned onto the first or last rank */
+const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1};
+const summonable=q=>PTS[typ(q)]<4;
 const spotOK=(v,piece,to)=>{const t=typ(piece);if(t!=='p'&&t!=='u')return true;const r=(to/v.W)|0;return r!==0&&r!==v.H-1};
 function summons(st,s,p,out,bot){
   const v=st.v,b=st.board,us=st.turn,spots=v.KG[s].filter(x=>b[x]==null);
   if(!spots.length)return;
-  let cands=st.pl[us].filter(x=>x!==s&&typ(b[x])!=='k'&&cheb(v,x,s)>1);
+  let cands=st.pl[us].filter(x=>x!==s&&summonable(b[x])&&cheb(v,x,s)>1);
   if(!bot){for(const x of cands)for(const to of spots)if(spotOK(v,b[x],to))out.push(smv(s,p,x,to,-1,-1));return}
   /* the bot looks at its three strongest pieces, onto the free squares nearest the enemy king */
   cands=cands.filter(x=>!'pu'.includes(typ(b[x]))).sort((x,y)=>PV[typ(b[y])]-PV[typ(b[x])]).slice(0,3);
@@ -279,7 +286,7 @@ function summonMove(st,s,pairs){
   const seenF=new Set(),seenT=new Set();
   for(const[f,t]of pairs){
     const q=b[f];
-    if(!q||isW(q)!==(us==='w')||f===s||typ(q)==='k'||b[t]!=null||!v.KG[s].includes(t)||!spotOK(v,q,t)||seenF.has(f)||seenT.has(t))return null;
+    if(!q||isW(q)!==(us==='w')||f===s||!summonable(q)||b[t]!=null||!v.KG[s].includes(t)||!spotOK(v,q,t)||seenF.has(f)||seenT.has(t))return null;
     seenF.add(f);seenT.add(t);
   }
   const m=smv(s,p,pairs[0][0],pairs[0][1],pairs[1]?pairs[1][0]:-1,pairs[1]?pairs[1][1]:-1);
@@ -323,7 +330,7 @@ function makeK(st,m){
     u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to);
     const z=us==='w'?'U':'u';b[m.to]=z;plAdd(st,us,m.to);tp(st,z,m.to);st.id[m.to]=++st.nid;st.dat[m.to]=3;tg(st,DK(m.to,3));st.nz[us]++;raised=m.to;
   }
-  else if(f==='t'){u.caps.push(kRemove(st,them,m.capSq));u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to)}
+  else if(f==='t'){if(m.capSq>=0)u.caps.push(kRemove(st,them,m.capSq));u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to)}
   else if(f==='m'){kMove(st,us,m.sum[0],m.sum[1]);if(m.sum[2]>=0)kMove(st,us,m.sum[2],m.sum[3])}
   else{
     const capSq=f==='e'?m.capSq:m.captured?m.to:-1;
@@ -361,7 +368,7 @@ function unmakeK(st,m,u){
   if(f==='a')st.dat[m.from]=u.odat;
   else if(f==='s'){st.shot[us][m.to]=0;kRestore(st,them,u.caps[0])}
   else if(f==='r'){plRemove(st,us,m.to);b[m.to]=null;st.id[m.to]=0;st.dat[m.to]=0;st.nz[us]--;kRestore(st,them,u.caps[0])}
-  else if(f==='t'){kRestore(st,them,u.caps[1]);kRestore(st,them,u.caps[0])}
+  else if(f==='t'){for(let j=u.caps.length-1;j>=0;j--)kRestore(st,them,u.caps[j])}
   else if(f==='m'){if(m.sum[2]>=0)kBack(st,us,m.sum[2],m.sum[3],b[m.sum[3]]);kBack(st,us,m.sum[0],m.sum[1],b[m.sum[1]])}
   else{
     if(f==='k')kBack(st,us,m.to+1,m.to-1,b[m.to-1]);else if(f==='q')kBack(st,us,m.to-2,m.to+1,b[m.to+1]);
@@ -456,7 +463,7 @@ function san(st,m,legal){
   else if(m.flag==='q')s='O-O-O';
   else if(m.flag==='a')s=`${L}${nm(m.from)}~${nm(m.to)}`;
   else if(m.flag==='s')s=`${L}${nm(m.from)}*${nm(m.to)}`;
-  else if(m.flag==='t')s=`${L}x${nm(m.capSq)},${nm(m.to)}`;
+  else if(m.flag==='t')s=`${L}/`+(m.capSq>=0?`${nm(m.capSq)},`:'')+nm(m.to);
   else if(m.flag==='h'||m.flag==='w')s=`${L}${nm(m.from)}>${nm(m.to)}`;
   else if(m.flag==='m'){const q=[[m.sum[0],m.sum[1]]];if(m.sum[2]>=0)q.push([m.sum[2],m.sum[3]]);s='S@'+q.map(([a,b])=>typ(st.board[a]).toUpperCase()+nm(a)+'>'+nm(b)).join(',')}
   else{
@@ -477,7 +484,7 @@ function san(st,m,legal){
 }
 
 /* ---------- Evaluation ---------- */
-const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:340,c:420,z:400,s:460,u:70};
+const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70};
 /* Classic 8x8 tables, from White's side, index 0 = a8 */
 const C8={
 p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
