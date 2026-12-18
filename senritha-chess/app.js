@@ -115,24 +115,25 @@ const G={
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
 const isBot=c=>G.mode==='bvb'||(G.mode==='bot'&&c!==G.human);
 const isBotTurn=()=>isBot(G.st.turn);
-const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending;
+const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending&&(G.mode!=='team'||teamCtrl()===T.me);
 const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&!G.away&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
 function parseTC(tc){if(!tc||tc==='0')return null;const[m,i]=tc.split('+').map(Number);return{base:m*60000,inc:i*1000}}
 
-function newGame(){
+function newGame(o=settings){
   cancelBot();
-  G.variant=settings.variant;G.army=settings.army==='k';G.v=C.VARIANTS[(G.army?'k':'')+G.variant];
+  G.variant=o.variant;G.army=o.army==='k';G.v=C.VARIANTS[(G.army?'k':'')+G.variant];
   G.start=G.army?C.startFrom(G.v,K.army[G.variant]):G.v.start;
-  G.mode=settings.mode;G.tc=parseTC(settings.tc);
-  G.human=settings.mode==='bot'?(settings.side==='r'?(Math.random()<.5?'w':'b'):settings.side):'w';
-  G.levels=G.mode==='bvb'?{w:settings.levelW,b:settings.levelB}:{w:settings.level,b:settings.level};
+  G.mode=o.mode;G.tc=parseTC(o.tc);
+  G.human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):o.mode==='team'?myColor():'w';
+  G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
   G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];
-  G.skinSides=G.mode==='bot'?[G.human]:['w','b'];G.rewarded=false;G.away=false;clearSkill();
+  if(G.mode==='team'){T.own=teamOwners(G.st);T.next='L'}
+  G.skinSides=G.mode==='bot'||G.mode==='team'?[G.human]:['w','b'];G.rewarded=false;G.away=false;clearSkill();
   G.clocks={w:G.tc?G.tc.base:0,b:G.tc?G.tc.base:0};G.lastTick=performance.now();
   G.over=null;G.sel=-1;G.promoPending=null;G.paused=false;$('#promo').hidden=true;
-  G.flipped=G.mode==='bot'?G.human==='b':false;
+  G.flipped=G.mode==='bot'||G.mode==='team'?G.human==='b':false;
   G.legal=C.legalMoves(G.st);
-  $('#modeTag').textContent=VARIANTS[G.variant].name+(G.army?' | ทัพของฉัน':'');
+  $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':VARIANTS[G.variant].name+(G.army?' | ทัพของฉัน':'');
   const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
   document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
   G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
@@ -147,6 +148,7 @@ function play(m,animate=true,score=null){
   const mover=G.st.turn,prev=G.hist.length?G.hist[G.hist.length-1].move:null;
   tickClock();
   if(G.over)return;
+  if(G.mode==='team'){teamPre(m);if(!Net.applying)Net.sendMove(m,G.hist.length)}
   G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
   const u=C.make(G.st,m);
   if(G.tc)G.clocks[mover]+=G.tc.inc;
@@ -222,7 +224,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261218');
+    worker=new Worker('engine.js?v=20261218b');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -302,7 +304,8 @@ function renderBoard(plan){
     if(sq===G.sel)cls+=' sel';
     if(sq===chk)cls+=' check';
     if(targets.has(sq))cls+=' '+targets.get(sq);
-    if(p&&mine&&(C.isW(p)===(mine==='w')))cls+=' own';
+    if(p&&mine&&(C.isW(p)===(mine==='w'))&&teamMine(sq))cls+=' own';
+    if(G.mode==='team'&&T.me!=='S'&&p&&T.own[sq]===SIDE_N[T.me])cls+=' half';
     let co='';
     if(f===0)co+=`<span class="co r">${v.H-sr}</span>`;
     if(r===v.H-1)co+=`<span class="co f">${C.FILES[sf]}</span>`;
@@ -366,6 +369,11 @@ const VAL={p:1,n:3,b:3,r:5,q:9,a:2,c:5,z:3,s:5,u:1};
 function material(c){let s=0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
+  if(G.mode==='team'){
+    if(c!==T.team)return esc(T.names.S||'เดี่ยว')+(T.me==='S'?' <small>(คุณ)</small>':'');
+    const ct=G.st.turn===T.team&&!G.over?teamCtrl():'',nm=x=>`<span class="tm${ct===x?' now':''}">${esc(T.names[x]||'?')}${T.me===x?' (คุณ)':''}</span>`;
+    return`${nm('L')} + ${nm('R')}`;
+  }
   if(G.mode==='2p')return colorName(c);
   if(G.mode==='bvb')return`บอท${c==='w'?'ขาว':'ดำ'} ${lvName(c)}`;
   return c===G.human?myName:`บอท ${lvName(c)}`;
@@ -392,15 +400,17 @@ function renderClocks(){
 }
 const REASON={mate:'รุกจน',stalemate:'อับ: ฝ่ายที่ต้องเดินไม่มีตาเดิน แต่ไม่ได้ถูกรุก',insufficient:'หมากเหลือไม่พอจะรุกจน',fifty:'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย',repetition:'ตำแหน่งเดิมซ้ำ 3 ครั้ง',timeout:'หมดเวลา',resign:'ยอมแพ้',agreed:'ตกลงเสมอกัน'};
 function resultTitle(){
-  const o=G.over;if(!o.winner)return'เสมอ';
+  const o=G.over;if(o.reason==='left')return'เกมจบ';if(!o.winner)return'เสมอ';
   if(G.mode==='bot')return o.winner===G.human?'คุณชนะ!':'บอทชนะ';
   if(G.mode==='bvb')return`บอท${o.winner==='w'?'ขาว':'ดำ'}ชนะ`;
+  if(G.mode==='team')return o.winner===myColor()?(T.me==='S'?'คุณชนะ!':'ทีมคุณชนะ!'):(T.me==='S'?'คุณแพ้':'ทีมคุณแพ้');
   return`${colorName(o.winner)}ชนะ`;
 }
 function resultReason(){
   const o=G.over;
   if(o.reason==='timeout')return o.winner?`${colorName(o.winner==='w'?'b':'w')}หมดเวลา`:'หมดเวลา แต่อีกฝ่ายมีหมากไม่พอจะรุกจน จึงเสมอ';
-  if(o.reason==='resign')return`${colorName(o.winner==='w'?'b':'w')}ยอมแพ้`;
+  if(o.reason==='resign')return G.mode==='team'?`${esc(o.by||colorName(o.winner==='w'?'b':'w'))} ยอมแพ้`:`${colorName(o.winner==='w'?'b':'w')}ยอมแพ้`;
+  if(o.reason==='left')return'เจ้าของห้องออกจากห้อง เกมจึงจบ';
   return REASON[o.reason];
 }
 function renderStatus(){
@@ -410,6 +420,7 @@ function renderStatus(){
   let who;
   if(G.mode==='bvb')who=G.paused?'หยุดชั่วคราว':`บอท${t==='w'?'ขาว':'ดำ'}กำลังคิด`;
   else if(G.mode==='bot')who=t===G.human?'ตาของคุณ':'บอทกำลังคิด';
+  else if(G.mode==='team'){const c=teamCtrl();who=c===T.me?'ตาของคุณ':`ตาของ ${esc(T.names[c]||'?')}`}
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
   el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}`;
@@ -492,7 +503,7 @@ const MUTE_ICON='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/
 const PAUSE_ICON='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY_ICON='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>';
 function renderButtons(){
   const bvb=G.mode==='bvb';
-  const show={btnPause:bvb,btnSpeed:bvb,btnCam:bvb,btnVoice:bvb,btnUndo:!bvb,btnFlip:true,btnDraw:G.mode==='2p',btnResign:!bvb};
+  const team=G.mode==='team',show={btnPause:bvb,btnSpeed:bvb,btnCam:bvb,btnVoice:bvb,btnUndo:!bvb&&!team,btnFlip:true,btnDraw:G.mode==='2p',btnResign:!bvb};
   for(const id in show)$('#'+id).hidden=!show[id];
   $('#btnPause').innerHTML=G.paused?`${PLAY_ICON}เล่นต่อ`:`${PAUSE_ICON}หยุดชั่วคราว`;
   $('#btnPause').disabled=!!G.over;
@@ -869,7 +880,7 @@ function sqFromPoint(x,y){
   if(c<0||c>=v.W||w<0||w>=v.H)return-1;
   const i=w*v.W+c;return G.flipped?v.N-1-i:i;
 }
-const ownPiece=sq=>{const p=G.st.board[sq];return p&&C.isW(p)===(G.st.turn==='w')};
+const ownPiece=sq=>{const p=G.st.board[sq];return p&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 function tryMove(from,to,dragged){
   let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m');
   if(!ms.length)return false;
@@ -959,11 +970,12 @@ function showEnd(){
   $('#endTitle').textContent=resultTitle();$('#endReason').textContent=resultReason();
   $('#endIcon').innerHTML=pieceSVG(o.winner==='b'?'k':'K');
   if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
+  $('#dlgEnd button[value="again"]').hidden=G.mode==='team'&&!Net.host;
   const g=award();
   $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
   d.returnValue='';if(!d.open)d.showModal();
 }
-$('#dlgEnd').addEventListener('close',()=>{if($('#dlgEnd').returnValue==='again')newGame()});
+$('#dlgEnd').addEventListener('close',()=>{if($('#dlgEnd').returnValue!=='again')return;if(G.mode==='team')Net.start();else newGame()});
 /* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board */
 function award(){
   if(G.rewarded||!G.over||G.mode==='bvb')return 0;
@@ -1015,6 +1027,11 @@ $('#btnSpeed').addEventListener('click',()=>{
 });
 $('#btnResign').addEventListener('click',async()=>{
   if(G.over||G.mode==='bvb')return;
+  if(G.mode==='team'){
+    const ok=await ask(T.me==='S'?'ยอมแพ้เกมนี้?':'ยอมแพ้ทั้งทีม?','เกมจะจบทันที และนับเป็นแพ้','ยอมแพ้');
+    if(!ok||G.over)return;
+    Net.resign();return;
+  }
   const loser=G.mode==='bot'?G.human:G.st.turn;
   const ok=await ask(G.mode==='bot'?'ยอมแพ้เกมนี้?':`${colorName(loser)}ยอมแพ้?`,'เกมจะจบทันที และนับเป็นแพ้','ยอมแพ้');
   if(!ok||G.over)return;
@@ -1036,6 +1053,268 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&G.sel>=0){setSel(-1);render()}
 });
 addEventListener('resize',()=>{if(G.st)renderButtons()});
+
+/* ---------- Online 2v1: two players share one army (queen side a to d, king side e to h) against one player ----------
+   The host's browser is the referee: guests send moves, the host checks and passes them on in order. */
+const SEATS=['L','R','S'],SIDE_N={L:1,R:2};
+const SEAT_INFO={L:{name:'ทีม ฝั่งควีน',sub:'คุมหมากคอลัมน์ a ถึง d',back:'RNBQ'},R:{name:'ทีม ฝั่งคิง',sub:'คุมหมากคอลัมน์ e ถึง h',back:'KBNR'},S:{name:'เดี่ยว',sub:'คุมทัพเต็มคนเดียว',back:'RNBQKBNR'}};
+const T={team:'w',me:null,names:{L:'',R:'',S:''},own:null,next:'L'};
+const otherSide=s=>s==='L'?'R':'L';
+const myColor=()=>T.me==='S'?(T.team==='w'?'b':'w'):T.team;
+/* who owns each team piece: 1 queen side, 2 king side, 0 not a team piece */
+function teamOwners(st){
+  const o=new Int8Array(G.v.N);
+  for(let s=0;s<G.v.N;s++){const p=st.board[s];if(p&&C.isW(p)===(T.team==='w'))o[s]=(s%G.v.W)<4?1:2}
+  return o;
+}
+/* before a move is made: the next team turn goes to the other half, and owners travel with their pieces */
+function teamPre(m){
+  const o=T.own;
+  if(C.isW(m.piece)===(T.team==='w'))T.next=otherSide(o[m.from]===1?'L':'R');
+  if(m.flag==='e'&&m.capSq>=0)o[m.capSq]=0;
+  o[m.to]=o[m.from];o[m.from]=0;
+  if(m.flag==='k'){o[m.from+1]=o[m.from+3];o[m.from+3]=0}
+  if(m.flag==='q'){o[m.from-1]=o[m.from-4];o[m.from-4]=0}
+}
+/* whose turn it is: the solo player, or the team half due to move (if that half has no move, the other half plays) */
+function teamCtrl(){
+  if(!G.st||G.st.turn!==T.team)return'S';
+  const want=T.next,has=x=>G.legal.some(m=>T.own[m.from]===SIDE_N[x]);
+  return has(want)||!has(otherSide(want))?want:otherSide(want);
+}
+const teamMine=sq=>G.mode!=='team'||T.me==='S'||T.own[sq]===SIDE_N[T.me];
+/* replay a move without animation or sound (used when catching up) */
+function applyQuiet(m){
+  const san=C.san(G.st,m,G.legal);teamPre(m);
+  G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
+  C.make(G.st,m);G.keys.push(C.key(G.st));G.legal=C.legalMoves(G.st);checkEnd();
+}
+const byUid=u=>G.legal.find(m=>C.uid(m)===u);
+
+const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+const roomId=c=>'senritha-chess-'+c.toLowerCase();
+/* optional own PeerJS server: localStorage chess.peer = {"host":"...","port":443,"path":"/","secure":true} */
+const peerOpts=()=>Object.assign({debug:0},store.get('chess.peer',{}));
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='peerjs.min.js?v=1.5.5';sc.onload=res;sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)});
+}
+
+const Net={
+  peer:null,host:false,code:'',me:null,name:'',started:false,applying:false,
+  seats:{L:null,R:null,S:null}, /* host: {name, conn (null for the host itself), on} */
+  view:{L:null,R:null,S:null},  /* what everybody sees: {name,on} */
+  conn:null,                    /* guest: link to the host */
+  reset(){
+    try{if(this.peer)this.peer.destroy()}catch(e){}
+    Object.assign(this,{peer:null,host:false,code:'',me:null,started:false,conn:null,seats:{L:null,R:null,S:null},view:{L:null,R:null,S:null}});
+  },
+  /* ---- host ---- */
+  async create(name){
+    this.reset();this.name=name;roomMsg('กำลังสร้างห้อง...');
+    try{await loadPeer()}catch(e){roomMsg('โหลดระบบออนไลน์ไม่ได้ ลองเช็กอินเทอร์เน็ต','bad');return}
+    const tryOpen=(n)=>{
+      const code=newCode(),peer=new Peer(roomId(code),peerOpts());this.peer=peer;
+      peer.on('open',()=>{this.host=true;this.code=code;this.me='L';this.seats.L={name,conn:null,on:true};this.share();roomMsg('')});
+      peer.on('connection',c=>this.accept(c));
+      let tries=0;peer.on('disconnected',()=>{if(this.peer===peer&&!peer.destroyed&&tries++<3)setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},1500*tries)});
+      peer.on('error',e=>{
+        if(this.peer!==peer)return;
+        if(e.type==='unavailable-id'&&n<4){peer.destroy();tryOpen(n+1);return}
+        if(e.type==='peer-unavailable')return;
+        roomMsg(netError(e),'bad');
+      });
+    };
+    tryOpen(0);
+  },
+  accept(c){
+    c.on('data',d=>this.hostData(c,d));
+    c.on('close',()=>this.drop(c));
+    c.on('error',()=>this.drop(c));
+  },
+  seatOf(c){return SEATS.find(s=>this.seats[s]&&this.seats[s].conn===c)||null},
+  hostData(c,d){
+    if(!d||typeof d!=='object')return;
+    const name=String(d.name||'').trim().slice(0,16)||'ผู้เล่น';
+    if(d.t==='hi'){
+      /* a returning player takes back the seat that has their name and is offline */
+      let s=SEATS.find(x=>this.seats[x]&&!this.seats[x].on&&this.seats[x].name===name);
+      if(!s&&!this.started)s=SEATS.find(x=>!this.seats[x]);
+      if(!s){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+      this.seats[s]={name,conn:c,on:true};this.share();
+      if(this.started)c.send(this.syncMsg());
+      return;
+    }
+    const me=this.seatOf(c);if(!me)return;
+    if(d.t==='seat'&&!this.started&&SEATS.includes(d.s)&&!this.seats[d.s]){this.seats[d.s]=this.seats[me];this.seats[me]=null;this.share();return}
+    if(d.t==='mv'){
+      const ok=this.started&&G.mode==='team'&&!G.over&&d.n===G.hist.length&&teamCtrl()===me;
+      const m=ok&&byUid(d.u);
+      if(!m||(me!=='S'&&T.own[m.from]!==SIDE_N[me])){c.send(this.syncMsg());return}
+      this.applying=true;play(m,true);this.applying=false;
+      this.broadcast({t:'mv',u:d.u,n:d.n});
+      return;
+    }
+    if(d.t==='resign'&&this.started&&G.mode==='team'&&!G.over){this.endResign(me);return}
+    if(d.t==='sync')c.send(this.syncMsg());
+  },
+  drop(c){
+    const s=this.seatOf(c);if(!s)return;
+    if(this.started){this.seats[s].on=false;this.seats[s].conn=null;toast(`${this.seats[s].name} หลุดจากห้อง เข้ารหัสเดิมด้วยชื่อเดิมเพื่อเล่นต่อ`)}
+    else this.seats[s]=null;
+    this.share();
+  },
+  broadcast(msg){for(const s of SEATS){const x=this.seats[s];if(x&&x.conn&&x.on)try{x.conn.send(msg)}catch(e){}}},
+  /* tell everyone who sits where */
+  share(){
+    for(const s of SEATS){const x=this.seats[s];this.view[s]=x?{name:x.name,on:x.on}:null}
+    for(const s of SEATS){const x=this.seats[s];if(x&&x.conn&&x.on)try{x.conn.send({t:'room',code:this.code,seats:this.view,team:T.team,started:this.started,you:s})}catch(e){}}
+    renderRoom();
+  },
+  names(){const n={};for(const s of SEATS)n[s]=this.seats[s]?this.seats[s].name:'';return n},
+  syncMsg(){return{t:'sync',team:T.team,names:this.names(),moves:G.hist.map(h=>C.uid(h.move)),over:G.over}},
+  setTeam(c){if(!this.host||this.started)return;T.team=c;this.share()},
+  start(){
+    if(!this.host)return;
+    if(!SEATS.every(s=>this.seats[s]&&this.seats[s].on)){roomMsg('ต้องมีผู้เล่นครบ 3 คนก่อน','bad');return}
+    this.started=true;T.names=this.names();
+    this.broadcast({t:'start',team:T.team,names:T.names});this.share();
+    beginTeam(this.me);
+  },
+  endResign(seat){
+    const c=seat==='S'?(T.team==='w'?'b':'w'):T.team,by=this.seats[seat]?this.seats[seat].name:'';
+    this.broadcast({t:'resign',c,by});localResign(c,by);
+  },
+  /* ---- guest ---- */
+  async join(code,name){
+    code=String(code||'').trim().toUpperCase();
+    if(code.length!==5){roomMsg('รหัสห้องมี 5 ตัว','bad');return}
+    this.reset();this.name=name;roomMsg('กำลังเข้าห้อง...');
+    try{await loadPeer()}catch(e){roomMsg('โหลดระบบออนไลน์ไม่ได้ ลองเช็กอินเทอร์เน็ต','bad');return}
+    const peer=new Peer(undefined,peerOpts());this.peer=peer;
+    peer.on('open',()=>{
+      const c=peer.connect(roomId(code),{reliable:true});this.conn=c;
+      const wait=setTimeout(()=>{if(this.conn===c&&!c.open){roomMsg('ไม่พบห้องนี้ เช็กรหัสอีกครั้ง','bad');this.reset()}},9000);
+      c.on('open',()=>{clearTimeout(wait);this.code=code;c.send({t:'hi',name});roomMsg('')});
+      c.on('data',d=>this.guestData(d));
+      c.on('close',()=>{if(this.conn!==c)return;this.conn=null;this.lost()});
+    });
+    peer.on('error',e=>{if(this.peer!==peer)return;roomMsg(e.type==='peer-unavailable'?'ไม่พบห้องนี้ เช็กรหัสอีกครั้ง':netError(e),'bad')});
+  },
+  lost(){
+    const wasIn=this.code;this.reset();renderRoom();
+    if(!wasIn)return;
+    toast('หลุดจากห้อง');
+    if(G.mode==='team'&&!G.over){G.over={winner:null,reason:'left'};render()}
+  },
+  guestData(d){
+    if(!d||typeof d!=='object')return;
+    if(d.t==='full'){roomMsg('ห้องเต็มแล้ว','bad');this.reset();renderRoom();return}
+    if(d.t==='room'){this.code=d.code;this.view=d.seats;this.me=d.you;this.started=d.started;T.team=d.team;renderRoom();return}
+    if(d.t==='start'){T.team=d.team;T.names=d.names;this.started=true;beginTeam(this.me);return}
+    if(d.t==='sync'){this.catchUp(d);return}
+    if(d.t==='mv'){
+      if(G.mode!=='team')return;
+      if(d.n<G.hist.length){if(C.uid(G.hist[d.n].move)!==d.u)this.ask();return}
+      if(d.n>G.hist.length){this.ask();return}
+      const m=byUid(d.u);if(!m){this.ask();return}
+      this.applying=true;play(m,true);this.applying=false;return;
+    }
+    if(d.t==='resign'){localResign(d.c,d.by);return}
+    if(d.t==='bye'){this.lost();return}
+  },
+  ask(){if(this.conn)this.conn.send({t:'sync'})},
+  catchUp(d){
+    T.team=d.team;T.names=d.names;this.started=true;
+    beginTeam(this.me,true);
+    this.applying=true;
+    for(const u of d.moves){const m=byUid(u);if(!m)break;applyQuiet(m)}
+    this.applying=false;
+    if(d.over&&!G.over)G.over=d.over;
+    G.sel=-1;render();
+    if(G.over)setTimeout(showEnd,250);
+  },
+  /* ---- both ---- */
+  sendMove(m,n){
+    const msg={t:'mv',u:C.uid(m),n};
+    if(this.host)this.broadcast(msg);else if(this.conn)this.conn.send(msg);
+  },
+  resign(){
+    if(this.host)this.endResign(this.me);
+    else if(this.conn)this.conn.send({t:'resign'});
+  },
+  seat(s){
+    if(this.started||this.view[s])return;
+    if(this.host){if(this.seats[s])return;this.seats[s]=this.seats[this.me];this.seats[this.me]=null;this.me=s;this.share()}
+    else if(this.conn)this.conn.send({t:'seat',s});
+  },
+  leave(){
+    if(this.host&&this.started)this.broadcast({t:'bye'});
+    this.reset();renderRoom();
+    if(G.mode==='team'&&!G.over){G.over={winner:null,reason:'left'};render()}
+  },
+};
+const TEAM_CFG={variant:'classic',army:'std',mode:'team',tc:'0',side:'w',level:3,levelW:3,levelB:3};
+function netError(e){
+  const t=e&&e.type;
+  if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return'เชื่อมต่อเซิร์ฟเวอร์จับคู่ไม่ได้ ลองใหม่อีกครั้ง';
+  if(t==='browser-incompatible')return'เบราว์เซอร์นี้เล่นออนไลน์ไม่ได้';
+  return'เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง';
+}
+function localResign(c,by){
+  if(G.mode!=='team'||G.over)return;
+  finish(c==='w'?'b':'w','resign');G.over.by=by;render();showEnd();
+}
+function beginTeam(seat,quiet){
+  T.me=seat;closeDialog('#dlgRoom');closeDialog('#dlgEnd');
+  showView('game');newGame(TEAM_CFG);
+  if(!quiet)toast(seat==='S'?`คุณเล่นเดี่ยว ฝ่าย${myColor()==='w'?'ขาว':'ดำ'}`:`คุณคุม${SEAT_INFO[seat].name} ฝ่าย${myColor()==='w'?'ขาว':'ดำ'}`);
+}
+
+/* ---- room dialog ---- */
+function roomMsg(t,kind){const el=$('#roomMsg');el.textContent=t||'';el.className='code-msg'+(kind?' '+kind:'')}
+function openRoom(){
+  const d=$('#dlgRoom');
+  if(!$('#roomName').value)$('#roomName').value=myName==='คุณ'?'':myName;
+  renderRoom();if(!d.open)d.showModal();
+}
+const roomName=()=>($('#roomName').value.trim()||(myName==='คุณ'?'ผู้เล่น':myName)).slice(0,16);
+function renderRoom(){
+  const inRoom=!!Net.code;
+  $('#roomStart').hidden=inRoom;$('#roomIn').hidden=!inRoom;
+  $('#roomLeave').hidden=!inRoom;$('#roomGo').hidden=!(inRoom&&Net.host);
+  if(!inRoom)return;
+  $('#roomCodeShow').textContent=Net.code;
+  const teamC=T.team,soloC=teamC==='w'?'b':'w';
+  $('#seats').innerHTML=SEATS.map(s=>{
+    const x=Net.view[s],info=SEAT_INFO[s],c=s==='S'?soloC:teamC;
+    const pcs=[...info.back].map(ch=>rawSVG(c==='w'?ch:ch.toLowerCase(),'classic')).join('');
+    const who=x?`<b>${esc(x.name)}</b>${Net.me===s?' <em>คุณ</em>':''}${x.on?'':' <small>หลุด</small>'}`:'<span class="empty">ว่าง</span>';
+    const btn=!x&&!Net.started?`<button class="btn sm" data-seat="${s}">นั่งที่นี่</button>`:'';
+    return`<div class="seat${Net.me===s?' me':''}${s==='S'?' solo':''}"><div class="seat-hd"><span>${info.name} <small>${c==='w'?'ขาว':'ดำ'}</small></span>${btn}</div><div class="seat-pcs">${pcs}</div><div class="seat-who">${who}</div><small class="seat-sub">${info.sub}</small></div>`;
+  }).join('');
+  for(const b of $$('#roomTeam button'))b.classList.toggle('on',b.dataset.v===T.team),b.disabled=!Net.host||Net.started;
+  const full=SEATS.every(s=>Net.view[s]&&Net.view[s].on);
+  $('#roomGo').disabled=!full;
+  $('#roomGo').textContent=Net.started?'เริ่มเกมใหม่':'เริ่มเกม';
+  $('#roomWait').textContent=Net.started?'เกมกำลังเล่นอยู่':full?(Net.host?'ครบ 3 คนแล้ว กดเริ่มเกมได้เลย':'ครบแล้ว รอเจ้าของห้องเริ่มเกม'):'ส่งรหัสห้องให้เพื่อนอีก '+SEATS.filter(s=>!Net.view[s]).length+' คน';
+}
+$('#roomCreate').addEventListener('click',()=>Net.create(roomName()));
+$('#roomJoin').addEventListener('click',()=>Net.join($('#roomCode').value,roomName()));
+$('#roomCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#roomJoin').click()}});
+$('#roomCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+$('#seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b)Net.seat(b.dataset.seat)});
+$('#roomTeam').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)Net.setTeam(b.dataset.v)});
+$('#roomGo').addEventListener('click',()=>Net.start());
+$('#roomLeave').addEventListener('click',async()=>{
+  const ok=!Net.started||await ask('ออกจากห้อง?',Net.host?'เกมของทุกคนในห้องจะจบ':'ออกแล้วกลับมาได้ด้วยรหัสและชื่อเดิม','ออกจากห้อง');
+  if(ok)Net.leave();
+});
+$('#roomClose').addEventListener('click',()=>closeDialog('#dlgRoom'));
+$('#roomCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(Net.code);toast('คัดลอกรหัสห้องแล้ว')}catch(e){toast('รหัสห้อง '+Net.code)}
+});
 
 /* ---------- Views: lobby, My Kingdom, game ---------- */
 const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg>';
@@ -1082,12 +1361,13 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
+  {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน',go:'online'},
   {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู ซาปาต้า เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
   {tag:'ใหม่',title:'สกินหมาก',text:'ซื้อสกินด้วยเหรียญทอง แล้วแต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',go:'kingdom:skin'},
   {tag:'ทอง',title:'เล่นแล้วได้ทอง',text:'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง'},
   {tag:'โหมด',title:'Totally War 16x16',text:'กองทัพสองเท่า เบี้ยเดินแรกได้ถึง 3 ช่อง ดูบอทสู้กันพร้อมผู้บรรยายได้'},
 ];
-const MODE_NAME={bot:'คน vs บอท','2p':'2 คน',bvb:'บอท vs บอท'};
+const MODE_NAME={bot:'คน vs บอท','2p':'2 คน',bvb:'บอท vs บอท',team:'ออนไลน์ 2v1'};
 function renderLobby(){
   renderGold();
   if(!$('#heroArt').innerHTML){
@@ -1102,10 +1382,12 @@ function renderLobby(){
 $('#news').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
   const go=NEWS[+b.dataset.n].go;if(!go)return;
+  if(go==='online'){openRoom();return}
   const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
 });
 $('#btnPlay').addEventListener('click',openNew);
 $('#btnKingdom').addEventListener('click',()=>showView('kingdom'));
+$('#btnOnline').addEventListener('click',openRoom);
 $('#btnResume').addEventListener('click',()=>showView('game'));
 $('#btnHome').addEventListener('click',()=>showView('lobby'));
 $('#kBack').addEventListener('click',()=>showView('lobby'));

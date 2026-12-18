@@ -375,7 +375,8 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 @media (max-width:900px){
   .lobby-main{grid-template-columns:1fr;padding:16px 12px 28px;gap:18px}
   .hero-art{height:170px}
-  .hero-actions .btn{min-width:0}
+  .hero-actions .btn{min-width:0;flex:1 1 40%}
+  .hero-actions #btnPlay{flex-basis:100%}
   .kbody{padding:12px 10px 28px}
   .ktabs{align-self:stretch;min-width:0}
   .kpanel{padding:14px;border-radius:16px}
@@ -394,3 +395,39 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .code-msg{margin:-6px 0 0;min-height:20px;font-size:14px;color:var(--fg-2)}
 .code-msg.ok{color:#2F7D4A;font-weight:700}
 .code-msg.bad{color:#A3343A}
+/* online 2v1 room */
+.dlg.room{width:min(560px,calc(100vw - 24px))}
+.room-start{display:flex;flex-direction:column;gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--fg-2)}
+.name-in{text-transform:none;letter-spacing:0;font-family:inherit;font-size:16px}
+.or{display:flex;align-items:center;gap:10px;color:var(--fg-2);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.join{display:flex;gap:8px}
+.join .code-in{flex:1;min-width:0}
+.join .btn{flex:none;height:46px}
+.room-in{display:flex;flex-direction:column;gap:12px}
+.rcode{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#FFF6DA;border:1px solid #E7CF84}
+.rcode span{font-size:13px;color:#6B4A0B}
+.rcode b{font:700 24px/1 var(--mono);letter-spacing:.14em;color:#3B2A06;margin-right:auto}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seat{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.seat.solo{grid-column:1/-1}
+.seat.me{border-color:#C9A227;box-shadow:0 0 0 1px #C9A227 inset}
+.seat-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;font-size:14px;min-height:30px}
+.seat-hd small{font-weight:400;color:var(--fg-2)}
+.seat-pcs{display:flex;gap:2px;height:26px}
+.seat-pcs svg{height:26px;width:26px}
+.seat-who{font-size:15px;min-height:20px}
+.seat-who em{font-style:normal;font-size:12px;padding:1px 7px;border-radius:999px;background:#C9A227;color:#fff;margin-left:4px}
+.seat-who small{color:#A3343A}
+.seat-who .empty{color:var(--fg-2)}
+.seat-sub{color:var(--fg-2);font-size:12px}
+.team-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.team-pick .seg{width:160px}
+.room-wait{margin:0;font-size:14px;color:var(--fg-2);text-align:center}
+/* online game: names of the two team players, my half of the army */
+.pname .tm{opacity:.6}
+.pname .tm.now{opacity:1;text-decoration:underline;text-decoration-color:#C9A227;text-decoration-thickness:2px;text-underline-offset:3px}
+.sq.half::after{content:"";position:absolute;left:50%;bottom:5%;width:22%;height:6%;min-height:3px;transform:translateX(-50%);border-radius:999px;background:#C9A227;z-index:4;pointer-events:none}
+@media (max-width:480px){.seat{padding:8px}.seat-pcs,.seat-pcs svg{height:20px}.seat-pcs svg{width:20px}.seat-sub{display:none}.seat-hd{font-size:13px}}
+@media (max-width:340px){.seats{grid-template-columns:1fr}}
