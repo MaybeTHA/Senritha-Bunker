@@ -87,11 +87,11 @@ const UNITS={
   w:{name:'นักรบ',price:100,cap:2,front:true,move:'เดินหน้า 1 หรือ 2 ช่องได้ทุกเมื่อ ถอยหลังตรง 1 ช่อง ไปซ้ายขวาไม่ได้',
     skill:'กินได้ทั้งทแยงหน้า 1 ช่องแบบเบี้ย และตรงหน้า 1 ช่อง ยืนแทนเบี้ยในแถวหน้า',flaw:'ถึงแถวสุดท้ายแล้วไม่เลื่อนขั้น'},
   y:{name:'บาบาเลี่ยน',price:140,cap:2,move:'เดิน 1 ช่องรอบตัวแบบคิง แต่กินด้วยการเดินไม่ได้',
-    skill:'กระโดดข้ามหมาก 1 ตัว (ฝ่ายไหนก็ได้) ในแนวหน้า หลัง ซ้าย ขวา เพื่อกินศัตรูที่อยู่ช่องถัดไป',flaw:'ไม่มีหมากให้กระโดดข้ามก็กินอะไรไม่ได้'},
+    skill:'กระโดดข้ามหมาก 1 ตัว (ฝ่ายไหนก็ได้) ได้ทั้ง 8 ทิศ เพื่อกินศัตรูที่อยู่ช่องถัดไป กินได้แล้วต้องกระโดดกินต่อเรื่อย ๆ จนไม่มีให้กิน ถ้าท่าต่อไปลงที่คิง คิงไม่ตายแต่หมากที่อยู่ใกล้คิงที่สุดตายแทน แล้วคอมโบจบ',flaw:'ไม่มีหมากให้กระโดดข้ามก็กินอะไรไม่ได้'},
   l:{name:'พาลาดิน',price:180,cap:2,move:'เดินและกินแนวตรง หน้า หลัง ซ้าย ขวา 1 ถึง 2 ช่อง',
     skill:'ออร่าคุ้มกัน: หมากฝั่งเราที่ยืนด้านหลังพาลาดิน 1 ช่อง (ฝั่งบ้านเรา) จะไม่ถูกกินด้วยวิธีใดเลย',flaw:'คุ้มกันได้ช่องเดียว คิงที่ยืนด้านหลังยังโดนรุกได้'},
   i:{name:'แอสซาซิน',price:300,cap:1,move:'กระโดดทแยง 2 ช่อง (ข้ามหมากได้) หรือเดินตรง 1 ช่อง กินด้วยท่าเดินนี้ได้',
-    skill:'ใช้ 1 ตาเพื่อล่องหน: ศัตรูเห็นแค่จุดที่หายตัวไป ระหว่างล่องหนเดินได้ 1 ช่องรอบตัว และแทงศัตรูที่อยู่ติดกัน (ยกเว้นคิง) แล้วปรากฏตัวทันที',flaw:'ศัตรูเดินมาทับช่องที่ซ่อนอยู่จะตาย ล่องหนได้นานสุด 5 ตา ใช้ได้ครั้งเดียวจนกว่าจะกินหมากได้อีก'},
+    skill:'ใช้ 1 ตาเพื่อล่องหน จะซ่อนที่เดิมหรือแอบขยับไปช่องว่างติดตัวในตาเดียวกันก็ได้: ศัตรูเห็นแค่จุดที่หายตัวไป ระหว่างล่องหนเดินได้ 1 ช่องรอบตัว และแทงศัตรูที่อยู่ติดกัน (ยกเว้นคิง) แล้วปรากฏตัวทันที',flaw:'ศัตรูเดินมาทับช่องที่ซ่อนอยู่จะตาย ล่องหนได้นานสุด 5 ตา ใช้ได้ครั้งเดียวจนกว่าจะกินหมากได้อีก'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
@@ -173,14 +173,16 @@ function play(m,animate=true,score=null){
   tickClock();
   if(G.over)return;
   if(G.mode==='team'){teamPre(m);if(!Net.applying)Net.sendMove(m,G.hist.length)}
-  G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
+  G.hist.push({fen:C.toFEN(G.st),move:m,san,mover:G.st.turn,clocks:{...G.clocks}});
   const u=C.make(G.st,m);
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
-  if(G.tc)G.clocks[mover]+=G.tc.inc;
+  const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
+  if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
   G.lastTick=performance.now();
   G.keys.push(C.key(G.st));
   G.sel=-1;clearSkill();G.legal=C.legalMoves(G.st);
+  if(streak&&!isBot(mover))G.sel=G.st.chain;
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score);
@@ -251,7 +253,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261218g');
+    worker=new Worker('engine.js?v=20261218i');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -329,7 +331,7 @@ function renderBoard(plan){
     const sr=(sq/W)|0,sf=sq%W;
     let cls='sq';
     if((sr+sf)&1)cls+=' d';
-    if(last&&(sq===last.from||sq===last.to)&&(last.flag!=='v'||seeHid(C.isW(last.piece)?'w':'b')))cls+=' last';
+    if(last&&(sq===last.from||sq===last.to)&&(seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
     if(sq===G.sel)cls+=' sel';
     if(sq===chk)cls+=' check';
     if(targets.has(sq))cls+=' '+targets.get(sq);
@@ -367,6 +369,7 @@ function boardMarks(){
     if(ps>=0){for(const s of around(ps))if(!out.has(s))out.set(s,'range');out.set(ps,'partner')}
   }
   if(G.mode2==='bind'){for(const m of G.legal)if(m.from===sel&&m.flag==='a')out.set(m.to,'tgt bind');return out}
+  if(G.mode2==='hide'){for(const m of G.legal)if(m.from===sel&&m.flag==='i')out.set(m.to,'tgt warp');return out}
   if(G.mode2==='summon'){
     const used=new Set(G.sum.map(x=>x[0])),spots=new Set(G.sum.map(x=>x[1]));
     for(const[a,b]of G.sum){out.set(a,'picked');out.set(b,'placed')}
@@ -382,8 +385,9 @@ function boardMarks(){
   for(const m of G.legal){
     if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i')continue;
     const f=m.flag;
-    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
+    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
+    if(f==='o')out.set(m.to,'stabnear');
   }
   return out;
 }
@@ -461,7 +465,7 @@ function renderStatus(){
   else if(G.mode==='team'){const c=teamCtrl();who=c===T.me?'ตาของคุณ':`ตาของ ${esc(T.names[c]||'?')}`}
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${G.v.kd&&G.st.chain>=0?': บาบาเลี่ยนต้องกระโดดกินต่อ!':''}`;
 }
 /* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
 function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1}
@@ -488,9 +492,11 @@ function renderSkill(){
   }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
   else if(t==='c'){const n=G.legal.filter(m=>m.from===sel&&m.flag==='g').length;body=`${UNITS.c.skill}`+(n?` (ปลุกศพได้ ${n} ช่อง: แตะศพเพื่อปลุก ลากตัวไปเพื่อเดิน)`:'')}
   else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย`;
+  else if(t==='y'&&st.chain===sel)body=G.legal.some(m=>m.flag==='o')?'กินต่อ! แตะคิงศัตรู: คิงไม่ตาย แต่หมากที่อยู่ใกล้คิงที่สุด (ช่องที่มีกรอบ) ตายแทน':'กินต่อ! ต้องกระโดดกินอีกตัว';
   else if(t==='i'){
     const H=st.hid[st.turn];
     if(H&&H.sq===sel)body=`ล่องหนอยู่ เหลืออีก <b>${H.n}</b> ตา เดินได้ 1 ช่องรอบตัว แตะศัตรูที่อยู่ติดกันเพื่อแทง (แทงคิงไม่ได้) ศัตรูเดินมาทับช่องนี้จะตาย`;
+    else if(G.mode2==='hide'){body='แตะช่องที่จะไปซ่อน: ช่องเดิม หรือช่องว่างติดตัว (ศัตรูเห็นแค่ว่าหายไปจากช่องเดิม)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
     else{body=UNITS.i.skill+(st.stl[st.turn]?' <b>ล่องหนไปแล้ว กินหมากได้อีกตัวจึงจะล่องหนได้อีก</b>':'');btns=`<button class="btn primary" data-sk="hide"${mv('i')?'':' disabled'}>ล่องหน</button>`}
   }
   else if(UNITS[t])body=UNITS[t].skill;
@@ -505,7 +511,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='summon'){G.mode2='summon';G.sum=[];G.sumPick=-1}
   else if(k==='cancel')clearSkill();
   else if(k==='go'){commitSummon();return}
-  else if(k==='hide'){const m=G.legal.find(x=>x.from===G.sel&&x.flag==='i');if(m)play(m);return}
+  else if(k==='hide'){G.mode2='hide'}
   render();
 });
 function commitSummon(){
@@ -515,6 +521,11 @@ function commitSummon(){
 }
 /* a tap while a skill is being aimed */
 function skillTap(sq){
+  if(G.mode2==='hide'){
+    const m=G.legal.find(x=>x.from===G.sel&&x.flag==='i'&&x.to===sq);
+    if(m){play(m);return}
+    clearSkill();render();return;
+  }
   if(G.mode2==='bind'){
     const m=G.legal.find(x=>x.from===G.sel&&x.flag==='a'&&x.to===sq);
     if(m){play(m);return}
@@ -535,11 +546,13 @@ let toastT=0;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderMoves(){
   const ol=$('#moves'),H=G.hist;
-  $('#moveCount').textContent=H.length?`${Math.ceil(H.length/2)} ตา`:'';
+  $('#moveCount').textContent=H.length?`${Math.ceil(H.filter((x,i)=>!i||x.mover!==H[i-1].mover).length/2)} ตา`:'';
   if(!H.length){ol.innerHTML=`<li class="empty">${G.mode==='bvb'?'บอทขาวกำลังเริ่มเกม':'ยังไม่มีการเดิน ขาวเดินก่อน'}</li>`;return}
+  /* moves in one turn (a barbarian's kill streak) share a cell */
+  const T=[];for(const x of H){const l=T[T.length-1];if(l&&l.mover===x.mover)l.san+=' '+x.san;else T.push({san:x.san,mover:x.mover})}
   let h='';
-  for(let i=0;i<H.length;i+=2){
-    h+=`<li><span class="n">${i/2+1}.</span><span class="m${i===H.length-1?' cur':''}">${H[i].san}</span><span class="m${i+1===H.length-1?' cur':''}">${H[i+1]?H[i+1].san:''}</span></li>`;
+  for(let i=0;i<T.length;i+=2){
+    h+=`<li><span class="n">${i/2+1}.</span><span class="m${i===T.length-1?' cur':''}">${T[i].san}</span><span class="m${i+1===T.length-1?' cur':''}">${T[i+1]?T[i+1].san:''}</span></li>`;
   }
   ol.innerHTML=h;ol.scrollTop=ol.scrollHeight;
 }
@@ -605,6 +618,7 @@ function describe(m,mover,san,prev,score){
     else if(sp==='w')add(`เนโครแมนเซอร์${S}วาปไปจุดที่มีการตายล่าสุดที่ ${SQ(m.to)}!`,2);
     else if(sp==='i')add(pick([`แอสซาซิน${S}หายตัวไปแล้ว! ระวังให้ดี`,`แอสซาซิน${S}ล่องหน! ไม่มีใครรู้ว่ามันจะโผล่มาที่ไหน`]),2);
     else if(sp==='v')add(pick([`มีบางอย่างเคลื่อนไหวในเงา...`,`แอสซาซิน${S}ย่องเงียบ ๆ`]),0);
+    else if(sp==='o')add(`คิง${O}รอด แต่${TH[capT]}${O}ที่อยู่ใกล้คิงที่สุดตายแทน! บาบาเลี่ยน${S}ปิดคอมโบ`,3);
     else if(sp==='x')add(pick([`แอสซาซิน${S}โผล่มาแทง${TH[capT]}${O}!`,`ฉึก! แอสซาซิน${S}ปรากฏตัวพร้อมเก็บ${TH[capT]}${O}`]),capV>=5?3:2);
     else if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
     else if(capT==='r')add(recapture?`กินเรือคืนทันที! ${pc}ไม่ยอมเสียเปรียบ`:pick([`${pc}กินเรือ${O}! เสียหายหนัก!`,`เรือ${O}โดนเก็บที่ ${SQ(m.to)}!`]),2);
@@ -615,6 +629,7 @@ function describe(m,mover,san,prev,score){
       if(cl){cl.t+=' แถมรุกด้วย!';cl.p=Math.max(cl.p,2)}
       else add(pick([`รุก! คิง${O}ต้องหนีแล้ว!`,`รุกเข้าให้! ${pc}กดดันคิง${O}`,`${pc}รุก! คิง${O}อยู่ในอันตราย!`]),2);
     }
+    if(G.st.chain>=0&&G.st.turn===mover)add(pick([`บาบาเลี่ยน${S}ยังไม่หยุด! กระโดดกินต่อ!`,`คอมโบ! บาบาเลี่ยน${S}ได้กินอีกตา`]),2);
     if(G.bump>=0)add(pick([`${pc}เดินทับแอสซาซิน${O}ที่ซ่อนอยู่! ตายคาที่!`,`โชคช่วย! ${pc}เหยียบเจอแอสซาซิน${O}พอดี`]),3);
     if(m.flag==='k'||m.flag==='q')add(pick([`${S}เข้าป้อม เก็บคิงไว้ในที่ปลอดภัย`,`เข้าป้อมเรียบร้อย ${S}พร้อมบุกแล้ว`]),1);
     if(swing>=250&&!mateIn){
@@ -740,8 +755,9 @@ const Show={timers:[],lastZoom:-99,
     for(const d of p.dec||[])this.vanish(d[0],d[2][1],delay+dur+150,false);
     if(p.bump>=0){const a=m.piece===m.piece.toUpperCase()?'i':'I';this.vanish(p.bump,a,delay+dur*.85,true);this.ring(p.bump,delay+dur*.86,'cap')}
     const f=m.flag;
-    if(f==='i'){this.ring(m.from,delay,'warp');this.vanish(m.from,m.piece,delay+80,false);return}
+    if(f==='i'){this.ring(m.from,delay,'warp');this.vanish(m.from,m.piece,delay+80,false);if(m.to!==m.from&&seeHid(C.isW(m.piece)?'w':'b'))this.blink(m.to,delay+dur*.5);return}
     if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.slide(m.from,m.to,dur,delay,false);return}
+    if(f==='o'){this.lunge(m.from,m.via,dur*.7,delay);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='x'){this.blink(m.to,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.3,true);this.ring(m.to,delay+dur*.4,'cap');return}
     if(f==='a'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+120,'pr');return}
     if(f==='s'){this.arrow(m.from,m.to,dur*.8,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'cap');return}
@@ -913,6 +929,7 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(f==='i')this.whoosh(land-200);
     else if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.move(land)}
     else if(f==='x'){this.whoosh(land-200);this.capture(land,val)}
+    else if(f==='o')this.capture(land,val);
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
     else if(f==='g')this.eerie(land-60);
@@ -1148,7 +1165,7 @@ const teamMine=sq=>G.mode!=='team'||T.me==='S'||T.own[sq]===SIDE_N[T.me];
 /* replay a move without animation or sound (used when catching up) */
 function applyQuiet(m){
   const san=C.san(G.st,m,G.legal);teamPre(m);
-  G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
+  G.hist.push({fen:C.toFEN(G.st),move:m,san,mover:G.st.turn,clocks:{...G.clocks}});
   C.make(G.st,m);G.keys.push(C.key(G.st));G.legal=C.legalMoves(G.st);checkEnd();
 }
 const byUid=u=>G.legal.find(m=>C.uid(m)===u);
