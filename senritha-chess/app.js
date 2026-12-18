@@ -41,7 +41,7 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal'};
+const DEF={variant:'classic',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
@@ -53,12 +53,13 @@ const G={
   v:null,variant:'classic',st:null,hist:[],keys:[],human:'w',mode:'bot',levels:{w:3,b:3},tc:null,
   clocks:{w:0,b:0},lastTick:0,over:null,flipped:false,paused:false,
   sel:-1,legal:[],thinking:0,promoPending:null,
+  busyUntil:0,evalW:0,mateW:0,
 };
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
 const isBot=c=>G.mode==='bvb'||(G.mode==='bot'&&c!==G.human);
 const isBotTurn=()=>isBot(G.st.turn);
 const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending;
-const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused;
+const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
 function parseTC(tc){if(!tc||tc==='0')return null;const[m,i]=tc.split('+').map(Number);return{base:m*60000,inc:i*1000}}
 
 function newGame(){
@@ -74,15 +75,17 @@ function newGame(){
   G.legal=C.legalMoves(G.st);
   $('#modeTag').textContent=VARIANTS[G.variant].name;
   const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
-  document.body.dataset.variant=G.variant;
+  document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
+  G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
   render();
+  if(G.mode==='bvb')Caster.intro();
   maybeBot();
 }
 
 /* ---------- Moves ---------- */
-function play(m,animate=true){
+function play(m,animate=true,score=null){
   const san=C.san(G.st,m,G.legal);
-  const mover=G.st.turn;
+  const mover=G.st.turn,prev=G.hist.length?G.hist[G.hist.length-1].move:null;
   tickClock();
   if(G.over)return;
   G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
@@ -93,8 +96,12 @@ function play(m,animate=true){
   G.sel=-1;G.legal=C.legalMoves(G.st);
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
-  render(animate?m:null);
-  if(G.over)setTimeout(showEnd,animate?520:200);
+  const ev=describe(m,mover,san,prev,score);
+  const plan=animate?Show.plan(m,ev):null;
+  G.busyUntil=performance.now()+(plan?plan.total:0);
+  render(plan);
+  if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
+  if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
   else maybeBot();
 }
 function checkEnd(){
@@ -133,6 +140,7 @@ function tickClock(){
   if(G.clocks[c]<=0){
     const opp=c==='w'?'b':'w';
     finish(C.canMate(G.st,opp)?opp:null,'timeout');
+    if(G.mode==='bvb')Caster.end();
     render();setTimeout(showEnd,250);
   }
 }
@@ -168,7 +176,7 @@ const botMsg=id=>({id,fen:C.toFEN(G.st),history:G.hist.map(h=>h.fen),opt:botOpti
 function maybeBot(){
   if(G.over||G.paused||!isBotTurn()||G.thinking)return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
-  render();
+  renderPanels();
   const msg=botMsg(id),w=getWorker();
   if(w)w.postMessage(msg);else setTimeout(()=>runBotSync(id,msg),30);
 }
@@ -176,24 +184,29 @@ function runBotSync(id,msg){
   if(G.thinking!==id)return;
   msg=msg||botMsg(id);
   const r=C.think(msg.fen,Object.assign({history:msg.history},msg.opt));
-  onBotMove({id,move:r&&r.move?{from:r.move.from,to:r.move.to,promo:r.move.promo}:null});
+  onBotMove({id,move:r&&r.move?{from:r.move.from,to:r.move.to,promo:r.move.promo}:null,score:r&&r.score});
 }
 function onBotMove(d){
   if(d.id!==G.thinking)return;
-  const pace=G.mode==='bvb'?(SPEEDS.find(s=>s.id===settings.speed)||SPEEDS[1]).ms:420;
-  const wait=Math.max(0,pace-(performance.now()-G.botStart));
-  setTimeout(()=>{
+  const bvb=G.mode==='bvb',pace=bvb?speed().ms:420,t0=performance.now();
+  /* move once the bot's minimum pace has passed, the last move has finished playing out,
+     and (watching at slow or normal speed) the commentator has finished the line */
+  const ready=()=>{const now=performance.now();
+    return now-G.botStart>=pace&&now>=G.busyUntil&&(!bvb||settings.speed==='fast'||!Voice.busy()||now-t0>7000)};
+  const go=()=>{
     if(d.id!==G.thinking)return;
+    if(!ready()){setTimeout(go,60);return}
     G.thinking=0;
     const m=d.move&&G.legal.find(x=>x.from===d.move.from&&x.to===d.move.to&&(x.promo||null)===(d.move.promo||null));
-    if(m)play(m);else render();
-  },wait);
+    if(m)play(m,true,typeof d.score==='number'?d.score:null);else render();
+  };
+  go();
 }
 function togglePause(){
   if(G.mode!=='bvb'||G.over)return;
   tickClock();
   G.paused=!G.paused;
-  if(G.paused)cancelBot();
+  if(G.paused){cancelBot();Voice.stop()}
   G.lastTick=performance.now();
   render();
   maybeBot();
@@ -202,7 +215,9 @@ function togglePause(){
 /* ---------- Rendering ---------- */
 const boardEl=$('#board');
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
-function render(anim){
+function render(plan){renderBoard(plan);renderPanels()}
+function renderPanels(){renderPlayers();renderStatus();renderMoves();renderButtons();renderEval()}
+function renderBoard(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
   const targets=new Map();
@@ -226,23 +241,7 @@ function render(anim){
   }
   boardEl.innerHTML=h;
   boardEl.classList.toggle('can',!!mine);
-  if(anim)animate(anim);
-  renderPlayers();renderStatus();renderMoves();renderButtons();
-}
-function animate(m){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const W=G.v.W;
-  const slide=(from,to)=>{
-    const el=boardEl.querySelector(`[data-sq="${to}"] .pc`);if(!el)return;
-    const a=disp(from),b=disp(to),dx=a%W-b%W,dy=((a/W)|0)-((b/W)|0);
-    el.classList.add('anim');el.style.transition='none';el.style.transform=`translate(${dx*100}%,${dy*100}%)`;
-    el.getBoundingClientRect();
-    el.style.transition='transform .18s cubic-bezier(.22,1,.36,1)';el.style.transform='';
-    el.addEventListener('transitionend',()=>el.classList.remove('anim'),{once:true});
-  };
-  slide(m.from,m.to);
-  if(m.flag==='k')slide(m.to+1,m.to-1);
-  if(m.flag==='q')slide(m.to-2,m.to+1);
+  if(plan)Show.run(plan);
 }
 const startCount={};
 function startPieces(){ /* piece counts per colour at the start of this variant */
@@ -320,21 +319,252 @@ function renderMoves(){
   }
   ol.innerHTML=h;ol.scrollTop=ol.scrollHeight;
 }
+const CAM_ICON='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg>';
+const VOICE_ICON='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const MUTE_ICON='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
 const PAUSE_ICON='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY_ICON='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>';
 function renderButtons(){
   const bvb=G.mode==='bvb';
-  const show={btnPause:bvb,btnSpeed:bvb,btnUndo:!bvb,btnFlip:true,btnDraw:G.mode==='2p',btnResign:!bvb};
+  const show={btnPause:bvb,btnSpeed:bvb,btnCam:bvb,btnVoice:bvb,btnUndo:!bvb,btnFlip:true,btnDraw:G.mode==='2p',btnResign:!bvb};
   for(const id in show)$('#'+id).hidden=!show[id];
   $('#btnPause').innerHTML=G.paused?`${PLAY_ICON}เล่นต่อ`:`${PAUSE_ICON}หยุดชั่วคราว`;
   $('#btnPause').disabled=!!G.over;
+  $('#btnCam').innerHTML=`${CAM_ICON}กล้อง: ${settings.cam?'เปิด':'ปิด'}`;
+  $('#btnVoice').innerHTML=`${settings.voice?VOICE_ICON:MUTE_ICON}เสียงบรรยาย: ${settings.voice?'เปิด':'ปิด'}`;
   $('#btnSpeed').lastChild.textContent=`ความเร็ว: ${(SPEEDS.find(s=>s.id===settings.speed)||SPEEDS[1]).name}`;
   $('#btnUndo').disabled=!humanHasMoved()||!!G.promoPending;
   $('#btnResign').disabled=!!G.over;
   $('#btnDraw').disabled=!!G.over||!G.hist.length;
   /* lay out whatever is visible: two columns on wide screens (odd one spans), one row on phones */
   const vis=Object.keys(show).filter(k=>show[k]),acts=$('.actions'),narrow=innerWidth<=900;
-  acts.style.gridTemplateColumns=narrow?`repeat(${vis.length},1fr)`:'1fr 1fr';
+  acts.style.gridTemplateColumns=narrow?`repeat(${vis.length},minmax(0,1fr))`:'1fr 1fr';
   vis.forEach((id,i)=>{$('#'+id).style.gridColumn=!narrow&&vis.length%2&&i===vis.length-1?'1/-1':''});
+}
+
+/* ---------- Commentary: what each move means ---------- */
+const TH={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง'};
+const side=c=>c==='w'?'ขาว':'ดำ';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const SQ=s=>`[[${C.sqName(G.v,s)}]]`; /* squares are shown, not spoken */
+const MATE_SCORE=100000;
+const speed=()=>SPEEDS.find(s=>s.id===settings.speed)||SPEEDS[1];
+function describe(m,mover,san,prev,score){
+  const opp=mover==='w'?'b':'w',S=side(mover),O=side(opp),t=C.typ(m.piece),pc=TH[t]+S,ply=G.hist.length;
+  const check=/[+#]$/.test(san),mate=!!(G.over&&G.over.reason==='mate');
+  const capT=m.captured?C.typ(m.captured):null,capV=capT?VAL[capT]:0;
+  const recapture=!!(capT&&prev&&prev.captured&&prev.to===m.to);
+  const prevW=G.evalW;let swing=0,mateIn=0;
+  if(score!=null){
+    const newW=mover==='w'?score:-score;
+    swing=(newW-prevW)*(mover==='w'?1:-1);
+    if(Math.abs(score)>MATE_SCORE-2000)mateIn=Math.ceil((MATE_SCORE-Math.abs(score))/2);
+    G.evalW=newW;
+  }
+  if(mate)G.evalW=mover==='w'?MATE_SCORE:-MATE_SCORE;
+  const L=[],add=(t,p)=>L.push({t,p});
+  if(G.mode!=='bvb')return{m,mover,san,check,mate,capT,prio:mate?3:capV>=5?2:check?1:0,lines:L};
+  if(mate){
+    add(pick([`รุกจน! จบเกม! บอท${S}ปิดเกมได้สวยงาม!`,`รุกจน! คิง${O}ไม่มีทางหนีแล้ว! บอท${S}คว้าชัย!`,`จบแล้ว! ${pc}ปิดฉากด้วยการรุกจน!`]),3);
+  }else{
+    if(m.promo){
+      const pt=C.typ(m.promo);
+      add(pt==='q'?pick([`เบี้ย${S}วิ่งสุดทาง กลายร่างเป็นควีน!`,`สุดทางแล้ว! ควีนตัวใหม่ของ${S}มาแล้ว!`]):`เบี้ย${S}เลื่อนขั้นเป็น${TH[pt]}!`,pt==='q'?3:2);
+    }
+    if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
+    else if(capT==='r')add(recapture?`กินเรือคืนทันที! ${pc}ไม่ยอมเสียเปรียบ`:pick([`${pc}กินเรือ${O}! เสียหายหนัก!`,`เรือ${O}โดนเก็บที่ ${SQ(m.to)}!`]),2);
+    else if(capV===3)add(recapture?pick([`กินคืนทันที! แลกหมากกันดุเดือด`,`แลกกันตรง ๆ ไม่มีใครยอมใคร`]):pick([`${pc}กิน${TH[capT]}${O}ที่ ${SQ(m.to)}`,`${S}เก็บ${TH[capT]}${O}ไปหนึ่งตัว`]),1);
+    else if(capT==='p'&&Math.random()<.5)add(recapture?`${S}กินเบี้ยคืน`:`${pc}เก็บเบี้ย${O}ไป`,0);
+    if(check){
+      const cl=L.find(l=>l.p>=1);
+      if(cl){cl.t+=' แถมรุกด้วย!';cl.p=Math.max(cl.p,2)}
+      else add(pick([`รุก! คิง${O}ต้องหนีแล้ว!`,`รุกเข้าให้! ${pc}กดดันคิง${O}`,`${pc}รุก! คิง${O}อยู่ในอันตราย!`]),2);
+    }
+    if(m.flag==='k'||m.flag==='q')add(pick([`${S}เข้าป้อม เก็บคิงไว้ในที่ปลอดภัย`,`เข้าป้อมเรียบร้อย ${S}พร้อมบุกแล้ว`]),1);
+    if(swing>=250&&!mateIn){
+      const top=L.find(l=>l.p>=1);
+      if(top){top.t+=' เกมพลิกแล้ว!';top.p=Math.max(top.p,2)}
+      else add(pick([`เกมพลิกแล้ว! บอท${S}เจอช่องโหว่!`,`จังหวะสำคัญ! ตานี้เปลี่ยนเกมเลย!`,`บอท${S}ฉวยโอกาสได้เฉียบขาด!`]),2);
+    }
+    if(mateIn&&score>0&&G.mateW!==mover){G.mateW=mover;add(`บอท${S}มองเห็นทางรุกจนแล้ว! อีก ${mateIn} ตาเท่านั้น!`,2)}
+    if(score!=null&&!mateIn){
+      const w=G.evalW,lead=side(w>0?'w':'b'),flipSide=Math.sign(prevW)!==Math.sign(w);
+      if(Math.abs(w)>=800&&(Math.abs(prevW)<800||flipSide))add(`${lead}นำห่างแล้ว! อีกฝั่งต้องหาทางสู้ด่วน`,1);
+      else if(Math.abs(w)>=300&&(Math.abs(prevW)<300||flipSide))add(`${lead}เริ่มได้เปรียบแล้ว`,1);
+    }
+    let minors=0;for(const p of G.st.board)if(p&&!/[pPkK]/.test(p))minors++;
+    if(!Caster.flags.eg&&minors<=(G.v.W>8?8:4)){Caster.flags.eg=true;add('เข้าสู่ช่วงท้ายเกมแล้ว หมากเหลือน้อยลงทุกที',1)}
+    /* quiet moves: a line now and then, so the commentary breathes */
+    const gap=settings.speed==='fast'?7:3;
+    if(!L.length&&ply-Caster.lastPly>=gap&&Math.random()<.7){
+      if(ply-Caster.lastSum>=14){
+        Caster.lastSum=ply;const d=material('w')-material('b');
+        add(d?`ตอนนี้${side(d>0?'w':'b')}นำแต้มหมากอยู่ ${Math.abs(d)} แต้ม`:'แต้มหมากยังสูสี ไม่มีใครยอมใคร',0);
+      }else{
+        const W=G.v.W,steps=Math.abs(((m.to/W)|0)-((m.from/W)|0));
+        const lines={
+          n:[`ม้า${S}กระโดดเข้า ${SQ(m.to)}`,`ม้า${S}ควบเข้าหาแนวรบ`],
+          b:[`บิชอป${S}เปิดแนวทแยงยาว`,`บิชอป${S}เล็งเข้าที่ ${SQ(m.to)}`],
+          r:[`เรือ${S}เคลื่อนเข้าแนวรบ`,`เรือ${S}เตรียมบุก`],
+          q:[`ควีน${S}ออกมาลุยเองแล้ว!`,`ควีน${S}ขยับไป ${SQ(m.to)}`],
+          k:Caster.flags.eg?[`คิง${S}ออกมาช่วยรบ`]:[`คิง${S}ขยับหลบภัย`],
+          p:m.flag==='b'&&steps===3?[`เบี้ย${S}พุ่งไป 3 ช่องรวด!`]:G.v.W>8?[`กองทัพเบี้ย${S}เดินหน้า!`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`]:[`เบี้ย${S}ยึดพื้นที่เพิ่ม`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`],
+        };
+        add(pick(lines[t]),0);
+      }
+    }
+  }
+  return{m,mover,san,check,mate,capT,prio:L.reduce((a,l)=>Math.max(a,l.p),-1),lines:L};
+}
+
+/* ---------- Voice (the browser's own Thai speech, when the device has one) ---------- */
+const Voice={ok:'speechSynthesis' in window,v:null,checked:false,pri:-1,
+  init(){
+    if(!this.ok){renderVoiceNote();return}
+    const pickV=()=>{const vs=speechSynthesis.getVoices();this.v=vs.find(x=>/^th([-_]|$)/i.test(x.lang))||null;this.checked=vs.length>0;renderVoiceNote()};
+    pickV();speechSynthesis.addEventListener('voiceschanged',pickV);
+  },
+  busy(){return this.ok&&settings.voice&&!!this.v&&(speechSynthesis.speaking||speechSynthesis.pending)},
+  say(text,p){
+    if(!this.ok||!this.v||!settings.voice||G.mode!=='bvb')return;
+    text=text.replace(/\[\[[^\]]*\]\]/g,'').replace(/\s+/g,' ').trim();if(!text)return;
+    if(speechSynthesis.speaking||speechSynthesis.pending){if(p<2&&p<=this.pri)return;speechSynthesis.cancel()}
+    const u=new SpeechSynthesisUtterance(text);u.voice=this.v;u.lang=this.v.lang;
+    u.rate=p>=2?1.12:1.04;u.pitch=p>=2?1.15:1;this.pri=p;u.onend=u.onerror=()=>{this.pri=-1};
+    speechSynthesis.speak(u);
+  },
+  stop(){if(this.ok)speechSynthesis.cancel();this.pri=-1},
+};
+function renderVoiceNote(){
+  $('#voiceNote').textContent=!Voice.ok?'เครื่องนี้ไม่รองรับเสียงพูด':Voice.checked&&!Voice.v?'ไม่พบเสียงภาษาไทยในเครื่องนี้':'';
+}
+
+/* ---------- Commentator feed ---------- */
+const castEl=$('#cast');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtLine=t=>esc(t).replace(/\[\[([^\]]*)\]\]/g,'<b class="sqn">$1</b>');
+const Caster={lastPly:-9,lastSum:0,flags:{},
+  reset(){this.lastPly=-9;this.lastSum=0;this.flags={};castEl.innerHTML='';Voice.stop()},
+  line(t,p){
+    const li=document.createElement('li');li.className='p'+p;
+    const n=G.hist.length;
+    li.innerHTML=`<span class="ply">${n?`${Math.ceil(n/2)}${n%2?'.':'...'}`:''}</span><span class="txt">${fmtLine(t)}</span>`;
+    castEl.appendChild(li);while(castEl.children.length>60)castEl.firstChild.remove();
+    castEl.scrollTo({top:castEl.scrollHeight,behavior:'smooth'});
+    this.lastPly=n;
+  },
+  say(lines){
+    if(!lines.length)return;
+    for(const l of lines)this.line(l.t,l.p);
+    const top=lines.slice().sort((a,b)=>b.p-a.p),minP=settings.speed==='fast'?2:0;
+    const spoken=top.filter(l=>l.p>=minP).slice(0,2);
+    if(spoken.length)Voice.say(spoken.map(l=>l.t).join(' '),spoken[0].p);
+  },
+  intro(){
+    const war=G.variant==='war',w=LEVELS[G.levels.w-1].name,b=LEVELS[G.levels.b-1].name;
+    const t=war?`ยินดีต้อนรับสู่สนาม Totally War! กระดาน 16 คูณ 16 กองทัพสองเท่า! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b}`
+      :`ยินดีต้อนรับสู่ศึกหมากรุก! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b} ใครจะชนะ ไปลุ้นกัน!`;
+    this.say([{t,p:2}]);
+  },
+  end(){
+    const o=G.over;if(!o||o.reason==='mate')return;
+    const t=o.reason==='timeout'?(o.winner?`หมดเวลา! บอท${side(o.winner)}ชนะไป!`:'หมดเวลา แต่หมากไม่พอจะรุกจน เกมนี้เสมอ'):
+      {stalemate:'อับ! ไม่มีตาเดินแต่ไม่ได้ถูกรุก เกมนี้เสมอ!',insufficient:'หมากเหลือไม่พอจะรุกจน เสมอกันไป',fifty:'ครบ 50 ตาไม่มีใครกินหรือเดินเบี้ย เสมอ!',repetition:'ตำแหน่งซ้ำ 3 ครั้ง ต่างฝ่ายต่างไม่ยอม เสมอ!'}[o.reason]||'จบเกมแล้ว';
+    this.say([{t,p:3}]);
+  },
+};
+
+/* ---------- Motion: piece flight, capture bursts, camera ---------- */
+const camEl=$('#cam'),bannerEl=$('#banner'),wrapEl=$('#boardWrap');
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pieceEl=sq=>boardEl.querySelector(`[data-sq="${sq}"] .pc`);
+const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
+const Show={timers:[],lastZoom:-99,
+  reset(){this.timers.forEach(clearTimeout);this.timers=[];camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
+  later(fn,ms){this.timers.push(setTimeout(fn,ms))},
+  plan(m,ev){
+    if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
+    const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
+    const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
+    const dur=Math.round((240+Math.min(dist,8)*22)*f);
+    const zoom=bvb&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
+    if(zoom)this.lastZoom=G.hist.length;
+    const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
+    const banner=bvb&&ev.prio>=2&&settings.speed!=='fast';
+    return{m,ev,dur,delay,hold,zoom,banner,total:delay+dur+hold+(zoom?560:0)+(ev.mate?900:0)};
+  },
+  run(p){
+    const{m,ev,dur,delay}=p;
+    if(p.zoom){this.zoomTo(m.from,m.to);this.later(()=>this.zoomOut(),delay+dur+p.hold)}
+    if(p.banner&&ev.lines.length){const top=ev.lines.slice().sort((a,b)=>b.p-a.p)[0].t;this.banner(top,delay+dur*.5,dur*.5+p.hold+600)}
+    if(!dur)return;
+    this.slide(m.from,m.to,dur,delay,C.typ(m.piece)==='n');
+    if(m.flag==='k')this.slide(m.to+1,m.to-1,dur,delay,false);
+    if(m.flag==='q')this.slide(m.to-2,m.to+1,dur,delay,false);
+    if(m.captured)this.vanish(m.flag==='e'?m.capSq:m.to,m.captured,delay+dur*.8,G.mode==='bvb'||VAL[C.typ(m.captured)]>=3);
+    this.ring(m.to,delay+dur*.84,m.captured?'cap':m.promo?'pr':'land');
+    if(m.promo)this.pop(m.to,delay+dur);
+    if(G.mode==='bvb'&&(ev.capT==='q'||ev.mate))this.later(()=>this.shake(),delay+dur*.84);
+    if(ev.mate)this.topple(delay+dur+350);
+  },
+  slide(from,to,dur,delay,hop){
+    const el=pieceEl(to);if(!el)return;
+    const W=G.v.W,a=disp(from),b=disp(to),dx=(a%W-b%W)*100,dy=(((a/W)|0)-((b/W)|0))*100;
+    const lift=G.v.W>8?1.28:1.16,arc=hop?-38:-8;
+    el.classList.add('anim');
+    el.animate([
+      {transform:`translate(${dx}%,${dy}%) scale(1)`},
+      {transform:`translate(${dx*.5}%,${dy*.5+arc}%) scale(${lift})`,offset:.5},
+      {transform:'translate(0,0) scale(1.06)',offset:.86},
+      {transform:'translate(0,0) scale(1)'},
+    ],{duration:dur,delay,easing:'cubic-bezier(.45,.05,.3,1)',fill:'backwards'}).onfinish=()=>el.classList.remove('anim');
+  },
+  vanish(sq,p,at,sparks){
+    const host=sqEl(sq);if(!host)return;
+    const g=document.createElement('div');g.className='capghost';g.innerHTML=pieceSVG(p);host.appendChild(g);
+    const total=at+440;
+    g.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:at/total},{opacity:0,transform:'translateY(-22%) scale(1.4) rotate(16deg)'}],{duration:total,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();
+    if(!sparks)return;
+    for(let i=0;i<8;i++){
+      const s=document.createElement('i');s.className='spark';host.appendChild(s);
+      const ang=i/8*Math.PI*2+Math.random()*.4,r=120+Math.random()*80;
+      s.animate([{opacity:0,transform:'translate(-50%,-50%) scale(1)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.08},{opacity:0,transform:`translate(calc(-50% + ${Math.cos(ang)*r}%),calc(-50% + ${Math.sin(ang)*r}%)) scale(.4)`}],{duration:520,delay:at,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}).onfinish=()=>s.remove();
+    }
+  },
+  ring(sq,at,kind){
+    const host=sqEl(sq);if(!host)return;
+    const r=document.createElement('i');r.className='ring '+kind;host.appendChild(r);
+    r.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,transform:'scale(.45)',offset:.12},{opacity:0,transform:'scale(1.45)'}],{duration:kind==='land'?380:520,delay:at,easing:'ease-out',fill:'backwards'}).onfinish=()=>r.remove();
+  },
+  pop(sq,at){const el=pieceEl(sq);if(el)el.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.35)',filter:'brightness(1.5)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:520,delay:at,easing:'ease-out'})},
+  shake(){wrapEl.animate([{transform:'none'},{transform:'translate(-5px,2px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,-2px)'},{transform:'translate(2px,2px)'},{transform:'none'}],{duration:380,easing:'ease-out'})},
+  topple(at){
+    const k=G.st.turn==='w'?G.st.kw:G.st.kb,el=pieceEl(k);if(!el)return;
+    el.animate([{transform:'none'},{transform:'translate(14%,10%) rotate(78deg) scale(.95)'}],{duration:700,delay:at,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
+  },
+  zoomTo(from,to){
+    const v=G.v,W=v.W,H=v.H,a=disp(from),b=disp(to),ax=a%W,ay=(a/W)|0,bx=b%W,by=(b/W)|0;
+    const span=Math.max(Math.abs(ax-bx),Math.abs(ay-by))+1,maxS=W>8?3.2:2;
+    const s=Math.max(1.35,Math.min(maxS,W/(span+2.5)));
+    const cx=((ax+bx)/2+.5)/W,cy=((ay+by)/2+.5)/H;
+    const tx=Math.min(0,Math.max(1-s,.5-s*cx)),ty=Math.min(0,Math.max(1-s,.5-s*cy));
+    camEl.style.transform=`translate(${(tx*100).toFixed(2)}%,${(ty*100).toFixed(2)}%) scale(${s.toFixed(3)})`;
+    wrapEl.classList.add('zoomed');
+  },
+  zoomOut(){camEl.style.transform='';wrapEl.classList.remove('zoomed')},
+  banner(t,at,len){
+    this.later(()=>{bannerEl.innerHTML=fmtLine(t);bannerEl.classList.add('show')},at);
+    this.later(()=>bannerEl.classList.remove('show'),at+len);
+  },
+};
+
+/* ---------- Eval bar (watch mode) ---------- */
+function renderEval(){
+  const on=G.mode==='bvb';$('#evalbar').hidden=!on;$('#castCard').hidden=!on;
+  if(!on)return;
+  const w=G.evalW,mate=Math.abs(w)>MATE_SCORE-2000;
+  const pct=mate?(w>0?97:3):50+46*Math.tanh(w/700);
+  $('#evFill').style.width=pct.toFixed(1)+'%';
+  $('#evText').textContent=G.over&&G.over.reason==='mate'?'รุกจน':mate?`${side(w>0?'w':'b')}รุกจนใน ${Math.ceil((MATE_SCORE-Math.abs(w))/2)}`:Math.abs(w)<20?'สูสี':`${side(w>0?'w':'b')} +${(Math.abs(w)/100).toFixed(1)}`;
 }
 
 /* ---------- Input: tap to select then tap a target, or drag ---------- */
@@ -460,6 +690,8 @@ $('#dlgNew').addEventListener('close',()=>{
 $('#btnUndo').addEventListener('click',undo);
 $('#btnFlip').addEventListener('click',()=>{G.flipped=!G.flipped;render()});
 $('#btnPause').addEventListener('click',togglePause);
+$('#btnCam').addEventListener('click',()=>{settings.cam=!settings.cam;saveSettings();if(!settings.cam)Show.zoomOut();renderButtons()});
+$('#btnVoice').addEventListener('click',()=>{settings.voice=!settings.voice;saveSettings();if(!settings.voice)Voice.stop();renderButtons()});
 $('#btnSpeed').addEventListener('click',()=>{
   const i=SPEEDS.findIndex(s=>s.id===settings.speed);
   settings.speed=SPEEDS[(i+1)%SPEEDS.length].id;saveSettings();renderButtons();
@@ -486,5 +718,6 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('resize',renderButtons);
 
+Voice.init();
 newGame();
 })();
