@@ -24,8 +24,12 @@
   <main class="layout">
     <section class="stage">
       <div class="player" id="pTop"></div>
-      <div class="board-wrap">
-        <div class="board" id="board" role="grid" aria-label="กระดานหมากรุก"></div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="cam" id="cam">
+          <div class="board" id="board" role="grid" aria-label="กระดานหมากรุก"></div>
+          <div class="fx" id="fx"></div>
+        </div>
+        <div class="banner" id="banner" aria-hidden="true"></div>
         <div class="promo" id="promo" hidden></div>
       </div>
       <div class="player" id="pBot"></div>
@@ -33,6 +37,14 @@
 
     <aside class="side">
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="evalbar" id="evalbar" hidden>
+        <div class="ev-track"><div class="ev-fill" id="evFill"></div><span class="ev-mid"></span></div>
+        <div class="ev-labels"><span><i class="dot w"></i>ขาว</span><b id="evText">0.0</b><span>ดำ<i class="dot b"></i></span></div>
+      </div>
+      <div class="cast-card" id="castCard" hidden>
+        <div class="moves-head"><span><span class="live"></span>ผู้บรรยาย</span><small id="voiceNote"></small></div>
+        <ol class="cast" id="cast" aria-live="polite"></ol>
+      </div>
       <div class="moves-card">
         <div class="moves-head"><span>ประวัติการเดิน</span><small id="moveCount"></small></div>
         <ol class="moves" id="moves"></ol>
@@ -40,6 +52,8 @@
       <div class="actions">
         <button class="btn" id="btnPause" hidden></button>
         <button class="btn" id="btnSpeed" hidden><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/></svg>ความเร็ว</button>
+        <button class="btn" id="btnCam" hidden></button>
+        <button class="btn" id="btnVoice" hidden></button>
         <button class="btn" id="btnUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>ย้อนตา</button>
         <button class="btn" id="btnFlip"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>พลิกกระดาน</button>
         <button class="btn" id="btnDraw"><svg viewBox="0 0 24 24"><path d="M6 9h12M6 15h12"/></svg>ขอเสมอ</button>

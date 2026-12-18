@@ -471,7 +471,7 @@ function think(fen,opt){
     if(Date.now()-t0>opt.timeMs*0.45)break;
   }
   if(!bestMove)bestMove=root[Math.floor(Math.random()*root.length)];
-  return{move:bestMove,depth:done,score:bestScore,nodes};
+  return{move:bestMove,depth:done,score:bestScore-(bestMove.bn||0),nodes};
 }
 
 /* ---------- The two boards ---------- */
