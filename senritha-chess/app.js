@@ -28,11 +28,16 @@ const VARIANTS={
   war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
 };
 const LEVELS=[
-  {name:'มือใหม่',hint:'เดินแบบสุ่ม ๆ บ้าง เหมาะกับคนเพิ่งหัดเล่น',classic:{depth:1,noise:220,timeMs:800},war:{depth:1,noise:220,timeMs:1200}},
-  {name:'ง่าย',hint:'มองล่วงหน้า 2 ตา พลาดบ่อย',classic:{depth:2,noise:90,timeMs:1000},war:{depth:1,noise:70,timeMs:1500}},
-  {name:'ปานกลาง',hint:'มองล่วงหน้าหลายตา พลาดบ้างนาน ๆ ครั้ง',classic:{depth:3,noise:25,timeMs:1500},war:{depth:2,noise:25,timeMs:2500}},
-  {name:'ยาก',hint:'คิดราว 1 วินาทีต่อตา ไม่ค่อยพลาด',classic:{depth:8,timeMs:1100},war:{depth:8,timeMs:1500}},
-  {name:'เซียน',hint:'คิดราว 3 วินาทีต่อตา',classic:{depth:30,timeMs:3000},war:{depth:30,timeMs:3500}},
+  {name:'มือใหม่',hint:'เดินแบบสุ่ม ๆ บ้าง เหมาะกับคนเพิ่งหัดเล่น',classic:{depth:1,noise:220,timeMs:800},
+    war:{depth:2,noise:160,timeMs:1500},warHint:'มองล่วงหน้า 2 ตา แต่เดินพลาดบ่อย'},
+  {name:'ง่าย',hint:'มองล่วงหน้า 2 ตา พลาดบ่อย',classic:{depth:2,noise:90,timeMs:1000},
+    war:{depth:3,noise:60,timeMs:2000},warHint:'มองล่วงหน้า 3 ตา พลาดบ้าง'},
+  {name:'ปานกลาง',hint:'มองล่วงหน้าหลายตา พลาดบ้างนาน ๆ ครั้ง',classic:{depth:3,noise:25,timeMs:1500},
+    war:{depth:5,noise:20,timeMs:2500},warHint:'มองล่วงหน้า 5 ตา พลาดบ้างนาน ๆ ครั้ง'},
+  {name:'ยาก',hint:'คิดราว 1 วินาทีต่อตา ไม่ค่อยพลาด',classic:{depth:8,timeMs:1100},
+    war:{depth:30,timeMs:3000},warHint:'คิดราว 3 วินาทีต่อตา ไม่ค่อยพลาด'},
+  {name:'เซียน',hint:'คิดราว 3 วินาทีต่อตา',classic:{depth:30,timeMs:3000},
+    war:{depth:30,timeMs:8000},warHint:'คิดราว 8 วินาทีต่อตา เต็มกำลัง'},
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -436,7 +441,7 @@ for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
 function syncForm(){
   for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
-  $('#levelHint').textContent=LEVELS[draft.level-1].hint;
+  $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
 }
