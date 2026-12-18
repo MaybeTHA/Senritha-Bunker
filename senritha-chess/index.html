@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Senritha's Chess</title>
-<meta name="description" content="หมากรุกสากล โหมดคลาสสิกและ Totally War เล่นกับบอท 5 ระดับ 2 คนบนเครื่องเดียว หรือดูบอทสู้กันเอง">
+<meta name="description" content="หมากรุกสากล โหมดคลาสสิกและ Totally War เล่นกับบอท 5 ระดับ 2 คน หรือดูบอทสู้กันเอง จ้างทหารใหม่และแต่งสกินใน My Kingdom">
 <meta name="theme-color" content="#F3EFE7">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A2622'/%3E%3Ccircle cx='16' cy='10' r='3.6' fill='%23F3EFE7'/%3E%3Cpath d='M12 24c1-3 2-5 2-8h4c0 3 1 5 2 8z' fill='%23F3EFE7'/%3E%3Crect x='9' y='23' width='14' height='3' rx='1' fill='%23F3EFE7'/%3E%3C/svg%3E">
@@ -13,10 +13,55 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="app">
+<body data-view="lobby">
+<!-- Lobby: news, Play, My Kingdom -->
+<div class="view lobby" id="vLobby">
   <header class="top">
     <a class="ib" href="../" aria-label="กลับ Inside Bunker" title="กลับ Inside Bunker"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div class="brand"><b>Senritha's Chess</b></div>
+    <span class="gold" data-gold></span>
+  </header>
+  <main class="lobby-main">
+    <section class="hero">
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1>หมากรุกของเซนริธา</h1>
+        <p>หมากรุกสากล สนามใหญ่ 16x16 และกองทัพที่คุณจัดเอง เล่นกับบอท กับเพื่อน หรือนั่งดูบอทสู้กัน</p>
+        <div class="hero-actions">
+          <button class="btn primary big" id="btnPlay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Play</button>
+          <button class="btn big" id="btnKingdom"><svg viewBox="0 0 24 24"><path d="M4 20V9l3 2V6l5 3 5-3v5l3-2v11z"/><path d="M10 20v-4h4v4"/></svg>My Kingdom</button>
+        </div>
+        <button class="resume" id="btnResume" hidden><span>เกมที่ค้างไว้</span><b id="resumeText"></b><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+    <section class="news" aria-labelledby="newsTitle">
+      <h2 id="newsTitle">ประกาศ</h2>
+      <ul id="news"></ul>
+    </section>
+  </main>
+</div>
+
+<!-- My Kingdom: the city, the army line-up, hiring and skins -->
+<div class="view kingdom" id="vKingdom" hidden>
+  <header class="top">
+    <button class="ib" id="kBack" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="brand"><b>My Kingdom</b></div>
+    <span class="gold" data-gold></span>
+  </header>
+  <div class="scene" id="scene"></div>
+  <div class="kbody">
+    <div class="seg ktabs" id="ktabs" role="tablist">
+      <button type="button" data-t="army" role="tab">กองทัพ</button>
+      <button type="button" data-t="hire" role="tab">จ้างทหาร</button>
+      <button type="button" data-t="skin" role="tab">สกิน</button>
+    </div>
+    <section class="kpanel" id="kpanel"></section>
+  </div>
+</div>
+
+<div class="app view" id="vGame" hidden>
+  <header class="top">
+    <button class="ib" id="btnHome" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="brand"><b>หมากรุก</b><span class="tag" id="modeTag">คลาสสิก</span></div>
     <button class="ib" id="btnSfx"></button>
     <button class="btn primary" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เกมใหม่</button>
@@ -38,6 +83,7 @@
 
     <aside class="side">
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="skill-card" id="skillCard" hidden></div>
       <div class="evalbar" id="evalbar" hidden>
         <div class="ev-track"><div class="ev-fill" id="evFill"></div><span class="ev-mid"></span></div>
         <div class="ev-labels"><span><i class="dot w"></i>ขาว</span><b id="evText">0.0</b><span>ดำ<i class="dot b"></i></span></div>
@@ -73,6 +119,15 @@
         <button type="button" data-v="war">Totally War</button>
       </div>
       <small class="hint" id="variantHint"></small>
+    </div>
+
+    <div class="field"><span class="lbl">กองทัพ</span>
+      <div class="seg" data-name="army">
+        <button type="button" data-v="std">มาตรฐาน</button>
+        <button type="button" data-v="k">ทัพของฉัน</button>
+      </div>
+      <div class="lineup" id="armyPreview"></div>
+      <small class="hint" id="armyHint"></small>
     </div>
 
     <div class="field"><span class="lbl">ผู้เล่น</span>
@@ -128,6 +183,7 @@
     <div class="end-icon" id="endIcon"></div>
     <h2 id="endTitle"></h2>
     <p class="sub" id="endReason"></p>
+    <p class="earn" id="endGold" hidden></p>
     <div class="dlg-actions">
       <button class="btn" value="view" type="submit">ดูกระดาน</button>
       <button class="btn primary" value="again" type="submit">เล่นอีกครั้ง</button>

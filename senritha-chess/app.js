@@ -1,5 +1,6 @@
-/* Senritha's Chess: board UI, clocks, undo, move list and the bot worker. Thai interface.
-   Two boards (Classic 8x8, Totally War 16x16) and three ways to play (vs bot, 2 players, bot vs bot). */
+/* Senritha's Chess: lobby, My Kingdom, board UI, clocks, undo, move list and the bot worker. Thai interface.
+   Two boards (Classic 8x8, Totally War 16x16), three ways to play (vs bot, 2 players, bot vs bot),
+   and an optional army line-up with hired units and piece skins bought with gold earned from games. */
 (()=>{
 'use strict';
 const C=window.Chess;
@@ -13,14 +14,34 @@ const SHAPES={
   b:{body:'<circle cx="22.5" cy="8.2" r="2.6"/><path d="M22.5 11.2c-5.6 4-8.2 9.4-5.8 15.3h11.6c2.4-5.9-.2-11.3-5.8-15.3z"/><path d="M15.8 26.5h13.4l.9 3H14.9z"/><path d="M12 37c.6-2.6 2.4-4.4 5-5h11c2.6.6 4.4 2.4 5 5z"/>',line:'<path d="M25.4 15.2l-4.6 5.4M17.5 29.5h10"/>'},
   q:{body:'<circle cx="9.5" cy="14" r="2.2"/><circle cx="16.3" cy="10.4" r="2.2"/><circle cx="22.5" cy="9" r="2.2"/><circle cx="28.7" cy="10.4" r="2.2"/><circle cx="35.5" cy="14" r="2.2"/><path d="M12.5 31.5 9.8 16.2l5.7 8.3.8-11.6 4.1 10.8 2.1-11.8 2.1 11.8 4.1-10.8.8 11.6 5.7-8.3-2.7 15.3z"/><path d="M11.5 37c0-2.5 1-4.5 1-5.5h20c0 1 1 3 1 5.5z"/>',line:'<path d="M13 34h19"/>'},
   k:{body:'<path d="M21 4.5h3v3h3v3h-3v3.2h-3v-3.2h-3v-3h3z"/><path d="M22.5 15c-6.5 0-11.5 3-11.5 8 0 4 3 6 3.5 8.5h16c.5-2.5 3.5-4.5 3.5-8.5 0-5-5-8-11.5-8z"/><path d="M12.5 37c0-2.6.8-4.2 2-5.5h16c1.2 1.3 2 2.9 2 5.5z"/>',line:'<path d="M22.5 17.5v11M14.5 31.5h16"/>'},
+  /* hired units */
+  a:{body:'<circle cx="19.5" cy="10.5" r="4.3"/><path d="M13 31.5c.2-7.2 2.6-12.3 6.5-14.5 3.9 2.2 6.3 7.3 6.5 14.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h9.8c2.5.9 4.2 2.8 4.6 5.5z"/>',line:'<path d="M30.5 7.5c5.6 5.4 5.6 18.6 0 24"/><path d="M30.5 7.5v24"/><path d="M18 19.5h17.5M32.5 17l3 2.5-3 2.5"/>'},
+  c:{body:'<circle cx="33.5" cy="7.5" r="3.2"/><path d="M20.5 6c-5.2 1.8-7.8 6.6-7.3 12.6L10.5 31.5h20l-2.7-12.9c.5-6-2.1-10.8-7.3-12.6z"/><path d="M9.5 37c.5-2.6 2.2-4.6 4.6-5.5h12.8c2.4.9 4.1 2.9 4.6 5.5z"/>',line:'<path d="M33.5 11v26"/><path d="M17.5 15.5h6"/><path d="M15.5 24.5c3.3 1.4 6.7 1.4 10 0"/>'},
+  z:{body:'<path d="M15.5 14a7 7 0 0 1 14 0v3.5h-14z"/><path d="M14.5 31.5l1.8-12.5h12.4l1.8 12.5z"/><path d="M12 37c.4-2.7 2.1-4.6 4.6-5.5h11.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M36.5 3.5l-.9 7-5.2-3.9z"/>',line:'<path d="M8 38.5 33.5 8.5"/><path d="M22.5 7v-2.5M17.5 22h10"/>'},
+  s:{body:'<path d="M22.5 3.5l6.2 12.5H16.3z"/><path d="M14.2 31.5c.8-7 3.6-12 8.3-14 4.7 2 7.5 7 8.3 14z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><circle cx="22.5" cy="25" r="3"/>',line:'<path d="M9 22a14 14 0 0 1 4-8.5M36 22a14 14 0 0 0-4-8.5M8.5 27.5h3M33.5 27.5h3"/>'},
+  u:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:'<path d="M21 11.5l2 2.5-1.5 2M24 24l-2 3 1.5 2.5"/><circle cx="20.8" cy="12.2" r=".6" class="eye"/><circle cx="24.3" cy="12.2" r=".6" class="eye"/>'},
 };
+/* Skins: a light and a dark version of each, so the two sides always read apart */
+const SKINS={
+  classic:{name:'คลาสสิก',price:0,w:{fill:'#FBF8F1',line:'#2A2622'},b:{fill:'#2A2622',line:'#D9CFBF'}},
+  gold:{name:'ทองคำ',price:150,w:{fill:'#F2CF6B',line:'#5C3D06'},b:{fill:'#86590F',line:'#F6D98A'}},
+  jade:{name:'หยก',price:150,w:{fill:'#BFE3CC',line:'#1F4D35'},b:{fill:'#2C6247',line:'#C6EBD3'}},
+  ruby:{name:'ทับทิม',price:200,w:{fill:'#F4C1C1',line:'#6E1620'},b:{fill:'#8E2430',line:'#F7CACA'}},
+  sapphire:{name:'ไพลิน',price:200,w:{fill:'#C5D6F2',line:'#1D3566'},b:{fill:'#25427A',line:'#C9D9F5'}},
+  obsidian:{name:'นิลกาฬ',price:260,w:{fill:'#DCD6EA',line:'#2B2440'},b:{fill:'#1B1726',line:'#B59CF0'}},
+};
+const ZOMBIE={w:{fill:'#CFE3BC',line:'#2F4A26'},b:{fill:'#3E5A33',line:'#CFE3BC'}};
 const svgCache={};
-function pieceSVG(p){
-  if(svgCache[p])return svgCache[p];
-  const w=C.isW(p),s=SHAPES[C.typ(p)];
-  const fill=w?'#FBF8F1':'#2A2622',stroke='#2A2622',line=w?'#2A2622':'#D9CFBF';
-  return svgCache[p]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace('class="eye"',`fill="${line}" stroke="none"`)}</g></svg>`;
+function rawSVG(p,skin){
+  const t=C.typ(p),k=p+(t==='u'?'':skin||'classic');
+  if(svgCache[k])return svgCache[k];
+  const w=C.isW(p),s=SHAPES[t],pal=t==='u'?ZOMBIE[w?'w':'b']:(SKINS[skin]||SKINS.classic)[w?'w':'b'];
+  const fill=pal.fill,stroke='#2A2622',line=pal.line;
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${line}" stroke="none"`)}</g></svg>`;
 }
+/* in a game, skins dress the player's own side (both sides when two people share the device or bots play) */
+const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[C.typ(p)]||'classic':'classic';
+const pieceSVG=p=>rawSVG(p,skinOf(p));
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -41,12 +62,46 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
+const DEF={variant:'classic',army:'std',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
 const saveSettings=()=>store.set('chess.settings',settings);
+if(!['std','k'].includes(settings.army))settings.army='std';
 const myName=(()=>{const n=(store.get('ws.prefs',{})||{}).name;return n&&String(n).trim()?String(n).trim().slice(0,24):'คุณ'})();
+
+/* ---------- My Kingdom: gold, hired units, skins and the army line-up (kept on this device) ---------- */
+const UNITS={
+  a:{name:'นักธนู',price:120,cap:2,move:'เดินหน้าทีละ 1 ช่อง ถึงแถวสุดท้ายของศัตรูแล้วเดินอีกครั้งจะวาปกลับแถวบ้าน',
+    skill:'เลือกคู่หูก่อน (ใช้ 1 ตา) แล้วยิงศัตรูที่อยู่รอบตัวคู่หูได้โดยไม่ต้องเข้าไปใกล้',flaw:'ยิงช่องไหนแล้วยิงช่องนั้นซ้ำไม่ได้ทั้งเกม และกินหมากด้วยการเดินไม่ได้'},
+  z:{name:'ซาปาต้า',price:150,cap:2,move:'เดินหน้า 1 ถึง 2 ช่อง หรือถอยทแยงซ้ายล่าง ขวาล่าง 1 ถึง 2 ช่อง กินด้วยท่าเดินนี้ได้',
+    skill:'แทงศัตรูที่อยู่ติดตัวได้โดยไม่ต้องขยับ ถ้ามีตัวที่สองเรียงต่อในแนวเดียวกันจะทะลุไปโดนทั้งสองตัว',flaw:'แทงได้แค่ระยะประชิด แทงคิงไม่ได้'},
+  c:{name:'เนโครแมนเซอร์',price:220,cap:1,move:'เดินทแยงซ้ายบน ขวาบน 1 ถึง 2 ช่อง หรือถอยทแยง 1 ช่อง ถึงแถวสุดท้ายของศัตรูจะวาปไปจุดที่มีการตายล่าสุด',
+    skill:'กินศัตรูแล้วปลุกขึ้นมาเป็นฝั่งเรา 3 ตา: หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวที่แต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ (เดินแบบเบี้ย)',flaw:'หมากที่ปลุกขึ้นมาอยู่ได้แค่ 3 ตาแล้วล้มไป'},
+  s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้ กินได้เฉพาะหมากแต้มต่ำกว่า 4',
+    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู ซาปาต้า) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
+};
+const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'ซาปาต้า',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ'};
+const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'};
+const KDEF={gold:300,units:{a:0,z:0,c:0,s:0},skins:['classic'],skin:{},army:{...STD_BACK}};
+const K=(()=>{
+  const k=Object.assign({},KDEF,store.get('chess.kingdom',{}));
+  k.gold=Math.max(0,Math.floor(+k.gold||0));
+  k.units=Object.assign({a:0,z:0,c:0,s:0},k.units);for(const t in UNITS)k.units[t]=Math.max(0,Math.min(UNITS[t].cap,k.units[t]|0));
+  k.skins=Array.isArray(k.skins)?k.skins.filter(x=>SKINS[x]):['classic'];if(!k.skins.includes('classic'))k.skins.unshift('classic');
+  k.skin=Object.assign({},k.skin);for(const t in k.skin)if(!k.skins.includes(k.skin[t]))delete k.skin[t];
+  k.army=Object.assign({},k.army);
+  for(const v in STD_BACK)if(!armyOK(v,k.army[v],k.units))k.army[v]=STD_BACK[v];
+  return k;
+})();
+function armyOK(v,a,units){
+  const base=STD_BACK[v];if(typeof a!=='string'||a.length!==base.length)return false;
+  const n={};
+  for(let i=0;i<a.length;i++){const ch=a[i];if(base[i]==='K'?ch!=='K':ch!==base[i]&&!UNITS[ch.toLowerCase()])return false;if(ch!==base[i])n[ch]=(n[ch]||0)+1}
+  return Object.keys(n).every(ch=>n[ch]<=(units[ch.toLowerCase()]||0));
+}
+const saveK=()=>store.set('chess.kingdom',K);
+const placed=(v,t)=>[...K.army[v]].filter(ch=>ch===t.toUpperCase()).length;
 
 /* ---------- Game state ---------- */
 const G={
@@ -54,26 +109,30 @@ const G={
   clocks:{w:0,b:0},lastTick:0,over:null,flipped:false,paused:false,
   sel:-1,legal:[],thinking:0,promoPending:null,
   busyUntil:0,evalW:0,mateW:0,
+  army:false,start:'',skinSides:null,rewarded:false,away:false,
+  mode2:null,sum:[],sumPick:-1, /* skill input: 'bind' or 'summon', chosen summon pairs, piece being placed */
 };
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
 const isBot=c=>G.mode==='bvb'||(G.mode==='bot'&&c!==G.human);
 const isBotTurn=()=>isBot(G.st.turn);
 const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending;
-const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
+const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&!G.away&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
 function parseTC(tc){if(!tc||tc==='0')return null;const[m,i]=tc.split('+').map(Number);return{base:m*60000,inc:i*1000}}
 
 function newGame(){
   cancelBot();
-  G.variant=settings.variant;G.v=C.VARIANTS[G.variant];
+  G.variant=settings.variant;G.army=settings.army==='k';G.v=C.VARIANTS[(G.army?'k':'')+G.variant];
+  G.start=G.army?C.startFrom(G.v,K.army[G.variant]):G.v.start;
   G.mode=settings.mode;G.tc=parseTC(settings.tc);
   G.human=settings.mode==='bot'?(settings.side==='r'?(Math.random()<.5?'w':'b'):settings.side):'w';
   G.levels=G.mode==='bvb'?{w:settings.levelW,b:settings.levelB}:{w:settings.level,b:settings.level};
-  G.st=C.fromFEN(G.v.start,G.v);G.hist=[];G.keys=[C.key(G.st)];
+  G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];
+  G.skinSides=G.mode==='bot'?[G.human]:['w','b'];G.rewarded=false;G.away=false;clearSkill();
   G.clocks={w:G.tc?G.tc.base:0,b:G.tc?G.tc.base:0};G.lastTick=performance.now();
   G.over=null;G.sel=-1;G.promoPending=null;G.paused=false;$('#promo').hidden=true;
   G.flipped=G.mode==='bot'?G.human==='b':false;
   G.legal=C.legalMoves(G.st);
-  $('#modeTag').textContent=VARIANTS[G.variant].name;
+  $('#modeTag').textContent=VARIANTS[G.variant].name+(G.army?' | ทัพของฉัน':'');
   const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
   document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
   G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
@@ -89,15 +148,16 @@ function play(m,animate=true,score=null){
   tickClock();
   if(G.over)return;
   G.hist.push({fen:C.toFEN(G.st),move:m,san,clocks:{...G.clocks}});
-  C.make(G.st,m);
+  const u=C.make(G.st,m);
   if(G.tc)G.clocks[mover]+=G.tc.inc;
   G.lastTick=performance.now();
   G.keys.push(C.key(G.st));
-  G.sel=-1;G.legal=C.legalMoves(G.st);
+  G.sel=-1;clearSkill();G.legal=C.legalMoves(G.st);
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score);
   const plan=animate?Show.plan(m,ev):null;
+  if(plan)plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);
   Sfx.onMove(m,ev,plan&&plan.dur?plan.delay+plan.dur*.86:0); /* sound lands with the piece */
@@ -125,7 +185,7 @@ function undo(){
   const pop=()=>{const h=G.hist.pop();G.keys.pop();G.st=C.fromFEN(h.fen,G.v);G.clocks={...h.clocks}};
   pop();
   if(G.mode==='bot')while(G.hist.length&&G.st.turn!==G.human)pop();
-  G.over=null;G.sel=-1;G.lastTick=performance.now();
+  G.over=null;G.sel=-1;clearSkill();G.lastTick=performance.now();
   G.legal=C.legalMoves(G.st);
   if(G.mode==='2p'&&settings.autoFlip)G.flipped=G.st.turn==='b';
   closeDialog('#dlgEnd');
@@ -174,13 +234,13 @@ function cancelBot(){
   if(worker){worker.terminate();worker=null}
 }
 function botOptions(){
-  const o=Object.assign({variant:G.variant},LEVELS[G.levels[G.st.turn]-1][G.variant]);
+  const o=Object.assign({variant:G.v.id},LEVELS[G.levels[G.st.turn]-1][G.variant]);
   if(G.tc){const left=G.clocks[G.st.turn];o.timeMs=Math.max(150,Math.min(o.timeMs,left/30+G.tc.inc*.7))}
   return o;
 }
 const botMsg=id=>({id,fen:C.toFEN(G.st),history:G.hist.map(h=>h.fen),opt:botOptions()});
 function maybeBot(){
-  if(G.over||G.paused||!isBotTurn()||G.thinking)return;
+  if(G.over||G.paused||G.away||!isBotTurn()||G.thinking)return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
   const msg=botMsg(id),w=getWorker();
@@ -190,7 +250,8 @@ function runBotSync(id,msg){
   if(G.thinking!==id)return;
   msg=msg||botMsg(id);
   const r=C.think(msg.fen,Object.assign({history:msg.history},msg.opt));
-  onBotMove({id,move:r&&r.move?{from:r.move.from,to:r.move.to,promo:r.move.promo}:null,score:r&&r.score});
+  const m=r&&r.move;
+  onBotMove({id,move:m?{from:m.from,to:m.to,promo:m.promo,flag:m.flag,sum:m.sum||null,uid:C.uid(m)}:null,score:r&&r.score});
 }
 function onBotMove(d){
   if(d.id!==G.thinking)return;
@@ -203,7 +264,10 @@ function onBotMove(d){
     if(d.id!==G.thinking)return;
     if(!ready()){setTimeout(go,60);return}
     G.thinking=0;
-    const m=d.move&&G.legal.find(x=>x.from===d.move.from&&x.to===d.move.to&&(x.promo||null)===(d.move.promo||null));
+    const dm=d.move;
+    let m=dm&&G.legal.find(x=>C.uid(x)===dm.uid);
+    /* the bot may summon two pieces at once: those moves are built rather than listed */
+    if(!m&&dm&&dm.flag==='m'&&dm.sum)m=C.summonMove(G.st,dm.from,dm.sum[2]>=0?[[dm.sum[0],dm.sum[1]],[dm.sum[2],dm.sum[3]]]:[[dm.sum[0],dm.sum[1]]]);
     if(m)play(m,true,typeof d.score==='number'?d.score:null);else render();
   };
   go();
@@ -222,12 +286,11 @@ function togglePause(){
 const boardEl=$('#board');
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
 function render(plan){renderBoard(plan);renderPanels()}
-function renderPanels(){renderPlayers();renderStatus();renderMoves();renderButtons();renderEval()}
+function renderPanels(){renderPlayers();renderStatus();renderSkill();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
-  const targets=new Map();
-  if(G.sel>=0)for(const m of G.legal)if(m.from===G.sel)targets.set(m.to,!!m.captured);
+  const targets=boardMarks();
   const mine=canAct()?st.turn:null;
   let h='';
   for(let i=0;i<v.N;i++){
@@ -238,32 +301,68 @@ function renderBoard(plan){
     if(last&&(sq===last.from||sq===last.to))cls+=' last';
     if(sq===G.sel)cls+=' sel';
     if(sq===chk)cls+=' check';
-    if(targets.has(sq))cls+=targets.get(sq)?' tgt cap':' tgt';
+    if(targets.has(sq))cls+=' '+targets.get(sq);
     if(p&&mine&&(C.isW(p)===(mine==='w')))cls+=' own';
     let co='';
     if(f===0)co+=`<span class="co r">${v.H-sr}</span>`;
     if(r===v.H-1)co+=`<span class="co f">${C.FILES[sf]}</span>`;
-    h+=`<div class="${cls}" data-sq="${sq}">${co}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}</div>`;
+    const life=p&&v.kd&&st.life[sq]?`<b class="life">${st.life[sq]}</b>`:'';
+    if(life&&C.typ(p)!=='u')cls+=' undead';
+    const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):-1;
+    h+=`<div class="${cls}" data-sq="${sq}">${co}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
   }
   boardEl.innerHTML=h;
   boardEl.classList.toggle('can',!!mine);
   if(plan)Show.run(plan);
 }
-const startCount={};
-function startPieces(){ /* piece counts per colour at the start of this variant */
-  if(startCount[G.variant])return startCount[G.variant];
-  const s=C.fromFEN(G.v.start,G.v),out={w:{p:0,n:0,b:0,r:0,q:0},b:{p:0,n:0,b:0,r:0,q:0}};
-  for(const p of s.board)if(p&&C.typ(p)!=='k')out[C.isW(p)?'w':'b'][C.typ(p)]++;
-  return startCount[G.variant]=out;
-}
-function captured(color){ /* pieces of `color` taken by the other side */
-  const start=startPieces()[color],left={p:0,n:0,b:0,r:0,q:0};
-  for(const p of G.st.board)if(p&&C.isW(p)===(color==='w')&&C.typ(p)!=='k')left[C.typ(p)]++;
-  const out=[];
-  for(const t of['p','n','b','r','q']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
+/* what the selected piece can do, as a class per square */
+const tgtOf=m=>m.via!=null?m.via:m.to;
+function boardMarks(){
+  const st=G.st,v=G.v,out=new Map(),sel=G.sel;
+  if(sel<0)return out;
+  const p=st.board[sel],t=p&&C.typ(p),us=st.turn;
+  if(v.kd&&t==='a'){ /* the partner, the ring it covers, and squares already spent */
+    for(let s=0;s<v.N;s++)if(st.shot[us][s])out.set(s,'spent');
+    const ps=C.partnerOf(st,us,sel);
+    if(ps>=0){for(const s of around(ps))if(!out.has(s))out.set(s,'range');out.set(ps,'partner')}
+  }
+  if(G.mode2==='bind'){for(const m of G.legal)if(m.from===sel&&m.flag==='a')out.set(m.to,'tgt bind');return out}
+  if(G.mode2==='summon'){
+    const used=new Set(G.sum.map(x=>x[0])),spots=new Set(G.sum.map(x=>x[1]));
+    for(const[a,b]of G.sum){out.set(a,'picked');out.set(b,'placed')}
+    for(const m of G.legal){
+      if(m.from!==sel||m.flag!=='m')continue;
+      const[f,to]=m.sum;
+      if(G.sumPick<0){if(!used.has(f))out.set(f,'pick')}
+      else if(f===G.sumPick&&!spots.has(to))out.set(to,'tgt spot');
+    }
+    if(G.sumPick>=0)out.set(G.sumPick,'picking');
+    return out;
+  }
+  for(const m of G.legal){
+    if(m.from!==sel||m.flag==='a'||m.flag==='m')continue;
+    const f=m.flag;
+    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'?'tgt raise':f==='t'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
+    if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
+  }
   return out;
 }
-const VAL={p:1,n:3,b:3,r:5,q:9};
+function around(sq){const v=G.v,W=v.W,c=sq%W,r=(sq/W)|0,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const x=c+dc,y=r+dr;if(x>=0&&x<W&&y>=0&&y<v.H)o.push(y*W+x)}return o}
+const startCount={};
+function startPieces(){ /* piece counts per colour at the start of this variant */
+  if(startCount[G.start])return startCount[G.start];
+  const s=C.fromFEN(G.start,G.v),z=()=>({p:0,n:0,b:0,r:0,q:0,a:0,c:0,z:0,s:0,u:0}),out={w:z(),b:z()};
+  for(const p of s.board)if(p&&C.typ(p)!=='k')out[C.isW(p)?'w':'b'][C.typ(p)]++;
+  return startCount[G.start]=out;
+}
+function captured(color){ /* pieces of `color` taken by the other side */
+  const start=startPieces()[color],left={p:0,n:0,b:0,r:0,q:0,a:0,c:0,z:0,s:0,u:0};
+  for(const p of G.st.board)if(p&&C.isW(p)===(color==='w')&&C.typ(p)!=='k')left[C.typ(p)]++;
+  const out=[];
+  for(const t of['p','n','b','r','q','a','c','z','s']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
+  return out;
+}
+const VAL={p:1,n:3,b:3,r:5,q:9,a:2,c:5,z:3,s:5,u:1};
 function material(c){let s=0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
@@ -315,6 +414,68 @@ function renderStatus(){
   if(chk)el.classList.add('check');
   el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}`;
 }
+/* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
+function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1}
+function setSel(sq){G.sel=sq;clearSkill()}
+function renderSkill(){
+  const el=$('#skillCard'),st=G.st,sel=G.sel,p=sel>=0&&st.board[sel],t=p&&C.typ(p);
+  const lf=G.v.kd&&p?st.life[sel]:0;
+  if(!G.v.kd||!p||!canAct()||!('aczsu'.includes(t)||lf)){el.hidden=true;return}
+  el.hidden=false;
+  const mv=f=>G.legal.some(m=>m.from===sel&&m.flag===f),nm=s=>C.sqName(G.v,s);
+  let body='',btns='';
+  if(t==='a'){
+    const ps=C.partnerOf(st,st.turn,sel);
+    if(G.mode2==='bind'){body='แตะหมากฝั่งเราที่จะเป็นคู่หู (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+    else{
+      body=ps>=0?`คู่หู: <b>${TYPE_NAME[C.typ(st.board[ps])]} ${nm(ps)}</b> แตะเป้ารอบตัวคู่หูเพื่อยิง`:'ยังไม่มีคู่หู เลือกคู่หูก่อนจึงจะยิงได้';
+      btns=`<button class="btn" data-sk="bind"${mv('a')?'':' disabled'}>${ps>=0?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;
+    }
+  }else if(t==='s'){
+    if(G.mode2==='summon'){
+      body=G.sumPick>=0?'แตะช่องว่างรอบซัมมอนเนอร์เพื่อวางหมากตัวนี้':`แตะหมากฝั่งเราที่จะวาปมา (เลือกแล้ว ${G.sum.length} จาก 2)`;
+      btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="go"${G.sum.length?'':' disabled'}>ซัมมอน ${G.sum.length||''}${G.sum.length?' ตัว':''}</button>`;
+    }else{body=UNITS.s.skill;btns=`<button class="btn primary" data-sk="summon"${mv('m')?'':' disabled'}>ซัมมอน</button>`}
+  }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
+  else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย`;
+  else if(UNITS[t])body=UNITS[t].skill;
+  if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
+  el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
+}
+$('#skillCard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sk]');if(!b||!canAct())return;
+  const k=b.dataset.sk;
+  if(k==='bind'){G.mode2='bind'}
+  else if(k==='summon'){G.mode2='summon';G.sum=[];G.sumPick=-1}
+  else if(k==='cancel')clearSkill();
+  else if(k==='go'){commitSummon();return}
+  render();
+});
+function commitSummon(){
+  const m=C.summonMove(G.st,G.sel,G.sum);
+  if(!m){toast('ซัมมอนแบบนี้ทำให้คิงโดนรุก ลองเลือกใหม่');G.sum=[];G.sumPick=-1;render();return}
+  play(m);
+}
+/* a tap while a skill is being aimed */
+function skillTap(sq){
+  if(G.mode2==='bind'){
+    const m=G.legal.find(x=>x.from===G.sel&&x.flag==='a'&&x.to===sq);
+    if(m){play(m);return}
+    clearSkill();render();return;
+  }
+  const singles=G.legal.filter(x=>x.from===G.sel&&x.flag==='m');
+  const pi=G.sum.findIndex(x=>x[0]===sq||x[1]===sq);
+  if(pi>=0){G.sum.splice(pi,1);G.sumPick=-1;render();return} /* tap a chosen piece again to take it back */
+  if(G.sumPick>=0&&singles.some(x=>x.sum[0]===G.sumPick&&x.sum[1]===sq)&&!G.sum.some(x=>x[1]===sq)){
+    G.sum.push([G.sumPick,sq]);G.sumPick=-1;
+    if(G.sum.length>=2){commitSummon();return}
+    render();return;
+  }
+  if(singles.some(x=>x.sum[0]===sq)){G.sumPick=sq===G.sumPick?-1:sq;render();return}
+  if(sq===G.sel){clearSkill();render()}
+}
+let toastT=0;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderMoves(){
   const ol=$('#moves'),H=G.hist;
   $('#moveCount').textContent=H.length?`${Math.ceil(H.length/2)} ตา`:'';
@@ -348,7 +509,7 @@ function renderButtons(){
 }
 
 /* ---------- Commentary: what each move means ---------- */
-const TH={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง'};
+const TH=TYPE_NAME;
 const side=c=>c==='w'?'ขาว':'ดำ';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const SQ=s=>`[[${C.sqName(G.v,s)}]]`; /* squares are shown, not spoken */
@@ -357,7 +518,7 @@ const speed=()=>SPEEDS.find(s=>s.id===settings.speed)||SPEEDS[1];
 function describe(m,mover,san,prev,score){
   const opp=mover==='w'?'b':'w',S=side(mover),O=side(opp),t=C.typ(m.piece),pc=TH[t]+S,ply=G.hist.length;
   const check=/[+#]$/.test(san),mate=!!(G.over&&G.over.reason==='mate');
-  const capT=m.captured?C.typ(m.captured):null,capV=capT?VAL[capT]:0;
+  const capT=m.captured?C.typ(m.captured):null,capV=(capT?VAL[capT]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
   const recapture=!!(capT&&prev&&prev.captured&&prev.to===m.to);
   const prevW=G.evalW;let swing=0,mateIn=0;
   if(score!=null){
@@ -376,7 +537,15 @@ function describe(m,mover,san,prev,score){
       const pt=C.typ(m.promo);
       add(pt==='q'?pick([`เบี้ย${S}วิ่งสุดทาง กลายร่างเป็นควีน!`,`สุดทางแล้ว! ควีนตัวใหม่ของ${S}มาแล้ว!`]):`เบี้ย${S}เลื่อนขั้นเป็น${TH[pt]}!`,pt==='q'?3:2);
     }
-    if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
+    const sp=m.flag;
+    if(sp==='s')add(pick([`นักธนู${S}ยิงโดน${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`ลูกธนูพุ่งเข้าเป้า! ${TH[capT]}${O}ล่วงแล้ว`]),capV>=5?3:2);
+    else if(sp==='r'){const rt=capT==='p'||capT==='u'||capV>=5?'u':capT;add(rt==='u'?pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาเป็นทหารของตัวเอง!`,`คืนชีพ! ${TH[capT]}${O}กลายเป็นทหาร${S}ไปแล้ว`]):pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาสู้ให้ตัวเอง!`,`คืนชีพ! ${TH[capT]}${O}ลุกขึ้นมาเป็นฝั่ง${S}แล้ว`]),capV>=5?3:2)}
+    else if(sp==='t')add(m.cap1?`ซาปาต้า${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`ซาปาต้า${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
+    else if(sp==='m')add(`ซัมมอนเนอร์${S}วาปพวกมาข้างตัว ${m.sum[2]>=0?2:1} ตัว!`,2);
+    else if(sp==='a')add(`นักธนู${S}จับคู่กับ${TH[C.typ(G.st.board[m.to])]}แล้ว ระวังลูกธนู!`,1);
+    else if(sp==='h')add(`นักธนู${S}วาปกลับบ้าน`,1);
+    else if(sp==='w')add(`เนโครแมนเซอร์${S}วาปไปจุดที่มีการตายล่าสุดที่ ${SQ(m.to)}!`,2);
+    else if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
     else if(capT==='r')add(recapture?`กินเรือคืนทันที! ${pc}ไม่ยอมเสียเปรียบ`:pick([`${pc}กินเรือ${O}! เสียหายหนัก!`,`เรือ${O}โดนเก็บที่ ${SQ(m.to)}!`]),2);
     else if(capV===3)add(recapture?pick([`กินคืนทันที! แลกหมากกันดุเดือด`,`แลกกันตรง ๆ ไม่มีใครยอมใคร`]):pick([`${pc}กิน${TH[capT]}${O}ที่ ${SQ(m.to)}`,`${S}เก็บ${TH[capT]}${O}ไปหนึ่งตัว`]),1);
     else if(capT==='p'&&Math.random()<.5)add(recapture?`${S}กินเบี้ยคืน`:`${pc}เก็บเบี้ย${O}ไป`,0);
@@ -413,6 +582,7 @@ function describe(m,mover,san,prev,score){
           r:[`เรือ${S}เคลื่อนเข้าแนวรบ`,`เรือ${S}เตรียมบุก`],
           q:[`ควีน${S}ออกมาลุยเองแล้ว!`,`ควีน${S}ขยับไป ${SQ(m.to)}`],
           k:Caster.flags.eg?[`คิง${S}ออกมาช่วยรบ`]:[`คิง${S}ขยับหลบภัย`],
+          a:[`นักธนู${S}ขยับขึ้นหาตำแหน่งยิง`],c:[`เนโครแมนเซอร์${S}ย่องเข้าหาเหยื่อ`],z:[`ซาปาต้า${S}ตั้งหอกรอ`],s:[`ซัมมอนเนอร์${S}กระโดดเปลี่ยนตำแหน่ง`],u:[`ทหารคืนชีพ${S}เดินหน้าก่อนจะล้ม`],
           p:m.flag==='b'&&steps===3?[`เบี้ย${S}พุ่งไป 3 ช่องรวด!`]:G.v.W>8?[`กองทัพเบี้ย${S}เดินหน้า!`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`]:[`เบี้ย${S}ยึดพื้นที่เพิ่ม`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`],
         };
         add(pick(lines[t]),0);
@@ -467,8 +637,9 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
   },
   intro(){
     const war=G.variant==='war',w=LEVELS[G.levels.w-1].name,b=LEVELS[G.levels.b-1].name;
-    const t=war?`ยินดีต้อนรับสู่สนาม Totally War! กระดาน 16 คูณ 16 กองทัพสองเท่า! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b}`
+    let t=war?`ยินดีต้อนรับสู่สนาม Totally War! กระดาน 16 คูณ 16 กองทัพสองเท่า! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b}`
       :`ยินดีต้อนรับสู่ศึกหมากรุก! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b} ใครจะชนะ ไปลุ้นกัน!`;
+    if(G.army&&/[ACZS]/.test(K.army[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
   },
   end(){
@@ -503,6 +674,19 @@ const Show={timers:[],lastZoom:-99,
     if(p.zoom){this.zoomTo(m.from,m.to);this.later(()=>this.zoomOut(),delay+dur+p.hold)}
     if(p.banner&&ev.lines.length){const top=ev.lines.slice().sort((a,b)=>b.p-a.p)[0].t;this.banner(top,delay+dur*.5,dur*.5+p.hold+600)}
     if(!dur)return;
+    for(const d of p.dec||[])this.vanish(d[0],d[2][1],delay+dur+150,false);
+    const f=m.flag;
+    if(f==='a'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+120,'pr');return}
+    if(f==='s'){this.arrow(m.from,m.to,dur*.8,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'cap');return}
+    if(f==='r'){this.ring(m.from,delay,'raise');this.vanish(m.to,m.captured,delay+dur*.35,true);this.rise(m.to,delay+dur*.55);this.ring(m.to,delay+dur*.55,'raise');return}
+    if(f==='t'){this.lunge(m.from,m.capSq>=0?m.capSq:m.to,dur*.7,delay);if(m.cap1)this.vanish(m.capSq,m.cap1,delay+dur*.35,true);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
+    if(f==='m'){
+      this.ring(m.from,delay,'pr');
+      const q=[[m.sum[0],m.sum[1]]];if(m.sum[2]>=0)q.push([m.sum[2],m.sum[3]]);
+      q.forEach(([a,b],i)=>{const at=delay+i*160;this.ring(a,at,'warp');this.blink(b,at+dur*.45);this.ring(b,at+dur*.45,'warp')});
+      return;
+    }
+    if(f==='h'||f==='w'){this.ring(m.from,delay,'warp');this.blink(m.to,delay+dur*.45);this.ring(m.to,delay+dur*.45,'warp');return}
     this.slide(m.from,m.to,dur,delay,C.typ(m.piece)==='n');
     if(m.flag==='k')this.slide(m.to+1,m.to-1,dur,delay,false);
     if(m.flag==='q')this.slide(m.to-2,m.to+1,dur,delay,false);
@@ -541,6 +725,21 @@ const Show={timers:[],lastZoom:-99,
     const r=document.createElement('i');r.className='ring '+kind;host.appendChild(r);
     r.animate([{opacity:0,transform:'scale(.3)'},{opacity:.95,transform:'scale(.45)',offset:.12},{opacity:0,transform:'scale(1.45)'}],{duration:kind==='land'?380:520,delay:at,easing:'ease-out',fill:'backwards'}).onfinish=()=>r.remove();
   },
+  /* an arrow from the archer's square to the target, in square-sized steps */
+  arrow(from,to,dur,delay){
+    const host=sqEl(from);if(!host)return;
+    const W=G.v.W,a=disp(from),b=disp(to),dx=(b%W-a%W),dy=(((b/W)|0)-((a/W)|0)),ang=Math.atan2(dy,dx)*180/Math.PI;
+    const el=document.createElement('i');el.className='arrow';el.innerHTML='<svg viewBox="0 0 40 10"><path d="M2 5h30"/><path d="M27 1.5 36 5l-9 3.5z" class="hd"/><path d="M2 5 6 1.5M2 5l4 3.5M6 5 10 1.5M6 5l4 3.5"/></svg>';
+    host.appendChild(el);
+    el.animate([{opacity:0,transform:`translate(0,0) rotate(${ang}deg)`},{opacity:1,transform:`translate(${dx*10}%,${dy*10}%) rotate(${ang}deg)`,offset:.1},{opacity:1,transform:`translate(${dx*100}%,${dy*100}%) rotate(${ang}deg)`}],{duration:dur,delay,easing:'cubic-bezier(.4,.1,.7,1)',fill:'backwards'}).onfinish=()=>el.remove();
+  },
+  lunge(from,toward,dur,delay){
+    const el=pieceEl(from);if(!el)return;
+    const W=G.v.W,a=disp(from),b=disp(toward),dx=(b%W-a%W)*45,dy=(((b/W)|0)-((a/W)|0))*45;
+    el.animate([{transform:'none'},{transform:`translate(${dx}%,${dy}%) scale(1.12)`,offset:.45},{transform:'none'}],{duration:dur,delay,easing:'cubic-bezier(.3,0,.3,1)'});
+  },
+  blink(sq,at){const el=pieceEl(sq);if(el)el.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.18)',offset:.65},{opacity:1,transform:'scale(1)'}],{duration:460,delay:at,easing:'ease-out',fill:'backwards'})},
+  rise(sq,at){const el=pieceEl(sq);if(el)el.animate([{opacity:0,transform:'translateY(35%) scale(.7)'},{opacity:1,transform:'translateY(-6%) scale(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:620,delay:at,easing:'ease-out',fill:'backwards'})},
   pop(sq,at){const el=pieceEl(sq);if(el)el.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.35)',filter:'brightness(1.5)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:520,delay:at,easing:'ease-out'})},
   shake(){wrapEl.animate([{transform:'none'},{transform:'translate(-5px,2px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,-2px)'},{transform:'translate(2px,2px)'},{transform:'none'}],{duration:380,easing:'ease-out'})},
   topple(at){
@@ -627,9 +826,27 @@ const Sfx={ctx:null,out:null,noise:null,
     if(kind==='win')for(const f of[523.3,659.3,784])this.tone(t+.5,f,1.1,{type:'sine',gain:.1,attack:.02});
   },
   tick(urgent){if(!this.ensure())return;this.knock(this.at(0),{freq:urgent?4200:3200,q:5,dur:.025,gain:urgent?.7:.45,body:0})},
+  whoosh(ms){
+    if(!this.ensure())return;const c=this.ctx,t=this.at(ms),src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    src.buffer=this.noise;f.type='bandpass';f.Q.value=2.5;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(3600,t+.22);
+    this.env(t,g,.5,.26,.02);src.connect(f);f.connect(g);g.connect(this.out);src.start(t,Math.random()*.3);src.stop(t+.3);
+  },
+  eerie(ms){if(!this.ensure())return;const t=this.at(ms);this.tone(t,196,.9,{type:'sine',gain:.18,attack:.05});this.tone(t,207.7,.9,{type:'sine',gain:.14,attack:.05});this.tone(t+.12,98,.8,{type:'triangle',gain:.16,attack:.04})},
+  warp(ms){
+    if(!this.ensure())return;const c=this.ctx,t=this.at(ms),o=c.createOscillator(),g=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(1500,t+.28);this.env(t,g,.18,.34,.01);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.38);
+    this.tone(t+.26,1975.5,.22,{type:'triangle',gain:.08});
+  },
+  chime(ms){if(!this.ensure())return;const t=this.at(ms);this.tone(t,659.3,.3,{type:'triangle',gain:.13});this.tone(t+.09,987.8,.4,{type:'triangle',gain:.12})},
   onMove(m,ev,land){
     if(!settings.sfx)return;
-    if(m.flag==='k'||m.flag==='q')this.castle(land);
+    const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
+    if(f==='a')this.chime(land);
+    else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
+    else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
+    else if(f==='t'){if(m.cap1)this.capture(land-90,VAL[C.typ(m.cap1)]);this.capture(land+20,VAL[C.typ(m.captured)])}
+    else if(f==='m'||f==='h'||f==='w'){this.warp(land-140);if(f==='m'&&m.sum[2]>=0)this.warp(land+20)}
+    else if(m.flag==='k'||m.flag==='q')this.castle(land);
     else if(m.captured)this.capture(land,VAL[C.typ(m.captured)]);
     else this.move(land);
     if(m.promo)this.promote(land+90);
@@ -654,22 +871,25 @@ function sqFromPoint(x,y){
 }
 const ownPiece=sq=>{const p=G.st.board[sq];return p&&C.isW(p)===(G.st.turn==='w')};
 function tryMove(from,to,dragged){
-  const ms=G.legal.filter(m=>m.from===from&&m.to===to);
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m');
   if(!ms.length)return false;
+  /* a zapata next to a target can stab it (tap) or step onto it (drag) */
+  if(ms.some(m=>m.flag==='t')&&ms.some(m=>m.flag!=='t'))ms=ms.filter(m=>dragged?m.flag!=='t':m.flag==='t');
   if(ms.length>1&&ms[0].promo){askPromotion(ms);return true}
-  play(ms[0],!dragged);
+  play(ms[0],!dragged||!!C.SPEC[ms[0].flag]||ms[0].flag==='h'||ms[0].flag==='w');
   return true;
 }
 boardEl.addEventListener('pointerdown',e=>{
   if(e.button>0||!canAct())return;
   const sq=sqFromPoint(e.clientX,e.clientY);if(sq<0)return;
+  if(G.mode2){skillTap(sq);e.preventDefault();return}
   if(G.sel>=0&&sq!==G.sel&&!ownPiece(sq)){
-    if(!tryMove(G.sel,sq,false)){G.sel=-1;render()}
+    if(!tryMove(G.sel,sq,false)){setSel(-1);render()}
     return;
   }
-  if(!ownPiece(sq)){if(G.sel>=0){G.sel=-1;render()}return}
+  if(!ownPiece(sq)){if(G.sel>=0){setSel(-1);render()}return}
   const wasSel=G.sel===sq;
-  if(!wasSel){G.sel=sq;render()}
+  if(!wasSel){setSel(sq);render()}
   drag={sq,wasSel,x:e.clientX,y:e.clientY,moved:false,ghost:null,hover:-1,id:e.pointerId};
   boardEl.setPointerCapture(e.pointerId);
   e.preventDefault();
@@ -702,7 +922,7 @@ function endDrag(e,cancel){
     if(sq>=0&&sq!==d.sq&&tryMove(d.sq,sq,true))return;
     render();return;
   }
-  if(d.wasSel&&sq===d.sq){G.sel=-1;render()}
+  if(d.wasSel&&sq===d.sq){setSel(-1);render()}
 }
 boardEl.addEventListener('pointerup',e=>endDrag(e,false));
 boardEl.addEventListener('pointercancel',e=>endDrag(e,true));
@@ -721,7 +941,7 @@ $('#promo').addEventListener('click',e=>{
   const b=e.target.closest('button[data-t]'),ms=G.promoPending;
   G.promoPending=null;$('#promo').hidden=true;
   if(b&&ms){const m=ms.find(x=>C.typ(x.promo)===b.dataset.t);if(m){play(m,false);return}}
-  G.sel=-1;render();
+  setSel(-1);render();
 });
 
 /* ---------- Dialogs ---------- */
@@ -734,13 +954,26 @@ function ask(title,text,yes){
 }
 function showEnd(){
   if(!G.over)return;
+  if(document.body.dataset.view!=='game'){G.endPending=true;return}
   const o=G.over,d=$('#dlgEnd');
   $('#endTitle').textContent=resultTitle();$('#endReason').textContent=resultReason();
   $('#endIcon').innerHTML=pieceSVG(o.winner==='b'?'k':'K');
   if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
+  const g=award();
+  $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
   d.returnValue='';if(!d.open)d.showModal();
 }
 $('#dlgEnd').addEventListener('close',()=>{if($('#dlgEnd').returnValue==='again')newGame()});
+/* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board */
+function award(){
+  if(G.rewarded||!G.over||G.mode==='bvb')return 0;
+  G.rewarded=true;
+  if(G.hist.length<10)return 0;
+  const o=G.over,lv=G.levels[G.human];
+  let g=G.mode==='bot'?(!o.winner?10+lv*5:o.winner===G.human?25+lv*20:8):15;
+  if(G.variant==='war')g=Math.round(g*1.5);
+  K.gold+=g;saveK();return g;
+}
 
 /* New game form: segmented controls bound to a draft of the settings */
 let draft={};
@@ -752,16 +985,22 @@ function syncForm(){
   $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
+  const back=draft.army==='k'?K.army[draft.variant]:STD_BACK[draft.variant];
+  $('#armyPreview').innerHTML=[...back].map(ch=>`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
+  $('#armyPreview').style.setProperty('--n',back.length);
+  const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
+  $('#armyHint').textContent=draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length?`ทัพของคุณ มีทหารจ้าง ${hired.length} ตัว ทั้งสองฝ่ายใช้ทัพเดียวกัน`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
 }
 $('#formNew').addEventListener('click',e=>{
   const b=e.target.closest('.seg button');if(!b)return;
   const k=b.parentElement.dataset.name;draft[k]=/^level/.test(k)?+b.dataset.v:b.dataset.v;syncForm();
 });
 $('#optAutoFlip').addEventListener('change',e=>{draft.autoFlip=e.target.checked});
-$('#btnNew').addEventListener('click',()=>{draft={...settings};syncForm();const d=$('#dlgNew');d.returnValue='';d.showModal()});
+function openNew(){draft={...settings};syncForm();const d=$('#dlgNew');d.returnValue='';d.showModal()}
+$('#btnNew').addEventListener('click',openNew);
 $('#dlgNew').addEventListener('close',()=>{
   if($('#dlgNew').returnValue!=='start')return;
-  settings={...draft};saveSettings();newGame();
+  settings={...draft};saveSettings();showView('game');newGame();
 });
 
 /* ---------- Actions ---------- */
@@ -788,16 +1027,181 @@ $('#btnDraw').addEventListener('click',async()=>{
   finish(null,'agreed');render();showEnd();
 });
 document.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]'))return;
+  if(document.querySelector('dialog[open]')||document.body.dataset.view!=='game'||!G.st)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   else if(e.key==='f'&&!e.ctrlKey&&!e.metaKey){G.flipped=!G.flipped;render()}
   else if(e.key==='m'&&!e.ctrlKey&&!e.metaKey)toggleSfx();
   else if(e.key===' '&&G.mode==='bvb'){e.preventDefault();togglePause()}
-  else if(e.key==='Escape'&&G.sel>=0){G.sel=-1;render()}
+  else if(e.key==='Escape'&&G.mode2){clearSkill();render()}
+  else if(e.key==='Escape'&&G.sel>=0){setSel(-1);render()}
 });
-addEventListener('resize',renderButtons);
+addEventListener('resize',()=>{if(G.st)renderButtons()});
+
+/* ---------- Views: lobby, My Kingdom, game ---------- */
+const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg>';
+function showView(v){
+  const prev=document.body.dataset.view;
+  if(prev==='game'&&v!=='game'&&G.st)leaveGame();
+  document.body.dataset.view=v;
+  $('#vLobby').hidden=v!=='lobby';$('#vKingdom').hidden=v!=='kingdom';$('#vGame').hidden=v!=='game';
+  if(v==='lobby')renderLobby();
+  if(v==='kingdom')renderKingdom();
+  if(v==='game'&&prev!=='game'&&G.st)enterGame();
+  history.replaceState(null,'',v==='lobby'?location.pathname+location.search:'#'+(v==='game'?'play':v));
+  window.scrollTo(0,0);
+}
+/* leaving a game parks it: the clock stops and the bot waits */
+function leaveGame(){tickClock();G.away=true;if(G.thinking)cancelBot();Voice.stop();Show.reset();setSel(-1)}
+function enterGame(){
+  G.away=false;G.lastTick=performance.now();render();maybeBot();
+  if(G.endPending){G.endPending=false;setTimeout(showEnd,200)}
+}
+function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b>${K.gold.toLocaleString('th-TH')}</b>`;el.title='เหรียญทอง';el.setAttribute('aria-label',`เหรียญทอง ${K.gold}`)}}
+
+/* ---------- Lobby ---------- */
+const NEWS=[
+  {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู ซาปาต้า เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
+  {tag:'ใหม่',title:'สกินหมาก',text:'ซื้อสกินด้วยเหรียญทอง แล้วแต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',go:'kingdom:skin'},
+  {tag:'ทอง',title:'เล่นแล้วได้ทอง',text:'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง'},
+  {tag:'โหมด',title:'Totally War 16x16',text:'กองทัพสองเท่า เบี้ยเดินแรกได้ถึง 3 ช่อง ดูบอทสู้กันพร้อมผู้บรรยายได้'},
+];
+const MODE_NAME={bot:'คน vs บอท','2p':'2 คน',bvb:'บอท vs บอท'};
+function renderLobby(){
+  renderGold();
+  if(!$('#heroArt').innerHTML){
+    const row=['r','c','k','s','a'].map((t,i)=>`<i style="--i:${i}">${rawSVG(i%2?t:t.toUpperCase(),'classic')}</i>`).join('');
+    $('#heroArt').innerHTML=`<div class="tiles"></div><div class="row">${row}</div>`;
+  }
+  $('#news').innerHTML=NEWS.map((n,i)=>`<li><button class="nw" data-n="${i}"${n.go?'':' disabled'}><span class="ntag">${n.tag}</span><b>${n.title}</b><span>${n.text}</span></button></li>`).join('');
+  const live=G.st&&!G.over&&G.hist.length>0;
+  $('#btnResume').hidden=!live;
+  if(live)$('#resumeText').textContent=`${VARIANTS[G.variant].name}${G.army?' | ทัพของฉัน':''} | ${MODE_NAME[G.mode]} | ตาที่ ${Math.ceil(G.hist.length/2)}`;
+}
+$('#news').addEventListener('click',e=>{
+  const b=e.target.closest('[data-n]');if(!b)return;
+  const go=NEWS[+b.dataset.n].go;if(!go)return;
+  const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
+});
+$('#btnPlay').addEventListener('click',openNew);
+$('#btnKingdom').addEventListener('click',()=>showView('kingdom'));
+$('#btnResume').addEventListener('click',()=>showView('game'));
+$('#btnHome').addEventListener('click',()=>showView('lobby'));
+$('#kBack').addEventListener('click',()=>showView('lobby'));
+
+/* ---------- My Kingdom ---------- */
+let ktab='army',kvar=settings.variant,kslot=-1;
+function sceneSVG(){
+  const house=(x,w,h,wall,roof,win)=>{
+    const y=318-h,peak=y-w*.42;
+    let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/><path d="M${x-6} ${y+2}L${x+w/2} ${peak}L${x+w+6} ${y+2}z" fill="${roof}"/>`;
+    for(let i=0;i<win;i++)s+=`<rect x="${x+10+i*((w-20)/win)}" y="${y+h*.28}" width="${Math.min(12,(w-20)/win-6)}" height="15" rx="6" fill="#6B5240" opacity=".75"/>`;
+    return s+`<rect x="${x+w/2-7}" y="${318-22}" width="14" height="22" rx="7" fill="#7A5A44"/>`;
+  };
+  const tower=(x,y,w,h,roofH)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#stone)"/><path d="M${x-6} ${y+1}L${x+w/2} ${y-roofH}L${x+w+6} ${y+1}z" fill="#7C4A38"/><rect x="${x+w/2-5}" y="${y+24}" width="10" height="18" rx="5" fill="#4E3B2E"/>`;
+  const flag=(x,y)=>`<path d="M${x} ${y}v-26" stroke="#4E3B2E" stroke-width="2"/><path d="M${x} ${y-26}l24 6-24 7z" fill="#3F7A5E" class="flag"/>`;
+  const crenel=(x,y,w,n)=>{let s='';const step=w/n;for(let i=0;i<n;i+=2)s+=`<rect x="${x+i*step}" y="${y-9}" width="${step}" height="9" fill="url(#stone)"/>`;return s};
+  const tree=(x,s)=>`<rect x="${x-2}" y="${318-14*s}" width="4" height="${14*s}" fill="#6B5240"/><circle cx="${x}" cy="${318-20*s}" r="${11*s}" fill="#7E9461"/><circle cx="${x+7*s}" cy="${318-14*s}" r="${8*s}" fill="#6F8655"/>`;
+  return `<svg viewBox="0 -70 1600 430" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBC38F"/><stop offset=".55" stop-color="#F4DDB8"/><stop offset="1" stop-color="#F7ECD9"/></linearGradient>
+<linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8987A"/><stop offset="1" stop-color="#9C7E62"/></linearGradient></defs>
+<rect y="-70" width="1600" height="430" fill="url(#sky)"/>
+<g transform="translate(200 0)">
+<circle cx="905" cy="112" r="54" fill="#FBEFD2" opacity=".9"/>
+<path d="M-200 226L-90 190L0 238L110 196L215 226L340 168L470 222L600 184L730 228L860 170L990 214L1110 186L1220 226L1310 196L1400 220V360H-200z" fill="#DCC6A2"/>
+<g>${tower(470,108,56,170,46)}${tower(674,108,56,170,46)}
+<rect x="520" y="128" width="160" height="150" fill="url(#stone)"/>${crenel(520,128,160,13)}
+${tower(572,58,56,120,54)}${flag(600,4)}${flag(498,62)}${flag(702,62)}
+<path d="M580 278v-46a20 20 0 0 1 40 0v46z" fill="#4E3B2E"/>
+<rect x="540" y="160" width="12" height="20" rx="6" fill="#4E3B2E"/><rect x="648" y="160" width="12" height="20" rx="6" fill="#4E3B2E"/>
+<rect x="380" y="236" width="440" height="56" fill="url(#stone)"/>${crenel(380,236,440,29)}
+<rect x="372" y="214" width="30" height="78" fill="#A78A6D"/>${crenel(372,214,30,3)}<rect x="798" y="214" width="30" height="78" fill="#A78A6D"/>${crenel(798,214,30,3)}</g>
+<path d="M-200 298C0 284 200 280 400 292S800 282 1000 286 1300 284 1400 296V360H-200z" fill="#CDB792"/>
+<g>${house(28,92,70,'#EFE2C8','#B5523B',2)}${house(140,70,92,'#E7D3B1','#8C5A3C',1)}${house(226,104,62,'#F2E7D1','#4F6E5A',3)}${tree(350,1.2)}${tree(395,.9)}
+${house(848,88,74,'#EFE2C8','#4F6E5A',2)}${house(952,74,96,'#E7D3B1','#B5523B',1)}${house(1042,110,66,'#F2E7D1','#8C5A3C',3)}${tree(812,1)}${tree(1170,1.3)}
+${house(-160,84,80,'#E7D3B1','#4F6E5A',2)}${house(-62,72,58,'#F2E7D1','#A8743F',1)}${tree(-178,1.1)}${house(1206,80,86,'#F2E7D1','#A8743F',2)}${house(1300,92,64,'#EFE2C8','#B5523B',2)}</g>
+<rect x="-200" y="318" width="1600" height="42" fill="#E3D3B2"/><path d="M-200 318H1400" stroke="#CBB892" stroke-width="2"/></g>
+</svg>`;
+}
+function renderKingdom(){
+  renderGold();
+  const sc=$('#scene');
+  if(!sc.dataset.built){sc.innerHTML=sceneSVG()+'<div class="parade" id="parade"></div>';sc.dataset.built='1'}
+  const a=K.army[kvar];
+  $('#parade').style.setProperty('--n',a.length);
+  $('#parade').innerHTML=[...a].map((ch,i)=>`<i class="${UNITS[ch.toLowerCase()]?'hired':''}" style="--i:${i}">${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
+  for(const b of $('#ktabs').children){const on=b.dataset.t===ktab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))}
+  $('#kpanel').innerHTML=ktab==='army'?armyHTML():ktab==='hire'?hireHTML():skinHTML();
+}
+const sk=ch=>rawSVG(ch,K.skin[ch.toLowerCase()]);
+function armyHTML(){
+  const v=kvar,base=STD_BACK[v],a=K.army[v];
+  const slots=[...a].map((ch,i)=>`<button class="slot${i===kslot?' on':''}${ch!==base[i]?' hired':''}" data-slot="${i}" aria-label="ช่อง ${C.FILES[i]}: ${TYPE_NAME[ch.toLowerCase()]}"${ch==='K'?' disabled':''}>${sk(ch)}<small>${C.FILES[i]}</small></button>`).join('');
+  let pick='';
+  if(kslot>=0){
+    const cur=a[kslot],opts=[base[kslot],...Object.keys(UNITS).map(t=>t.toUpperCase())];
+    pick=`<div class="picker"><div class="pk-head">ช่อง ${C.FILES[kslot]}: เลือกหมากที่จะยืนตรงนี้</div><div class="pk-list">${opts.map(ch=>{
+      const t=ch.toLowerCase(),hired=!!UNITS[t],free=hired?K.units[t]-placed(v,t):1,dis=hired&&cur!==ch&&free<=0;
+      const note=!hired?'หมากเดิม':!K.units[t]?'ยังไม่ได้จ้าง':`ว่าง ${Math.max(0,free)}`;
+      return`<button class="pk${cur===ch?' on':''}" data-pick="${ch}"${dis?' disabled':''}>${sk(ch)}<span>${TYPE_NAME[t]}</span><small>${note}</small></button>`;
+    }).join('')}</div></div>`;
+  }
+  const stock=Object.keys(UNITS).map(t=>`<span>${sk(t.toUpperCase())}${UNITS[t].name}<b>${placed(v,t)}/${K.units[t]}</b></span>`).join('');
+  return`<div class="kp-head"><div><h3>จัดทัพ</h3><p class="hint">แตะช่องในแถวหลังเพื่อเปลี่ยนหมาก วางทหารที่จ้างแทนหมากเดิมได้ คิงอยู่ที่เดิม</p></div>
+    <div class="seg" data-kvar><button type="button" data-v="classic" class="${v==='classic'?'on':''}">คลาสสิก</button><button type="button" data-v="war" class="${v==='war'?'on':''}">Totally War</button></div></div>
+    <div class="slots" style="--n:${a.length}">${slots}</div>${pick}
+    <div class="stock"><span class="lbl">วางแล้ว / ที่มี</span>${stock}</div>
+    <div class="kp-foot"><small class="hint">เลือก "ทัพของฉัน" ตอนเริ่มเกมเพื่อใช้ทัพนี้ ทั้งสองฝ่ายใช้ทัพเดียวกัน</small><button class="btn" data-act="reset">คืนค่ามาตรฐาน</button></div>`;
+}
+function hireHTML(){
+  return`<div class="kp-head"><div><h3>จ้างทหาร</h3><p class="hint">จ่ายด้วยเหรียญทองจากการเล่น สกิลใช้แทนการเดินในตานั้น</p></div></div>
+  <div class="units">${Object.entries(UNITS).map(([t,u])=>{
+    const full=K.units[t]>=u.cap,poor=K.gold<u.price;
+    return`<article class="unit"><div class="u-top"><div class="u-ic">${sk(t.toUpperCase())}</div><div><h4>${u.name}</h4><small>มีแล้ว ${K.units[t]} จาก ${u.cap}</small></div></div>
+    <dl><dt>แต้ม</dt><dd>${VAL[t]}</dd><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
+    <button class="btn${full?'':' primary'}" data-hire="${t}"${full||poor?' disabled':''}>${full?'ครบจำนวนแล้ว':`${COIN}จ้าง ${u.price}`}</button></article>`;
+  }).join('')}</div>`;
+}
+function skinHTML(){
+  const shop=Object.entries(SKINS).map(([id,s])=>{
+    const own=K.skins.includes(id);
+    return`<div class="skin"><div class="sw">${rawSVG('N',id)}${rawSVG('n',id)}</div><b>${s.name}</b>${own?'<small>มีแล้ว</small>':`<button class="btn primary sm" data-buy="${id}"${K.gold<s.price?' disabled':''}>${COIN}${s.price}</button>`}</div>`;
+  }).join('');
+  const rows=['k','q','r','b','n','p','a','z','c','s'].map(t=>{
+    const cur=K.skin[t]||'classic';
+    return`<div class="srow"><div class="s-ic">${rawSVG(t.toUpperCase(),cur)}${rawSVG(t,cur)}</div><span>${TYPE_NAME[t]}</span><div class="chips">${K.skins.map(id=>`<button class="chip${id===cur?' on':''}" data-skin="${t}:${id}" style="--f:${SKINS[id].w.fill};--l:${SKINS[id].b.fill}" aria-label="${TYPE_NAME[t]} สกิน${SKINS[id].name}" title="${SKINS[id].name}"></button>`).join('')}</div></div>`;
+  }).join('');
+  return`<div class="kp-head"><div><h3>สกิน</h3><p class="hint">ซื้อครั้งเดียว ใช้กับหมากแบบไหนก็ได้ ในเกมสกินจะแสดงกับหมากฝั่งของคุณ</p></div></div>
+    <div class="skins">${shop}</div><h4 class="sub-h">แต่งหมากแต่ละแบบ</h4><div class="srows">${rows}</div>`;
+}
+$('#ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ktab=b.dataset.t;kslot=-1;renderKingdom()});
+$('#kpanel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(b.parentElement.hasAttribute('data-kvar')){kvar=d.v;kslot=-1}
+  else if(d.slot!=null){kslot=kslot===+d.slot?-1:+d.slot}
+  else if(d.pick){
+    const a=[...K.army[kvar]];a[kslot]=d.pick;const next=a.join('');
+    if(armyOK(kvar,next,K.units)){K.army[kvar]=next;saveK();Sfx.move(0)}
+    kslot=-1;
+  }
+  else if(d.act==='reset'){K.army[kvar]=STD_BACK[kvar];saveK();kslot=-1}
+  else if(d.hire){
+    const t=d.hire,u=UNITS[t];
+    if(K.units[t]>=u.cap||K.gold<u.price)return;
+    K.gold-=u.price;K.units[t]++;saveK();Sfx.promote(0);
+    toast(`จ้าง${u.name}แล้ว ไปวางในแท็บกองทัพได้เลย`);
+  }
+  else if(d.buy){
+    const s=SKINS[d.buy];if(!s||K.skins.includes(d.buy)||K.gold<s.price)return;
+    K.gold-=s.price;K.skins.push(d.buy);saveK();Sfx.promote(0);toast(`ได้สกิน${s.name}แล้ว`);
+  }
+  else if(d.skin){const[t,id]=d.skin.split(':');if(id==='classic')delete K.skin[t];else K.skin[t]=id;saveK();Sfx.move(0)}
+  else return;
+  renderKingdom();
+});
+
 
 Voice.init();
 $('#btnSfx').addEventListener('click',toggleSfx);renderSfx();
-newGame();
+showView(location.hash==='#kingdom'?'kingdom':'lobby');
 })();
