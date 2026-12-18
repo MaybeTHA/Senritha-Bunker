@@ -19,6 +19,7 @@
   <header class="top">
     <a class="ib" href="../" aria-label="กลับ Inside Bunker" title="กลับ Inside Bunker"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
     <div class="brand"><b>Senritha's Chess</b></div>
+    <button class="ib redeem" data-redeem aria-label="ใส่โค้ด" title="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></button>
     <span class="gold" data-gold></span>
   </header>
   <main class="lobby-main">
@@ -46,6 +47,7 @@
   <header class="top">
     <button class="ib" id="kBack" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="brand"><b>My Kingdom</b></div>
+    <button class="ib redeem" data-redeem aria-label="ใส่โค้ด" title="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></button>
     <span class="gold" data-gold></span>
   </header>
   <div class="scene" id="scene"></div>
@@ -198,6 +200,19 @@
     <div class="dlg-actions">
       <button class="btn" value="no" type="submit">ยกเลิก</button>
       <button class="btn primary" value="yes" type="submit" id="askYes"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlgCode" aria-labelledby="codeTitle">
+  <form method="dialog" class="dlg-body" id="codeForm">
+    <h2 id="codeTitle">ใส่โค้ด</h2>
+    <p class="sub">กรอกโค้ดเพื่อรับรางวัล</p>
+    <input class="code-in" id="codeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="เช่น XD">
+    <p class="code-msg" id="codeMsg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" type="submit" formnovalidate>ปิด</button>
+      <button class="btn primary" value="redeem" type="submit" id="codeGo">รับรางวัล</button>
     </div>
   </form>
 </dialog>

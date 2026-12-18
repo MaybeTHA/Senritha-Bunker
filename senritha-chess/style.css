@@ -386,3 +386,9 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 }
 @media (prefers-reduced-motion:reduce){.hero-art .row i,.scene .flag,.parade i,.skill-card,.picker{animation:none}}
 .sq.undead .pc{filter:drop-shadow(0 0 4px rgba(120,230,150,.75)) saturate(.7) hue-rotate(60deg)}
+.top .redeem{margin-left:auto;margin-right:-4px}
+.code-in{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:700 18px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--bg);color:var(--fg)}
+.code-in:focus{outline:2px solid #C9A227;outline-offset:1px}
+.code-msg{margin:-6px 0 0;min-height:20px;font-size:14px;color:var(--fg-2)}
+.code-msg.ok{color:#2F7D4A;font-weight:700}
+.code-msg.bad{color:#A3343A}
