@@ -439,3 +439,10 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .sq .corpse{position:absolute;inset:14%;opacity:.32;filter:grayscale(1) blur(.3px);transform:rotate(-80deg) scale(.82);pointer-events:none;z-index:1}
 .sq .corpse svg{width:100%;height:100%}
 .sq .life.ever{font-size:1.05em;background:#3E5A33;color:#E3F2D6}
+/* vanished assassin: a shadow its owner sees, the spot the other side saw it last, and the paladin's shield mark */
+.sq .pc.shadow{opacity:.4;filter:grayscale(.3) drop-shadow(0 0 5px rgba(96,64,160,.75))}
+.sq .seen{position:absolute;inset:16%;opacity:.26;filter:grayscale(1);pointer-events:none;z-index:1;display:grid;place-items:center}
+.sq .seen svg{width:100%;height:100%;grid-area:1/1}
+.sq .seen::after{content:'?';grid-area:1/1;font:800 max(10px,calc(var(--bs)*.3/var(--w)))/1 var(--mono);color:#2A2622}
+.sq .life.hidn{background:#4A3A6B;color:#ECE4FF}
+.sq .shd{position:absolute;left:4%;top:4%;width:24%;height:24%;z-index:6;pointer-events:none;border-radius:50% 50% 45% 45%/40% 40% 60% 60%;background:#E9C46A;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 1px 3px rgba(0,0,0,.35)}
