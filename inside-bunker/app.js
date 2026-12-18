@@ -33,7 +33,7 @@ const APPS=[
   {id:'clips',href:'senritha-clips/',name:"Senritha's Random Clips",desc:'Long screen-recording sessions that save short clips at random moments. Every timing is yours to set.',cat:'Productivity'},
   {id:'steelforge',href:'steelforge-requiem/',name:'Steelforge Requiem',desc:'Top-down tank battles: Frontline, duels, capture, and endless waves. Build your tank part by part. PC and phone.',cat:'Games'},
   {id:'maus',href:'maus-restoration/',name:'Maus Restoration',desc:'First-person restoration of a Panzer VIII Maus in an industrial workshop: wash, scrub, degrease and polish it inside and out. PC.',cat:'Games'},
-  {id:'chess',href:'senritha-chess/',name:"Senritha's Chess",desc:'Classic chess on a 2D board: play the bot at five levels or a friend on one device. Clock, undo and move list. Thai.',cat:'Games'},
+  {id:'chess',href:'senritha-chess/',name:"Senritha's Chess",desc:'Chess on a 2D board: Classic 8x8 or Totally War 16x16 with double armies. Play a 5-level bot, a friend, or watch bots fight. Thai.',cat:'Games'},
   {id:'saduq',href:'saduq/',name:'Saduq',desc:'Assistant for caregivers of older adults: care schedule, health log, real government benefits and products with sources. Thai.',cat:'Health & Care'},
 ];
 const byId=Object.fromEntries(APPS.map(a=>[a.id,a]));

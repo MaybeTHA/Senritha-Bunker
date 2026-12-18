@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Senritha's Chess</title>
-<meta name="description" content="หมากรุกสากล โหมดคลาสสิก เล่นกับบอท 5 ระดับ หรือ 2 คนบนเครื่องเดียว">
+<meta name="description" content="หมากรุกสากล โหมดคลาสสิกและ Totally War เล่นกับบอท 5 ระดับ 2 คนบนเครื่องเดียว หรือดูบอทสู้กันเอง">
 <meta name="theme-color" content="#F3EFE7">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A2622'/%3E%3Ccircle cx='16' cy='10' r='3.6' fill='%23F3EFE7'/%3E%3Cpath d='M12 24c1-3 2-5 2-8h4c0 3 1 5 2 8z' fill='%23F3EFE7'/%3E%3Crect x='9' y='23' width='14' height='3' rx='1' fill='%23F3EFE7'/%3E%3C/svg%3E">
@@ -38,6 +38,8 @@
         <ol class="moves" id="moves"></ol>
       </div>
       <div class="actions">
+        <button class="btn" id="btnPause" hidden></button>
+        <button class="btn" id="btnSpeed" hidden><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/></svg>ความเร็ว</button>
         <button class="btn" id="btnUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>ย้อนตา</button>
         <button class="btn" id="btnFlip"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>พลิกกระดาน</button>
         <button class="btn" id="btnDraw"><svg viewBox="0 0 24 24"><path d="M6 9h12M6 15h12"/></svg>ขอเสมอ</button>
@@ -50,12 +52,19 @@
 <dialog class="dlg" id="dlgNew" aria-labelledby="newTitle">
   <form method="dialog" class="dlg-body" id="formNew">
     <h2 id="newTitle">เกมใหม่</h2>
-    <p class="sub">โหมดคลาสสิก: กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น</p>
+    <div class="field"><span class="lbl">โหมด</span>
+      <div class="seg" data-name="variant">
+        <button type="button" data-v="classic">คลาสสิก</button>
+        <button type="button" data-v="war">Totally War</button>
+      </div>
+      <small class="hint" id="variantHint"></small>
+    </div>
 
-    <div class="field"><span class="lbl">คู่แข่ง</span>
+    <div class="field"><span class="lbl">ผู้เล่น</span>
       <div class="seg" data-name="mode">
-        <button type="button" data-v="bot">บอท</button>
-        <button type="button" data-v="2p">2 คน เครื่องเดียว</button>
+        <button type="button" data-v="bot">คน vs บอท</button>
+        <button type="button" data-v="2p">2 คน</button>
+        <button type="button" data-v="bvb">บอท vs บอท</button>
       </div>
     </div>
 
@@ -70,6 +79,13 @@
     <div class="field" data-show="bot"><span class="lbl">ระดับบอท</span>
       <div class="seg levels" data-name="level"></div>
       <small class="hint" id="levelHint"></small>
+    </div>
+
+    <div class="field" data-show="bvb"><span class="lbl"><i class="dot w"></i> บอทฝ่ายขาว</span>
+      <div class="seg levels" data-name="levelW"></div>
+    </div>
+    <div class="field" data-show="bvb"><span class="lbl"><i class="dot b"></i> บอทฝ่ายดำ</span>
+      <div class="seg levels" data-name="levelB"></div>
     </div>
 
     <div class="field"><span class="lbl">เวลา</span>

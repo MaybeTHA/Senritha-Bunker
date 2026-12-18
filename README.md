@@ -19,5 +19,5 @@ Each project lives in its own folder. Keep a project's files inside its folder.
 | [`senritha-clips/`](senritha-clips/) | Senritha's Random Clips: long screen-recording sessions that save short clips at random moments |
 | [`steelforge-requiem/`](steelforge-requiem/) | Steelforge Requiem: top-down tank battle game (Frontline, duel, capture, Infinity) |
 | [`maus-restoration/`](maus-restoration/) | Maus Restoration: first-person Panzer VIII Maus cleaning and restoration simulator in three.js (PC) |
-| [`senritha-chess/`](senritha-chess/) | Senritha's Chess: classic chess vs a 5-level bot or 2 players on one device, with clock, undo and move list (Thai) |
+| [`senritha-chess/`](senritha-chess/) | Senritha's Chess: Classic 8x8 and Totally War 16x16 chess, vs a 5-level bot, 2 players or bot vs bot, with clock, undo and move list (Thai) |
 | [`saduq/`](saduq/) | Saduq: assistant for people who care for older adults (care schedule, health log, real benefits and products with sources), Thai |
