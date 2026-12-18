@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261218">
 </head>
 <body data-view="lobby">
 <!-- Lobby: news, Play, My Kingdom -->
@@ -19,7 +19,7 @@
   <header class="top">
     <a class="ib" href="../" aria-label="กลับ Inside Bunker" title="กลับ Inside Bunker"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
     <div class="brand"><b>Senritha's Chess</b></div>
-    <button class="ib redeem" data-redeem aria-label="ใส่โค้ด" title="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></button>
+    <button class="code-btn" data-redeem type="button" aria-label="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg>โค้ด</button>
     <span class="gold" data-gold></span>
   </header>
   <main class="lobby-main">
@@ -47,7 +47,7 @@
   <header class="top">
     <button class="ib" id="kBack" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="brand"><b>My Kingdom</b></div>
-    <button class="ib redeem" data-redeem aria-label="ใส่โค้ด" title="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></button>
+    <button class="code-btn" data-redeem type="button" aria-label="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg>โค้ด</button>
     <span class="gold" data-gold></span>
   </header>
   <div class="scene" id="scene"></div>
@@ -218,7 +218,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=20261218"></script>
+<script src="app.js?v=20261218"></script>
 </body>
 </html>
