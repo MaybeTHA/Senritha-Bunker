@@ -90,7 +90,7 @@ const K=(()=>{
   k.units=Object.assign({a:0,z:0,c:0,s:0},k.units);for(const t in UNITS)k.units[t]=Math.max(0,Math.min(UNITS[t].cap,k.units[t]|0));
   k.skins=Array.isArray(k.skins)?k.skins.filter(x=>SKINS[x]):['classic'];if(!k.skins.includes('classic'))k.skins.unshift('classic');
   k.skin=Object.assign({},k.skin);for(const t in k.skin)if(!k.skins.includes(k.skin[t]))delete k.skin[t];
-  k.army=Object.assign({},k.army);
+  k.army=Object.assign({},k.army);k.used=Array.isArray(k.used)?k.used.filter(x=>typeof x==='string'):[];
   for(const v in STD_BACK)if(!armyOK(v,k.army[v],k.units))k.army[v]=STD_BACK[v];
   return k;
 })();
@@ -1056,6 +1056,28 @@ function enterGame(){
   G.away=false;G.lastTick=performance.now();render();maybeBot();
   if(G.endPending){G.endPending=false;setTimeout(showEnd,200)}
 }
+/* ---------- Redeem codes: reusable codes can be redeemed any number of times ---------- */
+const CODES={XD:{gold:100,reuse:true}};
+function redeem(raw){
+  const c=String(raw||'').trim().toUpperCase(),r=CODES[c];
+  if(!c)return{ok:false,msg:'กรอกโค้ดก่อน'};
+  if(!r)return{ok:false,msg:'ไม่พบโค้ดนี้'};
+  K.used=K.used||[];
+  if(!r.reuse&&K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
+  if(!K.used.includes(c))K.used.push(c);
+  K.gold+=r.gold;saveK();renderGold();Sfx.promote(0);
+  return{ok:true,msg:`ได้ +${r.gold} เหรียญทอง`};
+}
+function openCode(){const d=$('#dlgCode'),m=$('#codeMsg');$('#codeIn').value='';m.textContent='';m.className='code-msg';d.returnValue='';d.showModal();$('#codeIn').focus()}
+for(const b of $$('[data-redeem]'))b.addEventListener('click',openCode);
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#codeGo').click()}});
+$('#codeForm').addEventListener('submit',e=>{
+  if(e.submitter&&e.submitter.value==='cancel')return;
+  e.preventDefault();const r=redeem($('#codeIn').value),m=$('#codeMsg');
+  m.textContent=r.msg;m.className='code-msg '+(r.ok?'ok':'bad');
+  if(r.ok){$('#codeIn').value='';if(document.body.dataset.view==='kingdom')renderKingdom()}
+  $('#codeIn').focus();
+});
 function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b>${K.gold.toLocaleString('th-TH')}</b>`;el.title='เหรียญทอง';el.setAttribute('aria-label',`เหรียญทอง ${K.gold}`)}}
 
 /* ---------- Lobby ---------- */
