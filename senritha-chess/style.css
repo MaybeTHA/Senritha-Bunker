@@ -436,3 +436,6 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .seg.lv{flex:1;max-width:380px}
 .seg.lv button{padding:0 4px;font-size:13px;min-width:0}
 @media (max-width:480px){.team-pick:has(.lv){flex-direction:column;align-items:stretch}.seg.lv{max-width:none}.seat-hd{flex-wrap:wrap}}
+.sq .corpse{position:absolute;inset:14%;opacity:.32;filter:grayscale(1) blur(.3px);transform:rotate(-80deg) scale(.82);pointer-events:none;z-index:1}
+.sq .corpse svg{width:100%;height:100%}
+.sq .life.ever{font-size:1.05em;background:#3E5A33;color:#E3F2D6}

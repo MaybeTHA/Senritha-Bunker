@@ -49,14 +49,14 @@ const VARIANTS={
   war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
 };
 const LEVELS=[
-  {name:'มือใหม่',hint:'เดินแบบสุ่ม ๆ บ้าง เหมาะกับคนเพิ่งหัดเล่น',classic:{depth:1,noise:220,timeMs:800},
-    war:{depth:2,noise:160,timeMs:1500},warHint:'มองล่วงหน้า 2 ตา แต่เดินพลาดบ่อย'},
-  {name:'ง่าย',hint:'มองล่วงหน้า 2 ตา พลาดบ่อย',classic:{depth:2,noise:90,timeMs:1000},
-    war:{depth:3,noise:60,timeMs:2000},warHint:'มองล่วงหน้า 3 ตา พลาดบ้าง'},
-  {name:'ปานกลาง',hint:'มองล่วงหน้าหลายตา พลาดบ้างนาน ๆ ครั้ง',classic:{depth:3,noise:25,timeMs:1500},
-    war:{depth:5,noise:20,timeMs:2500},warHint:'มองล่วงหน้า 5 ตา พลาดบ้างนาน ๆ ครั้ง'},
-  {name:'ยาก',hint:'คิดราว 1 วินาทีต่อตา ไม่ค่อยพลาด',classic:{depth:8,timeMs:1100},
-    war:{depth:30,timeMs:3000},warHint:'คิดราว 3 วินาทีต่อตา ไม่ค่อยพลาด'},
+  {name:'มือใหม่',hint:'เดินมั่วบ่อยมาก เหมาะกับคนเพิ่งหัดเล่น',classic:{depth:1,noise:420,blunder:.45,timeMs:600},
+    war:{depth:1,noise:420,blunder:.45,timeMs:900},warHint:'เดินมั่วบ่อยมาก'},
+  {name:'ง่าย',hint:'มองแค่ตาเดียว พลาดบ่อย',classic:{depth:1,noise:200,blunder:.2,timeMs:700},
+    war:{depth:1,noise:200,blunder:.2,timeMs:1000},warHint:'มองแค่ตาเดียว พลาดบ่อย'},
+  {name:'ปานกลาง',hint:'มองล่วงหน้า 2 ตา พลาดบ้าง',classic:{depth:2,noise:90,blunder:.06,timeMs:900},
+    war:{depth:2,noise:90,blunder:.06,timeMs:1500},warHint:'มองล่วงหน้า 2 ตา พลาดบ้าง'},
+  {name:'ยาก',hint:'มองล่วงหน้า 3 ตา พลาดนาน ๆ ครั้ง',classic:{depth:3,noise:30,timeMs:1200},
+    war:{depth:4,noise:25,timeMs:2500},warHint:'มองล่วงหน้า 4 ตา พลาดนาน ๆ ครั้ง'},
   {name:'เซียน',hint:'คิดราว 3 วินาทีต่อตา',classic:{depth:30,timeMs:3000},
     war:{depth:30,timeMs:8000},warHint:'คิดราว 8 วินาทีต่อตา เต็มกำลัง'},
 ];
@@ -74,14 +74,14 @@ const myName=(()=>{const n=(store.get('ws.prefs',{})||{}).name;return n&&String(
 const UNITS={
   a:{name:'นักธนู',price:120,cap:2,move:'เดินหน้าทีละ 1 ช่อง ถึงแถวสุดท้ายของศัตรูแล้วเดินอีกครั้งจะวาปกลับแถวบ้าน',
     skill:'เลือกคู่หูก่อน (ใช้ 1 ตา) แล้วยิงศัตรูที่อยู่รอบตัวคู่หูได้โดยไม่ต้องเข้าไปใกล้',flaw:'ยิงช่องไหนแล้วยิงช่องนั้นซ้ำไม่ได้ทั้งเกม และกินหมากด้วยการเดินไม่ได้'},
-  z:{name:'ซาปาต้า',price:150,cap:2,move:'เดินหน้า 1 ถึง 2 ช่อง หรือถอยทแยงซ้ายล่าง ขวาล่าง 1 ถึง 2 ช่อง กินด้วยท่าเดินนี้ได้',
-    skill:'แทงศัตรูที่อยู่ติดตัวได้โดยไม่ต้องขยับ ถ้ามีตัวที่สองเรียงต่อในแนวเดียวกันจะทะลุไปโดนทั้งสองตัว',flaw:'แทงได้แค่ระยะประชิด แทงคิงไม่ได้'},
+  z:{name:'พลหอก',price:150,cap:2,move:'เดินหน้า 1 ถึง 2 ช่อง ซ้าย ขวา 1 ช่อง หรือถอยทแยง 1 ช่อง กินด้วยท่าเดินนี้ได้',
+    skill:'แทงศัตรูที่อยู่ติดตัวได้รอบตัวโดยไม่ต้องขยับ ถ้ามีตัวที่สองเรียงต่อในแนวเดียวกันจะทะลุไปโดนทั้งสองตัว คิงที่มีเบี้ยของมันบังอยู่ตัวเดียวในแนวเดียวกัน ถือว่าถูกรุก',flaw:'แทงได้แค่ระยะประชิด'},
   c:{name:'เนโครแมนเซอร์',price:220,cap:1,move:'เดินทแยงซ้ายบน ขวาบน 1 ถึง 2 ช่อง หรือถอยทแยง 1 ช่อง ถึงแถวสุดท้ายของศัตรูจะวาปไปจุดที่มีการตายล่าสุด',
-    skill:'กินศัตรูแล้วปลุกขึ้นมาเป็นฝั่งเรา 3 ตา: หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวที่แต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ (เดินแบบเบี้ย)',flaw:'หมากที่ปลุกขึ้นมาอยู่ได้แค่ 3 ตาแล้วล้มไป'},
+    skill:'กินศัตรูแล้วตัวนั้นลุกเป็นฝั่งเราถาวร หรือใช้ 1 ตาปลุกศพหมาก (ฝ่ายไหนก็ได้) ที่อยู่ห่างไม่เกิน 2 ช่องมาเป็นฝั่งเรา 3 ตา หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวแต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ',flaw:'หมากที่ปลุกจากการกินกินหมากที่แต้มสูงกว่าตัวเองไม่ได้ (จึงรุกคิงไม่ได้) ศพปลุกได้ครั้งเดียว'},
   s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้ กินได้เฉพาะหมากแต้มต่ำกว่า 4',
-    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู ซาปาต้า) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
+    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
 };
-const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'ซาปาต้า',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ'};
+const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'};
 const KDEF={gold:300,units:{a:0,z:0,c:0,s:0},skins:['classic'],skin:{},army:{...STD_BACK}};
 const K=(()=>{
@@ -224,7 +224,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261218c');
+    worker=new Worker('engine.js?v=20261218f');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -310,10 +310,11 @@ function renderBoard(plan){
     let co='';
     if(f===0)co+=`<span class="co r">${v.H-sr}</span>`;
     if(r===v.H-1)co+=`<span class="co f">${C.FILES[sf]}</span>`;
-    const life=p&&v.kd&&st.life[sq]?`<b class="life">${st.life[sq]}</b>`:'';
-    if(life&&C.typ(p)!=='u')cls+=' undead';
+    const lv=p&&v.kd?st.life[sq]:0,life=lv?`<b class="life${lv===C.FOREVER?' ever':''}">${lv===C.FOREVER?'∞':lv}</b>`:'';
+    if(lv&&C.typ(p)!=='u')cls+=' undead';
+    const corpse=!p&&v.kd&&st.grave[sq]?`<div class="corpse">${pieceSVG(st.grave[sq])}</div>`:'';
     const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):-1;
-    h+=`<div class="${cls}" data-sq="${sq}">${co}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
+    h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
   }
   boardEl.innerHTML=h;
   boardEl.classList.toggle('can',!!mine);
@@ -346,7 +347,7 @@ function boardMarks(){
   for(const m of G.legal){
     if(m.from!==sel||m.flag==='a'||m.flag==='m')continue;
     const f=m.flag;
-    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'?'tgt raise':f==='t'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
+    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
   }
   return out;
@@ -449,9 +450,11 @@ function renderSkill(){
       btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="go"${G.sum.length?'':' disabled'}>ซัมมอน ${G.sum.length||''}${G.sum.length?' ตัว':''}</button>`;
     }else{body=UNITS.s.skill;btns=`<button class="btn primary" data-sk="summon"${mv('m')?'':' disabled'}>ซัมมอน</button>`}
   }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
+  else if(t==='c'){const n=G.legal.filter(m=>m.from===sel&&m.flag==='g').length;body=`${UNITS.c.skill}`+(n?` (ปลุกศพได้ ${n} ช่อง: แตะศพเพื่อปลุก ลากตัวไปเพื่อเดิน)`:'')}
   else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย`;
   else if(UNITS[t])body=UNITS[t].skill;
-  if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
+  if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
+  else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
 $('#skillCard').addEventListener('click',e=>{
@@ -551,8 +554,9 @@ function describe(m,mover,san,prev,score){
     }
     const sp=m.flag;
     if(sp==='s')add(pick([`นักธนู${S}ยิงโดน${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`ลูกธนูพุ่งเข้าเป้า! ${TH[capT]}${O}ล่วงแล้ว`]),capV>=5?3:2);
-    else if(sp==='r'){const rt=capT==='p'||capT==='u'||capV>=5?'u':capT;add(rt==='u'?pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาเป็นทหารของตัวเอง!`,`คืนชีพ! ${TH[capT]}${O}กลายเป็นทหาร${S}ไปแล้ว`]):pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาสู้ให้ตัวเอง!`,`คืนชีพ! ${TH[capT]}${O}ลุกขึ้นมาเป็นฝั่ง${S}แล้ว`]),capV>=5?3:2)}
-    else if(sp==='t')add(m.cap1?`ซาปาต้า${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`ซาปาต้า${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
+    else if(sp==='g'){const raised=G.st.board[m.to],rt=raised?C.typ(raised):'u';add(pick([`เนโครแมนเซอร์${S}ปลุกศพที่ ${SQ(m.to)} ขึ้นมาเป็น${TH[rt]}!`,`ศพลุกขึ้นมาแล้ว! ${TH[rt]}ของ${S}อยู่ได้ 3 ตา`]),VAL[rt]>=3?2:1)}
+    else if(sp==='r'){const rt=capT==='p'||capT==='u'||capV>=5?'u':capT;add(rt==='u'?pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาเป็นทหารของตัวเองถาวร!`,`คืนชีพ! ${TH[capT]}${O}กลายเป็นทหาร${S}ไปแล้ว`]):pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาสู้ให้ตัวเองถาวร!`,`คืนชีพ! ${TH[capT]}${O}ลุกขึ้นมาเป็นฝั่ง${S}แล้ว`]),capV>=5?3:2)}
+    else if(sp==='t')add(m.cap1?`พลหอก${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`พลหอก${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
     else if(sp==='m')add(`ซัมมอนเนอร์${S}วาปพวกมาข้างตัว ${m.sum[2]>=0?2:1} ตัว!`,2);
     else if(sp==='a')add(`นักธนู${S}จับคู่กับ${TH[C.typ(G.st.board[m.to])]}แล้ว ระวังลูกธนู!`,1);
     else if(sp==='h')add(`นักธนู${S}วาปกลับบ้าน`,1);
@@ -594,7 +598,7 @@ function describe(m,mover,san,prev,score){
           r:[`เรือ${S}เคลื่อนเข้าแนวรบ`,`เรือ${S}เตรียมบุก`],
           q:[`ควีน${S}ออกมาลุยเองแล้ว!`,`ควีน${S}ขยับไป ${SQ(m.to)}`],
           k:Caster.flags.eg?[`คิง${S}ออกมาช่วยรบ`]:[`คิง${S}ขยับหลบภัย`],
-          a:[`นักธนู${S}ขยับขึ้นหาตำแหน่งยิง`],c:[`เนโครแมนเซอร์${S}ย่องเข้าหาเหยื่อ`],z:[`ซาปาต้า${S}ตั้งหอกรอ`],s:[`ซัมมอนเนอร์${S}กระโดดเปลี่ยนตำแหน่ง`],u:[`ทหารคืนชีพ${S}เดินหน้าก่อนจะล้ม`],
+          a:[`นักธนู${S}ขยับขึ้นหาตำแหน่งยิง`],c:[`เนโครแมนเซอร์${S}ย่องเข้าหาเหยื่อ`],z:[`พลหอก${S}ตั้งหอกรอ`],s:[`ซัมมอนเนอร์${S}กระโดดเปลี่ยนตำแหน่ง`],u:[`ทหารคืนชีพ${S}เดินหน้าก่อนจะล้ม`],
           p:m.flag==='b'&&steps===3?[`เบี้ย${S}พุ่งไป 3 ช่องรวด!`]:G.v.W>8?[`กองทัพเบี้ย${S}เดินหน้า!`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`]:[`เบี้ย${S}ยึดพื้นที่เพิ่ม`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`],
         };
         add(pick(lines[t]),0);
@@ -690,6 +694,7 @@ const Show={timers:[],lastZoom:-99,
     const f=m.flag;
     if(f==='a'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+120,'pr');return}
     if(f==='s'){this.arrow(m.from,m.to,dur*.8,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'cap');return}
+    if(f==='g'){this.ring(m.from,delay,'raise');this.rise(m.to,delay+dur*.4);this.ring(m.to,delay+dur*.4,'raise');return}
     if(f==='r'){this.ring(m.from,delay,'raise');this.vanish(m.to,m.captured,delay+dur*.35,true);this.rise(m.to,delay+dur*.55);this.ring(m.to,delay+dur*.55,'raise');return}
     if(f==='t'){this.lunge(m.from,m.capSq>=0?m.capSq:m.to,dur*.7,delay);if(m.cap1)this.vanish(m.capSq,m.cap1,delay+dur*.35,true);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='m'){
@@ -856,6 +861,7 @@ const Sfx={ctx:null,out:null,noise:null,
     if(f==='a')this.chime(land);
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
+    else if(f==='g')this.eerie(land-60);
     else if(f==='t'){if(m.cap1)this.capture(land-90,VAL[C.typ(m.cap1)]);this.capture(land+20,VAL[C.typ(m.captured)])}
     else if(f==='m'||f==='h'||f==='w'){this.warp(land-140);if(f==='m'&&m.sum[2]>=0)this.warp(land+20)}
     else if(m.flag==='k'||m.flag==='q')this.castle(land);
@@ -886,7 +892,7 @@ function tryMove(from,to,dragged){
   let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m');
   if(!ms.length)return false;
   /* a zapata next to a target can stab it (tap) or step onto it (drag) */
-  if(ms.some(m=>m.flag==='t')&&ms.some(m=>m.flag!=='t'))ms=ms.filter(m=>dragged?m.flag!=='t':m.flag==='t');
+  for(const sp of['t','g'])if(ms.some(m=>m.flag===sp)&&ms.some(m=>m.flag!==sp))ms=ms.filter(m=>dragged?m.flag!==sp:m.flag===sp);
   if(ms.length>1&&ms[0].promo){askPromotion(ms);return true}
   play(ms[0],!dragged||!!C.SPEC[ms[0].flag]||ms[0].flag==='h'||ms[0].flag==='w');
   return true;
@@ -1413,8 +1419,9 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
+  {tag:'ปรับ',title:'บอทง่ายลง และปรับสมดุลทหาร',text:'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม) ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้และแทงทะลุรุกคิงได้ เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้',go:'kingdom:hire'},
   {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้',go:'online'},
-  {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู ซาปาต้า เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
+  {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู พลหอก เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
   {tag:'ใหม่',title:'สกินหมาก',text:'ซื้อสกินด้วยเหรียญทอง แล้วแต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',go:'kingdom:skin'},
   {tag:'ทอง',title:'เล่นแล้วได้ทอง',text:'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง'},
   {tag:'โหมด',title:'Totally War 16x16',text:'กองทัพสองเท่า เบี้ยเดินแรกได้ถึง 3 ช่อง ดูบอทสู้กันพร้อมผู้บรรยายได้'},
