@@ -41,7 +41,7 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true};
+const DEF={variant:'classic',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
@@ -100,6 +100,7 @@ function play(m,animate=true,score=null){
   const plan=animate?Show.plan(m,ev):null;
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);
+  Sfx.onMove(m,ev,plan&&plan.dur?plan.delay+plan.dur*.86:0); /* sound lands with the piece */
   if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
   if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
   else maybeBot();
@@ -148,7 +149,12 @@ function fmt(ms){
   if(ms<10000){const s=Math.max(0,ms)/1000;return`0:0${s.toFixed(1)}`}
   const t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return`${m}:${String(s).padStart(2,'0')}`;
 }
-setInterval(()=>{if(!clockRuns())return;tickClock();renderClocks()},100);
+setInterval(()=>{
+  if(!clockRuns())return;tickClock();renderClocks();
+  /* under ten seconds: a tick each second, sharper for the last three */
+  const ms=G.clocks[G.st.turn];
+  if(!G.over&&ms>0&&ms<10000){const sec=Math.ceil(ms/1000);if(sec!==G.tickSec){G.tickSec=sec;Sfx.tick(sec<=3)}}else G.tickSec=0;
+},100);
 
 /* ---------- Bot ---------- */
 let worker=null,workerOK=true,seq=0;
@@ -567,6 +573,77 @@ function renderEval(){
   $('#evText').textContent=G.over&&G.over.reason==='mate'?'รุกจน':mate?`${side(w>0?'w':'b')}รุกจนใน ${Math.ceil((MATE_SCORE-Math.abs(w))/2)}`:Math.abs(w)<20?'สูสี':`${side(w>0?'w':'b')} +${(Math.abs(w)/100).toFixed(1)}`;
 }
 
+/* ---------- Sound effects: synthesised with Web Audio, no audio files ---------- */
+const Sfx={ctx:null,out:null,noise:null,
+  ensure(){
+    if(!settings.sfx)return null;
+    if(!this.ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      const c=this.ctx=new AC();
+      /* a gentle compressor keeps stacked hits from clipping */
+      const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
+      this.out=c.createGain();this.out.gain.value=.6;this.out.connect(comp);
+      const n=Math.floor(c.sampleRate*.6),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+      this.noise=b;
+    }
+    if(this.ctx.state==='suspended')this.ctx.resume();
+    return this.ctx;
+  },
+  at(ms){return this.ctx.currentTime+.01+Math.max(0,ms)/1000},
+  env(t,g,peak,dur,attack=.002){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur)},
+  /* a knock: filtered noise for the click, a falling sine for the body of the wood */
+  knock(t,{freq=1500,q=1.6,dur=.045,gain=.8,type='bandpass',body=190,bodyGain=.5,bodyDur=.08}={}){
+    const c=this.ctx,src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    src.buffer=this.noise;f.type=type;f.frequency.value=freq;f.Q.value=q;this.env(t,g,gain,dur);
+    src.connect(f);f.connect(g);g.connect(this.out);src.start(t,Math.random()*.4);src.stop(t+dur+.03);
+    if(body){
+      const o=c.createOscillator(),og=c.createGain();o.type='sine';
+      o.frequency.setValueAtTime(body,t);o.frequency.exponentialRampToValueAtTime(body*.55,t+bodyDur);
+      this.env(t,og,bodyGain,bodyDur);o.connect(og);og.connect(this.out);o.start(t);o.stop(t+bodyDur+.03);
+    }
+  },
+  tone(t,freq,dur,{type='sine',gain=.25,attack=.006}={}){
+    const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;
+    this.env(t,g,gain,dur,attack);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.03);
+  },
+  move(ms){if(!this.ensure())return;const v=.9+Math.random()*.2;this.knock(this.at(ms),{freq:1500*v,body:190*v})},
+  capture(ms,val){
+    if(!this.ensure())return;const t=this.at(ms);
+    this.knock(t,{freq:2400,q:.9,dur:.07,gain:1,body:150,bodyGain:.75,bodyDur:.11});
+    this.knock(t+.04,{freq:1100,q:1.3,dur:.06,gain:.45,body:0});
+    if(val>=5){ /* rook or queen: a low boom and a scatter of high noise */
+      this.tone(t,72,.42,{gain:.55,attack:.004});
+      this.knock(t+.02,{freq:5200,q:.5,dur:.28,gain:.22,type:'highpass',body:0});
+    }
+  },
+  castle(ms){this.move(ms);this.move(ms+115)},
+  promote(ms){if(!this.ensure())return;const t=this.at(ms);[523.3,659.3,784,1046.5].forEach((f,i)=>this.tone(t+i*.075,f,.38,{type:'triangle',gain:.16}))},
+  check(ms){if(!this.ensure())return;const t=this.at(ms);this.tone(t,880,.15,{type:'triangle',gain:.2});this.tone(t+.12,1174.7,.24,{type:'triangle',gain:.2})},
+  end(kind){
+    if(!this.ensure())return;const t=this.at(0);
+    const seq=kind==='win'?[[523.3,0],[659.3,.12],[784,.24],[1046.5,.36]]:kind==='lose'?[[440,0],[370,.16],[311.1,.32],[261.6,.5]]:[[523.3,0],[659.3,.2]];
+    for(const[f,d]of seq)this.tone(t+d,f,kind==='lose'?.5:.45,{type:'triangle',gain:.2});
+    if(kind==='win')for(const f of[523.3,659.3,784])this.tone(t+.5,f,1.1,{type:'sine',gain:.1,attack:.02});
+  },
+  tick(urgent){if(!this.ensure())return;this.knock(this.at(0),{freq:urgent?4200:3200,q:5,dur:.025,gain:urgent?.7:.45,body:0})},
+  onMove(m,ev,land){
+    if(!settings.sfx)return;
+    if(m.flag==='k'||m.flag==='q')this.castle(land);
+    else if(m.captured)this.capture(land,VAL[C.typ(m.captured)]);
+    else this.move(land);
+    if(m.promo)this.promote(land+90);
+    if(ev.check&&!ev.mate)this.check(land+130);
+  },
+};
+/* browsers only start audio after the person touches the page */
+const unlockAudio=()=>{if(settings.sfx)Sfx.ensure()};
+addEventListener('pointerdown',unlockAudio,{passive:true});addEventListener('keydown',unlockAudio);
+const SFX_ON='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const SFX_OFF='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>';
+function renderSfx(){const b=$('#btnSfx');b.innerHTML=settings.sfx?SFX_ON:SFX_OFF;const l=settings.sfx?'ปิดเสียงเอฟเฟกต์':'เปิดเสียงเอฟเฟกต์';b.title=l;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',String(!settings.sfx))}
+function toggleSfx(){settings.sfx=!settings.sfx;saveSettings();renderSfx();if(settings.sfx){Sfx.ensure();Sfx.move(0)}}
+
 /* ---------- Input: tap to select then tap a target, or drag ---------- */
 let drag=null;
 function sqFromPoint(x,y){
@@ -660,6 +737,7 @@ function showEnd(){
   const o=G.over,d=$('#dlgEnd');
   $('#endTitle').textContent=resultTitle();$('#endReason').textContent=resultReason();
   $('#endIcon').innerHTML=pieceSVG(o.winner==='b'?'k':'K');
+  if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
   d.returnValue='';if(!d.open)d.showModal();
 }
 $('#dlgEnd').addEventListener('close',()=>{if($('#dlgEnd').returnValue==='again')newGame()});
@@ -713,11 +791,13 @@ document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
   else if(e.key==='f'&&!e.ctrlKey&&!e.metaKey){G.flipped=!G.flipped;render()}
+  else if(e.key==='m'&&!e.ctrlKey&&!e.metaKey)toggleSfx();
   else if(e.key===' '&&G.mode==='bvb'){e.preventDefault();togglePause()}
   else if(e.key==='Escape'&&G.sel>=0){G.sel=-1;render()}
 });
 addEventListener('resize',renderButtons);
 
 Voice.init();
+$('#btnSfx').addEventListener('click',toggleSfx);renderSfx();
 newGame();
 })();
