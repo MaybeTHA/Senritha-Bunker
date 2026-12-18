@@ -185,12 +185,11 @@ function attacked(v,b,sq,by,lf){
     for(const s of v.PA[w?'b':'w'][sq])if(b[s]===U&&(!lf||ok(s)))return true;
     for(const ray of v.CA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Cn&&(!lf||ok(s)))return true;break}}
     for(const ray of v.ZA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Zp&&(!lf||ok(s)))return true;break}}
-    /* zapata stab: a king next to a zapata, or with one of its own pieces in between, is in check */
-    const t=b[sq],king=t&&typ(t)==='k'&&isW(t)!==w;
-    for(const ray of v.D2[sq]){
-      const s1=ray[0],p1=b[s1];
-      if(p1===Zp){if(!lf||ok(s1))return true;continue}
-      if(king&&p1&&ray.length>1&&b[ray[1]]===Zp&&isW(p1)!==w&&(!lf||ok(ray[1])))return true;
+    /* spearman stab through a blocker: a king with one of its own pieces between it and a spearman, in a line, is in check */
+    const t=b[sq];
+    if(t&&typ(t)==='k'&&isW(t)!==w)for(const ray of v.D2[sq]){
+      const p1=b[ray[0]];
+      if(p1&&ray.length>1&&b[ray[1]]===Zp&&isW(p1)!==w&&(!lf||ok(ray[1])))return true;
     }
   }
   return false;
