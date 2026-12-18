@@ -594,7 +594,9 @@ const LMR=[];for(let d=0;d<64;d++){LMR[d]=[];for(let n=0;n<256;n++)LMR[d][n]=d&&
 function think(fen,opt){
   const v=VARIANTS[opt.variant]||VARIANTS.classic;
   const st=fromFEN(fen,v);
-  const root=legalMoves(st,true);
+  let root=legalMoves(st,true);
+  /* opt.from: only moves of pieces on these squares (a bot that owns half of a shared army) */
+  if(opt.from){const f=new Set(opt.from),r=root.filter(m=>f.has(m.from));if(r.length)root=r}
   if(!root.length)return null;
   if(root.length===1)return{move:root[0],depth:0,score:0};
   const deadline=Date.now()+opt.timeMs;

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261218">
+<link rel="stylesheet" href="style.css?v=20261218c">
 </head>
 <body data-view="lobby">
 <!-- Lobby: news, Play, My Kingdom -->
@@ -30,6 +30,7 @@
         <p>หมากรุกสากล สนามใหญ่ 16x16 และกองทัพที่คุณจัดเอง เล่นกับบอท กับเพื่อน หรือนั่งดูบอทสู้กัน</p>
         <div class="hero-actions">
           <button class="btn primary big" id="btnPlay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Play</button>
+          <button class="btn big" id="btnOnline"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5"/></svg>ออนไลน์ 2v1</button>
           <button class="btn big" id="btnKingdom"><svg viewBox="0 0 24 24"><path d="M4 20V9l3 2V6l5 3 5-3v5l3-2v11z"/><path d="M10 20v-4h4v4"/></svg>My Kingdom</button>
         </div>
         <button class="resume" id="btnResume" hidden><span>เกมที่ค้างไว้</span><b id="resumeText"></b><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -217,8 +218,34 @@
   </form>
 </dialog>
 
+<dialog class="dlg room" id="dlgRoom" aria-labelledby="roomTitle">
+  <div class="dlg-body">
+    <h2 id="roomTitle">ออนไลน์ 2v1</h2>
+    <p class="sub">สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน เล่นคนละเครื่อง ทีมผลัดกันเดินทีละคน ที่นั่งไหนว่างใส่บอทได้</p>
+    <div id="roomStart" class="room-start">
+      <label class="fld"><span>ชื่อที่จะแสดง</span><input id="roomName" class="code-in name-in" type="text" maxlength="16" autocomplete="nickname" placeholder="ชื่อของคุณ"></label>
+      <button class="btn primary" id="roomCreate" type="button">สร้างห้องใหม่</button>
+      <div class="or"><span>หรือเข้าห้องเพื่อน</span></div>
+      <div class="join"><input id="roomCode" class="code-in" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="รหัส 5 ตัว" aria-label="รหัสห้อง"><button class="btn" id="roomJoin" type="button">เข้าห้อง</button></div>
+    </div>
+    <div id="roomIn" class="room-in" hidden>
+      <div class="rcode"><span>รหัสห้อง</span><b id="roomCodeShow"></b><button class="btn sm" id="roomCopy" type="button">คัดลอก</button></div>
+      <div class="seats" id="seats"></div>
+      <div class="team-pick"><span>ทีม 2 คนเล่นฝ่าย</span><div class="seg" id="roomTeam"><button type="button" data-v="w">ขาว</button><button type="button" data-v="b">ดำ</button></div></div>
+      <div class="team-pick" id="roomLevelRow" hidden><span>ระดับบอท</span><div class="seg lv" id="roomLevel"></div></div>
+      <p class="room-wait" id="roomWait"></p>
+    </div>
+    <p class="code-msg" id="roomMsg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="roomLeave" type="button" hidden>ออกจากห้อง</button>
+      <button class="btn" id="roomClose" type="button">ปิด</button>
+      <button class="btn primary" id="roomGo" type="button" hidden>เริ่มเกม</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261218"></script>
-<script src="app.js?v=20261218"></script>
+<script src="engine.js?v=20261218c"></script>
+<script src="app.js?v=20261218c"></script>
 </body>
 </html>
