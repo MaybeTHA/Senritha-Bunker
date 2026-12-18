@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261218b">
+<link rel="stylesheet" href="style.css?v=20261218c">
 </head>
 <body data-view="lobby">
 <!-- Lobby: news, Play, My Kingdom -->
@@ -221,7 +221,7 @@
 <dialog class="dlg room" id="dlgRoom" aria-labelledby="roomTitle">
   <div class="dlg-body">
     <h2 id="roomTitle">ออนไลน์ 2v1</h2>
-    <p class="sub">สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน เล่นคนละเครื่อง ทีมผลัดกันเดินทีละคน</p>
+    <p class="sub">สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน เล่นคนละเครื่อง ทีมผลัดกันเดินทีละคน ที่นั่งไหนว่างใส่บอทได้</p>
     <div id="roomStart" class="room-start">
       <label class="fld"><span>ชื่อที่จะแสดง</span><input id="roomName" class="code-in name-in" type="text" maxlength="16" autocomplete="nickname" placeholder="ชื่อของคุณ"></label>
       <button class="btn primary" id="roomCreate" type="button">สร้างห้องใหม่</button>
@@ -232,6 +232,7 @@
       <div class="rcode"><span>รหัสห้อง</span><b id="roomCodeShow"></b><button class="btn sm" id="roomCopy" type="button">คัดลอก</button></div>
       <div class="seats" id="seats"></div>
       <div class="team-pick"><span>ทีม 2 คนเล่นฝ่าย</span><div class="seg" id="roomTeam"><button type="button" data-v="w">ขาว</button><button type="button" data-v="b">ดำ</button></div></div>
+      <div class="team-pick" id="roomLevelRow" hidden><span>ระดับบอท</span><div class="seg lv" id="roomLevel"></div></div>
       <p class="room-wait" id="roomWait"></p>
     </div>
     <p class="code-msg" id="roomMsg" role="status"></p>
@@ -244,7 +245,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261218b"></script>
-<script src="app.js?v=20261218b"></script>
+<script src="engine.js?v=20261218c"></script>
+<script src="app.js?v=20261218c"></script>
 </body>
 </html>

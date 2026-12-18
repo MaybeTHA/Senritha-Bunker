@@ -113,7 +113,7 @@ const G={
   mode2:null,sum:[],sumPick:-1, /* skill input: 'bind' or 'summon', chosen summon pairs, piece being placed */
 };
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
-const isBot=c=>G.mode==='bvb'||(G.mode==='bot'&&c!==G.human);
+const isBot=c=>G.mode==='bvb'||(G.mode==='bot'&&c!==G.human)||(G.mode==='team'&&!!G.st&&c===G.st.turn&&!!T.bots[teamCtrl()]);
 const isBotTurn=()=>isBot(G.st.turn);
 const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending&&(G.mode!=='team'||teamCtrl()===T.me);
 const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&!G.away&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
@@ -224,7 +224,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261218b');
+    worker=new Worker('engine.js?v=20261218c');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -237,12 +237,13 @@ function cancelBot(){
 }
 function botOptions(){
   const o=Object.assign({variant:G.v.id},LEVELS[G.levels[G.st.turn]-1][G.variant]);
+  if(G.mode==='team'){const c=teamCtrl();if(c!=='S'){o.from=[];for(let q=0;q<G.v.N;q++)if(T.own[q]===SIDE_N[c])o.from.push(q)}}
   if(G.tc){const left=G.clocks[G.st.turn];o.timeMs=Math.max(150,Math.min(o.timeMs,left/30+G.tc.inc*.7))}
   return o;
 }
 const botMsg=id=>({id,fen:C.toFEN(G.st),history:G.hist.map(h=>h.fen),opt:botOptions()});
 function maybeBot(){
-  if(G.over||G.paused||G.away||!isBotTurn()||G.thinking)return;
+  if(G.over||G.paused||G.away||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
   const msg=botMsg(id),w=getWorker();
@@ -1058,7 +1059,7 @@ addEventListener('resize',()=>{if(G.st)renderButtons()});
    The host's browser is the referee: guests send moves, the host checks and passes them on in order. */
 const SEATS=['L','R','S'],SIDE_N={L:1,R:2};
 const SEAT_INFO={L:{name:'ทีม ฝั่งควีน',sub:'คุมหมากคอลัมน์ a ถึง d',back:'RNBQ'},R:{name:'ทีม ฝั่งคิง',sub:'คุมหมากคอลัมน์ e ถึง h',back:'KBNR'},S:{name:'เดี่ยว',sub:'คุมทัพเต็มคนเดียว',back:'RNBQKBNR'}};
-const T={team:'w',me:null,names:{L:'',R:'',S:''},own:null,next:'L'};
+const T={team:'w',me:null,names:{L:'',R:'',S:''},bots:{},own:null,next:'L'};
 const otherSide=s=>s==='L'?'R':'L';
 const myColor=()=>T.me==='S'?(T.team==='w'?'b':'w'):T.team;
 /* who owns each team piece: 1 queen side, 2 king side, 0 not a team piece */
@@ -1102,11 +1103,27 @@ function loadPeer(){
 }
 
 const Net={
-  peer:null,host:false,code:'',me:null,name:'',started:false,applying:false,
+  peer:null,host:false,code:'',me:null,name:'',started:false,applying:false,level:3,
   seats:{L:null,R:null,S:null}, /* host: {name, conn (null for the host itself), on} */
   view:{L:null,R:null,S:null},  /* what everybody sees: {name,on} */
   conn:null,                    /* guest: link to the host */
+  hb:0,seen:0,
+  beat(){
+    clearInterval(this.hb);this.seen=Date.now();
+    this.hb=setInterval(()=>{
+      const now=Date.now();
+      if(this.host){
+        for(const s of SEATS){const x=this.seats[s];if(!x||!x.conn||!x.on)continue;
+          if(now-(x.seen||now)>12000){const c=x.conn;this.drop(c);try{c.close()}catch(e){}continue}
+          try{x.conn.send({t:'ping'})}catch(e){}}
+      }else if(this.conn){
+        if(now-this.seen>15000){const c=this.conn;this.conn=null;try{c.close()}catch(e){}this.lost();return}
+        try{this.conn.send({t:'pong'})}catch(e){}
+      }
+    },3000);
+  },
   reset(){
+    clearInterval(this.hb);this.hb=0;
     try{if(this.peer)this.peer.destroy()}catch(e){}
     Object.assign(this,{peer:null,host:false,code:'',me:null,started:false,conn:null,seats:{L:null,R:null,S:null},view:{L:null,R:null,S:null}});
   },
@@ -1116,7 +1133,7 @@ const Net={
     try{await loadPeer()}catch(e){roomMsg('โหลดระบบออนไลน์ไม่ได้ ลองเช็กอินเทอร์เน็ต','bad');return}
     const tryOpen=(n)=>{
       const code=newCode(),peer=new Peer(roomId(code),peerOpts());this.peer=peer;
-      peer.on('open',()=>{this.host=true;this.code=code;this.me='L';this.seats.L={name,conn:null,on:true};this.share();roomMsg('')});
+      peer.on('open',()=>{this.host=true;this.code=code;this.me='L';this.seats.L={name,conn:null,on:true};this.share();roomMsg('');this.beat()});
       peer.on('connection',c=>this.accept(c));
       let tries=0;peer.on('disconnected',()=>{if(this.peer===peer&&!peer.destroyed&&tries++<3)setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},1500*tries)});
       peer.on('error',e=>{
@@ -1136,13 +1153,19 @@ const Net={
   seatOf(c){return SEATS.find(s=>this.seats[s]&&this.seats[s].conn===c)||null},
   hostData(c,d){
     if(!d||typeof d!=='object')return;
+    {const x=SEATS.map(s=>this.seats[s]).find(x=>x&&x.conn===c);if(x)x.seen=Date.now()}
+    if(d.t==='pong')return;
     const name=String(d.name||'').trim().slice(0,16)||'ผู้เล่น';
     if(d.t==='hi'){
       /* a returning player takes back the seat that has their name and is offline */
-      let s=SEATS.find(x=>this.seats[x]&&!this.seats[x].on&&this.seats[x].name===name);
+      let s=SEATS.find(x=>this.seats[x]&&!this.seats[x].bot&&!this.seats[x].on&&this.seats[x].name===name);
+      if(!s&&this.started)s=SEATS.find(x=>this.seats[x]&&this.seats[x].bot&&this.seats[x].was===name);
       if(!s&&!this.started)s=SEATS.find(x=>!this.seats[x]);
       if(!s){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
-      this.seats[s]={name,conn:c,on:true};this.share();
+      const wasBot=this.seats[s]&&this.seats[s].bot;
+      this.seats[s]={name,conn:c,on:true,seen:Date.now()};
+      if(this.started&&wasBot){if(G.thinking)cancelBot();T.bots=this.bots();T.names=this.names();this.broadcast({t:'bots',bots:T.bots,names:T.names});render();maybeBot()}
+      this.share();
       if(this.started)c.send(this.syncMsg());
       return;
     }
@@ -1161,25 +1184,36 @@ const Net={
   },
   drop(c){
     const s=this.seatOf(c);if(!s)return;
-    if(this.started){this.seats[s].on=false;this.seats[s].conn=null;toast(`${this.seats[s].name} หลุดจากห้อง เข้ารหัสเดิมด้วยชื่อเดิมเพื่อเล่นต่อ`)}
+    if(this.started){this.seats[s].on=false;this.seats[s].conn=null;toast(`${this.seats[s].name} หลุดจากห้อง เข้าห้องใหม่ด้วยชื่อเดิม หรือให้บอทเล่นแทนได้ที่ห้อง`)}
     else this.seats[s]=null;
     this.share();
   },
   broadcast(msg){for(const s of SEATS){const x=this.seats[s];if(x&&x.conn&&x.on)try{x.conn.send(msg)}catch(e){}}},
   /* tell everyone who sits where */
   share(){
-    for(const s of SEATS){const x=this.seats[s];this.view[s]=x?{name:x.name,on:x.on}:null}
-    for(const s of SEATS){const x=this.seats[s];if(x&&x.conn&&x.on)try{x.conn.send({t:'room',code:this.code,seats:this.view,team:T.team,started:this.started,you:s})}catch(e){}}
+    for(const s of SEATS){const x=this.seats[s];this.view[s]=x?{name:x.name,on:x.on,bot:!!x.bot}:null}
+    for(const s of SEATS){const x=this.seats[s];if(x&&x.conn&&x.on)try{x.conn.send({t:'room',code:this.code,seats:this.view,team:T.team,level:this.level,started:this.started,you:s})}catch(e){}}
     renderRoom();
   },
-  names(){const n={};for(const s of SEATS)n[s]=this.seats[s]?this.seats[s].name:'';return n},
-  syncMsg(){return{t:'sync',team:T.team,names:this.names(),moves:G.hist.map(h=>C.uid(h.move)),over:G.over}},
+  names(){const n={};for(const s of SEATS){const x=this.seats[s];n[s]=!x?'':x.bot?botName(this.level):x.name}return n},
+  bots(){const b={};for(const s of SEATS)if(this.seats[s]&&this.seats[s].bot)b[s]=1;return b},
+  /* host: put a bot in an empty seat, take it out, or let a bot play for someone who dropped */
+  setBot(s,on){
+    if(!this.host||!SEATS.includes(s))return;
+    const x=this.seats[s];
+    if(on){if(x&&x.on)return;this.seats[s]={bot:true,name:'บอท',conn:null,on:true,was:x?x.name:''}}
+    else{if(!x||!x.bot||this.started)return;this.seats[s]=null}
+    if(this.started){T.bots=this.bots();T.names=this.names();this.broadcast({t:'bots',bots:T.bots,names:T.names});render();maybeBot()}
+    this.share();
+  },
+  setLevel(l){if(!this.host||this.started)return;this.level=Math.max(1,Math.min(5,l|0));this.share()},
+  syncMsg(){return{t:'sync',team:T.team,names:this.names(),bots:this.bots(),level:this.level,moves:G.hist.map(h=>C.uid(h.move)),over:G.over}},
   setTeam(c){if(!this.host||this.started)return;T.team=c;this.share()},
   start(){
     if(!this.host)return;
-    if(!SEATS.every(s=>this.seats[s]&&this.seats[s].on)){roomMsg('ต้องมีผู้เล่นครบ 3 คนก่อน','bad');return}
-    this.started=true;T.names=this.names();
-    this.broadcast({t:'start',team:T.team,names:T.names});this.share();
+    if(!SEATS.every(s=>this.seats[s]&&this.seats[s].on)){roomMsg('ที่นั่งยังไม่ครบ ชวนเพื่อนหรือใส่บอทให้ครบ 3 ที่','bad');return}
+    this.started=true;T.names=this.names();T.bots=this.bots();TEAM_CFG.level=this.level;
+    this.broadcast({t:'start',team:T.team,names:T.names,bots:T.bots,level:this.level});this.share();
     beginTeam(this.me);
   },
   endResign(seat){
@@ -1196,7 +1230,7 @@ const Net={
     peer.on('open',()=>{
       const c=peer.connect(roomId(code),{reliable:true});this.conn=c;
       const wait=setTimeout(()=>{if(this.conn===c&&!c.open){roomMsg('ไม่พบห้องนี้ เช็กรหัสอีกครั้ง','bad');this.reset()}},9000);
-      c.on('open',()=>{clearTimeout(wait);this.code=code;c.send({t:'hi',name});roomMsg('')});
+      c.on('open',()=>{clearTimeout(wait);this.code=code;c.send({t:'hi',name});roomMsg('');this.beat()});
       c.on('data',d=>this.guestData(d));
       c.on('close',()=>{if(this.conn!==c)return;this.conn=null;this.lost()});
     });
@@ -1210,9 +1244,12 @@ const Net={
   },
   guestData(d){
     if(!d||typeof d!=='object')return;
+    this.seen=Date.now();
+    if(d.t==='ping')return;
     if(d.t==='full'){roomMsg('ห้องเต็มแล้ว','bad');this.reset();renderRoom();return}
-    if(d.t==='room'){this.code=d.code;this.view=d.seats;this.me=d.you;this.started=d.started;T.team=d.team;renderRoom();return}
-    if(d.t==='start'){T.team=d.team;T.names=d.names;this.started=true;beginTeam(this.me);return}
+    if(d.t==='room'){this.code=d.code;this.view=d.seats;this.me=d.you;this.started=d.started;T.team=d.team;this.level=d.level||3;renderRoom();return}
+    if(d.t==='start'){T.team=d.team;T.names=d.names;T.bots=d.bots||{};TEAM_CFG.level=this.level=d.level||3;this.started=true;beginTeam(this.me);return}
+    if(d.t==='bots'){T.bots=d.bots||{};T.names=d.names;if(G.mode==='team')render();return}
     if(d.t==='sync'){this.catchUp(d);return}
     if(d.t==='mv'){
       if(G.mode!=='team')return;
@@ -1226,7 +1263,7 @@ const Net={
   },
   ask(){if(this.conn)this.conn.send({t:'sync'})},
   catchUp(d){
-    T.team=d.team;T.names=d.names;this.started=true;
+    T.team=d.team;T.names=d.names;T.bots=d.bots||{};TEAM_CFG.level=this.level=d.level||3;this.started=true;
     beginTeam(this.me,true);
     this.applying=true;
     for(const u of d.moves){const m=byUid(u);if(!m)break;applyQuiet(m)}
@@ -1256,6 +1293,7 @@ const Net={
   },
 };
 const TEAM_CFG={variant:'classic',army:'std',mode:'team',tc:'0',side:'w',level:3,levelW:3,levelB:3};
+const botName=l=>`บอท ${LEVELS[l-1].name}`;
 function netError(e){
   const t=e&&e.type;
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return'เชื่อมต่อเซิร์ฟเวอร์จับคู่ไม่ได้ ลองใหม่อีกครั้ง';
@@ -1290,21 +1328,35 @@ function renderRoom(){
   $('#seats').innerHTML=SEATS.map(s=>{
     const x=Net.view[s],info=SEAT_INFO[s],c=s==='S'?soloC:teamC;
     const pcs=[...info.back].map(ch=>rawSVG(c==='w'?ch:ch.toLowerCase(),'classic')).join('');
-    const who=x?`<b>${esc(x.name)}</b>${Net.me===s?' <em>คุณ</em>':''}${x.on?'':' <small>หลุด</small>'}`:'<span class="empty">ว่าง</span>';
-    const btn=!x&&!Net.started?`<button class="btn sm" data-seat="${s}">นั่งที่นี่</button>`:'';
+    const who=!x?'<span class="empty">ว่าง</span>':x.bot?`<b>${botName(Net.level)}</b>${x.was?` <small class="cover">แทน ${esc(x.was)}</small>`:''}`:`<b>${esc(x.name)}</b>${Net.me===s?' <em>คุณ</em>':''}${x.on?'':' <small>หลุด</small>'}`;
+    let btn='';
+    if(!x&&!Net.started)btn=`<button class="btn sm" data-seat="${s}">นั่งที่นี่</button>`+(Net.host?`<button class="btn sm" data-bot="${s}">ใส่บอท</button>`:'');
+    else if(x&&x.bot&&Net.host&&!Net.started)btn=`<button class="btn sm" data-unbot="${s}">เอาบอทออก</button>`;
+    else if(x&&!x.on&&Net.host&&Net.started)btn=`<button class="btn sm" data-bot="${s}">ให้บอทเล่นแทน</button>`;
+    if(btn)btn=`<span class="seat-btns">${btn}</span>`;
     return`<div class="seat${Net.me===s?' me':''}${s==='S'?' solo':''}"><div class="seat-hd"><span>${info.name} <small>${c==='w'?'ขาว':'ดำ'}</small></span>${btn}</div><div class="seat-pcs">${pcs}</div><div class="seat-who">${who}</div><small class="seat-sub">${info.sub}</small></div>`;
   }).join('');
   for(const b of $$('#roomTeam button'))b.classList.toggle('on',b.dataset.v===T.team),b.disabled=!Net.host||Net.started;
+  const anyBot=SEATS.some(s=>Net.view[s]&&Net.view[s].bot);
+  $('#roomLevelRow').hidden=!anyBot;
+  for(const b of $$('#roomLevel button'))b.classList.toggle('on',+b.dataset.v===Net.level),b.disabled=!Net.host||Net.started;
   const full=SEATS.every(s=>Net.view[s]&&Net.view[s].on);
   $('#roomGo').disabled=!full;
   $('#roomGo').textContent=Net.started?'เริ่มเกมใหม่':'เริ่มเกม';
-  $('#roomWait').textContent=Net.started?'เกมกำลังเล่นอยู่':full?(Net.host?'ครบ 3 คนแล้ว กดเริ่มเกมได้เลย':'ครบแล้ว รอเจ้าของห้องเริ่มเกม'):'ส่งรหัสห้องให้เพื่อนอีก '+SEATS.filter(s=>!Net.view[s]).length+' คน';
+  $('#roomWait').textContent=Net.started?'เกมกำลังเล่นอยู่':full?(Net.host?'ครบ 3 ที่แล้ว กดเริ่มเกมได้เลย':'ครบแล้ว รอเจ้าของห้องเริ่มเกม'):`ว่างอีก ${SEATS.filter(s=>!Net.view[s]).length} ที่: ส่งรหัสห้องให้เพื่อน${Net.host?' หรือกดใส่บอท':''}`;
 }
 $('#roomCreate').addEventListener('click',()=>Net.create(roomName()));
 $('#roomJoin').addEventListener('click',()=>Net.join($('#roomCode').value,roomName()));
 $('#roomCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#roomJoin').click()}});
 $('#roomCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
-$('#seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b)Net.seat(b.dataset.seat)});
+$('#seats').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.seat)Net.seat(b.dataset.seat);
+  else if(b.dataset.bot)Net.setBot(b.dataset.bot,true);
+  else if(b.dataset.unbot)Net.setBot(b.dataset.unbot,false);
+});
+$('#roomLevel').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-v="${i+1}">${l.name}</button>`).join('');
+$('#roomLevel').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)Net.setLevel(+b.dataset.v)});
 $('#roomTeam').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)Net.setTeam(b.dataset.v)});
 $('#roomGo').addEventListener('click',()=>Net.start());
 $('#roomLeave').addEventListener('click',async()=>{
@@ -1361,7 +1413,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
-  {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน',go:'online'},
+  {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้',go:'online'},
   {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู ซาปาต้า เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
   {tag:'ใหม่',title:'สกินหมาก',text:'ซื้อสกินด้วยเหรียญทอง แล้วแต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',go:'kingdom:skin'},
   {tag:'ทอง',title:'เล่นแล้วได้ทอง',text:'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง'},

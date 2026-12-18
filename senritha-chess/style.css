@@ -431,3 +431,8 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .sq.half::after{content:"";position:absolute;left:50%;bottom:5%;width:22%;height:6%;min-height:3px;transform:translateX(-50%);border-radius:999px;background:#C9A227;z-index:4;pointer-events:none}
 @media (max-width:480px){.seat{padding:8px}.seat-pcs,.seat-pcs svg{height:20px}.seat-pcs svg{width:20px}.seat-sub{display:none}.seat-hd{font-size:13px}}
 @media (max-width:340px){.seats{grid-template-columns:1fr}}
+.seat-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.seat-who .cover{color:var(--fg-2)}
+.seg.lv{flex:1;max-width:380px}
+.seg.lv button{padding:0 4px;font-size:13px;min-width:0}
+@media (max-width:480px){.team-pick:has(.lv){flex-direction:column;align-items:stretch}.seg.lv{max-width:none}.seat-hd{flex-wrap:wrap}}
