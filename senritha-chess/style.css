@@ -385,3 +385,4 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
   .skill-card{order:0}
 }
 @media (prefers-reduced-motion:reduce){.hero-art .row i,.scene .flag,.parade i,.skill-card,.picker{animation:none}}
+.sq.undead .pc{filter:drop-shadow(0 0 4px rgba(120,230,150,.75)) saturate(.7) hue-rotate(60deg)}

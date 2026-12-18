@@ -46,8 +46,10 @@ function makeVariant(id,W,H,start,o){
       return list;
     });
     /* moves, and the reverse rays used to ask "is this square attacked by one" (white moves up the board) */
-    v.CM={w:lim([[-1,-1],[1,-1]],2),b:lim([[-1,1],[1,1]],2)};
-    v.CA={w:lim([[1,1],[-1,1]],2),b:lim([[1,-1],[-1,-1]],2)};
+    /* necromancer: forward diagonals up to 2, back diagonals 1 */
+    const cat=(x,y)=>x.map((l,i)=>l.concat(y[i]));
+    v.CM={w:cat(lim([[-1,-1],[1,-1]],2),lim([[-1,1],[1,1]],1)),b:cat(lim([[-1,1],[1,1]],2),lim([[-1,-1],[1,-1]],1))};
+    v.CA={w:cat(lim([[1,1],[-1,1]],2),lim([[1,-1],[-1,-1]],1)),b:cat(lim([[1,-1],[-1,-1]],2),lim([[1,1],[-1,1]],1))};
     v.ZM={w:lim([[0,-1],[-1,1],[1,1]],2),b:lim([[0,1],[-1,-1],[1,-1]],2)};
     v.ZA={w:lim([[0,1],[1,-1],[-1,-1]],2),b:lim([[0,-1],[1,1],[-1,1]],2)};
     v.D2=lim([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],2);
@@ -71,7 +73,7 @@ const PI={P:0,N:1,B:2,R:3,Q:4,K:5,p:6,n:7,b:8,r:9,q:10,k:11,A:12,C:13,Z:14,S:15,
 const NP=22;
 /* extra state on kingdom boards (unit data, spent archer squares, last death) hashes through a mixer */
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
-const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20;
+const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l;
 function tg(st,k){st.hl^=mix(k*2+1);st.hh^=mix(k*2+7)&0xFFFFF}
 function tp(st,p,s){const i=PI[p]*st.v.N+s;st.hl^=st.v.Z.lo[i];st.hh^=st.v.Z.hi[i]}
 function zobrist(v){
@@ -89,7 +91,7 @@ function rehash(st){
   if(st.epHashed)for(const s of st.ep){a^=Z.lo[Z.ep+s];h^=Z.hi[Z.ep+s]}
   st.hl=a;st.hh=h;
   if(v.kd){
-    for(let s=0;s<v.N;s++){if(st.dat[s])tg(st,DK(s,st.dat[s]));if(st.shot.w[s])tg(st,SK('w',s));if(st.shot.b[s])tg(st,SK('b',s))}
+    for(let s=0;s<v.N;s++){if(st.dat[s])tg(st,DK(s,st.dat[s]));if(st.life[s])tg(st,LK(s,st.life[s]));if(st.shot.w[s])tg(st,SK('w',s));if(st.shot.b[s])tg(st,SK('b',s))}
     if(st.death>=0)tg(st,DD+st.death);
   }
 }
@@ -118,25 +120,25 @@ function fromFEN(fen,v){
   rehash(st);
   return st;
 }
-/* Kingdom extras, a 7th FEN field: links;white spent squares;black spent squares;raised pawns;last death
-   e.g. "e1>d2;d5,e6;;e4:2;e5" (archer e1 partners d2, raised pawn on e4 has 2 turns left). "-" when empty. */
+/* Kingdom extras, a 7th FEN field: links;white spent squares;black spent squares;raised pieces;last death
+   e.g. "e1>d2;d5,e6;;e4:2;e5" (archer e1 partners d2, the raised piece on e4 has 2 turns left). "-" when empty. */
 function readExtra(st,x){
   const v=st.v,N=v.N,b=st.board;
-  st.id=new Int16Array(N);st.dat=new Int16Array(N);st.shot={w:new Uint8Array(N),b:new Uint8Array(N)};st.nz={w:0,b:0};st.death=-1;
+  st.id=new Int16Array(N);st.dat=new Int16Array(N);st.life=new Int8Array(N);st.shot={w:new Uint8Array(N),b:new Uint8Array(N)};st.nz={w:0,b:0};st.death=-1;
   let n=0;for(let s=0;s<N;s++)if(b[s])st.id[s]=++n;st.nid=n;
   const g=(x&&x!=='-'?x:'').split(';'),list=i=>(g[i]||'').split(',').filter(Boolean);
   for(const it of list(0)){const[a,t]=it.split('>').map(q=>sqIndex(v,q));if(a>=0&&t>=0&&b[a]&&typ(b[a])==='a'&&b[t]&&isW(b[t])===isW(b[a]))st.dat[a]=st.id[t]}
   for(const c of['w','b'])for(const it of list(c==='w'?1:2)){const s=sqIndex(v,it);if(s>=0)st.shot[c][s]=1}
-  for(const it of list(3)){const[q,l]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&typ(b[s])==='u')st.dat[s]=Math.max(1,Math.min(3,+l||3))}
+  for(const it of list(3)){const[q,l]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&typ(b[s])!=='k')st.life[s]=Math.max(1,Math.min(3,+l||3))}
   const d=sqIndex(v,g[4]||'');if(d>=0)st.death=d;
-  for(let s=0;s<N;s++)if(b[s]&&typ(b[s])==='u'){if(!st.dat[s])st.dat[s]=3;st.nz[isW(b[s])?'w':'b']++}
+  for(let s=0;s<N;s++)if(b[s]){if(typ(b[s])==='u'&&!st.life[s])st.life[s]=3;if(st.life[s])st.nz[isW(b[s])?'w':'b']++}
 }
 function extraStr(st){
   const v=st.v,b=st.board,nm=s=>sqName(v,s),links=[],sw=[],sb=[],zs=[];
   for(let s=0;s<v.N;s++){
     const p=b[s];
     if(p&&typ(p)==='a'){const ps=partnerOf(st,isW(p)?'w':'b',s);if(ps>=0)links.push(nm(s)+'>'+nm(ps))}
-    if(p&&typ(p)==='u')zs.push(nm(s)+':'+st.dat[s]);
+    if(p&&st.life[s])zs.push(nm(s)+':'+st.life[s]);
     if(st.shot.w[s])sw.push(nm(s));if(st.shot.b[s])sb.push(nm(s));
   }
   const out=[links.join(','),sw.join(','),sb.join(','),zs.join(','),st.death>=0?nm(st.death):''].join(';');
@@ -257,7 +259,8 @@ function genK(st,s,p,t,capsOnly,out,bot){
       else out.push(mv(s,ray[0],p,n1,'t'));
     }
   }else if(t==='s'){
-    if(!capsOnly)for(const to of v.RING[s])if(b[to]==null)out.push(mv(s,to,p,null,'n'));
+    /* it captures only pieces worth under 4 points, so it never checks a king */
+    for(const to of v.RING[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w&&PTS[typ(q)]<4)out.push(mv(s,to,p,q,'c'))}
     if(!capsOnly)summons(st,s,p,out,bot);
   }
 }
@@ -306,19 +309,21 @@ function plMove(st,c,from,to){const L=st.pl[c],i=st.pos[from];L[i]=to;st.pos[to]
 function plRemove(st,c,sq){const L=st.pl[c],i=st.pos[sq],last=L.pop();if(last!==sq){L[i]=last;st.pos[last]=i}st.pos[sq]=-1}
 function plAdd(st,c,sq){const L=st.pl[c];st.pos[sq]=L.length;L.push(sq)}
 function kRemove(st,c,sq){
-  const p=st.board[sq],r=[sq,p,st.id[sq],st.dat[sq]];
-  tp(st,p,sq);if(r[3])tg(st,DK(sq,r[3]));
-  plRemove(st,c,sq);st.board[sq]=null;st.id[sq]=0;st.dat[sq]=0;
-  if(typ(p)==='u')st.nz[c]--;
+  const p=st.board[sq],r=[sq,p,st.id[sq],st.dat[sq],st.life[sq]];
+  tp(st,p,sq);if(r[3])tg(st,DK(sq,r[3]));if(r[4])tg(st,LK(sq,r[4]));
+  plRemove(st,c,sq);st.board[sq]=null;st.id[sq]=0;st.dat[sq]=0;st.life[sq]=0;
+  if(r[4])st.nz[c]--;
   return r;
 }
-function kRestore(st,c,r){const sq=r[0];st.board[sq]=r[1];st.id[sq]=r[2];st.dat[sq]=r[3];plAdd(st,c,sq);if(typ(r[1])==='u')st.nz[c]++}
+function kRestore(st,c,r){const sq=r[0];st.board[sq]=r[1];st.id[sq]=r[2];st.dat[sq]=r[3];st.life[sq]=r[4];plAdd(st,c,sq);if(r[4])st.nz[c]++}
 function kMove(st,c,from,to,np){
-  const p=st.board[from],d=st.dat[from];np=np||p;
-  tp(st,p,from);tp(st,np,to);if(d){tg(st,DK(from,d));tg(st,DK(to,d))}
-  plMove(st,c,from,to);st.board[to]=np;st.board[from]=null;st.id[to]=st.id[from];st.id[from]=0;st.dat[to]=d;st.dat[from]=0;
+  const p=st.board[from],d=st.dat[from],l=st.life[from];np=np||p;
+  tp(st,p,from);tp(st,np,to);if(d){tg(st,DK(from,d));tg(st,DK(to,d))}if(l){tg(st,LK(from,l));tg(st,LK(to,l))}
+  plMove(st,c,from,to);st.board[to]=np;st.board[from]=null;st.id[to]=st.id[from];st.id[from]=0;st.dat[to]=d;st.dat[from]=0;st.life[to]=l;st.life[from]=0;
 }
-function kBack(st,c,from,to,p){st.board[from]=p;st.board[to]=null;plMove(st,c,to,from);st.id[from]=st.id[to];st.id[to]=0;st.dat[from]=st.dat[to];st.dat[to]=0}
+function kBack(st,c,from,to,p){st.board[from]=p;st.board[to]=null;plMove(st,c,to,from);st.id[from]=st.id[to];st.id[to]=0;st.dat[from]=st.dat[to];st.dat[to]=0;st.life[from]=st.life[to];st.life[to]=0}
+/* a raised piece: worth under 5 points it comes back as itself, otherwise (and pawns) as a raised pawn */
+const raiseAs=(q,us)=>{const t=typ(q),r=t==='p'||t==='u'||PTS[t]>=5?'u':t;return us==='w'?r.toUpperCase():r};
 function setDeath(st,sq){if(st.death>=0)tg(st,DD+st.death);st.death=sq;tg(st,DD+sq)}
 function makeK(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
@@ -328,7 +333,7 @@ function makeK(st,m){
   else if(f==='s'){u.caps.push(kRemove(st,them,m.to));st.shot[us][m.to]=1;tg(st,SK(us,m.to));setDeath(st,m.to)}
   else if(f==='r'){
     u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to);
-    const z=us==='w'?'U':'u';b[m.to]=z;plAdd(st,us,m.to);tp(st,z,m.to);st.id[m.to]=++st.nid;st.dat[m.to]=3;tg(st,DK(m.to,3));st.nz[us]++;raised=m.to;
+    const z=raiseAs(m.captured,us);b[m.to]=z;plAdd(st,us,m.to);tp(st,z,m.to);st.id[m.to]=++st.nid;st.dat[m.to]=0;st.life[m.to]=3;tg(st,LK(m.to,3));st.nz[us]++;raised=m.to;
   }
   else if(f==='t'){if(m.capSq>=0)u.caps.push(kRemove(st,them,m.capSq));u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to)}
   else if(f==='m'){kMove(st,us,m.sum[0],m.sum[1]);if(m.sum[2]>=0)kMove(st,us,m.sum[2],m.sum[3])}
@@ -340,14 +345,13 @@ function makeK(st,m){
     if(m.piece==='K')st.kw=m.to;else if(m.piece==='k')st.kb=m.to;
     if(v.castling){const c=st.castle&v.CR[m.from]&v.CR[m.to];if(c!==st.castle){st.hl^=Z.lo[Z.castle+st.castle]^Z.lo[Z.castle+c];st.hh^=Z.hi[Z.castle+st.castle]^Z.hi[Z.castle+c];st.castle=c}}
   }
-  /* raised pawns of the side that moved lose a turn; at zero they fall */
+  /* raised pieces of the side that moved lose a turn; at zero they fall */
   if(st.nz[us]){
-    const zp=us==='w'?'U':'u',L=st.pl[us];
+    const L=st.pl[us];
     for(let j=L.length-1;j>=0;j--){
-      const s=L[j];if(b[s]!==zp||s===raised)continue;
-      const d=st.dat[s];
+      const s=L[j],d=st.life[s];if(!d||s===raised)continue;
       if(d<=1){u.dec.push([s,d,kRemove(st,us,s)]);setDeath(st,s)}
-      else{u.dec.push([s,d,null]);tg(st,DK(s,d));st.dat[s]=d-1;tg(st,DK(s,d-1))}
+      else{u.dec.push([s,d,null]);tg(st,LK(s,d));st.life[s]=d-1;tg(st,LK(s,d-1))}
     }
   }
   if(st.epHashed)for(const s of st.ep){st.hl^=Z.lo[Z.ep+s];st.hh^=Z.hi[Z.ep+s]}
@@ -364,10 +368,10 @@ function unmakeK(st,m,u){
   const b=st.board,f=m.flag;
   st.turn=other(st.turn);if(st.turn==='b')st.full--;
   const us=st.turn,them=other(us);
-  for(let j=u.dec.length-1;j>=0;j--){const d=u.dec[j];if(d[2])kRestore(st,us,d[2]);st.dat[d[0]]=d[1]}
+  for(let j=u.dec.length-1;j>=0;j--){const d=u.dec[j];if(d[2])kRestore(st,us,d[2]);st.life[d[0]]=d[1]}
   if(f==='a')st.dat[m.from]=u.odat;
   else if(f==='s'){st.shot[us][m.to]=0;kRestore(st,them,u.caps[0])}
-  else if(f==='r'){plRemove(st,us,m.to);b[m.to]=null;st.id[m.to]=0;st.dat[m.to]=0;st.nz[us]--;kRestore(st,them,u.caps[0])}
+  else if(f==='r'){plRemove(st,us,m.to);b[m.to]=null;st.id[m.to]=0;st.dat[m.to]=0;st.life[m.to]=0;st.nz[us]--;kRestore(st,them,u.caps[0])}
   else if(f==='t'){for(let j=u.caps.length-1;j>=0;j--)kRestore(st,them,u.caps[j])}
   else if(f==='m'){if(m.sum[2]>=0)kBack(st,us,m.sum[2],m.sum[3],b[m.sum[3]]);kBack(st,us,m.sum[0],m.sum[1],b[m.sum[1]])}
   else{
@@ -523,6 +527,7 @@ function buildEval(v){
   const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p}
 }
 function evaluate(st){
+  const LF=st.v.kd?st.life:null;
   const v=st.v,W=v.W,H=v.H,P=v.pst,flip=v.flip,b=st.board;
   let sc=0,phase=0,wMat=0,bMat=0,wBish=0,bBish=0;
   const wp=[],bp=[],wFile=new Int8Array(W),bFile=new Int8Array(W);
@@ -530,13 +535,13 @@ function evaluate(st){
   const wr=[],br=[];
   for(const s of st.pl.w){
     const p=b[s],t=typ(p);if(t==='k')continue;
-    sc+=PV[t]+P[t][s];wMat+=PV[t];
+    sc+=PV[t]+P[t][s];wMat+=PV[t];if(LF&&LF[s])sc-=Math.round(PV[t]*(1-.15*LF[s])); /* a raised piece will fall soon */
     if(t==='p'){wp.push(s);const f=s%W,r=(s/W)|0;wFile[f]++;if(r>wMax[f])wMax[f]=r}
     else if(t!=='u'){phase+=PV[t];if(t==='b')wBish++;else if(t==='r')wr.push(s);else if(t==='a'&&st.dat[s])sc+=25}
   }
   for(const s of st.pl.b){
     const p=b[s],t=typ(p);if(t==='k')continue;
-    sc-=PV[t]+P[t][flip[s]];bMat+=PV[t];
+    sc-=PV[t]+P[t][flip[s]];bMat+=PV[t];if(LF&&LF[s])sc+=Math.round(PV[t]*(1-.15*LF[s]));
     if(t==='p'){bp.push(s);const f=s%W,r=(s/W)|0;bFile[f]++;if(r<bMin[f])bMin[f]=r}
     else if(t!=='u'){phase+=PV[t];if(t==='b')bBish++;else if(t==='r')br.push(s);else if(t==='a'&&st.dat[s])sc-=25}
   }
