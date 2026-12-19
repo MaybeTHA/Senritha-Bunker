@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219s');
+    worker=new Worker('engine.js?v=20261219t');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1849,17 +1849,69 @@ $('#codeForm').addEventListener('submit',e=>{
 function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b>${K.gold.toLocaleString('th-TH')}</b>`;el.title='เหรียญทอง';el.setAttribute('aria-label',`เหรียญทอง ${K.gold}`)}}
 
 /* ---------- Lobby ---------- */
-const NEWS=[
-  {tag:'ใหม่',title:'อัปเกรดคิง: เจ้าชาย และ Void Monarch',text:'ซื้อใน My Kingdom แล้วเลือกในจัดทัพ เจ้าชายกระโดดแบบม้าได้แต่ต้องอยู่หลังแนวหน้า Void Monarch มี 2 ชีวิต และยังมีราชาลับที่ปลดล็อคได้ด้วยโค้ด',go:'kingdom:hire'},
-  {tag:'ปรับ',title:'บาบาเลี่ยนคลั่งเลือด',text:'เดินและกินแบบคิงได้แล้ว กินตัวที่ไม่มีพวกคุ้มกันได้เดินต่อและพุ่งไกลขึ้นทุกครั้ง แต่จบคอมโบแล้วหมดแรง 1 ตา',go:'kingdom:hire'},
-  {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลังและแทนเบี้ยแถวหน้า 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเรือล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
-  {tag:'ใหม่',title:'ทหารใหม่ 4 แบบ',text:'นักรบยืนแทนเบี้ยในแถวหน้า บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน พาลาดินคุ้มกันพวกที่ยืนข้างหลัง และแอสซาซินล่องหนได้',go:'kingdom:hire'},
-  {tag:'ปรับ',title:'บอทง่ายลง และปรับสมดุลทหาร',text:'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม) ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้และแทงทะลุรุกคิงได้ เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้',go:'kingdom:hire'},
-  {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้',go:'online'},
-  {tag:'ใหม่',title:'My Kingdom เปิดแล้ว',text:'จ้างทหาร 4 แบบ นักธนู พลหอก เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม เลือก "ทัพของฉัน" ตอนเริ่มเกม',go:'kingdom'},
-  {tag:'ใหม่',title:'สกินหมาก',text:'ซื้อสกินด้วยเหรียญทอง แล้วแต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',go:'kingdom:skin'},
-  {tag:'ทอง',title:'เล่นแล้วได้ทอง',text:'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง'},
-  {tag:'โหมด',title:'Totally War 16x16',text:'กองทัพสองเท่า เบี้ยเดินแรกได้ถึง 3 ช่อง ดูบอทสู้กันพร้อมผู้บรรยายได้'},
+/* patch notes, newest first; v is the update number counted from the first release */
+const PATCHES=[
+  {v:16,date:'19 ธ.ค. 2026',title:'Void Monarch 3 เฟส และ Void Knight',go:'kingdom:hire',notes:[
+    'Void Monarch แบ่งเป็น 3 เฟส: ถูกผนึก พลังกลับมา และหมดพลัง มงกุฎเปลี่ยนตามเฟส',
+    'เลือกลูกน้องเป็น Void ได้สูงสุด 2 ตัว หมาก Void เห็นช่องที่ไปแล้วจะถูกกินเป็นคลื่นสีม่วง',
+    'หมาก Void เข้า 3 แถวหลังของศัตรูกลายเป็น Void Knight มี 2 ชีวิต ฆ่าได้ 2 ตัวโมนาร์คจะปลดผนึก',
+    'เฟส 2 โมนาร์คเดินแบบควีนไกล 5 ช่อง ใครกินมันถูกตรึง 2 ตา และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
+    'ราชาลับซ่อนจากช่องเลือกราชาจนกว่าจะปลดล็อค ไอคอนราชาแต่ละแบบไม่ซ้ำกัน',
+    'บอทโหมดทัพสุ่มสุ่มราชาด้วย',
+    'แก้: บาบาเลี่ยนที่กลายเป็น Void Knight ระหว่างคลั่งจะหยุดคลั่งทันที',
+    'Patch Notes มาแทนประกาศแบบเดิม']},
+  {v:15,date:'19 ธ.ค. 2026',title:'อัปเกรดคิง: เจ้าชาย และ Void Monarch',go:'kingdom:hire',notes:[
+    'ซื้อคิงแบบใหม่ใน My Kingdom แล้วเลือกในจัดทัพ',
+    'เจ้าชายกระโดดแบบม้าได้ แต่ต้องอยู่หลังแนวหน้า',
+    'Void Monarch มี 2 ชีวิต และมีราชาลับที่ปลดล็อคได้ด้วยโค้ด']},
+  {v:14,date:'19 ธ.ค. 2026',title:'บาบาเลี่ยนคลั่งเลือด',go:'kingdom:hire',notes:[
+    'เดินและกินแบบคิงได้แล้ว',
+    'กินตัวที่ไม่มีพวกคุ้มกันได้เดินต่อ และพุ่งไกลขึ้นทุกครั้ง',
+    'จบคอมโบแล้วหมดแรง 1 ตา']},
+  {v:13,date:'19 ธ.ค. 2026',title:'บอทระวังแอสซาซิน',notes:[
+    'บอทระวังตัวมากขึ้นเมื่อแอสซาซินของเราล่องหนอยู่']},
+  {v:12,date:'19 ธ.ค. 2026',title:'ปรับ Pick Lock',go:'pick',notes:[
+    'ฝ่ายดำแบนก่อน',
+    'คิง ควีน และเรือล็อกไว้',
+    'เลือกหมากแทนเบี้ยแถวหน้าได้ 2 ตัว']},
+  {v:11,date:'19 ธ.ค. 2026',title:'โหมด Pick Lock และทัพบอทสุ่ม',go:'pick',notes:[
+    'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลัง แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้',
+    'ดูบอทสองตัวดราฟต์กันเองได้',
+    'ให้บอทสุ่มทัพที่ต่างจากเราได้']},
+  {v:10,date:'19 ธ.ค. 2026',title:'บาบาเลี่ยนถอยได้',go:'kingdom:hire',notes:[
+    'กินได้แล้วถอยกลับได้']},
+  {v:9,date:'18 ธ.ค. 2026',title:'ทหารใหม่ 4 แบบ',go:'kingdom:hire',notes:[
+    'นักรบยืนแทนเบี้ยในแถวหน้า',
+    'บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน',
+    'พาลาดินคุ้มกันพวกที่ยืนข้างหลัง',
+    'แอสซาซินล่องหนได้']},
+  {v:8,date:'18 ธ.ค. 2026',title:'บอทง่ายลง และปรับสมดุลทหาร',go:'kingdom:hire',notes:[
+    'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม)',
+    'ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้ และแทงทะลุรุกคิงได้',
+    'เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้']},
+  {v:7,date:'18 ธ.ค. 2026',title:'ออนไลน์ 2v1',go:'online',notes:[
+    'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง',
+    'สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้']},
+  {v:6,date:'18 ธ.ค. 2026',title:'ปุ่มใส่โค้ด และโหลดไฟล์ใหม่',notes:[
+    'ปุ่มใส่โค้ดมีชื่อบอกชัดเจน',
+    'อัปเดตใหม่โหลดไฟล์ล่าสุดเสมอ ไม่ติดของเก่า']},
+  {v:5,date:'18 ธ.ค. 2026',title:'แลกโค้ด',notes:[
+    'ใส่โค้ดแลกเหรียญทองได้']},
+  {v:4,date:'18 ธ.ค. 2026',title:'ล็อบบี้ และ My Kingdom',go:'kingdom',notes:[
+    'หน้าล็อบบี้ใหม่ มีปุ่ม Play และ My Kingdom',
+    'จ้างทหาร 4 แบบ: นักธนู พลหอก เนโครแมนเซอร์ ซัมมอนเนอร์ แล้วจัดทัพเองก่อนลงสนาม',
+    'ซื้อสกินด้วยเหรียญทอง แต่งหมากแต่ละแบบให้ไม่ซ้ำกัน',
+    'จบเกมได้ทองทุกครั้ง ชนะบอทระดับสูงได้มากขึ้น สนาม Totally War ได้เพิ่มอีกครึ่งหนึ่ง']},
+  {v:3,date:'18 ธ.ค. 2026',title:'เสียงประกอบ',notes:[
+    'เพิ่มเสียงประกอบในเกม']},
+  {v:2,date:'18 ธ.ค. 2026',title:'แอนิเมชัน ผู้บรรยาย และกล้อง',notes:[
+    'หมากเลื่อนแบบมีแอนิเมชัน',
+    'ผู้บรรยายเล่าเกมระหว่างเล่น',
+    'มุมกล้องใหม่']},
+  {v:1,date:'18 ธ.ค. 2026',title:'เปิดตัว Senritha\'s Chess',notes:[
+    'หมากรุกสากลแบบ Classic',
+    'Totally War 16x16: กองทัพสองเท่า เบี้ยเดินแรกได้ถึง 3 ช่อง',
+    'ดูบอทสู้กันเองได้']},
 ];
 const MODE_NAME={bot:'คน vs บอท','2p':'2 คน',bvb:'บอท vs บอท',team:'ออนไลน์ 2v1'};
 function renderLobby(){
@@ -1868,14 +1920,14 @@ function renderLobby(){
     const row=['r','c','k','s','a'].map((t,i)=>`<i style="--i:${i}">${rawSVG(i%2?t:t.toUpperCase(),'classic')}</i>`).join('');
     $('#heroArt').innerHTML=`<div class="tiles"></div><div class="row">${row}</div>`;
   }
-  $('#news').innerHTML=NEWS.map((n,i)=>`<li><button class="nw" data-n="${i}"${n.go?'':' disabled'}><span class="ntag">${n.tag}</span><b>${n.title}</b><span>${n.text}</span></button></li>`).join('');
+  $('#news').innerHTML=PATCHES.map((p,i)=>`<li><details class="pn"${i?'':' open'}><summary><span class="ntag">อัปเดต ${p.v}</span><b>${p.title}</b><time>${p.date}</time></summary><ul>${p.notes.map(x=>`<li>${x}</li>`).join('')}</ul>${p.go?`<button class="pn-go" data-n="${i}">ไปดู<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:''}</details></li>`).join('');
   const live=G.st&&!G.over&&G.hist.length>0;
   $('#btnResume').hidden=!live;
   if(live)$('#resumeText').textContent=`${armyTag()} | ${MODE_NAME[G.mode]} | ตาที่ ${Math.ceil(G.hist.length/2)}`;
 }
 $('#news').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
-  const go=NEWS[+b.dataset.n].go;if(!go)return;
+  const go=PATCHES[+b.dataset.n].go;if(!go)return;
   if(go==='online'){openRoom();return}
   if(go==='pick'){openNew();draft.army='pick';draft.variant='classic';syncForm();return}
   const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
