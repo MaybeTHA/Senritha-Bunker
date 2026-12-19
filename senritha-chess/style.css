@@ -553,3 +553,6 @@ html[data-theme="dark"] .rcode{background:#2E2612;border-color:#6E5A22}
 html[data-theme="dark"] .code-msg.ok{color:#7FD39C}
 html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 1px var(--line-2)}
 .theme-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sq.tgt.swk::after{background:none;border:2px dashed rgba(126,76,214,.85)}
+.sq.tgt.cap.swk::after{box-shadow:none;border:3px dashed rgba(126,76,214,.85)}
+.sq.vd2 .vdm{background:#9A86C4}
