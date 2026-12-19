@@ -1142,6 +1142,9 @@ function startFrom(v,back,front,bBack,bFront,kings){
     if(back[4]==='K'&&kt('w')==='k'){if(back[7]==='R')c+='K';if(back[0]==='R')c+='Q'}
     if(bBack[4]==='K'&&kt('b')==='k'){if(bBack[7]==='R')c+='k';if(bBack[0]==='R')c+='q'}
   }
+  /* a Void Monarch's side fields no queen: a queen left in its line-up stands as a pawn instead */
+  const noQ=(r,c)=>kt(c)==='v'?r.replace(/Q/g,'P'):r;
+  back=noQ(back,'w');front=noQ(front,'w');bBack=noQ(bBack,'b');bFront=noQ(bFront,'b');
   const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'||kt(c)==='f'?'1:2:0:3':'')).join(',');
   return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`+(kx?' '+';'.repeat(10)+kx:'');
 }
