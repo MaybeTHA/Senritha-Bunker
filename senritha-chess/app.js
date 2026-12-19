@@ -88,8 +88,8 @@ const UNITS={
     skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก นักรบ บาบาเลี่ยน) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ พาลาดิน แอสซาซินไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
   w:{name:'นักรบ',price:100,cap:2,front:true,move:'เดินหน้า 1 หรือ 2 ช่องได้ทุกเมื่อ ถอยหลังตรง 1 ช่อง ไปซ้ายขวาไม่ได้',
     skill:'กินได้ทั้งทแยงหน้า 1 ช่องแบบเบี้ย และตรงหน้า 1 ช่อง ยืนแทนเบี้ยในแถวหน้า',flaw:'ถึงแถวสุดท้ายแล้วไม่เลื่อนขั้น'},
-  y:{name:'บาบาเลี่ยน',price:140,cap:2,move:'เดิน 1 ช่องรอบตัวแบบคิง แต่กินด้วยการเดินไม่ได้',
-    skill:'กระโดดข้ามหมาก 1 ตัว (ฝ่ายไหนก็ได้) ได้ทั้ง 8 ทิศ เพื่อกินศัตรูที่อยู่ช่องถัดไป กินได้แล้วได้เดินอีกตา: จะกระโดดกินต่อ (ไหลไปเรื่อย ๆ) หรือเดิน 1 ช่องเพื่อถอยก็ได้ ถ้าท่าต่อไปลงที่คิง คิงไม่ตายแต่หมากที่อยู่ใกล้คิงที่สุดตายแทน แล้วคอมโบจบ',flaw:'ไม่มีหมากให้กระโดดข้ามก็กินอะไรไม่ได้'},
+  y:{name:'บาบาเลี่ยน',price:140,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
+    skill:'คลั่งเลือด: กินศัตรูที่ไม่มีพวกคุ้มกันได้แล้วเดินอีกตา และพุ่งไกลขึ้นทุกครั้งที่กิน (2 ช่อง แล้ว 3 ช่อง แนวตรงหรือทแยง ข้ามหมากไม่ได้) จะกินต่อ ถอยไปช่องว่าง หรือหยุดก็ได้ ถ้าแนวพุ่งถึงคิง คิงไม่ตายแต่หมากที่อยู่ใกล้คิงที่สุดตายแทน แล้วคอมโบจบ',flaw:'กินตัวที่มีพวกคุ้มกันแล้วคอมโบจบทันที จบคอมโบแล้วหมดแรง ตาถัดไปขยับไม่ได้ (และไม่คุมช่องรอบตัว)'},
   l:{name:'พาลาดิน',price:180,cap:2,move:'เดินและกินแนวตรง หน้า หลัง ซ้าย ขวา 1 ถึง 2 ช่อง',
     skill:'ออร่าคุ้มกัน: หมากฝั่งเราที่ยืนด้านหลังพาลาดิน 1 ช่อง (ฝั่งบ้านเรา) จะไม่ถูกกินด้วยวิธีใดเลย',flaw:'คุ้มกันได้ช่องเดียว คิงที่ยืนด้านหลังยังโดนรุกได้'},
   i:{name:'แอสซาซิน',price:300,cap:1,move:'กระโดดทแยง 2 ช่อง (ข้ามหมากได้) หรือเดินตรง 1 ช่อง กินด้วยท่าเดินนี้ได้',
@@ -283,7 +283,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219e');
+    worker=new Worker('engine.js?v=20261219f');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -387,6 +387,7 @@ function renderBoard(plan){
       else for(const c of['w','b']){const H=st.hid[c];if(H&&!seeHid(c)&&H.seen===sq)hid=`<div class="seen" title="เห็นครั้งสุดท้ายตรงนี้">${pieceSVG(c==='w'?'I':'i')}</div>`}
     }
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
+    if(p&&v.kd&&C.typ(p)==='y'){if(st.chain===sq)extra+=`<b class="rage" title="คลั่ง">${st.rage}</b>`;else if(st.tired[C.isW(p)?'w':'b']===sq)extra+='<b class="tired" title="หมดแรง ตาหน้าขยับไม่ได้">z</b>'}
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
   }
   boardEl.innerHTML=h;
@@ -419,7 +420,7 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i')continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p')continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
@@ -501,7 +502,7 @@ function renderStatus(){
   else if(G.mode==='team'){const c=teamCtrl();who=c===T.me?'ตาของคุณ':`ตาของ ${esc(T.names[c]||'?')}`}
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${G.v.kd&&G.st.chain>=0?': บาบาเลี่ยนได้เดินอีกตา!':''}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}`;
 }
 /* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
 function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1}
@@ -528,7 +529,12 @@ function renderSkill(){
   }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
   else if(t==='c'){const n=G.legal.filter(m=>m.from===sel&&m.flag==='g').length;body=`${UNITS.c.skill}`+(n?` (ปลุกศพได้ ${n} ช่อง: แตะศพเพื่อปลุก ลากตัวไปเพื่อเดิน)`:'')}
   else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย`;
-  else if(t==='y'&&st.chain===sel)body=G.legal.some(m=>m.flag==='o')?'ได้เดินอีกตา! กินต่อ ถอย 1 ช่อง หรือแตะคิงศัตรู: คิงไม่ตาย แต่หมากที่อยู่ใกล้คิงที่สุด (ช่องที่มีกรอบ) ตายแทน':'ได้เดินอีกตา! กระโดดกินต่อ หรือเดิน 1 ช่องเพื่อถอย';
+  else if(t==='y'&&st.chain===sel){
+    body=`คลั่งระดับ <b>${st.rage}</b>! พุ่งได้ไกล ${Math.min(3,st.rage+1)} ช่อง: กินศัตรูที่ไม่มีพวกคุ้มกันเพื่อคลั่งต่อ ถอยไปช่องว่าง หรือหยุด (จบคอมโบแล้วตาหน้าหมดแรง)`
+      +(G.legal.some(m=>m.flag==='o')?' แตะคิงศัตรู: คิงไม่ตาย แต่หมากที่อยู่ใกล้คิงที่สุด (ช่องที่มีกรอบ) ตายแทน':'');
+    btns=`<button class="btn" data-sk="rest">หยุดคลั่ง</button>`;
+  }
+  else if(t==='y'&&st.tired[st.turn]===sel)body='หมดแรงหลังคลั่ง ตานี้ขยับไม่ได้ และไม่คุมช่องรอบตัว';
   else if(t==='i'){
     const H=st.hid[st.turn];
     if(H&&H.sq===sel)body=`ล่องหนอยู่ เหลืออีก <b>${H.n}</b> ตา เดินได้ 1 ช่องรอบตัว แตะศัตรูที่อยู่ติดกันเพื่อแทง (แทงคิงไม่ได้) ศัตรูเดินมาทับช่องนี้จะตาย`;
@@ -548,6 +554,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='cancel')clearSkill();
   else if(k==='go'){commitSummon();return}
   else if(k==='hide'){G.mode2='hide'}
+  else if(k==='rest'){const m=G.legal.find(x=>x.flag==='p'&&x.from===G.sel);if(m){play(m);return}}
   render();
 });
 function commitSummon(){
@@ -665,7 +672,9 @@ function describe(m,mover,san,prev,score){
       if(cl){cl.t+=' แถมรุกด้วย!';cl.p=Math.max(cl.p,2)}
       else add(pick([`รุก! คิง${O}ต้องหนีแล้ว!`,`รุกเข้าให้! ${pc}กดดันคิง${O}`,`${pc}รุก! คิง${O}อยู่ในอันตราย!`]),2);
     }
-    if(G.st.chain>=0&&G.st.turn===mover)add(pick([`บาบาเลี่ยน${S}ยังไม่หยุด! กระโดดกินต่อ!`,`คอมโบ! บาบาเลี่ยน${S}ได้กินอีกตา`]),2);
+    if(G.st.chain>=0&&G.st.turn===mover)add(pick([`บาบาเลี่ยน${S}คลั่งแล้ว! ระดับ ${G.st.rage}`,`คอมโบ! บาบาเลี่ยน${S}ยังไม่หยุด`,`เลือดขึ้นหน้า! บาบาเลี่ยน${S}พุ่งต่อ`]),2);
+    else if(m.captured&&C.typ(m.piece)==='y'&&G.v.kd&&G.st.tired[mover]>=0)add(pick([`บาบาเลี่ยน${S}หมดแรงแล้ว นี่คือจังหวะสวน!`,`คอมโบจบ บาบาเลี่ยน${S}หอบหนัก`]),1);
+    if(sp==='p')add(pick([`บาบาเลี่ยน${S}หยุดคลั่ง พักหายใจ`,`บาบาเลี่ยน${S}ยั้งมือไว้ก่อน`]),1);
     if(G.bump>=0)add(pick([`${pc}เดินทับแอสซาซิน${O}ที่ซ่อนอยู่! ตายคาที่!`,`โชคช่วย! ${pc}เหยียบเจอแอสซาซิน${O}พอดี`]),3);
     if(m.flag==='k'||m.flag==='q')add(pick([`${S}เข้าป้อม เก็บคิงไว้ในที่ปลอดภัย`,`เข้าป้อมเรียบร้อย ${S}พร้อมบุกแล้ว`]),1);
     if(swing>=250&&!mateIn){
@@ -1143,7 +1152,7 @@ $('#dlgNew').addEventListener('close',()=>{
 /* ---------- Pick Lock: each side bans two kinds (black first), then the sides take turns filling four free back-rank squares
    and swapping two front-rank pawns of their choice ---------- */
 const PK_POOL=['n','b','a','z','c','s','y','l','i','w'],PK_BACK=[1,2,5,6],PK_CAP={n:2,b:2},PK_FRONT=2;
-const PK_META={i:40,y:-30}; /* from bot matches: the assassin wins more than its engine value says, the barbarian less */
+const PK_META={i:40}; /* from bot matches: the assassin wins more than its engine value says */
 const PK_STEPS=['ban b','ban w','ban b','ban w',...Array.from({length:12},(_,i)=>'pick '+(i%2?'b':'w'))];
 const PK={o:null,step:0,ban:[],sq:null,fr:null,bot:{},sel:'',log:[],timer:0,last:''};
 /* a side's squares: 0 to 7 its back rank (files a to h), 8 to 15 its front rank */
@@ -1679,6 +1688,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
+  {tag:'ปรับ',title:'บาบาเลี่ยนคลั่งเลือด',text:'เดินและกินแบบคิงได้แล้ว กินตัวที่ไม่มีพวกคุ้มกันได้เดินต่อและพุ่งไกลขึ้นทุกครั้ง แต่จบคอมโบแล้วหมดแรง 1 ตา',go:'kingdom:hire'},
   {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลังและแทนเบี้ยแถวหน้า 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเรือล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
   {tag:'ใหม่',title:'ทหารใหม่ 4 แบบ',text:'นักรบยืนแทนเบี้ยในแถวหน้า บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน พาลาดินคุ้มกันพวกที่ยืนข้างหลัง และแอสซาซินล่องหนได้',go:'kingdom:hire'},
   {tag:'ปรับ',title:'บอทง่ายลง และปรับสมดุลทหาร',text:'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม) ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้และแทงทะลุรุกคิงได้ เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้',go:'kingdom:hire'},
