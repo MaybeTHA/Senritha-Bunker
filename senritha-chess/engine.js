@@ -231,7 +231,7 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    Prince: a king step or a knight jump, but only to a row behind its side's most advanced other piece;
    once level with or past it, only back or sideways.
    Void Monarch, first life (l 1): a queen's lines up to 5 squares (+1 for each of its Void pieces that died, r);
-   not royal: it may be attacked, and whatever takes it dies instead (flag d) while it lives on as its second life:
+   not royal: it may be attacked, and a piece that would take it only strikes it (flag d) and it lives on as its second life:
    one step straight (l 2), royal like any king. It may mark an adjacent piece of its own (not the queen) as Void,
    twice a game, for a turn (flag z). */
 const KT='kpv',kxCode=x=>(((KT.indexOf(x.t)*2+(x.l-1))*3+x.n)*16+Math.min(x.r,15))*64+Math.min(x.e,63);
@@ -277,14 +277,13 @@ function kingMoves(st,s,p,capsOnly,out){
   for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w&&x.e>0)out.push(mv(s,to,p,q,'c'));break}
   if(!capsOnly&&x.n>0)for(const to of v.KG[s]){const q=b[to];if(q&&isW(q)===w&&!'qk'.includes(typ(q))&&!st.vd[to])out.push(mv(s,to,p,null,'z'))}
 }
-/* a move that would take a Void Monarch in its first life: the taker dies instead (flag d, from: the taker, to: the monarch);
-   a king may not take it */
+/* a move that would take a Void Monarch in its first life only strikes it (flag d, from: the striker, which stays put, to: the monarch) */
 function fixRoyal(st,out){
   const them=other(st.turn);if(!voidL1(st.board,them))return out;
   const K=them==='w'?'K':'k',ks=kingSq(st,them),seen=new Set();let k=0;
   for(const m of out){
     if(m.captured!==K&&m.cap1!==K){out[k++]=m;continue}
-    if(typ(m.piece)==='k'||seen.has(m.from))continue;
+    if(seen.has(m.from))continue;
     seen.add(m.from);out[k++]=mv(m.from,ks,m.piece,K,'d');
   }
   out.length=k;return out;
@@ -297,7 +296,7 @@ function fixRoyal(st,out){
    g necromancer raises a corpse within 2 squares (to: the corpse),
    o a barbarian on a streak kills the piece nearest the king it would land on (to: victim, via: king),
    i assassin vanishes (to: where it hides, its own square or one next to it), v a vanished assassin steps, x a vanished assassin stabs (and shows itself) */
-/* d a piece takes a Void Monarch in its first life and dies (from: the taker, to: the monarch), z the Void Monarch marks a piece (to) as Void */
+/* d a piece strikes a Void Monarch in its first life (from: the striker, to: the monarch), z the Void Monarch marks a piece (to) as Void */
 const SPEC={a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,d:1,z:1};
 /* a piece standing right behind its own paladin (one square toward its home side) cannot be taken; a king still can be checked */
 const shielded=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return false;const w=isW(p),f=w?sq-v.W:sq+v.W;return f>=0&&f<v.N&&b[f]===(w?'L':'l')};
@@ -548,12 +547,7 @@ function makeK(st,m){
   else if(f==='i'){u.hide=kRemove(st,us,m.from,true);setHid(st,us,{sq:m.to,n:5,seen:m.from,vd:0}); /* a Void mark fades when it vanishes (its death would give it away) */setStl(st,us,1)}
   else if(f==='v'){}
   else if(f==='x'){const H0=st.hid[us];u.caps.push(kRemove(st,them,m.to));bury(st,u,u.caps[0]);setDeath(st,m.to);setHid(st,us,null);reveal(st,us,m.to,u,H0&&H0.vd);setStl(st,us,0)}
-  else if(f==='d'){ /* the taker of a Void Monarch in its first life dies; the monarch lives on */
-    const H0=st.hid[us];
-    if(H0&&H0.sq===m.from&&!b[m.from]){setHid(st,us,null);bury(st,u,[m.from,us==='w'?'I':'i',0,0,0]);if(H0.vd)setKx(st,us,'r',st.kx[us].r+1)}
-    else{u.own=kRemove(st,us,m.from);bury(st,u,u.own)}
-    setDeath(st,m.from);setKx(st,them,'l',2);
-  }
+  else if(f==='d')setKx(st,them,'l',2); /* a blow on a Void Monarch in its first life: it lives on as its second; the striker stays where it is */
   else if(f==='z'){tg(st,VDK(m.to));st.vd[m.to]=1;setKx(st,us,'n',st.kx[us].n-1)}
   else if(f==='o'){u.caps.push(kRemove(st,them,m.to));bury(st,u,u.caps[0]);setDeath(st,m.to)}
   else if(f==='p'){}
@@ -601,7 +595,7 @@ function makeK(st,m){
   st.chain=next;st.rage=next>=0?st.rage:0;
   if(next>=0){tg(st,CK(next,st.rage));u.stay=true;st.epHashed=false;return u}
   /* the turn ends: a barbarian whose rampage ended is worn out for our next turn; last turn's weariness is over */
-  {const tz=(inChain||yKill)&&f!=='d'?(f==='o'||f==='p'?m.from:m.to):-1,ot=st.tired[us];if(ot!==tz){if(ot>=0)tg(st,TK(us,ot));st.tired[us]=tz;if(tz>=0)tg(st,TK(us,tz))}}
+  {const tz=inChain||yKill?(f==='o'||f==='p'||f==='d'?m.from:m.to):-1,ot=st.tired[us];if(ot!==tz){if(ot>=0)tg(st,TK(us,ot));st.tired[us]=tz;if(tz>=0)tg(st,TK(us,tz))}}
   if(us==='b')st.full++;
   st.turn=them;st.hl^=Z.lo[Z.side];st.hh^=Z.hi[Z.side];
   st.epHashed=st.ep.length>0&&epCapturable(st);
@@ -621,7 +615,7 @@ function unmakeK(st,m,u){
   else if(f==='i')kRestore(st,us,u.hide);
   else if(f==='v'){}
   else if(f==='x'||f==='o')kRestore(st,them,u.caps[0]);
-  else if(f==='d'){if(u.own)kRestore(st,us,u.own)}
+  else if(f==='d'){}
   else if(f==='z')st.vd[m.to]=0;
   else if(f==='p'){}
   else if(f==='s'){st.shot[us][m.to]=0;kRestore(st,them,u.caps[0])}
