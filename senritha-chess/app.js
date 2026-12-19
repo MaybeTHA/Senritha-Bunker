@@ -156,9 +156,9 @@ const VOID_LORE="They ripped me from the fabric of their world and stitched thei
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
-  v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก: เดิน 1 ช่องรอบตัวแบบคิง เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง เฟส 3 หมดพลัง: เดิน 1 ช่องรอบตัวแบบคิง',
+  v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
     skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
-    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที เข้าป้อมไม่ได้ หมาก Void เลื่อนขั้นเป็นควีนไม่ได้'},
+    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที เข้าป้อมไม่ได้ ฝั่งนี้เลื่อนขั้นเป็นควีนไม่ได้เลย หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219v');
+    worker=new Worker('engine.js?v=20261219w');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -465,7 +465,7 @@ function renderBoard(plan){
       else for(const c of['w','b']){const H=st.hid[c];if(H&&!seeHid(c)&&H.seen===sq)hid=`<div class="seen" title="เห็นครั้งสุดท้ายตรงนี้">${pieceSVG(c==='w'?'I':'i')}</div>`}
     }
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
-    if(p&&v.kd&&st.vd[sq]){cls+=' voided';extra+='<i class="vdm" title="Void"></i>'}
+    if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
     if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];if(x.t==='p')extra+='<b class="kt pr" title="เจ้าชาย">P</b>';
       else if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
@@ -480,6 +480,8 @@ function renderBoard(plan){
   if(plan)Show.run(plan);
 }
 const PHASE=['','เฟส 1 ถูกผนึก','เฟส 2 พลังกลับมา','เฟส 3 หมดพลัง'];
+/* the sealed or spent Void Monarch's stance: a plus or an x, switched on a move but not two turns running */
+const stanceTxt=x=>`ท่า<b>${x.d?'x (ทแยง)':'+ (ตรง)'}</b> `+(x.h?'<b>ตานี้สลับท่าไม่ได้</b> (เพิ่งสลับ)':'สลับเป็น'+(x.d?'แบบ + ':'แบบ x ')+'ได้ตอนเดิน (ช่องขอบประ)');
 /* Void pieces of the side to move that the other side could take now (only while its monarch has its power) */
 function voidWarn(){
   const st=G.st,v=G.v,us=st.turn,out=[];
@@ -521,7 +523,7 @@ function boardMarks(){
   for(const m of G.legal){
     if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u')continue;
     const f=m.flag;
-    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':m.captured?'tgt cap':'tgt');
+    out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
     if(f==='o')out.set(m.to,'stabnear');
   }
@@ -661,10 +663,10 @@ function renderSkill(){
       const callB=(x.t==='f'||x.l===2)?`<button class="btn" data-sk="call"${G.legal.some(m=>m.flag==='u')?'':' disabled'}>เรียก Void Knight${x.c?` (อีก ${x.c} ตา)`:''}</button>`:'';
       const voidB=G.legal.some(m=>m.flag==='z')||(x.t==='v'&&x.l<3)||(x.t==='f'&&x.l===1)?`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`:'';
       if(x.t==='f')body=x.l===2?'FATE SEALER ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้':`FATE SEALER ชีวิตแรก: เดินและกินแบบควีนไกล <b>${5+x.r}</b> ช่อง กินได้ไม่จำกัด ไม่ถูกรุก ใครกินมันตายตาม ทำ Void ได้อีก <b>${x.n}</b> ตัว`;
-      else if(x.l===1)body='Void Monarch <b>เฟส 1 ถูกผนึก</b>: เดินแบบคิง ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ 2 ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight แล้วให้ Void Knight ฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r?x.e:0,2)+'/2)'
+      else if(x.l===1)body='Void Monarch <b>เฟส 1 ถูกผนึก</b>: '+stanceTxt(x)+' ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ 2 ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight แล้วให้ Void Knight ฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r?x.e:0,2)+'/2)'
         +(x.e&&!x.r?` <b>ต้องเลือกภายใน ${x.e} ตา</b> ไม่งั้นได้ตัวที่ใกล้ที่สุด`:'')+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
       else if(x.l===2)body='Void Monarch <b>เฟส 2 พลังกลับมา</b>: เดินและกินแบบควีนไกล 5 ช่อง ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน Void Knight หมดเมื่อไรเข้าเฟส 3'+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
-      else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: คิงปกติที่ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
+      else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: '+stanceTxt(x)+' ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
       btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':voidB+callB;
     }
   }
@@ -672,7 +674,7 @@ function renderSkill(){
   else if(UNITS[t])body=UNITS[t].skill;
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
   else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
-  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
+  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight')+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   if(fzn)body=`<b>ถูกตรึง</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${kup?KINGS[st.kx[st.turn].t].name:TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
@@ -1226,7 +1228,7 @@ boardEl.addEventListener('pointercancel',e=>endDrag(e,true));
 function askPromotion(ms){
   G.promoPending=ms;
   const v=G.v,to=ms[0].to,w=C.isW(ms[0].piece),d=disp(to),col=d%v.W,fromTop=((d/v.W)|0)===0;
-  const order=['q','n','r','b'];
+  const order=['q','n','r','b'].filter(t=>ms.some(m=>C.typ(m.promo)===t)); /* a Void Monarch's side has no queen */
   const box=$('#promo');
   box.innerHTML=`<div class="col" style="left:${col*100/v.W}%;width:${100/v.W}%;min-width:44px;${fromTop?'top:0':'bottom:0'}">${(fromTop?order:order.slice().reverse()).map(t=>`<button data-t="${t}" aria-label="เลื่อนเป็น ${{q:'ควีน',r:'เรือ',b:'บิชอป',n:'อัศวิน'}[t]}">${pieceSVG(w?t.toUpperCase():t)}</button>`).join('')}</div>`;
   const col_=box.firstChild;if(col*100/v.W>85)col_.style.left='auto',col_.style.right='0';
@@ -1860,6 +1862,8 @@ const PATCHES=[
     'เฟส 2 โมนาร์คเดินแบบควีนไกล 5 ช่อง ใครกินมันถูกตรึง 2 ตา และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     'ราชาลับซ่อนจากช่องเลือกราชาจนกว่าจะปลดล็อค ไอคอนราชาแต่ละแบบไม่ซ้ำกัน',
     'หมาก Void ที่ถูกขู่ (อาจถูกกิน) มีขอบสีม่วงกะพริบ',
+    'Void Monarch เฟส 1 และ 3 เดินแบบ + หรือ x สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน',
+    'ฝั่ง Void Monarch เลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (สูงสุด 2 ตัว) แต่เป็น Void Knight ไม่ได้',
     'บอทโหมดทัพสุ่มสุ่มราชาด้วย',
     'ธีมมืด: กดปุ่มพระจันทร์มุมบนของล็อบบี้ ค่าเริ่มต้นตามเครื่อง',
     'แก้: บาบาเลี่ยนที่กลายเป็น Void Knight ระหว่างคลั่งจะหยุดคลั่งทันที',

@@ -85,7 +85,7 @@ const NP=32;
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
 const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*32+PI[p],
   HK=(c,sq,n)=>(6<<20)+(c==='w'?0:4096)+sq*8+n,VK=c=>(7<<20)+(c==='w'?0:1),CK=(sq,r)=>(8<<20)+sq*8+Math.min(r,7),TK=(c,sq)=>(9<<20)+(c==='w'?0:4096)+sq,
-  VDK=sq=>(10<<20)+sq,KXK=(c,x)=>(11<<20)+(c==='w'?0:1<<18)+x,HVK=c=>(12<<20)+(c==='w'?0:1),
+  VDK=sq=>(10<<20)+sq,KXK=(c,x)=>((c==='w'?11:15)<<20)+x,HVK=c=>(12<<20)+(c==='w'?0:1),
   OGK=(sq,o)=>(13<<20)+sq*16+o,FZK=(sq,n)=>(14<<20)+sq*4+n;
 function tg(st,k){st.hl^=mix(k*2+1);st.hh^=mix(k*2+7)&0xFFFFF}
 function tp(st,p,s){const i=PI[p]*st.v.N+s;st.hl^=st.v.Z.lo[i];st.hh^=st.v.Z.hi[i]}
@@ -110,7 +110,7 @@ function rehash(st){
     if(st.chain>=0)tg(st,CK(st.chain,st.rage));
     for(const c of['w','b'])if(st.tired[c]>=0)tg(st,TK(c,st.tired[c]));
     for(const c of['w','b']){tg(st,KXK(c,kxCode(st.kx[c])));const H=st.hid[c];if(H&&H.vd)tg(st,HVK(c))}
-    for(let s=0;s<v.N;s++){if(st.vd[s])tg(st,VDK(s));if(st.og[s])tg(st,OGK(s,st.og[s]));if(st.fz[s])tg(st,FZK(s,st.fz[s]))}
+    for(let s=0;s<v.N;s++){if(st.vd[s])tg(st,VDKv(s,st.vd[s]));if(st.og[s])tg(st,OGK(s,st.og[s]));if(st.fz[s])tg(st,FZK(s,st.fz[s]))}
   }
 }
 const hval=st=>(st.hh&0xFFFFF)*4294967296+(st.hl>>>0);
@@ -146,7 +146,7 @@ function readExtra(st,x){
   const v=st.v,N=v.N,b=st.board;
   st.id=new Int16Array(N);st.dat=new Int16Array(N);st.life=new Int8Array(N);st.grave=new Array(N).fill(null);st.shot={w:new Uint8Array(N),b:new Uint8Array(N)};st.nz={w:0,b:0};st.death=-1;
   st.hid={w:null,b:null};st.stl={w:0,b:0};st.chain=-1;st.rage=0;st.tired={w:-1,b:-1};b.tired=st.tired; /* the board carries it so attack checks see it */
-  st.kx={w:{t:'k',l:1,n:2,r:0,e:3,c:0},b:{t:'k',l:1,n:2,r:0,e:3,c:0}};b.kx=st.kx;st.vd=new Uint8Array(N);
+  st.kx={w:{t:'k',l:1,n:2,r:0,e:3,c:0,d:0,h:0},b:{t:'k',l:1,n:2,r:0,e:3,c:0,d:0,h:0}};b.kx=st.kx;st.vd=new Uint8Array(N);
   st.og=new Uint8Array(N);st.fz=new Uint8Array(N);st.fzn={w:0,b:0};b.fz=st.fz;b.fzn=st.fzn;
   let n=0;for(let s=0;s<N;s++)if(b[s])st.id[s]=++n;st.nid=n;
   const g=(x&&x!=='-'?x:'').split(';'),list=i=>(g[i]||'').split(',').filter(Boolean);
@@ -160,9 +160,9 @@ function readExtra(st,x){
   for(const c of g[7]||'')if(c==='w'||c==='b')st.stl[c]=1;
   {const[cq,cr]=(g[8]||'').split(':'),q=sqIndex(v,cq||'');if(q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(st.turn==='w')){st.chain=q;st.rage=Math.max(1,Math.min(7,+cr||1))}}
   for(const it of list(9)){const c=it[0],q=sqIndex(v,it.slice(1));if((c==='w'||c==='b')&&q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(c==='w'))st.tired[c]=q}
-  for(const it of list(10)){const m=/^([wb])([kpvf])(?:(\d):(\d):(\d+)(?::(\d+))?(?::(\d))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
-    if((x.t==='v'||x.t==='f')&&m[3]){x.l=Math.max(1,Math.min(x.t==='v'?3:2,+m[3]));x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(63,+m[6]):3;x.c=m[7]!=null?Math.min(3,+m[7]):0}}
-  for(const it of list(11)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=1}
+  for(const it of list(10)){const m=/^([wb])([kpvf])(?:(\d):(\d):(\d+)(?::(\d+))?(?::(\d))?(?::(\d):(\d))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
+    if((x.t==='v'||x.t==='f')&&m[3]){x.l=Math.max(1,Math.min(x.t==='v'?3:2,+m[3]));x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(63,+m[6]):3;x.c=m[7]!=null?Math.min(3,+m[7]):0;x.d=m[8]==='1'?1:0;x.h=m[9]==='1'?1:0}}
+  for(const it of list(11)){const a=it.endsWith('*'),q=sqIndex(v,a?it.slice(0,-1):it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=a?2:1}
   for(const it of list(12)){const[q,o]=it.split('=');const s=sqIndex(v,q),k=OGT.indexOf(o);if(s>=0&&b[s]&&typ(b[s])==='v'&&k>0)st.og[s]=k}
   for(const it of list(13)){const[q,n]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&typ(b[s])!=='k'&&+n>0){st.fz[s]=Math.min(3,+n);st.fzn[isW(b[s])?'w':'b']++}}
   for(let s=0;s<N;s++)if(b[s]&&typ(b[s])==='v'){if(!st.og[s])st.og[s]=1;st.vd[s]=1} /* a Void Knight is a Void piece; it remembers what it was */
@@ -179,8 +179,8 @@ function extraStr(st,hide){
   }
   const hd=[];for(const c of['w','b']){const H=st.hid[c];if(H&&c!==hide)hd.push(`${c==='w'?'I':'i'}=${nm(H.sq)}:${H.n}:${nm(H.seen)}`+(H.vd?':v':''))}
   const out=[links.join(','),sw.join(','),sb.join(','),zs.join(','),st.death>=0?nm(st.death):'',gv.join(','),hd.join(','),(st.stl.w?'w':'')+(st.stl.b?'b':''),st.chain>=0?nm(st.chain)+':'+st.rage:'',['w','b'].filter(c=>st.tired[c]>=0).map(c=>c+nm(st.tired[c])).join(','),
-    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'||x.t==='f'?`${x.l}:${x.n}:${x.r}:${x.e}`+(x.c?':'+x.c:''):'')}).join(','),
-    Array.from({length:v.N},(_,q)=>q).filter(q=>st.vd[q]&&b[q]).map(nm).join(','),
+    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'||x.t==='f'?`${x.l}:${x.n}:${x.r}:${x.e}`+(x.c||x.d||x.h?':'+x.c:'')+(x.d||x.h?`:${x.d}:${x.h}`:''):'')}).join(','),
+    Array.from({length:v.N},(_,q)=>q).filter(q=>st.vd[q]&&b[q]).map(q=>nm(q)+(st.vd[q]===2?'*':'')).join(','),
     Array.from({length:v.N},(_,q)=>q).filter(q=>st.og[q]&&b[q]).map(q=>nm(q)+'='+OGT[st.og[q]]).join(','),
     Array.from({length:v.N},(_,q)=>q).filter(q=>st.fz[q]&&b[q]).map(q=>nm(q)+':'+st.fz[q]).join(',')].join(';');
   return out.replace(/;+$/,'')||'-';
@@ -263,7 +263,9 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    straight. Its first death turns it back into the piece it was, still Void, where it stands, and the taker stays
    put (flag j). With a Void Monarch in phase 2 or a FATE SEALER, the monarch may call one Void Knight to a free square
    next to it (flag u, from: the knight), then not again for 3 turns (c). */
-const KT='kpvf',kxCode=x=>((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3);
+const KT='kpvf',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3))*4+(x.d?2:0)+(x.h?1:0);
+/* a Void piece the monarch did not mark (a promotion) hashes apart: it can never become a Void Knight */
+const VDKv=(sq,val)=>val===2?(16<<20)+sq:VDK(sq);
 /* what a Void Knight was, by index (st.og) */
 const OGT=' pnbrawzcsyl';
 function setKx(st,c,k,val){const x=st.kx[c];tg(st,KXK(c,kxCode(x)));x[k]=val;tg(st,KXK(c,kxCode(x)))}
@@ -298,9 +300,11 @@ function kingHits(v,b,sq,by,x){
     if(s<0)for(const q of v.KN[sq])if(b[q]===K){s=q;break}
     return s>=0&&princeFits(v,princeFront(v,b,by),s,sq,by==='w');
   }
-  const ph=x.t==='v'?x.l:x.l===1?2:3;
-  if(ph===3){if(x.t==='v'){for(const q of v.KG[sq])if(b[q]===K)return true;return false}for(const ray of v.RR[sq])if(b[ray[0]]===K)return true;return false}
-  if(ph===1){for(const q of v.KG[sq])if(b[q]===K)return true;return false}
+  if(x.t==='v'&&x.l!==2){ /* it can switch stance as it takes, so unless locked it covers every side */
+    if(!x.h){for(const q of v.KG[sq])if(b[q]===K)return true;return false}
+    for(const ray of(x.d?v.BR:v.RR)[sq])if(b[ray[0]]===K)return true;return false}
+  const ph=x.t==='v'||x.l===1?2:3;
+  if(ph===3){for(const ray of v.RR[sq])if(b[ray[0]]===K)return true;return false}
   const lim=5+(x.t==='f'?x.r:0);
   for(const ray of v.QR[sq])for(let k=0;k<ray.length&&k<lim;k++){const p=b[ray[k]];if(p){if(p===K)return true;break}}
   return false;
@@ -309,9 +313,11 @@ function kingMoves(st,s,p,capsOnly,out){
   const v=st.v,b=st.board,us=st.turn,w=us==='w',x=st.kx[us];
   const add=to=>{const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))};
   if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
-  const ph=x.t==='v'?x.l:x.l===1?2:3;
-  if(ph===3){if(x.t==='v'){for(const to of v.KG[s])add(to)}else for(const ray of v.RR[s])add(ray[0]);return}
-  if(ph===1){for(const to of v.KG[s])add(to)}
+  if(x.t==='v'&&x.l!==2){ /* sealed or spent: a plus or an x, as set; switching rides on the move (sw), not two turns running */
+    for(const ray of(x.d?v.BR:v.RR)[s])add(ray[0]);
+    if(!x.h){const n0=out.length;for(const ray of(x.d?v.RR:v.BR)[s])add(ray[0]);for(let i=n0;i<out.length;i++)out[i].sw=1}
+    if(x.l===3)return}
+  else if(x.t==='f'&&x.l===2){for(const ray of v.RR[s])add(ray[0]);return}
   else{const lim=5+(x.t==='f'?x.r:0);for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}}
   if(capsOnly)return;
   if(x.t==='f'){if(x.n>0)for(const to of v.KG[s])if(b[to]&&isW(b[to])===w&&markable(st,to))out.push(mv(s,to,p,null,'z'))}
@@ -367,8 +373,8 @@ function gen(st,capsOnly,bot){
     if(t==='p'){
       const dir=w?-W:W,promoRow=w?0:v.H-1,one=s+dir;
       if(((s/W)|0)===promoRow)continue; /* a Void Knight turned back into a pawn on the far rank stays there */
-      const vp=v.kd&&st.vd[s]; /* a Void pawn becomes a Void Knight instead of promoting */
-      const push=(to,cap,flag)=>{if(((to/W)|0)===promoRow){if(vp)out.push(mv(s,to,p,cap,flag,w?'V':'v'));else for(const q of capsOnly?'q':'qrbn')out.push(mv(s,to,p,cap,flag,w?q.toUpperCase():q))}else out.push(mv(s,to,p,cap,flag))};
+      const vp=v.kd&&st.vd[s]===1,PQ=v.kd&&st.kx[us].t==='v'?(capsOnly?'r':'rbn'):(capsOnly?'q':'qrbn'); /* a Void pawn becomes a Void Knight instead of promoting; a Void Monarch's side never gets a queen */
+      const push=(to,cap,flag)=>{if(((to/W)|0)===promoRow){if(vp)out.push(mv(s,to,p,cap,flag,w?'V':'v'));else for(const q of PQ)out.push(mv(s,to,p,cap,flag,w?q.toUpperCase():q))}else out.push(mv(s,to,p,cap,flag))};
       if(b[one]==null&&(!capsOnly||((one/W)|0)===promoRow)){
         push(one,null,'n');
         if(!capsOnly&&((s/W)|0)===(w?v.H-2:1))for(let k=2;k<=v.pawnMax;k++){const to=s+dir*k;if(b[to]!=null)break;out.push(mv(s,to,p,null,'b'))}
@@ -557,7 +563,7 @@ function plAdd(st,c,sq){const L=st.pl[c];st.pos[sq]=L.length;L.push(sq)}
 function kRemove(st,c,sq,keep){
   const p=st.board[sq],r=[sq,p,st.id[sq],st.dat[sq],st.life[sq],st.vd[sq],st.og[sq],st.fz[sq]];
   tp(st,p,sq);if(r[3])tg(st,DK(sq,r[3]));if(r[4])tg(st,LK(sq,r[4]));
-  if(r[5]){tg(st,VDK(sq));st.vd[sq]=0;const x=st.kx[c]; /* a Void piece died: FATE SEALER reaches further, a Void Monarch stops marking */
+  if(r[5]){tg(st,VDKv(sq,r[5]));st.vd[sq]=0;const x=st.kx[c]; /* a Void piece died: FATE SEALER reaches further, a Void Monarch stops marking */
     if(!keep){if(x.t==='f')setKx(st,c,'r',x.r+1);else if(x.t==='v'&&x.n)setKx(st,c,'n',0)}}
   if(r[6]){tg(st,OGK(sq,r[6]));st.og[sq]=0}
   if(r[7]){tg(st,FZK(sq,r[7]));st.fz[sq]=0;st.fzn[c]--}
@@ -569,7 +575,7 @@ function kRestore(st,c,r){const sq=r[0];st.board[sq]=r[1];st.id[sq]=r[2];st.dat[
 function kMove(st,c,from,to,np){
   const p=st.board[from],d=st.dat[from],l=st.life[from];np=np||p;
   tp(st,p,from);tp(st,np,to);if(d){tg(st,DK(from,d));tg(st,DK(to,d))}if(l){tg(st,LK(from,l));tg(st,LK(to,l))}
-  if(st.vd[from]){tg(st,VDK(from));tg(st,VDK(to));st.vd[to]=1;st.vd[from]=0}
+  if(st.vd[from]){const vv=st.vd[from];tg(st,VDKv(from,vv));tg(st,VDKv(to,vv));st.vd[to]=vv;st.vd[from]=0}
   {const o=st.og[from];if(o){tg(st,OGK(from,o));tg(st,OGK(to,o));st.og[to]=o;st.og[from]=0}}
   {const z=st.fz[from];if(z){tg(st,FZK(from,z));tg(st,FZK(to,z));st.fz[to]=z;st.fz[from]=0}}
   plMove(st,c,from,to);st.board[to]=np;st.board[from]=null;st.id[to]=st.id[from];st.id[from]=0;st.dat[to]=d;st.dat[from]=0;st.life[to]=l;st.life[from]=0;
@@ -594,7 +600,7 @@ function phaseOf(st,c,u){
   const x=st.kx[c];if(x.t!=='v'||x.l===3)return;
   const VK=c==='w'?'V':'v';let nv=0,nk=0;for(const s of st.pl[c]){if(st.vd[s])nv++;if(st.board[s]===VK)nk++}
   if(x.l===1&&nk&&x.r&&x.e>=2){setKx(st,c,'l',2);return}
-  if(x.l===1&&x.r&&!nv||x.l===2&&!nk){setKx(st,c,'l',3);for(const s of st.pl[c])if(st.vd[s]){tg(st,VDK(s));st.vd[s]=0;u.te.push([s,1])}}
+  if(x.l===1&&x.r&&!nv||x.l===2&&!nk){setKx(st,c,'l',3);for(const s of st.pl[c])if(st.vd[s]){u.te.push([s,st.vd[s]]);tg(st,VDKv(s,st.vd[s]));st.vd[s]=0}if(x.h)setKx(st,c,'h',0)}
 }
 function setStl(st,c,x){if(st.stl[c]!==x){st.stl[c]=x;tg(st,VK(c))}}
 function reveal(st,c,sq,u,vd){const P=c==='w'?'I':'i';st.board[sq]=P;plAdd(st,c,sq);tp(st,P,sq);st.id[sq]=++st.nid;st.dat[sq]=0;st.life[sq]=0;if(vd){st.vd[sq]=1;tg(st,VDK(sq))}u.rev=sq}
@@ -645,10 +651,12 @@ function makeK(st,m){
     if(f==='k')kMove(st,us,m.to+1,m.to-1);else if(f==='q')kMove(st,us,m.to-2,m.to+1);
     if(m.piece==='K')st.kw=m.to;else if(m.piece==='k')st.kb=m.to;
     {const far=us==='w'?0:v.H-1,rt=(m.to/v.W)|0,rf=(m.from/v.W)|0,inZ=r=>us==='w'?r<=2:r>=v.H-3; /* a Void piece entering the enemy's three back ranks (or promoting) becomes a Void Knight */
-      if(st.vd[m.to]&&(rt===far&&rf!==far||inZ(rt)&&!inZ(rf))){
+      if(st.vd[m.to]===1&&(rt===far&&rf!==far||inZ(rt)&&!inZ(rf))){
         const cur=b[m.to],t2=typ(cur),o=OGT.indexOf(m.promo?'p':t2);
         if(o>0){if(t2!=='v'){const VK=us==='w'?'V':'v';tp(st,cur,m.to);tp(st,VK,m.to);b[m.to]=VK}st.og[m.to]=o;tg(st,OGK(m.to,o));u.vk=1}
-      }}
+      }
+      /* a Void Monarch's promoted piece takes the Void by itself, while there are fewer than 2; it can never become a Void Knight */
+      if(m.promo&&!st.vd[m.to]&&typ(m.promo)!=='v'){const x=st.kx[us];if(x.t==='v'&&x.l<3&&voidCount(st,us)<2){u.te.push([m.to,0]);st.vd[m.to]=2;tg(st,VDKv(m.to,2))}}}
     if(v.castling){const c=st.castle&v.CR[m.from]&v.CR[m.to];if(c!==st.castle){st.hl^=Z.lo[Z.castle+st.castle]^Z.lo[Z.castle+c];st.hh^=Z.hi[Z.castle+st.castle]^Z.hi[Z.castle+c];st.castle=c}}
   }
   if(m.captured&&typ(m.piece)==='i')setStl(st,us,0); /* a kill lets the assassin vanish again */
@@ -685,6 +693,7 @@ function makeK(st,m){
   if(st.fzn[us])for(const s of st.pl[us])if(st.fz[s]&&s!==u.frz)setFz(st,us,s,st.fz[s]-1,u);
   {const x=st.kx[us];
     if(x.c&&f!=='u')setKx(st,us,'c',x.c-1);
+    if(x.t==='v'&&x.l!==2){if(m.sw){setKx(st,us,'d',x.d?0:1);setKx(st,us,'h',1)}else if(x.h)setKx(st,us,'h',0)}
     if(x.t==='v'&&x.l===1&&x.e&&!x.r&&f!=='z'){setKx(st,us,'e',x.e-1);if(!x.e){const q=voidNear(st,us,kingSq(st,us),y=>markable(st,y));if(q>=0&&voidCount(st,us)<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);setKx(st,us,'r',1)}}}
     /* sealed: a Void Knight's kills (in the countdown field, once marked) unseal the monarch at two */
     if(x.t==='v'&&x.l===1&&x.r&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1);
