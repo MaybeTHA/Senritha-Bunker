@@ -116,14 +116,17 @@ const UNITS={
     skill:'ใช้ 1 ตาเพื่อล่องหน จะซ่อนที่เดิมหรือแอบขยับไปช่องว่างติดตัวในตาเดียวกันก็ได้: ศัตรูเห็นแค่จุดที่หายตัวไป ระหว่างล่องหนเดินได้ 1 ช่องรอบตัว และแทงศัตรูที่อยู่ติดกัน (ยกเว้นคิง) แล้วปรากฏตัวทันที',flaw:'ศัตรูเดินมาทับช่องที่ซ่อนอยู่จะตาย ล่องหนได้นานสุด 5 ตา ใช้ได้ครั้งเดียวจนกว่าจะกินหมากได้อีก'},
 };
 /* king upgrades: bought once in My Kingdom, chosen per board for "ทัพของฉัน" */
+const VOID_LORE="They ripped me from the fabric of their world and stitched their peace with my absence. They thought they'd sealed me away, but merely gave me time to sharpen my hatred. One day, they'll remember why they once knelt at my feet.";
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'ชีวิตแรก: เดินแบบควีน ไกลสุด 2 ช่อง กินได้แค่ตัวที่อยู่ติดกัน ตามโควตา (เริ่ม 3 ตัว) ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'มี 2 ชีวิต ลูกน้องกินหมากแล้วโควตากินของโมนาร์คเพิ่ม (กินตัว 3 ถึง 4 แต้ม +1, 5 ถึง 8 แต้ม +2, ควีน +3) ชีวิตแรกถูกรุกและต้องหนีเหมือนคิง แต่ถ้าถูกรุกจนจะไม่แพ้: หมากที่รุกอยู่สลายหมด แล้วโมนาร์คเข้าชีวิตที่สอง (เสียตานั้น) ชีวิตแรกใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ที่ถูกเล็งจะแจ้งเตือน และตายเมื่อไรโมนาร์คเดินได้ไกลขึ้น 1 ช่อง',
+    lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: หมากที่โดนเนิร์ฟหนักที่สุดในเกม ร่างแรกชนะบอทคิงปกติราว 92% หลังเนิร์ฟเหลือราว 52%',
     flaw:'ชีวิตแรกกินและคุมได้แค่ช่องติดตัว ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง ระยะที่ได้จาก Void ไม่ติดไป เข้าป้อมไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง',
+    lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
     flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน'};
@@ -318,7 +321,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219l');
+    worker=new Worker('engine.js?v=20261219m');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1888,6 +1891,7 @@ function hireHTML(){
     const own=K.kings.includes(t),poor=K.gold<u.price;
     return`<article class="unit${u.code?' secret':''}"><div class="u-top"><div class="u-ic">${t==='f'?sealerSVG(true):sk('K')}</div><div><h4>${u.name}</h4><small>${own?'มีแล้ว':u.code?'ปลดล็อคด้วยโค้ดลับ':'อัปเกรดคิง'}</small></div></div>
     <dl><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
+    ${u.lore?`<blockquote class="lore">${u.lore}</blockquote>`:''}${u.hist?`<p class="hist">${u.hist}</p>`:''}
     ${u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||poor?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button>`}</article>`;
   }).join('')}</div>`;
 }
