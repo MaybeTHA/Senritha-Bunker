@@ -66,12 +66,14 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',army:'std',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
+const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
 const saveSettings=()=>store.set('chess.settings',settings);
-if(!['std','k'].includes(settings.army))settings.army='std';
+if(!['std','k','pick'].includes(settings.army))settings.army='std';
+if(!['same','rand'].includes(settings.botArmy))settings.botArmy='same';
+if(settings.army==='pick')settings.variant='classic';
 const myName=(()=>{const n=(store.get('ws.prefs',{})||{}).name;return n&&String(n).trim()?String(n).trim().slice(0,24):'คุณ'})();
 
 /* ---------- My Kingdom: gold, hired units, skins and the army line-up (kept on this device) ---------- */
@@ -122,6 +124,24 @@ function frontOK(v,f,units){
 const saveK=()=>store.set('chess.kingdom',K);
 const placed=(v,t)=>[...K.army[v]+K.front[v]].filter(ch=>ch===t.toUpperCase()).length;
 const lineup=v=>/W/.test(K.front[v])?K.front[v]+K.army[v]:K.army[v]; /* what a preview shows: the front rank only when it has warriors */
+const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand?' | ทัพบอทสุ่ม':'');
+/* a bot's random army: a few hired units (any kind, within their caps) in place of back-rank pieces, maybe warriors up front;
+   never the same as the person's */
+function randArmy(v,not){
+  const base=STD_BACK[v],kinds=Object.keys(UNITS).filter(t=>!UNITS[t].front),slots=[...base].map((ch,i)=>ch==='K'?-1:i).filter(i=>i>=0);
+  const want=v==='war'?[3,6]:[2,4],R=n=>Math.floor(Math.random()*n);
+  for(let tries=0;tries<20;tries++){
+    const a=[...base],n={},free=slots.slice();
+    for(let k=want[0]+R(want[1]-want[0]+1);k>0&&free.length;k--){
+      const i=free.splice(R(free.length),1)[0],ok=kinds.filter(t=>(n[t]||0)<UNITS[t].cap);if(!ok.length)break;
+      const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
+    }
+    const f=[...STD_FRONT[v]];for(let k=R(UNITS.w.cap+1);k>0;k--)f[R(f.length)]='W';
+    const out={back:a.join(''),front:f.join('')};
+    if(out.back!==not.back||out.front!==not.front)return out;
+  }
+  return{back:base,front:STD_FRONT[v]};
+}
 
 /* ---------- Game state ---------- */
 const G={
@@ -129,7 +149,7 @@ const G={
   clocks:{w:0,b:0},lastTick:0,over:null,flipped:false,paused:false,
   sel:-1,legal:[],thinking:0,promoPending:null,
   busyUntil:0,evalW:0,mateW:0,
-  army:false,start:'',skinSides:null,rewarded:false,away:false,
+  army:false,pick:false,botRand:false,start:'',skinSides:null,rewarded:false,away:false,
   mode2:null,sum:[],sumPick:-1,bump:-1, /* skill input: 'bind' or 'summon', chosen summon pairs, piece being placed */
 };
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
@@ -141,10 +161,20 @@ function parseTC(tc){if(!tc||tc==='0')return null;const[m,i]=tc.split('+').map(N
 
 function newGame(o=settings){
   cancelBot();
-  G.variant=o.variant;G.army=o.army==='k';G.v=C.VARIANTS[(G.army?'k':'')+G.variant];
-  G.start=G.army?C.startFrom(G.v,K.army[G.variant],K.front[G.variant]):G.v.start;
+  if(o.army==='pick'&&!o.start&&o.mode!=='team'){openPick(o);return} /* Pick Lock: the draft comes first */
   G.mode=o.mode;G.tc=parseTC(o.tc);
   G.human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):o.mode==='team'?myColor():'w';
+  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k';G.pick=o.army==='pick'&&!!o.start;
+  const bots=o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
+  G.botRand=o.botArmy==='rand'&&!G.pick&&bots.length>0;if(G.botRand&&G.mode==='bvb')G.army=false; /* both bots bring their own */
+  G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
+  if(G.pick)G.start=o.start;
+  else if(!G.v.kd)G.start=G.v.start;
+  else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
+    const mine={back:G.army?K.army[G.variant]:STD_BACK[G.variant],front:G.army?K.front[G.variant]:STD_FRONT[G.variant]};
+    const arm=c=>G.botRand&&bots.includes(c)?randArmy(G.variant,mine):mine,w=arm('w'),b=arm('b');
+    G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front);
+  }
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
   G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];
   if(G.mode==='team'){T.own=teamOwners(G.st);T.next='L'}
@@ -153,7 +183,7 @@ function newGame(o=settings){
   G.over=null;G.sel=-1;G.promoPending=null;G.paused=false;$('#promo').hidden=true;
   G.flipped=G.mode==='bot'||G.mode==='team'?G.human==='b':false;
   G.legal=C.legalMoves(G.st);
-  $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':VARIANTS[G.variant].name+(G.army?' | ทัพของฉัน':'');
+  $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':armyTag();
   const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
   document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
   G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
@@ -253,7 +283,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219a');
+    worker=new Worker('engine.js?v=20261219c');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -717,7 +747,9 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
     const war=G.variant==='war',w=LEVELS[G.levels.w-1].name,b=LEVELS[G.levels.b-1].name;
     let t=war?`ยินดีต้อนรับสู่สนาม Totally War! กระดาน 16 คูณ 16 กองทัพสองเท่า! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b}`
       :`ยินดีต้อนรับสู่ศึกหมากรุก! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b} ใครจะชนะ ไปลุ้นกัน!`;
-    if(G.army&&/[ACZSWYLI]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
+    if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
+    else if(G.botRand)t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
+    else if(G.army&&/[ACZSWYLI]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
   },
   end(){
@@ -1073,26 +1105,161 @@ for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
 function syncForm(){
   for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
+  if(draft.army==='pick')$('#fieldBotArmy').hidden=true;
+  $('#botArmyHint').textContent=draft.botArmy!=='rand'?'บอทใช้ทัพเดียวกับคุณ':draft.mode==='bvb'?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
   $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
-  const back=draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
-  $('#armyPreview').innerHTML=[...back].map(ch=>`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
+  const back=draft.army==='pick'?'___QK___':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
+  $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
-  $('#armyHint').textContent=draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length?`ทัพของคุณ มีทหารจ้าง ${hired.length} ตัว ทั้งสองฝ่ายใช้ทัพเดียวกัน`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
+  $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลง 6 ช่องว่าง แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเบี้ยล็อกไว้ ทหารจ้างต้องจ้างไว้ก่อนที่ My Kingdom (บอทเลือกได้ทุกแบบ)'
+    :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length?`ทัพของคุณ มีทหารจ้าง ${hired.length} ตัว`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
 }
 $('#formNew').addEventListener('click',e=>{
   const b=e.target.closest('.seg button');if(!b)return;
-  const k=b.parentElement.dataset.name;draft[k]=/^level/.test(k)?+b.dataset.v:b.dataset.v;syncForm();
+  const k=b.parentElement.dataset.name;draft[k]=/^level/.test(k)?+b.dataset.v:b.dataset.v;
+  if(k==='army'&&draft.army==='pick')draft.variant='classic'; /* Pick Lock is played on the normal board */
+  if(k==='variant'&&draft.variant!=='classic'&&draft.army==='pick')draft.army='std';
+  syncForm();
 });
 $('#optAutoFlip').addEventListener('change',e=>{draft.autoFlip=e.target.checked});
 function openNew(){draft={...settings};syncForm();const d=$('#dlgNew');d.returnValue='';d.showModal()}
 $('#btnNew').addEventListener('click',openNew);
 $('#dlgNew').addEventListener('close',()=>{
   if($('#dlgNew').returnValue!=='start')return;
-  settings={...draft};saveSettings();showView('game');newGame();
+  settings={...draft};saveSettings();
+  if(settings.army==='pick'){openPick(settings);return}
+  showView('game');newGame();
 });
+
+/* ---------- Pick Lock: each side bans two kinds, then the sides take turns filling the six free back-rank squares ---------- */
+const PK_POOL=['n','b','r','a','z','c','s','y','l','i'],PK_SLOTS=[0,1,2,5,6,7],PK_CAP={n:2,b:2,r:2};
+const PK_META={i:40,y:-30}; /* from bot matches: the assassin wins more than its engine value says, the barbarian less */
+const PK_STEPS=['ban w','ban b','ban w','ban b',...Array.from({length:12},(_,i)=>'pick '+(i%2?'b':'w'))];
+const PK={o:null,step:0,ban:[],row:null,bot:{},sel:'',log:[],timer:0,last:''};
+const pkName=c=>c==='w'?'ขาว':'ดำ',pkOpp=c=>c==='w'?'b':'w',pkSq=(c,i)=>'abcdefgh'[i]+(c==='w'?1:8),pk1=x=>(x/100).toFixed(1);
+const pkCur=()=>{const s=PK_STEPS[PK.step];return s?{act:s.slice(0,-2),c:s.slice(-1)}:null};
+const pkDelay=()=>({slow:1800,normal:1100,fast:350})[settings.speed]||1100;
+/* how many more of a kind a side may take: bots any kind, people only the units they have hired;
+   a kind the other side has picked is locked */
+const pkTaken=(c,t)=>PK.row[pkOpp(c)].includes(t);
+function pkLeft(c,t){
+  if(PK.ban.includes(t)||pkTaken(c,t))return 0;
+  const cap=PK_CAP[t]||UNITS[t].cap,lim=PK.bot[c]||PK_CAP[t]?cap:Math.min(cap,K.units[t]||0);
+  return Math.max(0,lim-PK.row[c].filter(x=>x===t).length);
+}
+const pkWorth=t=>C.PV[t]+(PK_META[t]||0);
+/* what a side's free squares are worth if it fills them with the best it may still take (a pawn when nothing is left) */
+function pkProject(c,without){
+  const free=PK.row[c].filter(x=>!x).length,vals=[];
+  for(const t of PK_POOL)if(t!==without)for(let k=pkLeft(c,t);k>0;k--)vals.push(pkWorth(t));
+  vals.sort((a,b)=>b-a);let s=0;for(let i=0;i<free;i++)s+=i<vals.length?vals[i]:C.PV.p;return s;
+}
+/* ban: the kind whose loss hurts the other side most and this side least (it looks at what each side may still take) */
+function pkThinkBan(c){
+  const o=pkOpp(c),po=pkProject(o),pm=pkProject(c);let best=null;
+  for(const t of PK_POOL){
+    if(PK.ban.includes(t))continue;
+    const gain=po-pkProject(o,t),loss=pm-pkProject(c,t),sc=gain-loss;
+    if(!best||sc>best.sc||sc===best.sc&&(gain>best.gain||gain===best.gain&&pkWorth(t)>pkWorth(best.t)))best={t,sc,gain,loss};
+  }
+  return best;
+}
+function pkFEN(c,t,i){
+  const rank=(side,up)=>{let out='',e=0;PK.row[side].forEach((x,k)=>{if(side===c&&k===i)x=t;if(!x){e++;return}if(e){out+=e;e=0}out+=up?x.toUpperCase():x});return out+(e||'')};
+  return`${rank('b',false)}/pppppppp/8/8/8/8/PPPPPPPP/${rank('w',true)} w - - 0 1`;
+}
+/* pick: every kind on every free square, scored by the engine's own evaluation of the position it makes,
+   plus what taking the kind denies the other side (it is locked for them once taken) */
+function pkThinkPick(c){
+  const out=[],o=pkOpp(c),po=pkProject(o);
+  for(const t of PK_POOL){
+    if(!pkLeft(c,t))continue;
+    const deny=po-pkProject(o,t);
+    for(const i of PK_SLOTS){
+      if(PK.row[c][i])continue;
+      let sc=C.evaluate(C.fromFEN(pkFEN(c,t,i),C.VARIANTS.kclassic))*(c==='w'?1:-1)+(PK_META[t]||0);
+      if(t==='r'&&(i===0||i===7))sc+=15; /* keeps castling on that wing */
+      if(t==='b'){const j=PK.row[c].findIndex((x,k)=>x==='b'&&k!==i);if(j>=0&&j%2===i%2)sc-=40} /* both bishops on one colour */
+      out.push({t,i,sc:sc+deny,own:sc,deny});
+    }
+  }
+  return out.sort((a,b)=>b.sc-a.sc);
+}
+function openPick(o){
+  clearTimeout(PK.timer);cancelBot(); /* the game behind waits while the draft runs */
+  const human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):'w';
+  Object.assign(PK,{o:{...o,variant:'classic',side:human},step:0,ban:[],sel:'',log:[],last:'',
+    row:{w:['','','','q','k','','',''],b:['','','','q','k','','','']},
+    bot:o.mode==='bvb'?{w:true,b:true}:o.mode==='bot'?{[pkOpp(human)]:true}:{}});
+  const d=$('#dlgPick');d.returnValue='';if(!d.open)d.showModal();
+  pkNext();
+}
+function pkNext(){
+  renderPick();
+  const cur=pkCur();clearTimeout(PK.timer);
+  if(!cur){PK.timer=setTimeout(pkDone,Math.max(600,pkDelay()));return}
+  if(cur.act==='pick'&&!PK_POOL.some(t=>pkLeft(cur.c,t))){
+    const i=PK_SLOTS.find(k=>!PK.row[cur.c][k]);
+    PK.timer=setTimeout(()=>pkPut(cur.c,'p',i,`${pkName(cur.c)}ไม่มีหมากให้เลือกแล้ว ใส่เบี้ยลง ${pkSq(cur.c,i)}`),500);return;
+  }
+  if(PK.bot[cur.c])PK.timer=setTimeout(pkBot,pkDelay());
+}
+function pkBot(){
+  const cur=pkCur();if(!cur||!$('#dlgPick').open)return;const c=cur.c,o=pkOpp(c);
+  if(cur.act==='ban'){
+    const b=pkThinkBan(c);
+    pkBan(c,b.t,b.gain||b.loss?`บอท${pkName(c)}แบน<b>${TYPE_NAME[b.t]}</b>: ฝ่าย${pkName(o)}จะเสียกำลัง ${pk1(b.gain)} แต้ม ฝั่งตัวเองเสีย ${pk1(b.loss)}`
+      :`บอท${pkName(c)}แบน<b>${TYPE_NAME[b.t]}</b>: ไม่กระทบใครแล้ว ตัดตัวที่แรงที่สุดที่เหลือ`);
+    return;
+  }
+  const all=pkThinkPick(c),b=all[0],alt=all.find(x=>x.t!==b.t),base=C.evaluate(C.fromFEN(pkFEN(),C.VARIANTS.kclassic))*(c==='w'?1:-1);
+  pkPut(c,b.t,b.i,`บอท${pkName(c)}เลือก<b>${TYPE_NAME[b.t]}</b> ลง ${pkSq(c,b.i)}: ทัพแข็งขึ้น +${pk1(b.own-base)}`
+    +(b.deny>0?` และล็อกไม่ให้ฝ่าย${pkName(o)}ได้ (ตัดกำลัง ${pk1(b.deny)})`:'')+(alt?` ดีกว่าเลือก${TYPE_NAME[alt.t]} ${pk1(b.sc-alt.sc)} แต้ม`:''));
+}
+function pkBan(c,t,why){PK.ban.push(t);PK.log.unshift({c,t:why});PK.step++;PK.sel='';Sfx.move(0);pkNext()}
+function pkPut(c,t,i,why){PK.row[c][i]=t;PK.last=c+i;PK.log.unshift({c,t:why});PK.step++;PK.sel='';Sfx.move(0);pkNext()}
+function pkDone(){
+  if(!$('#dlgPick').open)return;
+  const up=c=>PK.row[c].join('').toUpperCase();
+  const o={...PK.o,start:C.startFrom(C.VARIANTS.kclassic,up('w'),'PPPPPPPP',up('b'),'PPPPPPPP')};
+  $('#dlgPick').close('done');showView('game');newGame(o);
+}
+function renderPick(){
+  const cur=pkCur(),hum=!!cur&&!PK.bot[cur.c],n=PK.step-3;
+  $('#pkStatus').textContent=!cur?'จัดทัพครบแล้ว เริ่มเกม!'
+    :cur.act==='ban'?`ฝ่าย${pkName(cur.c)}แบน (ครั้งที่ ${PK.step+1} จาก 4)`+(hum?': แตะหมากที่จะแบน (แบนแล้วทั้งสองฝ่ายใช้ไม่ได้)':': บอทกำลังวิเคราะห์...')
+    :`ฝ่าย${pkName(cur.c)}เลือกหมาก (${n} จาก 12)`+(hum?(PK.sel?`: แตะช่องว่างในแถว${pkName(cur.c)}เพื่อวาง${TYPE_NAME[PK.sel]}`:': แตะหมาก แล้วแตะช่องว่างในแถวของตัวเอง'):': บอทกำลังวิเคราะห์...');
+  const row=c=>`<span class="who"><i class="dot ${c}"></i>${pkName(c)}${PK.bot[c]?' (บอท)':''}</span>`+PK.row[c].map((x,i)=>{
+    const lock=i===3||i===4,open=hum&&cur.act==='pick'&&cur.c===c&&!x&&!!PK.sel,ch=x?(c==='w'?x.toUpperCase():x):'';
+    return`<button type="button" class="pk-cell${lock?' lock':''}${open?' open':''}${PK.last===c+i?' new':''}" data-c="${c}" data-i="${i}"${open?'':' tabindex="-1"'}>${ch?rawSVG(ch,PK.bot[c]?undefined:K.skin[x]):''}<em>${pkSq(c,i)}</em></button>`;
+  }).join('');
+  $('#pkRowB').innerHTML=row('b');$('#pkRowW').innerHTML=row('w');
+  $('#pkPool').innerHTML=PK_POOL.map(t=>{
+    const banned=PK.ban.includes(t),left=cur?pkLeft(cur.c,t):0,can=hum&&(cur.act==='ban'?!banned:left>0);
+    const lock=!banned&&(pkTaken('w',t)||pkTaken('b',t)),owner=pkTaken('w',t)?'b':'w';
+    const note=banned?'แบนแล้ว':!cur?'':cur.act==='ban'?`${C.PTS[t]} แต้ม`:lock&&owner!==cur.c?`${pkName(owner)}ล็อกแล้ว`:!PK.bot[cur.c]&&UNITS[t]&&!K.units[t]?'ยังไม่ได้จ้าง':`เหลือ ${left}`;
+    return`<button type="button" class="pk-t${banned?' ban':''}${lock?' lock '+owner:''}${PK.sel===t?' on':''}" data-t="${t}"${can?'':' disabled'}>${rawSVG(t.toUpperCase(),K.skin[t])}<span>${TYPE_NAME[t]}</span><small>${note}</small></button>`;
+  }).join('');
+  $('#pkLog').innerHTML=PK.log.length?PK.log.slice(0,8).map(l=>`<li><i class="dot ${l.c}"></i><span>${l.t}</span></li>`).join(''):'<li><span>ขาวแบนก่อน แล้วสลับกันจนครบฝ่ายละ 2 แบบ จากนั้นผลัดกันเลือกทีละตัว ขาวเริ่มก่อน หมากแบบไหนที่ฝ่ายหนึ่งเลือกแล้ว อีกฝ่ายเลือกแบบนั้นไม่ได้</span></li>';
+}
+$('#dlgPick').addEventListener('click',e=>{
+  const cur=pkCur();if(!cur||PK.bot[cur.c])return;
+  const tb=e.target.closest('.pk-t');
+  if(tb){
+    if(tb.disabled)return;const t=tb.dataset.t;
+    if(cur.act==='ban'){pkBan(cur.c,t,`${pkName(cur.c)}แบน<b>${TYPE_NAME[t]}</b>`);return}
+    PK.sel=PK.sel===t?'':t;
+    const free=PK_SLOTS.filter(i=>!PK.row[cur.c][i]);
+    if(PK.sel&&free.length===1){pkPut(cur.c,t,free[0],`${pkName(cur.c)}เลือก<b>${TYPE_NAME[t]}</b> ลง ${pkSq(cur.c,free[0])}`);return}
+    renderPick();return;
+  }
+  const cell=e.target.closest('.pk-cell.open');
+  if(cell&&cell.dataset.c===cur.c&&PK.sel){const i=+cell.dataset.i;pkPut(cur.c,PK.sel,i,`${pkName(cur.c)}เลือก<b>${TYPE_NAME[PK.sel]}</b> ลง ${pkSq(cur.c,i)}`)}
+});
+$('#dlgPick').addEventListener('close',()=>{clearTimeout(PK.timer);if($('#dlgPick').returnValue!=='done'&&G.st&&!G.over)maybeBot()});
 
 /* ---------- Actions ---------- */
 $('#btnUndo').addEventListener('click',undo);
@@ -1491,6 +1658,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
+  {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลัง แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเบี้ยล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
   {tag:'ใหม่',title:'ทหารใหม่ 4 แบบ',text:'นักรบยืนแทนเบี้ยในแถวหน้า บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน พาลาดินคุ้มกันพวกที่ยืนข้างหลัง และแอสซาซินล่องหนได้',go:'kingdom:hire'},
   {tag:'ปรับ',title:'บอทง่ายลง และปรับสมดุลทหาร',text:'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม) ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้และแทงทะลุรุกคิงได้ เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้',go:'kingdom:hire'},
   {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้',go:'online'},
@@ -1509,12 +1677,13 @@ function renderLobby(){
   $('#news').innerHTML=NEWS.map((n,i)=>`<li><button class="nw" data-n="${i}"${n.go?'':' disabled'}><span class="ntag">${n.tag}</span><b>${n.title}</b><span>${n.text}</span></button></li>`).join('');
   const live=G.st&&!G.over&&G.hist.length>0;
   $('#btnResume').hidden=!live;
-  if(live)$('#resumeText').textContent=`${VARIANTS[G.variant].name}${G.army?' | ทัพของฉัน':''} | ${MODE_NAME[G.mode]} | ตาที่ ${Math.ceil(G.hist.length/2)}`;
+  if(live)$('#resumeText').textContent=`${armyTag()} | ${MODE_NAME[G.mode]} | ตาที่ ${Math.ceil(G.hist.length/2)}`;
 }
 $('#news').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
   const go=NEWS[+b.dataset.n].go;if(!go)return;
   if(go==='online'){openRoom();return}
+  if(go==='pick'){openNew();draft.army='pick';draft.variant='classic';syncForm();return}
   const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
 });
 $('#btnPlay').addEventListener('click',openNew);

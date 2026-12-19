@@ -885,16 +885,20 @@ const VARIANTS={
 /* the same two boards with hired units allowed; the start comes from the player's line-up */
 VARIANTS.kclassic=makeVariant('kclassic',8,8,VARIANTS.classic.start,{pawnMax:2,castling:true,kd:true});
 VARIANTS.kwar=makeVariant('kwar',16,16,VARIANTS.war.start,{pawnMax:3,castling:false,kd:true});
-/* a start position from a back rank and a front rank (white's, left to right); black mirrors it */
-function startFrom(v,back,front){
-  const W=v.W,emp=n=>n?String(n):'',mid=Array(v.H-4).fill(emp(W)).join('/');front=front||'P'.repeat(W);
+/* a start position from a back rank and a front rank (white's, left to right, upper case);
+   black mirrors white's unless it is given its own (bBack, bFront, also upper case, files a to h) */
+function startFrom(v,back,front,bBack,bFront){
+  const W=v.W,emp=n=>n?String(n):'',mid=Array(v.H-4).fill(emp(W)).join('/');front=front||'P'.repeat(W);bBack=bBack||back;bFront=bFront||front;
   let c='';
-  if(v.castling&&back[4]==='K'){if(back[7]==='R')c+='K';if(back[0]==='R')c+='Q';if(c)c+=c.replace('K','k').replace('Q','q')}
-  return`${back.toLowerCase()}/${front.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`;
+  if(v.castling){
+    if(back[4]==='K'){if(back[7]==='R')c+='K';if(back[0]==='R')c+='Q'}
+    if(bBack[4]==='K'){if(bBack[7]==='R')c+='k';if(bBack[0]==='R')c+='q'}
+  }
+  return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`;
 }
 
 const Chess={VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,summonMove,partnerOf,startFrom,SPEC,FOREVER,shielded,PTS};
+  uid,summonMove,partnerOf,startFrom,SPEC,FOREVER,shielded,PTS,PV};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */
