@@ -100,7 +100,7 @@ const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'ชีวิตแรก: เดินแบบควีน ไกลสุด 4 ช่อง กินได้ตามโควตา (เริ่ม 3 ตัว) ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
-    skill:'มี 2 ชีวิต ลูกน้องกินหมากแล้วโควตากินของโมนาร์คเพิ่ม (กินตัว 3 ถึง 4 แต้ม +1, 5 ถึง 8 แต้ม +2, ควีน +3) ชีวิตแรกไม่ถูกรุก ถ้าโดนกิน (รวมยิงและแทง) โมนาร์คไม่ตายแต่เข้าชีวิตที่สอง ตัวที่โจมตียืนที่เดิม ชีวิตแรกใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ที่ถูกเล็งจะแจ้งเตือน และตายเมื่อไรโมนาร์คเดินได้ไกลขึ้น 1 ช่อง',
+    skill:'มี 2 ชีวิต ลูกน้องกินหมากแล้วโควตากินของโมนาร์คเพิ่ม (กินตัว 3 ถึง 4 แต้ม +1, 5 ถึง 8 แต้ม +2, ควีน +3) ชีวิตแรกถูกรุกและต้องหนีเหมือนคิง แต่ถ้าถูกรุกจนจะไม่แพ้: หมากที่รุกอยู่สลายหมด แล้วโมนาร์คเข้าชีวิตที่สอง (เสียตานั้น) ชีวิตแรกใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ที่ถูกเล็งจะแจ้งเตือน และตายเมื่อไรโมนาร์คเดินได้ไกลขึ้น 1 ช่อง',
     flaw:'ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง ระยะที่ได้จาก Void ไม่ติดไป เข้าป้อมไม่ได้'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน'};
@@ -227,7 +227,8 @@ function play(m,animate=true,score=null){
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score);
   const plan=animate?Show.plan(m,ev):null;
-  if(plan){plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump}
+  if(plan){plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.blast=m.flag==='l'&&u?u.caps:[]}
+  if(m.flag==='l'&&G.mode!=='bvb')toast('Void Monarch ถูกรุกจน! เสียชีวิตแรก หมากที่รุกอยู่สลายหมด');
   if(G.bump>=0&&G.mode!=='bvb')toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);
@@ -293,7 +294,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219i');
+    worker=new Worker('engine.js?v=20261219j');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -319,6 +320,8 @@ function botMsg(id){
   return{id,fen:C.toFEN(G.st,foe),history:G.hist.map(h=>h.fen),opt};
 }
 function maybeBot(){
+  /* a checkmated Void Monarch in its first life has one move, played for the person too */
+  if(!G.over&&!G.thinking&&!isBotTurn()&&G.legal.length===1&&G.legal[0].flag==='l'){const m=G.legal[0],n=G.hist.length;setTimeout(()=>{if(G.hist.length===n&&!G.over&&G.legal[0]===m)play(m)},700);return}
   if(G.over||G.paused||G.away||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
@@ -569,7 +572,7 @@ function renderSkill(){
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
     else if(x.l===2)body='Void Monarch ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้';
     else if(G.mode2==='void'){body='แตะหมากข้างตัวที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-    else{body=`Void Monarch ชีวิตแรก: เดินแบบควีนไกล <b>${4+x.r}</b> ช่อง กินได้อีก <b>${x.e}</b> ตัว (ลูกน้องกินแล้วเพิ่ม) ไม่ถูกรุก โดนกินแล้วเข้าชีวิตที่สอง ทำ Void ได้อีก <b>${x.n}</b> ตัว`;btns=`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`}
+    else{body=`Void Monarch ชีวิตแรก: เดินแบบควีนไกล <b>${4+x.r}</b> ช่อง กินได้อีก <b>${x.e}</b> ตัว (ลูกน้องกินแล้วเพิ่ม) ถูกรุกจนแล้วเข้าชีวิตที่สองแทนแพ้ ทำ Void ได้อีก <b>${x.n}</b> ตัว`;btns=`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`}
   }
   else if(UNITS[t])body=UNITS[t].skill;
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
@@ -697,7 +700,7 @@ function describe(m,mover,san,prev,score){
     else if(sp==='w')add(`เนโครแมนเซอร์${S}วาปไปจุดที่มีการตายล่าสุดที่ ${SQ(m.to)}!`,2);
     else if(sp==='i')add(pick([`แอสซาซิน${S}หายตัวไปแล้ว! ระวังให้ดี`,`แอสซาซิน${S}ล่องหน! ไม่มีใครรู้ว่ามันจะโผล่มาที่ไหน`]),2);
     else if(sp==='v')add(pick([`มีบางอย่างเคลื่อนไหวในเงา...`,`แอสซาซิน${S}ย่องเงียบ ๆ`]),0);
-    else if(sp==='d')add(pick([`${pc}ฟัน Void Monarch${O}! ชีวิตแรกแตกสลายแล้ว`,`Void Monarch${O}เสียชีวิตแรกให้${TH[t]}${S}!`]),3);
+    else if(sp==='l')add(pick([`รุกจน Void Monarch${O}! แต่มันยังไม่ตาย ชีวิตแรกระเบิดกลืนหมากที่รุกอยู่`,`Void Monarch${O}เสียชีวิตแรก! หมาก${S}ที่รุกอยู่สลายไปในความว่างเปล่า`]),3);
     else if(sp==='z')add(`Void Monarch${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
     else if(sp==='o')add(`คิง${O}รอด แต่${TH[capT]}${O}ที่อยู่ใกล้คิงที่สุดตายแทน! บาบาเลี่ยน${S}ปิดคอมโบ`,3);
     else if(sp==='x')add(pick([`แอสซาซิน${S}โผล่มาแทง${TH[capT]}${O}!`,`ฉึก! แอสซาซิน${S}ปรากฏตัวพร้อมเก็บ${TH[capT]}${O}`]),capV>=5?3:2);
@@ -842,7 +845,7 @@ const Show={timers:[],lastZoom:-99,
     const f=m.flag;
     if(f==='i'){this.ring(m.from,delay,'warp');this.vanish(m.from,m.piece,delay+80,false);if(m.to!==m.from&&seeHid(C.isW(m.piece)?'w':'b'))this.blink(m.to,delay+dur*.5);return}
     if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.slide(m.from,m.to,dur,delay,false);return}
-    if(f==='d'){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.5,'warp');return}
+    if(f==='l'){this.ring(m.from,delay,'warp');for(const r of p.blast||[]){this.vanish(r[0],r[1],delay+dur*.4,true);this.ring(r[0],delay+dur*.4,'cap')}return}
     if(f==='z'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'warp');return}
     if(f==='o'){this.lunge(m.from,m.via,dur*.7,delay);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='x'){this.blink(m.to,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.3,true);this.ring(m.to,delay+dur*.4,'cap');return}
@@ -1017,7 +1020,7 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.move(land)}
     else if(f==='x'){this.whoosh(land-200);this.capture(land,val)}
     else if(f==='o')this.capture(land,val);
-    else if(f==='d'){this.capture(land-80,5);this.eerie(land+40)}
+    else if(f==='l'){this.eerie(land-100);this.capture(land+40,5)}
     else if(f==='z')this.eerie(land-60);
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
