@@ -283,7 +283,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219d');
+    worker=new Worker('engine.js?v=20261219e');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -300,8 +300,14 @@ function botOptions(){
   if(G.tc){const left=G.clocks[G.st.turn];o.timeMs=Math.max(150,Math.min(o.timeMs,left/30+G.tc.inc*.7))}
   return o;
 }
-/* the bot does not see the other side's vanished assassin */
-const botMsg=id=>({id,fen:C.toFEN(G.st,G.st.turn==='w'?'b':'w'),history:G.hist.map(h=>h.fen),opt:botOptions()});
+/* the bot does not see the other side's vanished assassin; from the middle level up it knows what a person would:
+   where it vanished and how many turns ago, and is wary of it (more so the harder the level) */
+const WARY=[0,0,.3,.6,1];
+function botMsg(id){
+  const us=G.st.turn,foe=us==='w'?'b':'w',opt=botOptions(),H=G.v.kd&&G.st.hid[foe],lv=G.levels[us];
+  if(H&&WARY[lv-1]){opt.ghost={sq:H.seen,age:5-H.n};opt.wary=WARY[lv-1]}
+  return{id,fen:C.toFEN(G.st,foe),history:G.hist.map(h=>h.fen),opt};
+}
 function maybeBot(){
   if(G.over||G.paused||G.away||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
