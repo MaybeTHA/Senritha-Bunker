@@ -483,3 +483,11 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .pk-log li .dot{flex:none}
 .pk-log b{color:var(--fg)}
 .lineup i.free{border:1px dashed var(--line-2)}
+
+/* barbarian: rage level during a rampage, worn out after it */
+.sq .rage,.sq .tired{position:absolute;right:3%;top:3%;z-index:6;min-width:36%;height:36%;padding:0 4%;border-radius:999px;display:grid;place-items:center;pointer-events:none;
+  font:700 max(9px,calc(var(--bs)*.17/var(--w)))/1 var(--mono);box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+.sq .rage{background:#B3261E;color:#FFE9E4;animation:rage .6s ease-in-out infinite alternate}
+.sq .tired{background:#8A8378;color:#F3EFE7;font-style:italic}
+@keyframes rage{to{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.sq .rage{animation:none}}
