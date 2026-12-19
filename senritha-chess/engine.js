@@ -280,8 +280,9 @@ function gen(st,capsOnly,bot){
   }
   return out;
 }
-/* a barbarian that has just taken must jump and take again; a jump that would land on the king
-   kills the enemy piece nearest that king instead (flag o: to = the victim, via = the king) and ends the streak.
+/* a barbarian that has just taken moves again: another jumping kill (the streak goes on), or a step to an empty
+   square (the streak ends). A jump that would land on the king kills the enemy piece nearest that king instead
+   (flag o: to = the victim, via = the king) and ends the streak.
    safe: only moves that keep our king out of check (checked without making them) */
 function chainMoves(st,s,us,safe){
   const v=st.v,b=st.board,w=us==='w',p=b[s],out=[],own=st.life[s]===FOREVER?PTS.y:99,K=w?'k':'K',ks=kingSq(st,us),them=other(us);
@@ -296,6 +297,12 @@ function chainMoves(st,s,us,safe){
     if(shielded(v,b,to)||PTS[typ(q)]>own)continue;
     if(safe){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=q;if(bad)continue}
     out.push(mv(s,to,p,q,'c'));
+  }
+  const H=st.hid[us];
+  for(const to of v.KG[s]){
+    if(b[to]!=null||(H&&H.sq===to))continue;
+    if(safe){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=null;if(bad)continue}
+    out.push(mv(s,to,p,null,'n'));
   }
   return out;
 }
@@ -485,7 +492,7 @@ function makeK(st,m){
   if(f==='b'){const step=m.to>m.from?v.W:-v.W,ep=[];for(let s=m.from+step;s!==m.to;s+=step)ep.push(s);st.ep=ep;st.epPawn=m.to}
   else{st.ep=NONE;st.epPawn=-1}
   st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.bump)?0:st.half+1;
-  /* a barbarian's kill: if it can take again, the turn stays */
+  /* a barbarian's kill: it moves again (if it can), the turn stays */
   u.chain=st.chain;
   const next=f==='c'&&typ(m.piece)==='y'&&chainMoves(st,m.to,us,true).length?m.to:-1;
   if(st.chain!==next){if(st.chain>=0)tg(st,CK(st.chain));st.chain=next;if(next>=0)tg(st,CK(next))}
