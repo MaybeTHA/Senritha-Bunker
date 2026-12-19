@@ -85,7 +85,7 @@ const NP=30;
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
 const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*32+PI[p],
   HK=(c,sq,n)=>(6<<20)+(c==='w'?0:4096)+sq*8+n,VK=c=>(7<<20)+(c==='w'?0:1),CK=(sq,r)=>(8<<20)+sq*8+Math.min(r,7),TK=(c,sq)=>(9<<20)+(c==='w'?0:4096)+sq,
-  VDK=sq=>(10<<20)+sq,KXK=(c,x)=>(11<<20)+(c==='w'?0:2048)+x,HVK=c=>(12<<20)+(c==='w'?0:1);
+  VDK=sq=>(10<<20)+sq,KXK=(c,x)=>(11<<20)+(c==='w'?0:65536)+x,HVK=c=>(12<<20)+(c==='w'?0:1);
 function tg(st,k){st.hl^=mix(k*2+1);st.hh^=mix(k*2+7)&0xFFFFF}
 function tp(st,p,s){const i=PI[p]*st.v.N+s;st.hl^=st.v.Z.lo[i];st.hh^=st.v.Z.hi[i]}
 function zobrist(v){
@@ -145,7 +145,7 @@ function readExtra(st,x){
   const v=st.v,N=v.N,b=st.board;
   st.id=new Int16Array(N);st.dat=new Int16Array(N);st.life=new Int8Array(N);st.grave=new Array(N).fill(null);st.shot={w:new Uint8Array(N),b:new Uint8Array(N)};st.nz={w:0,b:0};st.death=-1;
   st.hid={w:null,b:null};st.stl={w:0,b:0};st.chain=-1;st.rage=0;st.tired={w:-1,b:-1};b.tired=st.tired; /* the board carries it so attack checks see it */
-  st.kx={w:{t:'k',l:1,n:2,r:0},b:{t:'k',l:1,n:2,r:0}};b.kx=st.kx;st.vd=new Uint8Array(N);
+  st.kx={w:{t:'k',l:1,n:2,r:0,e:3},b:{t:'k',l:1,n:2,r:0,e:3}};b.kx=st.kx;st.vd=new Uint8Array(N);
   let n=0;for(let s=0;s<N;s++)if(b[s])st.id[s]=++n;st.nid=n;
   const g=(x&&x!=='-'?x:'').split(';'),list=i=>(g[i]||'').split(',').filter(Boolean);
   for(const it of list(0)){const[a,t]=it.split('>').map(q=>sqIndex(v,q));if(a>=0&&t>=0&&b[a]&&typ(b[a])==='a'&&b[t]&&isW(b[t])===isW(b[a]))st.dat[a]=st.id[t]}
@@ -158,8 +158,8 @@ function readExtra(st,x){
   for(const c of g[7]||'')if(c==='w'||c==='b')st.stl[c]=1;
   {const[cq,cr]=(g[8]||'').split(':'),q=sqIndex(v,cq||'');if(q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(st.turn==='w')){st.chain=q;st.rage=Math.max(1,Math.min(7,+cr||1))}}
   for(const it of list(9)){const c=it[0],q=sqIndex(v,it.slice(1));if((c==='w'||c==='b')&&q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(c==='w'))st.tired[c]=q}
-  for(const it of list(10)){const m=/^([wb])([kpv])(?:(\d):(\d):(\d+))?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
-    if(x.t==='v'&&m[3]){x.l=m[3]==='2'?2:1;x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5])}}
+  for(const it of list(10)){const m=/^([wb])([kpv])(?:(\d):(\d):(\d+)(?::(\d+))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
+    if(x.t==='v'&&m[3]){x.l=m[3]==='2'?2:1;x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(99,+m[6]):3}}
   for(const it of list(11)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=1}
   for(let s=0;s<N;s++)if(b[s]){if(typ(b[s])==='u'&&!st.life[s])st.life[s]=3;if(st.life[s])st.nz[isW(b[s])?'w':'b']++}
 }
@@ -174,7 +174,7 @@ function extraStr(st,hide){
   }
   const hd=[];for(const c of['w','b']){const H=st.hid[c];if(H&&c!==hide)hd.push(`${c==='w'?'I':'i'}=${nm(H.sq)}:${H.n}:${nm(H.seen)}`+(H.vd?':v':''))}
   const out=[links.join(','),sw.join(','),sb.join(','),zs.join(','),st.death>=0?nm(st.death):'',gv.join(','),hd.join(','),(st.stl.w?'w':'')+(st.stl.b?'b':''),st.chain>=0?nm(st.chain)+':'+st.rage:'',['w','b'].filter(c=>st.tired[c]>=0).map(c=>c+nm(st.tired[c])).join(','),
-    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'?`${x.l}:${x.n}:${x.r}`:'')}).join(','),
+    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'?`${x.l}:${x.n}:${x.r}:${x.e}`:'')}).join(','),
     Array.from({length:v.N},(_,q)=>q).filter(q=>st.vd[q]&&b[q]).map(nm).join(',')].join(';');
   return out.replace(/;+$/,'')||'-';
 }
@@ -234,7 +234,10 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    not royal: it may be attacked, and whatever takes it dies instead (flag d) while it lives on as its second life:
    one step straight (l 2), royal like any king. It may mark an adjacent piece of its own (not the queen) as Void,
    twice a game, for a turn (flag z). */
-const KT='kpv',kxCode=x=>((KT.indexOf(x.t)*2+(x.l-1))*3+x.n)*16+Math.min(x.r,15);
+const KT='kpv',kxCode=x=>(((KT.indexOf(x.t)*2+(x.l-1))*3+x.n)*16+Math.min(x.r,15))*64+Math.min(x.e,63);
+/* a Void Monarch in its first life may take only as many pieces as its quota (e: 3 at the start); each kill by one of its
+   pieces adds by the victim's points: 1 to 2 none, 3 to 4 one, 5 to 8 two, 9 or more three */
+const EAT=t=>{const v=PTS[t];return v>=9?3:v>=5?2:v>=3?1:0};
 function setKx(st,c,k,val){const x=st.kx[c];tg(st,KXK(c,kxCode(x)));x[k]=val;tg(st,KXK(c,kxCode(x)))}
 const voidL1=(b,c)=>{const x=b.kx&&b.kx[c];return!!x&&x.t==='v'&&x.l===1};
 const royal=(st,c)=>!voidL1(st.board,c);
@@ -260,7 +263,8 @@ function kingHits(v,b,sq,by,x){
     return s>=0&&princeFits(v,princeFront(v,b,by),s,sq,by==='w');
   }
   if(x.l===2){for(const ray of v.RR[sq])if(b[ray[0]]===K)return true;return false}
-  const lim=5+x.r;
+  if(x.e<=0)return false;
+  const lim=4+x.r;
   for(const ray of v.QR[sq])for(let k=0;k<ray.length&&k<lim;k++){const p=b[ray[k]];if(p){if(p===K)return true;break}}
   return false;
 }
@@ -269,8 +273,8 @@ function kingMoves(st,s,p,capsOnly,out){
   const add=to=>{const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))};
   if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
   if(x.l===2){for(const ray of v.RR[s])add(ray[0]);return}
-  const lim=5+x.r;
-  for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}
+  const lim=4+x.r;
+  for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w&&x.e>0)out.push(mv(s,to,p,q,'c'));break}
   if(!capsOnly&&x.n>0)for(const to of v.KG[s]){const q=b[to];if(q&&isW(q)===w&&!'qk'.includes(typ(q))&&!st.vd[to])out.push(mv(s,to,p,null,'z'))}
 }
 /* a move that would take a Void Monarch in its first life: the taker dies instead (flag d, from: the taker, to: the monarch);
@@ -541,7 +545,7 @@ function makeK(st,m){
   }
   else if(f==='t'){if(m.capSq>=0)u.caps.push(kRemove(st,them,m.capSq));u.caps.push(kRemove(st,them,m.to));for(const r of u.caps)bury(st,u,r);setDeath(st,m.to)}
   else if(f==='m'){kMove(st,us,m.sum[0],m.sum[1]);if(m.sum[2]>=0)kMove(st,us,m.sum[2],m.sum[3])}
-  else if(f==='i'){u.hide=kRemove(st,us,m.from,true);setHid(st,us,{sq:m.to,n:5,seen:m.from,vd:u.hide[5]||0});setStl(st,us,1)}
+  else if(f==='i'){u.hide=kRemove(st,us,m.from,true);setHid(st,us,{sq:m.to,n:5,seen:m.from,vd:0}); /* a Void mark fades when it vanishes (its death would give it away) */setStl(st,us,1)}
   else if(f==='v'){}
   else if(f==='x'){const H0=st.hid[us];u.caps.push(kRemove(st,them,m.to));bury(st,u,u.caps[0]);setDeath(st,m.to);setHid(st,us,null);reveal(st,us,m.to,u,H0&&H0.vd);setStl(st,us,0)}
   else if(f==='d'){ /* the taker of a Void Monarch in its first life dies; the monarch lives on */
@@ -568,6 +572,13 @@ function makeK(st,m){
   /* theirs dies if we landed on it */
   const E=st.hid[them];
   if(E&&b[E.sq]){u.bump=E;setHid(st,them,null);bury(st,u,[E.sq,them==='w'?'I':'i',0,0,0]);setDeath(st,E.sq);if(E.vd)setKx(st,them,'r',st.kx[them].r+1)}
+  if(voidL1(b,us)){ /* the Void Monarch's quota: its own kill spends one, its pieces' kills add */
+    const x=st.kx[us];let e=x.e;
+    if(typ(m.piece)==='k'){if(m.captured)e--}
+    else for(const r of u.caps)e+=EAT(typ(r[1]));
+    if(u.bump)e+=EAT('i');
+    if(e!==x.e)setKx(st,us,'e',e);
+  }
   /* raised pieces of the side that moved lose a turn; at zero they fall */
   if(st.nz[us]&&!inChain){
     const L=st.pl[us];
@@ -811,8 +822,8 @@ function evaluate(st){
   /* kings blend from shelter to centre as pieces come off */
   /* a Void Monarch in its first life is a strong piece and a spare life; its Void pieces and marks left count a little */
   const vw=LF&&voidL1(b,'w'),vb=LF&&voidL1(b,'b');
-  if(vw){const x=st.kx.w;sc+=VOID_LIFE+12*x.r+15*x.n;for(const s of st.pl.w)if(st.vd[s])sc+=25}
-  if(vb){const x=st.kx.b;sc-=VOID_LIFE+12*x.r+15*x.n;for(const s of st.pl.b)if(st.vd[s])sc-=25}
+  if(vw){const x=st.kx.w;sc+=VOID_LIFE+12*x.r+15*x.n+20*Math.min(x.e,6);for(const s of st.pl.w)if(st.vd[s])sc+=25}
+  if(vb){const x=st.kx.b;sc-=VOID_LIFE+12*x.r+15*x.n+20*Math.min(x.e,6);for(const s of st.pl.b)if(st.vd[s])sc-=25}
   sc+=Math.round(P.kmid[st.kw]*mg+P.kend[st.kw]*eg);
   sc-=Math.round(P.kmid[flip[st.kb]]*mg+P.kend[flip[st.kb]]*eg);
   /* king shelter: own pawns on the three files around the king, one and two steps ahead */
@@ -1023,7 +1034,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
     if(back[4]==='K'&&kt('w')==='k'){if(back[7]==='R')c+='K';if(back[0]==='R')c+='Q'}
     if(bBack[4]==='K'&&kt('b')==='k'){if(bBack[7]==='R')c+='k';if(bBack[0]==='R')c+='q'}
   }
-  const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'?'1:2:0':'')).join(',');
+  const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'?'1:2:0:3':'')).join(',');
   return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`+(kx?' '+';'.repeat(10)+kx:'');
 }
 
