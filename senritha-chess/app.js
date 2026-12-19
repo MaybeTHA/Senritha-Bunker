@@ -45,7 +45,27 @@ function rawSVG(p,skin){
 }
 /* in a game, skins dress the player's own side (both sides when two people share the device or bots play) */
 const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[C.typ(p)]||'classic':'classic';
-const pieceSVG=p=>rawSVG(p,skinOf(p));
+/* Monarch of Void: FATE SEALER has its own model: spired void crown, halo, glowing core, rune circle */
+function sealerSVG(w){
+  const k='fs'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const f=w?'#D9CCF7':'#1E1433',o=w?'#2B1D4A':'#0C0816',d=w?'#7B4FD6':'#B99BFF',g=w?'#A46BFF':'#C08BFF',e=w?'#F3EAFF':'#E9DBFF',h=w?'#3A2366':'#120B22';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><radialGradient id="${k}a" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".55"/><stop offset=".6" stop-color="${g}" stop-opacity=".18"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient><radialGradient id="${k}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${g}"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs>`
+  +`<circle cx="22.5" cy="24" r="21" fill="url(#${k}a)"/>`
+  +`<ellipse cx="22.5" cy="39.2" rx="16" ry="3.6" fill="none" stroke="${g}" stroke-width="1.2" opacity=".9"/><ellipse cx="22.5" cy="39.2" rx="12" ry="2.5" fill="none" stroke="${d}" stroke-width=".8" stroke-dasharray="1.6 1.4"/>`
+  +`<g stroke="${o}" stroke-width="1.3" stroke-linejoin="round" fill="${f}">`
+  +`<path d="M12.5 38.5l3.2-12.2c1.6-2.6 4.1-3.9 6.8-3.9s5.2 1.3 6.8 3.9l3.2 12.2c-3.2 1.3-6.5 1.9-10 1.9s-6.8-.6-10-1.9z"/>`
+  +`<path d="M15.7 26.4l-4.6-2.6 2.1-1.4-2.8-2.4 4.6.9 1.9 2.6z"/><path d="M29.3 26.4l4.6-2.6-2.1-1.4 2.8-2.4-4.6.9-1.9 2.6z"/>`
+  +`<circle cx="22.5" cy="19.2" r="3.6" fill="${h}"/>`
+  +`<path d="M12.2 16.2l3.1-1.6 1.4-2.9 1.6 1.7 2.1-8.6c.5-2 .9-3.1 2.4-3.4-.6 1.4-.4 2.8 0 4.4l2 7.6 1.6-1.7 1.4 2.9 3.1 1.6-4 .4-1.3 1.6-2.2-1.2-2.1 1.5-2.1-1.5-2.2 1.2-1.3-1.6z" fill="${h}"/>`
+  +`</g>`
+  +`<ellipse cx="22.5" cy="13.4" rx="11" ry="2.9" fill="none" stroke="${g}" stroke-width="1.3"/><ellipse cx="22.5" cy="13.4" rx="11" ry="2.9" fill="none" stroke="${e}" stroke-width=".45"/>`
+  +`<circle cx="21.1" cy="19.4" r=".7" fill="${e}"/><circle cx="23.9" cy="19.4" r=".7" fill="${e}"/>`
+  +`<circle cx="22.5" cy="30.5" r="4.2" fill="url(#${k}c)"/><path d="M22.5 27.8l1.5 2.7-1.5 2.7-1.5-2.7z" fill="${e}" stroke="${d}" stroke-width=".6"/>`
+  +`<path d="M17.6 36.5l2-6M27.4 36.5l-2-6M13.4 23.1h.01M31.6 23.1h.01" stroke="${d}" stroke-width="1" stroke-linecap="round"/>`
+  +`</svg>`;
+}
+const isSealerK=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx&&G.st.kx[C.isW(p)?'w':'b'].t==='f';
+const pieceSVG=p=>isSealerK(p)?sealerSVG(C.isW(p)):rawSVG(p,skinOf(p));
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -99,9 +119,12 @@ const UNITS={
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
-  v:{name:'Void Monarch',price:400,move:'ชีวิตแรก: เดินแบบควีน ไกลสุด 4 ช่อง กินได้ตามโควตา (เริ่ม 3 ตัว) ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
+  v:{name:'Void Monarch',price:400,move:'ชีวิตแรก: เดินแบบควีน ไกลสุด 2 ช่อง กินได้แค่ตัวที่อยู่ติดกัน ตามโควตา (เริ่ม 3 ตัว) ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'มี 2 ชีวิต ลูกน้องกินหมากแล้วโควตากินของโมนาร์คเพิ่ม (กินตัว 3 ถึง 4 แต้ม +1, 5 ถึง 8 แต้ม +2, ควีน +3) ชีวิตแรกถูกรุกและต้องหนีเหมือนคิง แต่ถ้าถูกรุกจนจะไม่แพ้: หมากที่รุกอยู่สลายหมด แล้วโมนาร์คเข้าชีวิตที่สอง (เสียตานั้น) ชีวิตแรกใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ที่ถูกเล็งจะแจ้งเตือน และตายเมื่อไรโมนาร์คเดินได้ไกลขึ้น 1 ช่อง',
-    flaw:'ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง ระยะที่ได้จาก Void ไม่ติดไป เข้าป้อมไม่ได้'},
+    flaw:'ชีวิตแรกกินและคุมได้แค่ช่องติดตัว ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง ระยะที่ได้จาก Void ไม่ติดไป เข้าป้อมไม่ได้'},
+  f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
+    skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง',
+    flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
@@ -294,7 +317,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219j');
+    worker=new Worker('engine.js?v=20261219k');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -402,7 +425,7 @@ function renderBoard(plan){
     }
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
     if(p&&v.kd&&st.vd[sq]){cls+=' voided';extra+='<i class="vdm" title="Void"></i>'}
-    if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];if(x.t==='p')extra+='<b class="kt pr" title="เจ้าชาย">P</b>';else if(x.t==='v')extra+=`<b class="kt vm${x.l===2?' l2':''}" title="Void Monarch ชีวิตที่ ${x.l}">${3-x.l}</b>`}
+    if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];if(x.t==='p')extra+='<b class="kt pr" title="เจ้าชาย">P</b>';else if(x.t!=='k')extra+=`<b class="kt vm${x.t==='f'?' fs':''}${x.l===2?' l2':''}" title="${KINGS[x.t].name} ชีวิตที่ ${x.l}">${3-x.l}</b>`}
     if(p&&v.kd&&C.typ(p)==='y'){if(st.chain===sq)extra+=`<b class="rage" title="คลั่ง">${st.rage}</b>`;else if(st.tired[C.isW(p)?'w':'b']===sq)extra+='<b class="tired" title="หมดแรง ตาหน้าขยับไม่ได้">z</b>'}
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
   }
@@ -570,9 +593,9 @@ function renderSkill(){
   else if(kup){
     const x=st.kx[st.turn];
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
-    else if(x.l===2)body='Void Monarch ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้';
+    else if(x.l===2)body=`${KINGS[x.t].name} ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้`;
     else if(G.mode2==='void'){body='แตะหมากข้างตัวที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-    else{body=`Void Monarch ชีวิตแรก: เดินแบบควีนไกล <b>${4+x.r}</b> ช่อง กินได้อีก <b>${x.e}</b> ตัว (ลูกน้องกินแล้วเพิ่ม) ถูกรุกจนแล้วเข้าชีวิตที่สองแทนแพ้ ทำ Void ได้อีก <b>${x.n}</b> ตัว`;btns=`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`}
+    else{body=x.t==='f'?`FATE SEALER ชีวิตแรก: เดินและกินแบบควีนไกล <b>${5+x.r}</b> ช่อง กินได้ไม่จำกัด ไม่ถูกรุก ใครกินมันตายตาม ทำ Void ได้อีก <b>${x.n}</b> ตัว`:`Void Monarch ชีวิตแรก: เดินแบบควีนไกล <b>${2+x.r}</b> ช่อง กินได้เฉพาะตัวที่ติดกัน อีก <b>${x.e}</b> ตัว (ลูกน้องกินแล้วเพิ่ม) ถูกรุกจนแล้วเข้าชีวิตที่สองแทนแพ้ ทำ Void ได้อีก <b>${x.n}</b> ตัว`;btns=`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`}
   }
   else if(UNITS[t])body=UNITS[t].skill;
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
@@ -701,7 +724,8 @@ function describe(m,mover,san,prev,score){
     else if(sp==='i')add(pick([`แอสซาซิน${S}หายตัวไปแล้ว! ระวังให้ดี`,`แอสซาซิน${S}ล่องหน! ไม่มีใครรู้ว่ามันจะโผล่มาที่ไหน`]),2);
     else if(sp==='v')add(pick([`มีบางอย่างเคลื่อนไหวในเงา...`,`แอสซาซิน${S}ย่องเงียบ ๆ`]),0);
     else if(sp==='l')add(pick([`รุกจน Void Monarch${O}! แต่มันยังไม่ตาย ชีวิตแรกระเบิดกลืนหมากที่รุกอยู่`,`Void Monarch${O}เสียชีวิตแรก! หมาก${S}ที่รุกอยู่สลายไปในความว่างเปล่า`]),3);
-    else if(sp==='z')add(`Void Monarch${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
+    else if(sp==='d')add(pick([`${pc}ฟัน FATE SEALER${O}! แต่ตัวเองสลายไปในความว่างเปล่า`,`FATE SEALER${O}เสียชีวิตแรก และลากหมาก${S}ที่กินมันไปด้วย!`]),3);
+    else if(sp==='z')add(`${KINGS[G.st.kx[m.piece===m.piece.toUpperCase()?'w':'b'].t].name}${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
     else if(sp==='o')add(`คิง${O}รอด แต่${TH[capT]}${O}ที่อยู่ใกล้คิงที่สุดตายแทน! บาบาเลี่ยน${S}ปิดคอมโบ`,3);
     else if(sp==='x')add(pick([`แอสซาซิน${S}โผล่มาแทง${TH[capT]}${O}!`,`ฉึก! แอสซาซิน${S}ปรากฏตัวพร้อมเก็บ${TH[capT]}${O}`]),capV>=5?3:2);
     else if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
@@ -846,6 +870,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='i'){this.ring(m.from,delay,'warp');this.vanish(m.from,m.piece,delay+80,false);if(m.to!==m.from&&seeHid(C.isW(m.piece)?'w':'b'))this.blink(m.to,delay+dur*.5);return}
     if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.slide(m.from,m.to,dur,delay,false);return}
     if(f==='l'){this.ring(m.from,delay,'warp');for(const r of p.blast||[]){this.vanish(r[0],r[1],delay+dur*.4,true);this.ring(r[0],delay+dur*.4,'cap')}return}
+    if(f==='d'){this.vanish(m.from,m.piece,delay+dur*.35,true);this.ring(m.from,delay+dur*.35,'cap');this.ring(m.to,delay+dur*.5,'warp');return}
     if(f==='z'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'warp');return}
     if(f==='o'){this.lunge(m.from,m.via,dur*.7,delay);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='x'){this.blink(m.to,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.3,true);this.ring(m.to,delay+dur*.4,'cap');return}
@@ -1022,6 +1047,7 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(f==='o')this.capture(land,val);
     else if(f==='l'){this.eerie(land-100);this.capture(land+40,5)}
     else if(f==='z')this.eerie(land-60);
+    else if(f==='d'){this.capture(land-80,5);this.eerie(land+40)}
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
     else if(f==='g')this.eerie(land-60);
@@ -1708,13 +1734,19 @@ function enterGame(){
   if(G.endPending){G.endPending=false;setTimeout(showEnd,200)}
 }
 /* ---------- Redeem codes: reusable codes can be redeemed any number of times ---------- */
-const CODES={XD:{gold:100,reuse:true}};
+const CODES={XD:{gold:100,reuse:true},'RULER OF THE VOID KINGDOM':{king:'f'}};
 function redeem(raw){
-  const c=String(raw||'').trim().toUpperCase(),r=CODES[c];
+  const c=String(raw||'').trim().replace(/\s+/g,' ').toUpperCase(),r=CODES[c];
   if(!c)return{ok:false,msg:'กรอกโค้ดก่อน'};
   if(!r)return{ok:false,msg:'ไม่พบโค้ดนี้'};
   K.used=K.used||[];
   if(!r.reuse&&K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
+  if(r.king){
+    if(K.kings.includes(r.king))return{ok:false,msg:`มี ${KINGS[r.king].name} แล้ว`};
+    if(!K.used.includes(c))K.used.push(c);
+    K.kings.push(r.king);saveK();Sfx.promote(0);
+    return{ok:true,msg:`ปลดล็อค ${KINGS[r.king].name} แล้ว! เลือกได้ในแท็บจัดทัพ`};
+  }
   if(!K.used.includes(c))K.used.push(c);
   K.gold+=r.gold;saveK();renderGold();Sfx.promote(0);
   return{ok:true,msg:`ได้ +${r.gold} เหรียญทอง`};
@@ -1733,7 +1765,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
-  {tag:'ใหม่',title:'อัปเกรดคิง: เจ้าชาย และ Void Monarch',text:'ซื้อใน My Kingdom แล้วเลือกในจัดทัพ เจ้าชายกระโดดแบบม้าได้แต่ต้องอยู่หลังแนวหน้า Void Monarch มี 2 ชีวิต',go:'kingdom:hire'},
+  {tag:'ใหม่',title:'อัปเกรดคิง: เจ้าชาย และ Void Monarch',text:'ซื้อใน My Kingdom แล้วเลือกในจัดทัพ เจ้าชายกระโดดแบบม้าได้แต่ต้องอยู่หลังแนวหน้า Void Monarch มี 2 ชีวิต และยังมีราชาลับที่ปลดล็อคได้ด้วยโค้ด',go:'kingdom:hire'},
   {tag:'ปรับ',title:'บาบาเลี่ยนคลั่งเลือด',text:'เดินและกินแบบคิงได้แล้ว กินตัวที่ไม่มีพวกคุ้มกันได้เดินต่อและพุ่งไกลขึ้นทุกครั้ง แต่จบคอมโบแล้วหมดแรง 1 ตา',go:'kingdom:hire'},
   {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลังและแทนเบี้ยแถวหน้า 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเรือล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
   {tag:'ใหม่',title:'ทหารใหม่ 4 แบบ',text:'นักรบยืนแทนเบี้ยในแถวหน้า บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน พาลาดินคุ้มกันพวกที่ยืนข้างหลัง และแอสซาซินล่องหนได้',go:'kingdom:hire'},
@@ -1819,7 +1851,7 @@ const sk=ch=>rawSVG(ch,K.skin[ch.toLowerCase()]);
 const FRONT=100;
 function armyHTML(){
   const v=kvar,base=STD_BACK[v],a=K.army[v],fr=K.front[v];
-  const slot=(ch,i,j,b0,lbl)=>`<button class="slot${j===kslot?' on':''}${ch!==b0?' hired':''}" data-slot="${j}" aria-label="ช่อง ${lbl}: ${TYPE_NAME[ch.toLowerCase()]}"${ch==='K'?' disabled':''}>${sk(ch)}<small>${lbl}</small></button>`;
+  const slot=(ch,i,j,b0,lbl)=>`<button class="slot${j===kslot?' on':''}${ch!==b0?' hired':''}" data-slot="${j}" aria-label="ช่อง ${lbl}: ${TYPE_NAME[ch.toLowerCase()]}"${ch==='K'?' disabled':''}>${ch==='K'&&K.king[v]==='f'?sealerSVG(true):sk(ch)}<small>${lbl}</small></button>`;
   const slots=[...fr].map((ch,i)=>slot(ch,i,FRONT+i,'P',C.FILES[i]+'2')).join('')+[...a].map((ch,i)=>slot(ch,i,i,base[i],C.FILES[i]+'1')).join('');
   let pick='';
   if(kslot>=0){
@@ -1838,7 +1870,7 @@ function armyHTML(){
     <div class="stock"><span class="lbl">วางแล้ว / ที่มี</span>${stock}</div>
     <div class="kingsel"><span class="lbl">ราชา</span>${[['k','คิง'],...Object.entries(KINGS).map(([t,x])=>[t,x.name])].map(([t,n])=>{
       const own=t==='k'||K.kings.includes(t);
-      return`<button class="pk${K.king[v]===t?' on':''}" data-king="${t}"${own?'':' disabled'}>${sk('K')}<span>${n}</span><small>${own?(K.king[v]===t?'ใช้อยู่':'เลือก'):'ยังไม่ได้ซื้อ'}</small></button>`;
+      return`<button class="pk${K.king[v]===t?' on':''}" data-king="${t}"${own?'':' disabled'}>${t==='f'?sealerSVG(true):sk('K')}<span>${n}</span><small>${own?(K.king[v]===t?'ใช้อยู่':'เลือก'):KINGS[t].code?'ใส่โค้ดลับ':'ยังไม่ได้ซื้อ'}</small></button>`;
     }).join('')}</div>
     <div class="kp-foot"><small class="hint">เลือก "ทัพของฉัน" ตอนเริ่มเกมเพื่อใช้ทัพนี้ (รวมราชา) ทั้งสองฝ่ายใช้ทัพเดียวกัน</small><button class="btn" data-act="reset">คืนค่ามาตรฐาน</button></div>`;
 }
@@ -1853,9 +1885,9 @@ function hireHTML(){
   <h4 class="sub-h">อัปเกรดคิง</h4><p class="hint">ซื้อครั้งเดียว แล้วเลือกราชาในแท็บจัดทัพ ใช้เมื่อเริ่มเกมด้วย "ทัพของฉัน"</p>
   <div class="units">${Object.entries(KINGS).map(([t,u])=>{
     const own=K.kings.includes(t),poor=K.gold<u.price;
-    return`<article class="unit"><div class="u-top"><div class="u-ic">${sk('K')}</div><div><h4>${u.name}</h4><small>${own?'มีแล้ว':'อัปเกรดคิง'}</small></div></div>
+    return`<article class="unit${u.code?' secret':''}"><div class="u-top"><div class="u-ic">${t==='f'?sealerSVG(true):sk('K')}</div><div><h4>${u.name}</h4><small>${own?'มีแล้ว':u.code?'ปลดล็อคด้วยโค้ดลับ':'อัปเกรดคิง'}</small></div></div>
     <dl><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
-    <button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||poor?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button></article>`;
+    ${u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||poor?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button>`}</article>`;
   }).join('')}</div>`;
 }
 function skinHTML(){
@@ -1884,7 +1916,7 @@ $('#kpanel').addEventListener('click',e=>{
   else if(d.act==='reset'){K.army[kvar]=STD_BACK[kvar];K.front[kvar]=STD_FRONT[kvar];saveK();kslot=-1}
   else if(d.king){if(d.king==='k'||K.kings.includes(d.king)){K.king[kvar]=d.king;saveK();Sfx.move(0)}}
   else if(d.kbuy){
-    const t=d.kbuy,u=KINGS[t];if(!u||K.kings.includes(t)||K.gold<u.price)return;
+    const t=d.kbuy,u=KINGS[t];if(!u||u.code||K.kings.includes(t)||K.gold<u.price)return;
     K.gold-=u.price;K.kings.push(t);saveK();Sfx.promote(0);toast(`ได้${u.name}แล้ว ไปเลือกในแท็บจัดทัพได้เลย`);
   }
   else if(d.hire){

@@ -158,8 +158,8 @@ function readExtra(st,x){
   for(const c of g[7]||'')if(c==='w'||c==='b')st.stl[c]=1;
   {const[cq,cr]=(g[8]||'').split(':'),q=sqIndex(v,cq||'');if(q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(st.turn==='w')){st.chain=q;st.rage=Math.max(1,Math.min(7,+cr||1))}}
   for(const it of list(9)){const c=it[0],q=sqIndex(v,it.slice(1));if((c==='w'||c==='b')&&q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(c==='w'))st.tired[c]=q}
-  for(const it of list(10)){const m=/^([wb])([kpv])(?:(\d):(\d):(\d+)(?::(\d+))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
-    if(x.t==='v'&&m[3]){x.l=m[3]==='2'?2:1;x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(99,+m[6]):3}}
+  for(const it of list(10)){const m=/^([wb])([kpvf])(?:(\d):(\d):(\d+)(?::(\d+))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
+    if((x.t==='v'||x.t==='f')&&m[3]){x.l=m[3]==='2'?2:1;x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(99,+m[6]):3}}
   for(const it of list(11)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=1}
   for(let s=0;s<N;s++)if(b[s]){if(typ(b[s])==='u'&&!st.life[s])st.life[s]=3;if(st.life[s])st.nz[isW(b[s])?'w':'b']++}
 }
@@ -174,7 +174,7 @@ function extraStr(st,hide){
   }
   const hd=[];for(const c of['w','b']){const H=st.hid[c];if(H&&c!==hide)hd.push(`${c==='w'?'I':'i'}=${nm(H.sq)}:${H.n}:${nm(H.seen)}`+(H.vd?':v':''))}
   const out=[links.join(','),sw.join(','),sb.join(','),zs.join(','),st.death>=0?nm(st.death):'',gv.join(','),hd.join(','),(st.stl.w?'w':'')+(st.stl.b?'b':''),st.chain>=0?nm(st.chain)+':'+st.rage:'',['w','b'].filter(c=>st.tired[c]>=0).map(c=>c+nm(st.tired[c])).join(','),
-    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'?`${x.l}:${x.n}:${x.r}:${x.e}`:'')}).join(','),
+    ['w','b'].filter(c=>st.kx[c].t!=='k').map(c=>{const x=st.kx[c];return c+x.t+(x.t==='v'||x.t==='f'?`${x.l}:${x.n}:${x.r}:${x.e}`:'')}).join(','),
     Array.from({length:v.N},(_,q)=>q).filter(q=>st.vd[q]&&b[q]).map(nm).join(',')].join(';');
   return out.replace(/;+$/,'')||'-';
 }
@@ -227,21 +227,25 @@ function attacked(v,b,sq,by,lf){
   return false;
 }
 const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
-/* Upgraded kings (kingdom boards; st.kx[c].t): k the king, p the Prince, v the Void Monarch.
+/* Upgraded kings (kingdom boards; st.kx[c].t): k the king, p the Prince, v the Void Monarch, f the FATE SEALER (below).
    Prince: a king step or a knight jump, but only to a row behind its side's most advanced other piece;
    once level with or past it, only back or sideways.
-   Void Monarch, first life (l 1): a queen's lines up to 5 squares (+1 for each of its Void pieces that died, r);
+   Void Monarch, first life (l 1): a queen's lines up to 2 squares (+1 for each of its Void pieces that died, r),
+   taking only next to it and only within its quota (e);
    royal like any king, but checkmate costs it only its first life (flag l, its one move then): every enemy piece giving
    check is destroyed and it lives on as its second life, with the turn passing:
    one step straight (l 2), royal like any king. It may mark an adjacent piece of its own (not the queen) as Void,
    twice a game, for a turn (flag z). */
-const KT='kpv',kxCode=x=>(((KT.indexOf(x.t)*2+(x.l-1))*3+x.n)*16+Math.min(x.r,15))*64+Math.min(x.e,63);
+const KT='kpvf',kxCode=x=>(((KT.indexOf(x.t)*2+(x.l-1))*3+x.n)*16+Math.min(x.r,15))*64+Math.min(x.e,63);
 /* a Void Monarch in its first life may take only as many pieces as its quota (e: 3 at the start); each kill by one of its
    pieces adds by the victim's points: 1 to 2 none, 3 to 4 one, 5 to 8 two, 9 or more three */
 const EAT=t=>{const v=PTS[t];return v>=9?3:v>=5?2:v>=3?1:0};
 function setKx(st,c,k,val){const x=st.kx[c];tg(st,KXK(c,kxCode(x)));x[k]=val;tg(st,KXK(c,kxCode(x)))}
-const voidL1=(b,c)=>{const x=b.kx&&b.kx[c];return!!x&&x.t==='v'&&x.l===1};
-function exposed(st,c){return attacked(st.v,st.board,kingSq(st,c),other(c),st.life)}
+const voidL1=(b,c)=>{const x=b.kx&&b.kx[c];return!!x&&(x.t==='v'||x.t==='f')&&x.l===1};
+/* Monarch of Void: FATE SEALER (t f), the Void Monarch as first made: a queen's lines up to 5 (+r), takes freely, and in its
+   first life is not royal: whatever takes it dies instead (flag d) and it lives on as its second life. A king may not take it. */
+const sealer=(b,c)=>{const x=b.kx&&b.kx[c];return!!x&&x.t==='f'&&x.l===1};
+function exposed(st,c){return!sealer(st.board,c)&&attacked(st.v,st.board,kingSq(st,c),other(c),st.life)}
 function inCheck(st){return exposed(st,st.turn)}
 /* the row of a side's most advanced piece other than its king, -1 if it has none */
 function princeFront(v,b,c){
@@ -263,9 +267,9 @@ function kingHits(v,b,sq,by,x){
     return s>=0&&princeFits(v,princeFront(v,b,by),s,sq,by==='w');
   }
   if(x.l===2){for(const ray of v.RR[sq])if(b[ray[0]]===K)return true;return false}
-  if(x.e<=0)return false;
-  const lim=4+x.r;
-  for(const ray of v.QR[sq])for(let k=0;k<ray.length&&k<lim;k++){const p=b[ray[k]];if(p){if(p===K)return true;break}}
+  if(x.t==='f'){const lim=5+x.r;for(const ray of v.QR[sq])for(let k=0;k<ray.length&&k<lim;k++){const p=b[ray[k]];if(p){if(p===K)return true;break}}return false}
+  if(x.e<=0)return false; /* the Void Monarch's first life takes, and so checks, only next to it */
+  for(const s of v.KG[sq])if(b[s]===K)return true;
   return false;
 }
 function kingMoves(st,s,p,capsOnly,out){
@@ -273,24 +277,36 @@ function kingMoves(st,s,p,capsOnly,out){
   const add=to=>{const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))};
   if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
   if(x.l===2){for(const ray of v.RR[s])add(ray[0]);return}
-  const lim=4+x.r;
-  for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w&&x.e>0)out.push(mv(s,to,p,q,'c'));break}
+  const f=x.t==='f',lim=(f?5:2)+x.r; /* FATE SEALER: 5 squares, takes freely; Void Monarch: 2 squares, takes only next to it, within its quota */
+  for(const ray of v.QR[s])for(let k=0;k<ray.length&&k<lim;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w&&(f||(x.e>0&&k===0)))out.push(mv(s,to,p,q,'c'));break}
   if(!capsOnly&&x.n>0)for(const to of v.KG[s]){const q=b[to];if(q&&isW(q)===w&&!'qk'.includes(typ(q))&&!st.vd[to])out.push(mv(s,to,p,null,'z'))}
 }
-/* l a checkmated Void Monarch in its first life loses it (from = to: the monarch), z the Void Monarch marks a piece (to) as Void */
-const SPEC={a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,l:1,z:1};
+/* a move that would take a FATE SEALER in its first life: the taker dies instead (flag d, from: the taker, to: the monarch);
+   a king may not take it */
+function fixRoyal(st,out){
+  const them=other(st.turn);if(!sealer(st.board,them))return out;
+  const K=them==='w'?'K':'k',ks=kingSq(st,them),seen=new Set();let k=0;
+  for(const m of out){
+    if(m.captured!==K&&m.cap1!==K){out[k++]=m;continue}
+    if(typ(m.piece)==='k'||seen.has(m.from))continue;
+    seen.add(m.from);out[k++]=mv(m.from,ks,m.piece,K,'d');
+  }
+  out.length=k;return out;
+}
+/* d a piece takes a FATE SEALER in its first life and dies, l a checkmated Void Monarch in its first life loses it (from = to: the monarch), z the Void Monarch marks a piece (to) as Void */
+const SPEC={a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,l:1,z:1,d:1};
 /* a piece standing right behind its own paladin (one square toward its home side) cannot be taken; a king still can be checked */
 const shielded=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return false;const w=isW(p),f=w?sq-v.W:sq+v.W;return f>=0&&f<v.N&&b[f]===(w?'L':'l')};
 /* the squares a move puts one of the mover's pieces on */
 function lands(m){const f=m.flag;
-  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='l'||f==='z')return NONE;
+  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='l'||f==='z'||f==='d')return NONE;
   if(f==='m')return m.sum[2]>=0?[m.sum[1],m.sum[3]]:[m.sum[1]];
   if(f==='k')return[m.to,m.to-1];if(f==='q')return[m.to,m.to+1];
   return[m.to];}
 const mv=(from,to,piece,captured,flag,promo,capSq)=>({from,to,piece,captured:captured||null,flag,promo:promo||null,capSq:capSq==null?-1:capSq,o:0});
 function gen(st,capsOnly,bot){
   const v=st.v,W=v.W,b=st.board,us=st.turn,w=us==='w',out=[];
-  if(v.kd&&st.chain>=0){const c=chainMoves(st,st.chain,us,false);return capsOnly?c.filter(m=>m.captured||m.flag==='p'):c}
+  if(v.kd&&st.chain>=0){const c=fixRoyal(st,chainMoves(st,st.chain,us,false));return capsOnly?c.filter(m=>m.captured||m.flag==='p'):c}
   const LF=v.kd?st.life:null,PL=v.kd&&st.pl[w?'b':'w'].some(x=>b[x]===(w?'l':'L')); /* the other side has a paladin */
   for(const s of st.pl[us]){
     const p=b[s];
@@ -331,8 +347,9 @@ function gen(st,capsOnly,bot){
       /* our own pieces may not land on the square where our assassin hides */
       let k=0;for(let j=0;j<out.length;j++){const m=out[j];if(!lands(m).includes(H.sq))out[k++]=m}out.length=k;
       const P=w?'I':'i';
-      for(const to of v.KG[H.sq]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(H.sq,to,P,null,'v'))}else if(isW(q)!==w&&typ(q)!=='k'&&!shielded(v,b,to))out.push(mv(H.sq,to,P,q,'x'))}
+      for(const to of v.KG[H.sq]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(H.sq,to,P,null,'v'))}else if(isW(q)!==w&&(typ(q)!=='k'||sealer(b,other(us)))&&!shielded(v,b,to))out.push(mv(H.sq,to,P,q,'x'))}
     }
+    fixRoyal(st,out);
   }
   return out;
 }
@@ -351,10 +368,11 @@ function chainMoves(st,s,us,safe){
       const to=ray[k],q=b[to];
       if(!q){
         if(H&&H.sq===to)continue; /* our own vanished assassin: passed, never landed on */
-        if(safe){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=null;if(bad)continue}
+        if(safe&&!sealer(b,us)){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=null;if(bad)continue}
         out.push(mv(s,to,p,null,'n'));continue;
       }
       if(isW(q)===w)break;
+      if(q===K&&sealer(b,them)){out.push(mv(s,to,p,q,'c'));break}
       if(q===K){
         let best=-1,bd=99;
         for(const x of st.pl[them]){const y=b[x];if(y===K||shielded(v,b,x)||PTS[typ(y)]>own)continue;const d=cheb(v,x,to);if(d<bd||(d===bd&&x<best)){bd=d;best=x}}
@@ -362,7 +380,7 @@ function chainMoves(st,s,us,safe){
         break;
       }
       if(shielded(v,b,to)||PTS[typ(q)]>own)break;
-      if(safe){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=q;if(bad)break}
+      if(safe&&!sealer(b,us)){b[s]=null;b[to]=p;const bad=attacked(v,b,ks,them,st.life);b[s]=p;b[to]=q;if(bad)break}
       out.push(mv(s,to,p,q,'c'));break;
     }
   }
@@ -370,7 +388,7 @@ function chainMoves(st,s,us,safe){
 }
 function genK(st,s,p,t,capsOnly,out,bot){
   const v=st.v,W=v.W,b=st.board,us=st.turn,w=us==='w',row=(s/W)|0,far=w?0:v.H-1;
-  const foe=x=>{const q=b[x];return q&&isW(q)!==w&&typ(q)!=='k'&&!shielded(v,b,x)};
+  const vk=sealer(b,other(us)),foe=x=>{const q=b[x];return q&&isW(q)!==w&&(typ(q)!=='k'||vk)&&!shielded(v,b,x)};
   if(t==='u'){ /* a raised pawn: one step, diagonal captures, no double step, no promotion */
     const one=s+(w?-W:W);
     if(!capsOnly&&row!==far&&((one/W)|0)!==far&&b[one]==null)out.push(mv(s,one,p,null,'n'));
@@ -528,6 +546,12 @@ function makeK(st,m){
   else if(f==='x'){const H0=st.hid[us];u.caps.push(kRemove(st,them,m.to));bury(st,u,u.caps[0]);setDeath(st,m.to);setHid(st,us,null);reveal(st,us,m.to,u,H0&&H0.vd);setStl(st,us,0)}
   else if(f==='l'){for(let g=0;g<6&&exposed(st,us);g++){const X=voidCheckers(st,us);if(!X.length)break;for(const x of X)u.caps.push(kRemove(st,them,x))} /* a piece behind a checker (now in line) goes too */
     for(const r of u.caps){bury(st,u,r);setDeath(st,r[0])}setKx(st,us,'l',2)}
+  else if(f==='d'){ /* the taker of a FATE SEALER in its first life dies; the monarch lives on */
+    const H0=st.hid[us];
+    if(H0&&H0.sq===m.from&&!b[m.from]){setHid(st,us,null);bury(st,u,[m.from,us==='w'?'I':'i',0,0,0]);if(H0.vd)setKx(st,us,'r',st.kx[us].r+1)}
+    else{u.own=kRemove(st,us,m.from);bury(st,u,u.own)}
+    setDeath(st,m.from);setKx(st,them,'l',2);
+  }
   else if(f==='z'){tg(st,VDK(m.to));st.vd[m.to]=1;setKx(st,us,'n',st.kx[us].n-1)}
   else if(f==='o'){u.caps.push(kRemove(st,them,m.to));bury(st,u,u.caps[0]);setDeath(st,m.to)}
   else if(f==='p'){}
@@ -546,7 +570,7 @@ function makeK(st,m){
   /* theirs dies if we landed on it */
   const E=st.hid[them];
   if(E&&b[E.sq]){u.bump=E;setHid(st,them,null);bury(st,u,[E.sq,them==='w'?'I':'i',0,0,0]);setDeath(st,E.sq);if(E.vd)setKx(st,them,'r',st.kx[them].r+1)}
-  if(voidL1(b,us)){ /* the Void Monarch's quota: its own kill spends one, its pieces' kills add */
+  if(voidL1(b,us)&&st.kx[us].t==='v'){ /* the Void Monarch's quota: its own kill spends one, its pieces' kills add */
     const x=st.kx[us];let e=x.e;
     if(typ(m.piece)==='k'){if(m.captured)e--}
     else for(const r of u.caps)e+=EAT(typ(r[1]));
@@ -575,7 +599,7 @@ function makeK(st,m){
   st.chain=next;st.rage=next>=0?st.rage:0;
   if(next>=0){tg(st,CK(next,st.rage));u.stay=true;st.epHashed=false;return u}
   /* the turn ends: a barbarian whose rampage ended is worn out for our next turn; last turn's weariness is over */
-  {const tz=inChain||yKill?(f==='o'||f==='p'?m.from:m.to):-1,ot=st.tired[us];if(ot!==tz){if(ot>=0)tg(st,TK(us,ot));st.tired[us]=tz;if(tz>=0)tg(st,TK(us,tz))}}
+  {const tz=(inChain||yKill)&&f!=='d'?(f==='o'||f==='p'?m.from:m.to):-1,ot=st.tired[us];if(ot!==tz){if(ot>=0)tg(st,TK(us,ot));st.tired[us]=tz;if(tz>=0)tg(st,TK(us,tz))}}
   if(us==='b')st.full++;
   st.turn=them;st.hl^=Z.lo[Z.side];st.hh^=Z.hi[Z.side];
   st.epHashed=st.ep.length>0&&epCapturable(st);
@@ -596,6 +620,7 @@ function unmakeK(st,m,u){
   else if(f==='v'){}
   else if(f==='x'||f==='o')kRestore(st,them,u.caps[0]);
   else if(f==='l'){for(let j=u.caps.length-1;j>=0;j--)kRestore(st,them,u.caps[j])}
+  else if(f==='d'){if(u.own)kRestore(st,us,u.own)}
   else if(f==='z')st.vd[m.to]=0;
   else if(f==='p'){}
   else if(f==='s'){st.shot[us][m.to]=0;kRestore(st,them,u.caps[0])}
@@ -673,7 +698,7 @@ function unmakeNull(st,u){st.turn=other(st.turn);st.ep=u.ep;st.epPawn=u.epPawn;s
 function legalMoves(st,bot){
   const us=st.turn,out=[];
   for(const m of gen(st,false,bot)){const u=make(st,m);if(!exposed(st,us))out.push(m);unmake(st,m,u)}
-  if(!out.length&&st.v.kd&&voidL1(st.board,us)&&exposed(st,us)){const k=kingSq(st,us),m=mv(k,k,st.board[k],null,'l'),u=make(st,m),ok=!exposed(st,us);unmake(st,m,u);if(ok)out.push(m)}
+  if(!out.length&&st.v.kd&&voidL1(st.board,us)&&st.kx[us].t==='v'&&exposed(st,us)){const k=kingSq(st,us),m=mv(k,k,st.board[k],null,'l'),u=make(st,m),ok=!exposed(st,us);unmake(st,m,u);if(ok)out.push(m)}
   return out;
 }
 /* the enemy pieces giving check to our king: each one that attacks it by itself, the others standing in as blockers;
@@ -719,6 +744,7 @@ function san(st,m,legal){
   else if(m.flag==='o')s=`${L}${nm(m.from)}!x${nm(m.to)}`;
   else if(m.flag==='p')s=`${L}${nm(m.from)}(z)`;
   else if(m.flag==='l')s=`K${nm(m.from)}(void)`;
+  else if(m.flag==='d')s=`${L}${nm(m.from)}xx${nm(m.to)}`;
   else if(m.flag==='z')s=`K${nm(m.from)}%${nm(m.to)}`;
   else if(m.flag==='t')s=`${L}/`+(m.capSq>=0?`${nm(m.capSq)},`:'')+nm(m.to);
   else if(m.flag==='h'||m.flag==='w')s=`${L}${nm(m.from)}>${nm(m.to)}`;
@@ -809,8 +835,8 @@ function evaluate(st){
   /* kings blend from shelter to centre as pieces come off */
   /* a Void Monarch in its first life is a strong piece and a spare life; its Void pieces and marks left count a little */
   const vw=LF&&voidL1(b,'w'),vb=LF&&voidL1(b,'b');
-  if(vw){const x=st.kx.w;sc+=VOID_LIFE+12*x.r+15*x.n+20*Math.min(x.e,6);for(const s of st.pl.w)if(st.vd[s])sc+=25}
-  if(vb){const x=st.kx.b;sc-=VOID_LIFE+12*x.r+15*x.n+20*Math.min(x.e,6);for(const s of st.pl.b)if(st.vd[s])sc-=25}
+  if(vw){const x=st.kx.w;sc+=VOID_LIFE+12*x.r+15*x.n+(x.t==='v'?20*Math.min(x.e,6):0);for(const s of st.pl.w)if(st.vd[s])sc+=25}
+  if(vb){const x=st.kx.b;sc-=VOID_LIFE+12*x.r+15*x.n+(x.t==='v'?20*Math.min(x.e,6):0);for(const s of st.pl.b)if(st.vd[s])sc-=25}
   sc+=Math.round(P.kmid[st.kw]*mg+P.kend[st.kw]*eg);
   sc-=Math.round(P.kmid[flip[st.kb]]*mg+P.kend[flip[st.kb]]*eg);
   /* king shelter: own pawns on the three files around the king, one and two steps ahead */
@@ -870,7 +896,7 @@ const hasPieces=(st,c)=>{for(const s of st.pl[c]){const t=typ(st.board[s]);if(t!
 
 /* ---------- Search ---------- */
 const MATE=100000,INF=1e9,EXACT=0,LOWER=1,UPPER=2;
-const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,l:14,z:15};
+const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,l:14,z:15,d:16};
 const capV=m=>m.captured?PV[typ(m.captured)]+(m.cap1?PV[typ(m.cap1)]:0):0;
 const mkey=m=>m.sum?(m.sum[0]|m.sum[1]<<9|5<<21|(m.sum[2]>=0?((m.sum[2]*7+m.sum[3])&127)+1:0)<<24)
   :m.from|m.to<<9|(m.promo?'qrbn'.indexOf(typ(m.promo))+1:0)<<18|(FC[m.flag]||0)<<21;
@@ -968,7 +994,7 @@ function think(fen,opt){
         break;
       }
     }
-    if(!legal&&chk&&v.kd&&voidL1(st.board,us)){ /* checkmate takes the Void Monarch's first life only */
+    if(!legal&&chk&&v.kd&&voidL1(st.board,us)&&st.kx[us].t==='v'){ /* checkmate takes the Void Monarch's first life only */
       const m=mv(kingSq(st,us),kingSq(st,us),st.board[kingSq(st,us)],null,'l'),u=make(st,m);
       if(!exposed(st,us)){const sc=-ab(depth-1,-beta,-alpha,ply+1,false);unmake(st,m,u);path.pop();return sc}
       unmake(st,m,u); /* checked by a king: the mate stands */
@@ -1026,12 +1052,12 @@ function startFrom(v,back,front,bBack,bFront,kings){
     if(back[4]==='K'&&kt('w')==='k'){if(back[7]==='R')c+='K';if(back[0]==='R')c+='Q'}
     if(bBack[4]==='K'&&kt('b')==='k'){if(bBack[7]==='R')c+='k';if(bBack[0]==='R')c+='q'}
   }
-  const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'?'1:2:0:3':'')).join(',');
+  const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'||kt(c)==='f'?'1:2:0:3':'')).join(',');
   return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`+(kx?' '+';'.repeat(10)+kx:'');
 }
 
 const Chess={VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,summonMove,partnerOf,startFrom,SPEC,FOREVER,shielded,PTS,PV,voidL1,princeFront,princeFits};
+  uid,summonMove,partnerOf,startFrom,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,princeFront,princeFits};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */
