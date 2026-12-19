@@ -739,7 +739,28 @@ function evaluate(st){
     const kd=Math.abs(win%W-lc)+Math.abs(((win/W)|0)-lr);
     sc+=lead*(cd*12+(W+H-2-kd)*5);
   }
+  if(st.ghost)sc+=ghostTerm(st);
   return(st.turn==='w'?sc:-sc)+10; /* small bonus for having the move */
+}
+/* Wariness of an unseen assassin (st.ghost, set by think from opt.ghost): it hides on one of the squares it could have
+   reached since it vanished. A piece next to those squares may be stabbed next turn; a piece that steps onto one of
+   them may kill it. Both are weighed by the chance it is there, times opt.wary (0 to 1). */
+function ghostTerm(st){
+  const g=st.ghost,b=st.board;let sc=0;
+  for(const s of st.pl[g.me]){
+    const t=typ(b[s]);if(t==='k')continue;
+    if(g.cand[s])sc+=g.w*PV.i*.5/g.size; /* stood on a square it might hide on: kills it if it was there */
+    if(g.near[s])sc-=g.w*PV[t]*Math.min(1,g.near[s]/g.size);
+  }
+  return g.me==='w'?sc:-sc;
+}
+function setGhost(st,opt){
+  const G=opt.ghost,v=st.v;if(!G||!opt.wary||!v.kd)return;
+  const me=st.turn,cand=new Uint8Array(v.N),near=new Uint8Array(v.N),reach=Math.max(1,(G.age|0)+1);let size=0;
+  for(let s=0;s<v.N;s++)if(!st.board[s]&&cheb(v,s,G.sq)<=reach){cand[s]=1;size++}
+  if(!size)return;
+  for(let s=0;s<v.N;s++)if(cand[s])for(let q=0;q<v.N;q++)if(q!==s&&cheb(v,s,q)===1)near[q]++;
+  st.ghost={me,cand,near,size,w:Math.max(0,Math.min(1,opt.wary))};
 }
 const hasPieces=(st,c)=>{for(const s of st.pl[c]){const t=typ(st.board[s]);if(t!=='p'&&t!=='k')return true}return false};
 
@@ -752,7 +773,7 @@ const mkey=m=>m.sum?(m.sum[0]|m.sum[1]<<9|5<<21|(m.sum[2]>=0?((m.sum[2]*7+m.sum[
 const LMR=[];for(let d=0;d<64;d++){LMR[d]=[];for(let n=0;n<256;n++)LMR[d][n]=d&&n?Math.floor(0.6+Math.log(d)*Math.log(n)/2.2):0}
 function think(fen,opt){
   const v=VARIANTS[opt.variant]||VARIANTS.classic;
-  const st=fromFEN(fen,v);
+  const st=fromFEN(fen,v);setGhost(st,opt);
   let root=legalMoves(st,true);
   /* opt.from: only moves of pieces on these squares (a bot that owns half of a shared army) */
   if(opt.from){const f=new Set(opt.from),r=root.filter(m=>f.has(m.from));if(r.length)root=r}
