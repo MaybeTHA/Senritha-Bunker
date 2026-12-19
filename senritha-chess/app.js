@@ -124,7 +124,7 @@ const KINGS={
     flaw:'ชีวิตแรกกินและคุมได้แค่ช่องติดตัว ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง ระยะที่ได้จาก Void ไม่ติดไป เข้าป้อมไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง',
-    flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
+    flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
 const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
@@ -205,7 +205,8 @@ function newGame(o=settings){
   else if(!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
     const mine={back:G.army?K.army[G.variant]:STD_BACK[G.variant],front:G.army?K.front[G.variant]:STD_FRONT[G.variant],king:G.army?K.king[G.variant]:'k'};
-    const arm=c=>G.botRand&&bots.includes(c)?randArmy(G.variant,mine):mine,w=arm('w'),b=arm('b');
+    /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
+    const arm=c=>!bots.includes(c)?mine:G.botRand?randArmy(G.variant,mine):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
     G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king});
   }
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
@@ -317,7 +318,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219k');
+    worker=new Worker('engine.js?v=20261219l');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
