@@ -283,7 +283,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219c');
+    worker=new Worker('engine.js?v=20261219d');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1110,11 +1110,11 @@ function syncForm(){
   $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
-  const back=draft.army==='pick'?'___QK___':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
+  const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
-  $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลง 6 ช่องว่าง แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเบี้ยล็อกไว้ ทหารจ้างต้องจ้างไว้ก่อนที่ My Kingdom (บอทเลือกได้ทุกแบบ)'
+  $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ทหารจ้างต้องจ้างไว้ก่อนที่ My Kingdom (บอทเลือกได้ทุกแบบ)'
     :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length?`ทัพของคุณ มีทหารจ้าง ${hired.length} ตัว`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
 }
 $('#formNew').addEventListener('click',e=>{
@@ -1134,28 +1134,40 @@ $('#dlgNew').addEventListener('close',()=>{
   showView('game');newGame();
 });
 
-/* ---------- Pick Lock: each side bans two kinds, then the sides take turns filling the six free back-rank squares ---------- */
-const PK_POOL=['n','b','r','a','z','c','s','y','l','i'],PK_SLOTS=[0,1,2,5,6,7],PK_CAP={n:2,b:2,r:2};
+/* ---------- Pick Lock: each side bans two kinds (black first), then the sides take turns filling four free back-rank squares
+   and swapping two front-rank pawns of their choice ---------- */
+const PK_POOL=['n','b','a','z','c','s','y','l','i','w'],PK_BACK=[1,2,5,6],PK_CAP={n:2,b:2},PK_FRONT=2;
 const PK_META={i:40,y:-30}; /* from bot matches: the assassin wins more than its engine value says, the barbarian less */
-const PK_STEPS=['ban w','ban b','ban w','ban b',...Array.from({length:12},(_,i)=>'pick '+(i%2?'b':'w'))];
-const PK={o:null,step:0,ban:[],row:null,bot:{},sel:'',log:[],timer:0,last:''};
-const pkName=c=>c==='w'?'ขาว':'ดำ',pkOpp=c=>c==='w'?'b':'w',pkSq=(c,i)=>'abcdefgh'[i]+(c==='w'?1:8),pk1=x=>(x/100).toFixed(1);
+const PK_STEPS=['ban b','ban w','ban b','ban w',...Array.from({length:12},(_,i)=>'pick '+(i%2?'b':'w'))];
+const PK={o:null,step:0,ban:[],sq:null,fr:null,bot:{},sel:'',log:[],timer:0,last:''};
+/* a side's squares: 0 to 7 its back rank (files a to h), 8 to 15 its front rank */
+const pkName=c=>c==='w'?'ขาว':'ดำ',pkOpp=c=>c==='w'?'b':'w',pk1=x=>(x/100).toFixed(1);
+const pkSq=(c,i)=>'abcdefgh'[i%8]+(i<8?(c==='w'?1:8):(c==='w'?2:7));
 const pkCur=()=>{const s=PK_STEPS[PK.step];return s?{act:s.slice(0,-2),c:s.slice(-1)}:null};
 const pkDelay=()=>({slow:1800,normal:1100,fast:350})[settings.speed]||1100;
-/* how many more of a kind a side may take: bots any kind, people only the units they have hired;
-   a kind the other side has picked is locked */
-const pkTaken=(c,t)=>PK.row[pkOpp(c)].includes(t);
+/* a kind the other side has picked is locked */
+const pkTaken=(c,t)=>PK.sq[pkOpp(c)].includes(t);
+/* how many more of a kind a side may take: bots any kind, people only the units they have hired */
 function pkLeft(c,t){
   if(PK.ban.includes(t)||pkTaken(c,t))return 0;
   const cap=PK_CAP[t]||UNITS[t].cap,lim=PK.bot[c]||PK_CAP[t]?cap:Math.min(cap,K.units[t]||0);
-  return Math.max(0,lim-PK.row[c].filter(x=>x===t).length);
+  return Math.max(0,lim-PK.sq[c].filter(x=>x===t).length);
 }
+/* where a kind may go: a free back-rank square (not warriors: they stand in the front rank), or a front-rank pawn while
+   the side has swapped fewer than two */
+function pkCells(c,t){
+  const out=t==='w'?[]:PK_BACK.filter(i=>!PK.sq[c][i]);
+  if(PK.fr[c].length<PK_FRONT)for(let i=8;i<16;i++)if(!PK.fr[c].includes(i))out.push(i);
+  return out;
+}
+const pkCan=(c,t)=>pkLeft(c,t)>0&&pkCells(c,t).length>0;
+const pkFree=c=>PK_BACK.filter(i=>!PK.sq[c][i]).length+PK_FRONT-PK.fr[c].length;
 const pkWorth=t=>C.PV[t]+(PK_META[t]||0);
-/* what a side's free squares are worth if it fills them with the best it may still take (a pawn when nothing is left) */
+/* what a side's free picks are worth if it takes the best it may still take (a pawn when nothing is left) */
 function pkProject(c,without){
-  const free=PK.row[c].filter(x=>!x).length,vals=[];
+  const vals=[];
   for(const t of PK_POOL)if(t!==without)for(let k=pkLeft(c,t);k>0;k--)vals.push(pkWorth(t));
-  vals.sort((a,b)=>b-a);let s=0;for(let i=0;i<free;i++)s+=i<vals.length?vals[i]:C.PV.p;return s;
+  vals.sort((a,b)=>b-a);let s=0;for(let i=0,n=pkFree(c);i<n;i++)s+=i<vals.length?vals[i]:C.PV.p;return s;
 }
 /* ban: the kind whose loss hurts the other side most and this side least (it looks at what each side may still take) */
 function pkThinkBan(c){
@@ -1168,21 +1180,20 @@ function pkThinkBan(c){
   return best;
 }
 function pkFEN(c,t,i){
-  const rank=(side,up)=>{let out='',e=0;PK.row[side].forEach((x,k)=>{if(side===c&&k===i)x=t;if(!x){e++;return}if(e){out+=e;e=0}out+=up?x.toUpperCase():x});return out+(e||'')};
-  return`${rank('b',false)}/pppppppp/8/8/8/8/PPPPPPPP/${rank('w',true)} w - - 0 1`;
+  const rank=(side,from,up)=>{let out='',e=0;for(let k=from;k<from+8;k++){let x=PK.sq[side][k];if(side===c&&k===i)x=t;if(!x){e++;continue}if(e){out+=e;e=0}out+=up?x.toUpperCase():x}return out+(e||'')};
+  return`${rank('b',0,false)}/${rank('b',8,false)}/8/8/8/8/${rank('w',8,true)}/${rank('w',0,true)} w - - 0 1`;
 }
-/* pick: every kind on every free square, scored by the engine's own evaluation of the position it makes,
+const pkColour=(c,i)=>(i%8+(i<8?(c==='w'?0:7):(c==='w'?1:6)))%2;
+/* pick: every kind on every square it may take, scored by the engine's own evaluation of the position it makes,
    plus what taking the kind denies the other side (it is locked for them once taken) */
 function pkThinkPick(c){
   const out=[],o=pkOpp(c),po=pkProject(o);
   for(const t of PK_POOL){
     if(!pkLeft(c,t))continue;
     const deny=po-pkProject(o,t);
-    for(const i of PK_SLOTS){
-      if(PK.row[c][i])continue;
+    for(const i of pkCells(c,t)){
       let sc=C.evaluate(C.fromFEN(pkFEN(c,t,i),C.VARIANTS.kclassic))*(c==='w'?1:-1)+(PK_META[t]||0);
-      if(t==='r'&&(i===0||i===7))sc+=15; /* keeps castling on that wing */
-      if(t==='b'){const j=PK.row[c].findIndex((x,k)=>x==='b'&&k!==i);if(j>=0&&j%2===i%2)sc-=40} /* both bishops on one colour */
+      if(t==='b'){const j=PK.sq[c].findIndex((x,k)=>x==='b'&&k!==i);if(j>=0&&pkColour(c,j)===pkColour(c,i))sc-=40} /* both bishops on one colour */
       out.push({t,i,sc:sc+deny,own:sc,deny});
     }
   }
@@ -1191,8 +1202,8 @@ function pkThinkPick(c){
 function openPick(o){
   clearTimeout(PK.timer);cancelBot(); /* the game behind waits while the draft runs */
   const human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):'w';
-  Object.assign(PK,{o:{...o,variant:'classic',side:human},step:0,ban:[],sel:'',log:[],last:'',
-    row:{w:['','','','q','k','','',''],b:['','','','q','k','','','']},
+  const side=()=>['r','','','q','k','','','r',...'pppppppp'];
+  Object.assign(PK,{o:{...o,variant:'classic',side:human},step:0,ban:[],sel:'',log:[],last:'',sq:{w:side(),b:side()},fr:{w:[],b:[]},
     bot:o.mode==='bvb'?{w:true,b:true}:o.mode==='bot'?{[pkOpp(human)]:true}:{}});
   const d=$('#dlgPick');d.returnValue='';if(!d.open)d.showModal();
   pkNext();
@@ -1201,9 +1212,9 @@ function pkNext(){
   renderPick();
   const cur=pkCur();clearTimeout(PK.timer);
   if(!cur){PK.timer=setTimeout(pkDone,Math.max(600,pkDelay()));return}
-  if(cur.act==='pick'&&!PK_POOL.some(t=>pkLeft(cur.c,t))){
-    const i=PK_SLOTS.find(k=>!PK.row[cur.c][k]);
-    PK.timer=setTimeout(()=>pkPut(cur.c,'p',i,`${pkName(cur.c)}ไม่มีหมากให้เลือกแล้ว ใส่เบี้ยลง ${pkSq(cur.c,i)}`),500);return;
+  if(cur.act==='pick'&&!PK_POOL.some(t=>pkCan(cur.c,t))){ /* nothing left to take: a pawn stays (or fills the square) */
+    const c=cur.c,i=PK_BACK.find(k=>!PK.sq[c][k])??pkCells(c,'p')[0];
+    PK.timer=setTimeout(()=>pkPut(c,'p',i,`${pkName(c)}ไม่มีหมากให้เลือกแล้ว ${i<8?'ใส่':'คง'}เบี้ยไว้ที่ ${pkSq(c,i)}`),500);return;
   }
   if(PK.bot[cur.c])PK.timer=setTimeout(pkBot,pkDelay());
 }
@@ -1216,34 +1227,38 @@ function pkBot(){
     return;
   }
   const all=pkThinkPick(c),b=all[0],alt=all.find(x=>x.t!==b.t),base=C.evaluate(C.fromFEN(pkFEN(),C.VARIANTS.kclassic))*(c==='w'?1:-1);
-  pkPut(c,b.t,b.i,`บอท${pkName(c)}เลือก<b>${TYPE_NAME[b.t]}</b> ลง ${pkSq(c,b.i)}: ทัพแข็งขึ้น +${pk1(b.own-base)}`
+  pkPut(c,b.t,b.i,`บอท${pkName(c)}เลือก<b>${TYPE_NAME[b.t]}</b> ลง ${pkSq(c,b.i)}${b.i<8?'':' แทนเบี้ย'}: ทัพแข็งขึ้น +${pk1(b.own-base)}`
     +(b.deny>0?` และล็อกไม่ให้ฝ่าย${pkName(o)}ได้ (ตัดกำลัง ${pk1(b.deny)})`:'')+(alt?` ดีกว่าเลือก${TYPE_NAME[alt.t]} ${pk1(b.sc-alt.sc)} แต้ม`:''));
 }
 function pkBan(c,t,why){PK.ban.push(t);PK.log.unshift({c,t:why});PK.step++;PK.sel='';Sfx.move(0);pkNext()}
-function pkPut(c,t,i,why){PK.row[c][i]=t;PK.last=c+i;PK.log.unshift({c,t:why});PK.step++;PK.sel='';Sfx.move(0);pkNext()}
+function pkPut(c,t,i,why){PK.sq[c][i]=t;if(i>=8)PK.fr[c].push(i);PK.last=c+i;PK.log.unshift({c,t:why});PK.step++;PK.sel='';Sfx.move(0);pkNext()}
 function pkDone(){
   if(!$('#dlgPick').open)return;
-  const up=c=>PK.row[c].join('').toUpperCase();
-  const o={...PK.o,start:C.startFrom(C.VARIANTS.kclassic,up('w'),'PPPPPPPP',up('b'),'PPPPPPPP')};
+  const up=(c,a)=>PK.sq[c].slice(a,a+8).join('').toUpperCase();
+  const o={...PK.o,start:C.startFrom(C.VARIANTS.kclassic,up('w',0),up('w',8),up('b',0),up('b',8))};
   $('#dlgPick').close('done');showView('game');newGame(o);
 }
 function renderPick(){
   const cur=pkCur(),hum=!!cur&&!PK.bot[cur.c],n=PK.step-3;
+  const open=hum&&cur.act==='pick'&&PK.sel?pkCells(cur.c,PK.sel):[];
   $('#pkStatus').textContent=!cur?'จัดทัพครบแล้ว เริ่มเกม!'
     :cur.act==='ban'?`ฝ่าย${pkName(cur.c)}แบน (ครั้งที่ ${PK.step+1} จาก 4)`+(hum?': แตะหมากที่จะแบน (แบนแล้วทั้งสองฝ่ายใช้ไม่ได้)':': บอทกำลังวิเคราะห์...')
-    :`ฝ่าย${pkName(cur.c)}เลือกหมาก (${n} จาก 12)`+(hum?(PK.sel?`: แตะช่องว่างในแถว${pkName(cur.c)}เพื่อวาง${TYPE_NAME[PK.sel]}`:': แตะหมาก แล้วแตะช่องว่างในแถวของตัวเอง'):': บอทกำลังวิเคราะห์...');
-  const row=c=>`<span class="who"><i class="dot ${c}"></i>${pkName(c)}${PK.bot[c]?' (บอท)':''}</span>`+PK.row[c].map((x,i)=>{
-    const lock=i===3||i===4,open=hum&&cur.act==='pick'&&cur.c===c&&!x&&!!PK.sel,ch=x?(c==='w'?x.toUpperCase():x):'';
-    return`<button type="button" class="pk-cell${lock?' lock':''}${open?' open':''}${PK.last===c+i?' new':''}" data-c="${c}" data-i="${i}"${open?'':' tabindex="-1"'}>${ch?rawSVG(ch,PK.bot[c]?undefined:K.skin[x]):''}<em>${pkSq(c,i)}</em></button>`;
-  }).join('');
-  $('#pkRowB').innerHTML=row('b');$('#pkRowW').innerHTML=row('w');
+    :`ฝ่าย${pkName(cur.c)}เลือกหมาก (${n} จาก 12)`+(hum?(PK.sel?`: แตะช่องที่ไฮไลต์เพื่อวาง${TYPE_NAME[PK.sel]}`:': แตะหมาก แล้วแตะช่องว่างแถวหลัง หรือเบี้ยแถวหน้าที่จะแทน'):': บอทกำลังวิเคราะห์...');
+  const row=(c,from)=>(from?`<span class="who sub">แทนเบี้ย ${PK.fr[c].length}/${PK_FRONT}</span>`:`<span class="who"><i class="dot ${c}"></i>${pkName(c)}${PK.bot[c]?' (บอท)':''}</span>`)
+    +PK.sq[c].slice(from,from+8).map((x,k)=>{
+      const i=from+k,lock=i<8?!PK_BACK.includes(i):false,isOpen=cur&&cur.c===c&&open.includes(i),ch=x?(c==='w'?x.toUpperCase():x):'';
+      const cls=`pk-cell${i>=8?' front':''}${lock?' lock':''}${PK.fr[c].includes(i)?' swap':''}${isOpen?' open':''}${PK.last===c+i?' new':''}`;
+      return`<button type="button" class="${cls}" data-c="${c}" data-i="${i}"${isOpen?'':' tabindex="-1"'}>${ch?rawSVG(ch,PK.bot[c]?undefined:K.skin[x]):''}<em>${pkSq(c,i)}</em></button>`;
+    }).join('');
+  $('#pkRowB').innerHTML=row('b',0);$('#pkRowB2').innerHTML=row('b',8);$('#pkRowW2').innerHTML=row('w',8);$('#pkRowW').innerHTML=row('w',0);
   $('#pkPool').innerHTML=PK_POOL.map(t=>{
-    const banned=PK.ban.includes(t),left=cur?pkLeft(cur.c,t):0,can=hum&&(cur.act==='ban'?!banned:left>0);
+    const banned=PK.ban.includes(t),left=cur?pkLeft(cur.c,t):0,can=hum&&(cur.act==='ban'?!banned:pkCan(cur.c,t));
     const lock=!banned&&(pkTaken('w',t)||pkTaken('b',t)),owner=pkTaken('w',t)?'b':'w';
     const note=banned?'แบนแล้ว':!cur?'':cur.act==='ban'?`${C.PTS[t]} แต้ม`:lock&&owner!==cur.c?`${pkName(owner)}ล็อกแล้ว`:!PK.bot[cur.c]&&UNITS[t]&&!K.units[t]?'ยังไม่ได้จ้าง':`เหลือ ${left}`;
     return`<button type="button" class="pk-t${banned?' ban':''}${lock?' lock '+owner:''}${PK.sel===t?' on':''}" data-t="${t}"${can?'':' disabled'}>${rawSVG(t.toUpperCase(),K.skin[t])}<span>${TYPE_NAME[t]}</span><small>${note}</small></button>`;
   }).join('');
-  $('#pkLog').innerHTML=PK.log.length?PK.log.slice(0,8).map(l=>`<li><i class="dot ${l.c}"></i><span>${l.t}</span></li>`).join(''):'<li><span>ขาวแบนก่อน แล้วสลับกันจนครบฝ่ายละ 2 แบบ จากนั้นผลัดกันเลือกทีละตัว ขาวเริ่มก่อน หมากแบบไหนที่ฝ่ายหนึ่งเลือกแล้ว อีกฝ่ายเลือกแบบนั้นไม่ได้</span></li>';
+  $('#pkLog').innerHTML=PK.log.length?PK.log.slice(0,8).map(l=>`<li><i class="dot ${l.c}"></i><span>${l.t}</span></li>`).join('')
+    :'<li><span>ดำแบนก่อน แล้วสลับกันจนครบฝ่ายละ 2 แบบ จากนั้นผลัดกันเลือกทีละตัว ขาวเริ่มก่อน ฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้า 2 ตัว หมากแบบไหนที่ฝ่ายหนึ่งเลือกแล้ว อีกฝ่ายเลือกแบบนั้นไม่ได้</span></li>';
 }
 $('#dlgPick').addEventListener('click',e=>{
   const cur=pkCur();if(!cur||PK.bot[cur.c])return;
@@ -1252,12 +1267,12 @@ $('#dlgPick').addEventListener('click',e=>{
     if(tb.disabled)return;const t=tb.dataset.t;
     if(cur.act==='ban'){pkBan(cur.c,t,`${pkName(cur.c)}แบน<b>${TYPE_NAME[t]}</b>`);return}
     PK.sel=PK.sel===t?'':t;
-    const free=PK_SLOTS.filter(i=>!PK.row[cur.c][i]);
-    if(PK.sel&&free.length===1){pkPut(cur.c,t,free[0],`${pkName(cur.c)}เลือก<b>${TYPE_NAME[t]}</b> ลง ${pkSq(cur.c,free[0])}`);return}
+    const cells=PK.sel?pkCells(cur.c,t):[];
+    if(cells.length===1){pkPut(cur.c,t,cells[0],`${pkName(cur.c)}เลือก<b>${TYPE_NAME[t]}</b> ลง ${pkSq(cur.c,cells[0])}`);return}
     renderPick();return;
   }
   const cell=e.target.closest('.pk-cell.open');
-  if(cell&&cell.dataset.c===cur.c&&PK.sel){const i=+cell.dataset.i;pkPut(cur.c,PK.sel,i,`${pkName(cur.c)}เลือก<b>${TYPE_NAME[PK.sel]}</b> ลง ${pkSq(cur.c,i)}`)}
+  if(cell&&cell.dataset.c===cur.c&&PK.sel){const i=+cell.dataset.i;pkPut(cur.c,PK.sel,i,`${pkName(cur.c)}เลือก<b>${TYPE_NAME[PK.sel]}</b> ลง ${pkSq(cur.c,i)}${i<8?'':' แทนเบี้ย'}`)}
 });
 $('#dlgPick').addEventListener('close',()=>{clearTimeout(PK.timer);if($('#dlgPick').returnValue!=='done'&&G.st&&!G.over)maybeBot()});
 
@@ -1658,7 +1673,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 
 /* ---------- Lobby ---------- */
 const NEWS=[
-  {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลัง แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเบี้ยล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
+  {tag:'ใหม่',title:'โหมด Pick Lock และทัพบอทสุ่ม',text:'แบนฝ่ายละ 2 แบบ แล้วผลัดกันเลือกหมากลงแถวหลังและแทนเบี้ยแถวหน้า 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ คิง ควีน และเรือล็อกไว้ ดูบอทสองตัวดราฟต์กันเองได้ และให้บอทสุ่มทัพที่ต่างจากเราได้',go:'pick'},
   {tag:'ใหม่',title:'ทหารใหม่ 4 แบบ',text:'นักรบยืนแทนเบี้ยในแถวหน้า บาบาเลี่ยนกระโดดข้ามหมากเพื่อกิน พาลาดินคุ้มกันพวกที่ยืนข้างหลัง และแอสซาซินล่องหนได้',go:'kingdom:hire'},
   {tag:'ปรับ',title:'บอทง่ายลง และปรับสมดุลทหาร',text:'บอทระดับ 1 ถึง 4 อ่อนลง (เซียนเท่าเดิม) ซาปาต้าเปลี่ยนชื่อเป็นพลหอก เดินซ้ายขวาได้และแทงทะลุรุกคิงได้ เนโครแมนเซอร์ปลุกหมากที่กินได้ถาวร และปลุกศพรอบตัวได้',go:'kingdom:hire'},
   {tag:'ใหม่',title:'ออนไลน์ 2v1',text:'สองคนแบ่งทัพเดียวกันคนละครึ่ง สู้กับอีกหนึ่งคน คนละเครื่อง สร้างห้องแล้วส่งรหัสให้เพื่อน ที่นั่งไหนว่างใส่บอทได้',go:'online'},
