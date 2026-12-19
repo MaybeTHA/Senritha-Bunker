@@ -6,12 +6,13 @@
 <title>Senritha's Chess</title>
 <meta name="description" content="หมากรุกสากล โหมดคลาสสิกและ Totally War เล่นกับบอท 5 ระดับ 2 คน หรือดูบอทสู้กันเอง จ้างทหารใหม่และแต่งสกินใน My Kingdom">
 <meta name="theme-color" content="#F3EFE7">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<script>/* pick the theme before the page paints */try{var t=(JSON.parse(localStorage.getItem('chess.settings')||'{}').theme)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232A2622'/%3E%3Ccircle cx='16' cy='10' r='3.6' fill='%23F3EFE7'/%3E%3Cpath d='M12 24c1-3 2-5 2-8h4c0 3 1 5 2 8z' fill='%23F3EFE7'/%3E%3Crect x='9' y='23' width='14' height='3' rx='1' fill='%23F3EFE7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261219u">
+<link rel="stylesheet" href="style.css?v=20261219v">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -19,6 +20,7 @@
   <header class="top">
     <a class="ib" href="../" aria-label="กลับ Inside Bunker" title="กลับ Inside Bunker"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
     <div class="brand"><b>Senritha's Chess</b></div>
+    <button class="ib theme-btn" id="btnTheme" type="button"></button>
     <button class="code-btn" data-redeem type="button" aria-label="ใส่โค้ด"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg>โค้ด</button>
     <span class="gold" data-gold></span>
   </header>
@@ -273,7 +275,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261219u"></script>
-<script src="app.js?v=20261219u"></script>
+<script src="engine.js?v=20261219v"></script>
+<script src="app.js?v=20261219v"></script>
 </body>
 </html>

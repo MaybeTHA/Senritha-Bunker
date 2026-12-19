@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219u');
+    worker=new Worker('engine.js?v=20261219v');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1861,6 +1861,7 @@ const PATCHES=[
     'ราชาลับซ่อนจากช่องเลือกราชาจนกว่าจะปลดล็อค ไอคอนราชาแต่ละแบบไม่ซ้ำกัน',
     'หมาก Void ที่ถูกขู่ (อาจถูกกิน) มีขอบสีม่วงกะพริบ',
     'บอทโหมดทัพสุ่มสุ่มราชาด้วย',
+    'ธีมมืด: กดปุ่มพระจันทร์มุมบนของล็อบบี้ ค่าเริ่มต้นตามเครื่อง',
     'แก้: บาบาเลี่ยนที่กลายเป็น Void Knight ระหว่างคลั่งจะหยุดคลั่งทันที',
     'Patch Notes มาแทนประกาศแบบเดิม']},
   {v:15,date:'19 ธ.ค. 2026',title:'อัปเกรดคิง: เจ้าชาย และ Void Monarch',go:'kingdom:hire',notes:[
@@ -2078,5 +2079,13 @@ $('#kpanel').addEventListener('click',e=>{
 
 Voice.init();
 $('#btnSfx').addEventListener('click',toggleSfx);renderSfx();
+/* light or dark theme: follows the device until the player picks one */
+const THEME_SVG={dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'};
+function curTheme(){return settings.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function applyTheme(){const t=curTheme();document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#16130F':'#F3EFE7';
+  const b=$('#btnTheme');if(b){const nx=t==='dark'?'light':'dark',l=t==='dark'?'เปลี่ยนเป็นธีมสว่าง':'เปลี่ยนเป็นธีมมืด';b.innerHTML=THEME_SVG[nx];b.title=l;b.setAttribute('aria-label',l)}}
+$('#btnTheme').addEventListener('click',()=>{settings.theme=curTheme()==='dark'?'light':'dark';saveSettings();applyTheme()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!settings.theme)applyTheme()});
+applyTheme();
 showView(location.hash==='#kingdom'?'kingdom':'lobby');
 })();
