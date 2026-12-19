@@ -259,12 +259,18 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .news{display:flex;flex-direction:column;gap:12px}
 .news h2{margin:4px 2px 0;font-size:18px}
 .news ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.nw{width:100%;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;text-align:left;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,transform .15s}
-.nw:not(:disabled):hover{border-color:var(--line-2);transform:translateY(-1px)}
-.nw:disabled{cursor:default;opacity:1}
-.nw .ntag{grid-row:span 2;font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:2px 9px;border-radius:999px}
-.nw b{font-size:15px}
-.nw span:last-child{grid-column:2;color:var(--fg-2);font-size:13.5px;line-height:1.5}
+.pn{border-radius:16px;background:var(--card);border:1px solid var(--line);transition:border-color .15s}
+.pn[open]{border-color:var(--line-2)}
+.pn summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:14px 16px}
+.pn summary::-webkit-details-marker{display:none}
+.pn summary b{font-size:15px;min-width:0}
+.pn summary time{color:var(--fg-2);font-size:12.5px;white-space:nowrap}
+.pn .ntag{font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pn:not([open]) .ntag{color:var(--fg-2);background:transparent;border:1px solid var(--line)}
+.pn ul{list-style:disc;margin:0;padding:0 18px 4px 36px;display:flex;flex-direction:column;gap:6px;color:var(--fg-2);font-size:13.5px;line-height:1.55}
+.pn-go{display:inline-flex;align-items:center;gap:4px;margin:8px 16px 14px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink)}
+.pn-go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pn-go:hover{filter:brightness(.96)}
 
 /* ---------- My Kingdom ---------- */
 .scene{position:relative;height:clamp(190px,30vw,360px);overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(#EBC38F,#F4DDB8 42%,#F3E4C8 70%,#E3D3B2 86%)}
