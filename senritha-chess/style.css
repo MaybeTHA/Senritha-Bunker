@@ -556,3 +556,4 @@ html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0
 .sq.tgt.swk::after{background:none;border:2px dashed rgba(126,76,214,.85)}
 .sq.tgt.cap.swk::after{box-shadow:none;border:3px dashed rgba(126,76,214,.85)}
 .sq.vd2 .vdm{background:#9A86C4}
+.slot .noq{display:contents}.slot .noq svg{opacity:.75}
