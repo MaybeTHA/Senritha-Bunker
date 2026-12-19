@@ -258,7 +258,7 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    2 power back, once a Void piece reaches the far rank and becomes a Void Knight: a queen's lines up to 5, takes freely,
      not royal. Whatever takes it is frozen for its next 2 turns and stays where it was, and the Void Knight nearest the
      monarch dies in its place (flag d). When it has no Void Knight left: phase 3.
-   3 spent: a plus step, then an x step, then a king's step, in turns, royal; its Void marks fade.
+   3 spent: a king's step, then a plus step, then an x step, in turns, royal; its Void marks fade.
    Void Knight (V): a Void piece reaching the far rank (a pawn instead of promoting) becomes one: a step any way or two
    straight. Its first death turns it back into the piece it was, still Void, where it stands, and the taker stays
    put (flag j). With a Void Monarch in phase 2 or a FATE SEALER, the monarch may call one Void Knight to a free square
@@ -305,7 +305,7 @@ function kingHits(v,b,sq,by,x){
   for(const ray of v.QR[sq])for(let k=0;k<ray.length&&k<lim;k++){const p=b[ray[k]];if(p){if(p===K)return true;break}}
   return false;
 }
-/* a spent monarch's step: the Void Monarch walks a plus, then an x, then a king's step, round and round; the fallen Fate Sealer keeps the plus */
+/* a spent monarch's step: the Void Monarch walks a king's step first, then a plus, then an x, round and round; the fallen Fate Sealer keeps the plus */
 const v3Rays=(v,x)=>x.t!=='v'?v.RR:x.e%3===0?v.RR:x.e%3===1?v.BR:v.QR;
 function kingMoves(st,s,p,capsOnly,out){
   const v=st.v,b=st.board,us=st.turn,w=us==='w',x=st.kx[us];
@@ -596,7 +596,7 @@ function phaseOf(st,c,u){
   const x=st.kx[c];if(x.t!=='v'||x.l===3)return;
   const VK=c==='w'?'V':'v';let nv=0,nk=0;for(const s of st.pl[c]){if(st.vd[s])nv++;if(st.board[s]===VK)nk++}
   if(x.l===1&&nk){setKx(st,c,'l',2);return}
-  if(x.l===1&&x.r&&!nv||x.l===2&&!nk){setKx(st,c,'l',3);setKx(st,c,'e',0);for(const s of st.pl[c])if(st.vd[s]){tg(st,VDK(s));st.vd[s]=0;u.te.push([s,1])}}
+  if(x.l===1&&x.r&&!nv||x.l===2&&!nk){setKx(st,c,'l',3);setKx(st,c,'e',2);for(const s of st.pl[c])if(st.vd[s]){tg(st,VDK(s));st.vd[s]=0;u.te.push([s,1])}}
 }
 function setStl(st,c,x){if(st.stl[c]!==x){st.stl[c]=x;tg(st,VK(c))}}
 function reveal(st,c,sq,u,vd){const P=c==='w'?'I':'i';st.board[sq]=P;plAdd(st,c,sq);tp(st,P,sq);st.id[sq]=++st.nid;st.dat[sq]=0;st.life[sq]=0;if(vd){st.vd[sq]=1;tg(st,VDK(sq))}u.rev=sq}
