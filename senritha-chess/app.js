@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219t');
+    worker=new Worker('engine.js?v=20261219u');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -469,6 +469,8 @@ function renderBoard(plan){
     if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];if(x.t==='p')extra+='<b class="kt pr" title="เจ้าชาย">P</b>';
       else if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
+    /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
+    if(p&&v.kd&&(st.vd[sq]||C.typ(p)==='v'||C.typ(p)==='k'&&C.shell(b,C.isW(p)?'w':'b'))&&C.attacked(v,b,sq,C.isW(p)?'b':'w',st.life)&&!C.shielded(v,b,sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
     if(p&&v.kd&&st.fz[sq]){cls+=' frozen';extra+=`<b class="frz" title="ถูกตรึง เดินไม่ได้อีก ${st.fz[sq]} ตา">${st.fz[sq]}</b>`}
     if(p&&v.kd&&C.typ(p)==='y'){if(st.chain===sq)extra+=`<b class="rage" title="คลั่ง">${st.rage}</b>`;else if(st.tired[C.isW(p)?'w':'b']===sq)extra+='<b class="tired" title="หมดแรง ตาหน้าขยับไม่ได้">z</b>'}
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
@@ -1857,6 +1859,7 @@ const PATCHES=[
     'หมาก Void เข้า 3 แถวหลังของศัตรูกลายเป็น Void Knight มี 2 ชีวิต ฆ่าได้ 2 ตัวโมนาร์คจะปลดผนึก',
     'เฟส 2 โมนาร์คเดินแบบควีนไกล 5 ช่อง ใครกินมันถูกตรึง 2 ตา และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     'ราชาลับซ่อนจากช่องเลือกราชาจนกว่าจะปลดล็อค ไอคอนราชาแต่ละแบบไม่ซ้ำกัน',
+    'หมาก Void ที่ถูกขู่ (อาจถูกกิน) มีขอบสีม่วงกะพริบ',
     'บอทโหมดทัพสุ่มสุ่มราชาด้วย',
     'แก้: บาบาเลี่ยนที่กลายเป็น Void Knight ระหว่างคลั่งจะหยุดคลั่งทันที',
     'Patch Notes มาแทนประกาศแบบเดิม']},
