@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220c');
+    worker=new Worker('engine.js?v=20261220d');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1890,6 +1890,7 @@ const PATCHES=[
     'หมากที่เลื่อนขั้นฝั่ง Void Monarch ติด Void เอง (สูงสุด 2 ตัว) แต่เป็น Void Knight ไม่ได้',
     'เจ้าชายกระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้า ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง',
     'บอทโหมดทัพสุ่มสุ่มราชาด้วย',
+    'บอทใช้ Void Monarch เฟส 2 แบบควีน และระวังไม่เสีย Void Knight ตัวสุดท้ายถ้าไม่คุ้ม',
     'ธีมมืด: กดปุ่มพระจันทร์มุมบนของล็อบบี้ ค่าเริ่มต้นตามเครื่อง',
     'แก้: บาบาเลี่ยนที่กลายเป็น Void Knight ระหว่างคลั่งจะหยุดคลั่งทันที',
     'Patch Notes มาแทนประกาศแบบเดิม']},
