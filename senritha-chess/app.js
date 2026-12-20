@@ -359,7 +359,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261219x');
+    worker=new Worker('engine.js?v=20261220a');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -438,6 +438,7 @@ function renderBoard(plan){
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
   const targets=boardMarks(),vwarn=voidWarn();
   const mine=canAct()?st.turn:null;
+  const vth=v.kd&&(st.kx.w.t==='v'||st.kx.w.t==='f'||st.kx.b.t==='v'||st.kx.b.t==='f')?voidThreats(st):null;
   let h='';
   for(let i=0;i<v.N;i++){
     const sq=G.flipped?v.N-1-i:i,r=(i/W)|0,f=i%W,p=b[sq];
@@ -470,7 +471,7 @@ function renderBoard(plan){
       else if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
-    if(p&&v.kd&&(st.vd[sq]||C.typ(p)==='v'||C.typ(p)==='k'&&C.shell(b,C.isW(p)?'w':'b'))&&C.attacked(v,b,sq,C.isW(p)?'b':'w',st.life)&&!C.shielded(v,b,sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
+    if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
     if(p&&v.kd&&st.fz[sq]){cls+=' frozen';extra+=`<b class="frz" title="ถูกตรึง เดินไม่ได้อีก ${st.fz[sq]} ตา">${st.fz[sq]}</b>`}
     if(p&&v.kd&&C.typ(p)==='y'){if(st.chain===sq)extra+=`<b class="rage" title="คลั่ง">${st.rage}</b>`;else if(st.tired[C.isW(p)?'w':'b']===sq)extra+='<b class="tired" title="หมดแรง ตาหน้าขยับไม่ได้">z</b>'}
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
@@ -480,6 +481,27 @@ function renderBoard(plan){
   if(plan)Show.run(plan);
 }
 const PHASE=['','เฟส 1 ถูกผนึก','เฟส 2 พลังกลับมา','เฟส 3 หมดพลัง'];
+/* which of these squares could `them` take with its next move, by any move or skill: the position as `them` sees it
+   (its own vanished assassin hidden from the other side), with `them` to move */
+function threatened(st,them,sqs){
+  const out=new Set();
+  const f=C.toFEN(st,them).split(' ');if(f[1]!==them){f[1]=them;f[3]='-'}
+  let s;try{s=C.fromFEN(f.join(' '),st.v)}catch(e){return out}
+  const b=s.board,want=sqs.filter(q=>b[q]);if(!want.length)return out;
+  const was=want.map(q=>b[q]+':'+s.id[q]);
+  for(const m of C.legalMoves(s)){
+    const u=C.make(s,m);want.forEach((q,i)=>{if(b[q]+':'+s.id[q]!==was[i])out.add(q)});C.unmake(s,m,u);
+    if(out.size===want.length)break;
+  }
+  return out;
+}
+let threatMemo={k:'',w:new Set(),b:new Set()};
+function voidThreats(st){ /* Void pieces of each side the other could take next move, worked out once per position */
+  const k=C.toFEN(st);if(threatMemo.k===k)return threatMemo;
+  const r={k,w:new Set(),b:new Set()};
+  for(const c of['w','b']){const sq=st.pl[c].filter(q=>{const p=st.board[q];return p&&(st.vd[q]||C.typ(p)==='v'||C.typ(p)==='k'&&C.shell(st.board,c))});if(sq.length)r[c]=threatened(st,c==='w'?'b':'w',sq)}
+  return threatMemo=r;
+}
 /* the sealed or spent Void Monarch's stance: a plus or an x, switched on a move but not two turns running */
 const stanceTxt=x=>`ท่า<b>${x.d?'x (ทแยง)':'+ (ตรง)'}</b> `+(x.h?'<b>ตานี้สลับท่าไม่ได้</b> (เพิ่งสลับ)':'สลับเป็น'+(x.d?'แบบ + ':'แบบ x ')+'ได้ตอนเดิน (ช่องขอบประ)');
 /* Void pieces of the side to move that the other side could take now (only while its monarch has its power) */
@@ -527,12 +549,13 @@ function boardMarks(){
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
     if(f==='o')out.set(m.to,'stabnear');
   }
-  /* death lines: a Void piece, a Void Knight or a monarch that is not royal sees where it would be taken */
+  /* death lines: a Void piece, a Void Knight or a monarch that is not royal sees where it would be taken,
+     by any move or skill of the enemy (not just plain attacks), its vanished assassin left out */
   if(v.kd&&(st.vd[sel]||t==='v'||(t==='k'&&C.shell(st.board,us)))){
     const them=us==='w'?'b':'w';
     for(const m of G.legal){
       if(m.from!==sel||!out.has(m.to)||C.SPEC[m.flag])continue;
-      const u=C.make(st,m),hit=C.attacked(v,st.board,m.to,them,st.life)&&!C.shielded(v,st.board,m.to);C.unmake(st,m,u);
+      const u=C.make(st,m),hit=threatened(st,them,[m.to]).size>0;C.unmake(st,m,u);
       if(hit)out.set(m.to,out.get(m.to)+' vdie');
     }
   }
