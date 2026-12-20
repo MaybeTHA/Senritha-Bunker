@@ -90,8 +90,18 @@ function crownSVG(w,ph){
 /* the Prince: a king with a small coronet */
 function princeSVG(w){
   const k='pr'+(w?'w':'b');if(svgCache[k])return svgCache[k];
-  const pal=SKINS.classic[w?'w':'b'];
-  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${pal.fill}" stroke="#2A2622" stroke-width="1.5" stroke-linejoin="round"><path d="M16.5 13.5l1.4-5 2.4 2.8 2.2-4.6 2.2 4.6 2.4-2.8 1.4 5z"/><path d="M22.5 15.5c-5.8 0-10.3 2.8-10.3 7.4 0 3.6 2.7 5.6 3.2 8.1h14.2c.5-2.5 3.2-4.5 3.2-8.1 0-4.6-4.5-7.4-10.3-7.4z"/><path d="M12.5 37c0-2.6.8-4.2 2-5.5h16c1.2 1.3 2 2.9 2 5.5z"/></g><g fill="none" stroke="${pal.line}" stroke-width="1.4" stroke-linecap="round"><path d="M17 21.5l5.5 5 5.5-5M14.5 31.5h16"/><circle cx="22.5" cy="11.3" r=".6" fill="${pal.line}"/></g></svg>`;
+  const pal=SKINS.classic[w?'w':'b'],f=pal.fill,o='#2A2622',l=pal.line,g=w?'#C9A23A':'#E2C063',j=w?'#3D7BD9':'#7FB2FF';
+  /* Graceful heir as a turned chess piece: slim tapered column, collar ring, tall spired crown */
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round">`
+    +`<path d="M10.8 41.5l.9-3.6h21.6l.9 3.6z"/>`
+    +`<path d="M13 37.9c.6-1.9 1.6-3 2.8-3.7h13.4c1.2.7 2.2 1.8 2.8 3.7z"/>`
+    +`<path d="M15.8 34.2c1.6-4.6 2.8-9.6 3.1-14.4h7.2c.3 4.8 1.5 9.8 3.1 14.4z"/>`
+    +`<ellipse cx="22.5" cy="19.6" rx="6.3" ry="1.9"/></g>`
+    +`<g fill="${g}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"><path d="M17.9 16.2L17 8.6l2.7 3.5 2.8-7.6 2.8 7.6 2.7-3.5-.9 7.6z"/><rect x="17.5" y="15.4" width="10" height="2.6" rx=".6"/></g>`
+    +`<g fill="none" stroke="${l}" stroke-width=".9" stroke-linecap="round"><path d="M22.5 22.5v9.2M14.6 36.1h15.8"/></g>`
+    +`<path d="M17.4 30.6h10.2" stroke="${g}" stroke-width="1.6" stroke-linecap="round"/>`
+    +`<g stroke="none"><circle cx="17" cy="8.4" r=".95" fill="#FFF8E6"/><circle cx="22.5" cy="4.3" r="1.05" fill="#FFF8E6"/><circle cx="28" cy="8.4" r=".95" fill="#FFF8E6"/>`
+    +`<path fill="${j}" d="M22.5 10.6l1 1.7-1 1.7-1-1.7z"/><path fill="${g}" d="M22.5 24.6l1.1 1.5-1.1 1.5-1.1-1.5z"/></g></svg>`;
 }
 /* Void Knight: a knight in void armour with a glowing gem */
 function vknightSVG(w){
@@ -496,7 +506,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220j');
+    worker=new Worker('engine.js?v=20261220l');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
