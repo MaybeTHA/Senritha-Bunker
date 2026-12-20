@@ -287,6 +287,8 @@ function princeFront(v,b,c){
   for(let x=0;x<v.N;x++){const p=b[x];if(p&&p!==K&&isW(p)===w){const r=(x/v.W)|0;if(f<0||(w?r<f:r>f))f=r}}
   return f;
 }
+/* the prince jumps like a knight only while one of its own pieces stands on a rank ahead of it: alone at the front it walks as a king */
+const princeEsc=(v,f,s,w)=>f>=0&&(w?f<((s/v.W)|0):f>((s/v.W)|0));
 function princeFits(v,f,s,to,w){
   if(f<0)return true;
   const rt=(to/v.W)|0,rs=(s/v.W)|0;
@@ -296,9 +298,10 @@ function princeFits(v,f,s,to,w){
 function kingHits(v,b,sq,by,x){
   const K=by==='w'?'K':'k';
   if(x.t==='p'){
+    const f=princeFront(v,b,by),w=by==='w';
     let s=-1;for(const q of v.KG[sq])if(b[q]===K){s=q;break}
-    if(s<0)for(const q of v.KN[sq])if(b[q]===K){s=q;break}
-    return s>=0&&princeFits(v,princeFront(v,b,by),s,sq,by==='w');
+    if(s<0)for(const q of v.KN[sq])if(b[q]===K&&princeEsc(v,f,q,w)){s=q;break}
+    return s>=0&&princeFits(v,f,s,sq,w);
   }
   if(x.t==='v'&&x.l!==2){ /* it can switch stance as it takes, so unless locked it covers every side */
     if(!x.h){for(const q of v.KG[sq])if(b[q]===K)return true;return false}
@@ -312,7 +315,7 @@ function kingHits(v,b,sq,by,x){
 function kingMoves(st,s,p,capsOnly,out){
   const v=st.v,b=st.board,us=st.turn,w=us==='w',x=st.kx[us];
   const add=to=>{const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))};
-  if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
+  if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);if(princeEsc(v,f,s,w))for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
   if(x.t==='v'&&x.l!==2){ /* sealed or spent: a plus or an x, as set; switching rides on the move (sw), not two turns running */
     for(const ray of(x.d?v.BR:v.RR)[s])add(ray[0]);
     if(!x.h){const n0=out.length;for(const ray of(x.d?v.RR:v.BR)[s])add(ray[0]);for(let i=n0;i<out.length;i++)out[i].sw=1}
