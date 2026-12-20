@@ -933,16 +933,21 @@ function evaluate(st){
      pieces count more the nearer they are to becoming Void Knights; with its power back it is a strong piece kept alive by its knights */
   if(LF)for(const c of['w','b']){const x=st.kx[c],sg=c==='w'?1:-1;let t=0;
     if(x.t==='f'&&x.l===1){t=VOID_LIFE+12*x.r+15*x.n;for(const s of st.pl[c])if(st.vd[s])t+=25}
-    else if(x.t==='v'&&x.l<3){t=x.l===1?150:900;for(const s of st.pl[c])if(st.vd[s]){const r=(s/W)|0,ad=c==='w'?H-1-r:r;t+=x.l===1?60+ad*ad*9:b[s]===(c==='w'?'V':'v')?150:25}}
+    else if(x.t==='v'&&x.l<3){const VK=c==='w'?'V':'v';let nk=0;t=x.l===1?150:900;
+      for(const s of st.pl[c])if(st.vd[s]){const r=(s/W)|0,ad=c==='w'?H-1-r:r;if(b[s]===VK){nk++;t+=x.l===1?300+60*Math.min(2,x.r?x.e:0):150}else t+=x.l===1?(st.vd[s]===2?40:60+ad*ad*9):25}
+      if(x.l===2&&nk===1)t+=250;} /* the last Void Knight holds phase 2 up: guard it unless the trade is worth it */
     sc+=sg*t}
-  sc+=Math.round(P.kmid[st.kw]*mg+P.kend[st.kw]*eg);
-  sc-=Math.round(P.kmid[flip[st.kb]]*mg+P.kend[flip[st.kb]]*eg);
+  /* a monarch that is not royal (Void Monarch with its power back, FATE SEALER in its first life) plays like a queen:
+     it wants the open board, not a corner behind its pawns */
+  const shW=LF&&shell(b,'w'),shB=LF&&shell(b,'b');
+  sc+=shW?P.q[st.kw]:Math.round(P.kmid[st.kw]*mg+P.kend[st.kw]*eg);
+  sc-=shB?P.q[flip[st.kb]]:Math.round(P.kmid[flip[st.kb]]*mg+P.kend[flip[st.kb]]*eg);
   /* king shelter: own pawns on the three files around the king, one and two steps ahead */
-  if(mg>0.3){
+  if(mg>0.3&&!(shW&&shB)){
     let sh=0;
     const kf=st.kw%W,krw=(st.kw/W)|0,kfb=st.kb%W,krb=(st.kb/W)|0;
-    for(let f=Math.max(0,kf-1);f<=Math.min(W-1,kf+1);f++){if(krw>0&&b[(krw-1)*W+f]==='P')sh+=12;else if(krw>1&&b[(krw-2)*W+f]==='P')sh+=6;else sh-=8}
-    for(let f=Math.max(0,kfb-1);f<=Math.min(W-1,kfb+1);f++){if(krb<H-1&&b[(krb+1)*W+f]==='p')sh-=12;else if(krb<H-2&&b[(krb+2)*W+f]==='p')sh-=6;else sh+=8}
+    if(!shW)for(let f=Math.max(0,kf-1);f<=Math.min(W-1,kf+1);f++){if(krw>0&&b[(krw-1)*W+f]==='P')sh+=12;else if(krw>1&&b[(krw-2)*W+f]==='P')sh+=6;else sh-=8}
+    if(!shB)for(let f=Math.max(0,kfb-1);f<=Math.min(W-1,kfb+1);f++){if(krb<H-1&&b[(krb+1)*W+f]==='p')sh-=12;else if(krb<H-2&&b[(krb+2)*W+f]==='p')sh-=6;else sh+=8}
     sc+=Math.round(sh*mg);
   }
   /* rooks like open and half-open files */
