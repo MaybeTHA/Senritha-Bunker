@@ -496,7 +496,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220i');
+    worker=new Worker('engine.js?v=20261220j');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -571,7 +571,7 @@ const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-lef
 function render(plan){renderBoard(plan);renderPanels()}
 function renderPanels(){renderPlayers();renderStatus();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
-  boardEl.classList.toggle('flowing',!!(G.v.kd&&flowOn(G.st.turn)));
+  const fl=!!(G.v.kd&&flowOn(G.st.turn));boardEl.classList.toggle('flowing',fl);document.documentElement.classList.toggle('flowdark',fl);
   if(!G.ghost){boardEl.classList.remove('gboard');renderBoard0(plan);return}
   const s0=G.st,l0=G.legal,sel=G.sel,m2=G.mode2;G.st=G.ghost.st;G.legal=[];G.sel=-1;G.mode2=null;
   try{renderBoard0(null)}finally{G.st=s0;G.legal=l0;G.sel=sel;G.mode2=m2}
@@ -2040,6 +2040,7 @@ $('#roomCopy').addEventListener('click',async()=>{
 const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg>';
 function showView(v){
   const prev=document.body.dataset.view;
+  if(v!=='game')document.documentElement.classList.remove('flowdark');
   if(prev==='game'&&v!=='game'&&G.st)leaveGame();
   document.body.dataset.view=v;
   $('#vLobby').hidden=v!=='lobby';$('#vKingdom').hidden=v!=='kingdom';$('#vGame').hidden=v!=='game';

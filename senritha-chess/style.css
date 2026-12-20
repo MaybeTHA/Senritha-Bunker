@@ -606,3 +606,16 @@ html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0
 .board.flowing .sq.gmine{animation:none;box-shadow:inset 0 0 0 2px #F2FEFF,inset 0 0 0 6px #E2B53E,inset 0 0 18px rgba(226,181,62,.7)}
 .board.flowing .sq.greply{animation:none;box-shadow:inset 0 0 0 2px #F2FEFF,inset 0 0 0 6px #FF5A46,inset 0 0 18px rgba(255,90,70,.7)}
 @media (prefers-reduced-motion:reduce){.board.flowing .sq{animation:none}}
+/* Flow Mode: the whole page turns black while a side is in Flow */
+html.flowdark{color-scheme:dark;
+  --bg:#050608; --card:#0D1015; --line:#1C2530; --line-2:#2A3644;
+  --fg:#E8F6FF; --fg-2:#9FB8C8; --muted:#6C8494;
+  --accent:#3FC3F0; --accent-ink:#8FE3FF; --accent-soft:rgba(63,195,240,.16);
+  --danger:#FF7A86}
+html.flowdark body{transition:background .4s,color .4s}
+html.flowdark .ib:hover{background:rgba(255,255,255,.07)}
+html.flowdark .btn:hover:not(:disabled){background:#16202B}
+html.flowdark .btn.primary{background:#3FC3F0;border-color:#3FC3F0;color:#03131C}
+html.flowdark .btn.primary:hover:not(:disabled){background:#7FDBFF}
+html.flowdark .flow-bar{background:linear-gradient(135deg,#071826,#0B0F14);border-color:#2FA8DC;box-shadow:0 0 18px rgba(63,195,240,.25)}
+html.flowdark .board.flowing{box-shadow:0 0 0 3px #7FE6FF,0 0 40px 8px rgba(63,195,240,.55)}
