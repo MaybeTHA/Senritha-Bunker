@@ -568,3 +568,9 @@ html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0
   linear-gradient(90deg,#0000 31%,rgba(0,0,0,.6) 31% 35%,#0000 35%),
   linear-gradient(#5E5850,#3C3832)}
 .sq .wall b{position:absolute;right:4%;top:4%;min-width:30%;height:30%;border-radius:50%;background:#2B2621;color:#F3EDE2;font:700 clamp(8px,1.6vmin,12px)/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.2px rgba(255,255,255,.75)}
+/* Banner Marshal: war flags on pieces, and a piece owed its second move */
+.sq .wflag{position:absolute;top:5%;width:20%;height:24%;z-index:6;pointer-events:none;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%);box-shadow:none}
+.sq .wflag::before{content:"";position:absolute;left:0;top:0;width:14%;height:100%;background:rgba(40,30,20,.7)}
+.sq .wflag.fd{left:5%;background:#3B6FD0}
+.sq .wflag.fa{left:27%;background:#D2463C}
+.sq.extmv .pc{filter:drop-shadow(0 0 4px rgba(210,70,60,.95))}
