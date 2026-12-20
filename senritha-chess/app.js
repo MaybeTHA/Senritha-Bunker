@@ -91,18 +91,17 @@ function crownSVG(w,ph){
 function princeSVG(w){
   const k='pr'+(w?'w':'b');if(svgCache[k])return svgCache[k];
   const pal=SKINS.classic[w?'w':'b'],f=pal.fill,o='#2A2622',l=pal.line,g=w?'#C9A23A':'#E2C063',j=w?'#3D7BD9':'#7FB2FF';
-  /* Graceful heir: a tall slender spired crown, a long patterned mantle with an ermine collar */
-  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g stroke="${o}" stroke-width="1.3" stroke-linejoin="round">`
-    +`<path fill="${f}" d="M15 23.5c2.2-2.4 4.7-3.4 7.5-3.4s5.3 1 7.5 3.4l3.2 13.5H11.8z"/>`
-    +`<path fill="${f}" d="M11 41.5l.8-4.5h21.4l.8 4.5z"/>`
-    +`<ellipse fill="${w?'#FFFFFF':'#E9E1D3'}" cx="22.5" cy="22.6" rx="6.6" ry="2.4"/>`
-    +`<circle fill="${f}" cx="22.5" cy="17.6" r="3.1"/>`
-    +`<path fill="${g}" d="M18.3 14.2L17.6 6.8l2.2 3.4 2.7-7 2.7 7 2.2-3.4-.7 7.4z"/>`
-    +`<rect fill="${g}" x="17.8" y="13.4" width="9.4" height="1.9" rx=".5"/></g>`
-    +`<g fill="none" stroke="${l}" stroke-width=".9" stroke-linecap="round"><path d="M22.5 25v11.4M18.2 27.5l-1.6 9M26.8 27.5l1.6 9"/></g>`
-    +`<g fill="${g}" stroke="${o}" stroke-width=".5"><path d="M22.5 27.6l1.3 1.7-1.3 1.7-1.3-1.7zM22.5 32l1.1 1.5-1.1 1.5-1.1-1.5z"/><path d="M12.3 36.2h20.4v1.4H12.3z"/></g>`
-    +`<g stroke="none"><circle cx="17.6" cy="6.6" r=".9" fill="#FFF8E6"/><circle cx="22.5" cy="2.9" r="1" fill="#FFF8E6"/><circle cx="27.4" cy="6.6" r=".9" fill="#FFF8E6"/><path fill="${j}" d="M22.5 9.4l1 1.6-1 1.6-1-1.6z"/>`
-    +`<circle cx="20" cy="22.8" r=".45" fill="${o}"/><circle cx="25" cy="22.8" r=".45" fill="${o}"/></g></svg>`;
+  /* Graceful heir as a turned chess piece: slim tapered column, collar ring, tall spired crown */
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round">`
+    +`<path d="M10.8 41.5l.9-3.6h21.6l.9 3.6z"/>`
+    +`<path d="M13 37.9c.6-1.9 1.6-3 2.8-3.7h13.4c1.2.7 2.2 1.8 2.8 3.7z"/>`
+    +`<path d="M15.8 34.2c1.6-4.6 2.8-9.6 3.1-14.4h7.2c.3 4.8 1.5 9.8 3.1 14.4z"/>`
+    +`<ellipse cx="22.5" cy="19.6" rx="6.3" ry="1.9"/></g>`
+    +`<g fill="${g}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"><path d="M17.9 16.2L17 8.6l2.7 3.5 2.8-7.6 2.8 7.6 2.7-3.5-.9 7.6z"/><rect x="17.5" y="15.4" width="10" height="2.6" rx=".6"/></g>`
+    +`<g fill="none" stroke="${l}" stroke-width=".9" stroke-linecap="round"><path d="M22.5 22.5v9.2M14.6 36.1h15.8"/></g>`
+    +`<path d="M17.4 30.6h10.2" stroke="${g}" stroke-width="1.6" stroke-linecap="round"/>`
+    +`<g stroke="none"><circle cx="17" cy="8.4" r=".95" fill="#FFF8E6"/><circle cx="22.5" cy="4.3" r="1.05" fill="#FFF8E6"/><circle cx="28" cy="8.4" r=".95" fill="#FFF8E6"/>`
+    +`<path fill="${j}" d="M22.5 10.6l1 1.7-1 1.7-1-1.7z"/><path fill="${g}" d="M22.5 24.6l1.1 1.5-1.1 1.5-1.1-1.5z"/></g></svg>`;
 }
 /* Void Knight: a knight in void armour with a glowing gem */
 function vknightSVG(w){
@@ -507,7 +506,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220k');
+    worker=new Worker('engine.js?v=20261220l');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
