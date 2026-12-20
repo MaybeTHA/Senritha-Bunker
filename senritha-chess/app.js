@@ -99,9 +99,20 @@ function vknightSVG(w){
   const f=w?'#CDB8FF':'#2A1747',o=w?'#2B1D4A':'#0C0816',l=w?'#5B33B5':'#C9A6FF',g=w?'#A46BFF':'#C08BFF',e=w?'#F3EAFF':'#E9DBFF',s=SHAPES.n;
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><radialGradient id="${k}a" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".45"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs><circle cx="22.5" cy="24" r="20" fill="url(#${k}a)"/><g fill="${f}" stroke="${o}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${l}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${e}" stroke="none"`)}</g><path d="M24 30.5l2 3.2-2 3.2-2-3.2z" fill="${e}" stroke="${g}" stroke-width=".8"/><path d="M13 9.5l1 1.6-1 1.6-1-1.6zM34 7l.8 1.3-.8 1.3-.8-1.3z" fill="${g}"/></svg>`;
 }
+/* Wall King: a king under a stone battlement crown */
+function wallKingSVG(w){
+  const k='wk'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const f=w?'#DAD5CB':'#46423D',o=w?'#3B3730':'#141210',l=w?'#8E877B':'#8A8378',m=w?'#C3BCAF':'#5A554E';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round">`
+    +`<path d="M14 33.5c.3-5.6 1.8-9.6 3.4-12.5h10.2c1.6 2.9 3.1 6.9 3.4 12.5z"/>`
+    +`<path d="M12 21.5V9h3.9v3.5h1.8V9h3.9v3.5h1.8V9h3.9v3.5h1.8V9H33v12.5z"/>`
+    +`<path d="M11.5 38.5l1.5-5h19l1.5 5z"/><rect x="9.5" y="38" width="26" height="3" rx="1"/></g>`
+    +`<g fill="none" stroke="${l}" stroke-width=".9" stroke-linecap="round"><path d="M12.6 17h19.8M17 13v4M27.8 13v4M14.6 17v4M22.5 17v2M30.2 17v4M15.2 27.5h14.6M19.5 21.5v6M25.5 27.5v6M13 36h19"/></g>`
+    +`<path d="M20.4 21.3v-2.2a2.1 2.1 0 0 1 4.2 0v2.2z" fill="${o}"/><path d="M12.6 12.8h3.1M19.5 12.8h1.9M25.2 12.8h1.9M30 12.8h2.4" stroke="${m}" stroke-width=".8"/><path d="M22.5 1.8v6.4M19.8 4.4h5.4" stroke="${o}" stroke-width="3" stroke-linecap="round"/><path d="M22.5 1.8v6.4M19.8 4.4h5.4" stroke="#E2B53E" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+}
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
-const kingIcon=t=>t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
+const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
+const kingIcon=t=>t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -156,6 +167,9 @@ const VOID_LORE="They ripped me from the fabric of their world and stitched thei
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'กระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้าเจ้าชาย ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
+  m:{name:'ราชาผู้วางกำแพง',price:350,move:'เดิน 1 ช่องแบบ + เท่านั้น (ไม่มีทแยง) แต่กินได้ทั้ง 8 ช่องรอบตัว เข้าป้อมได้',
+    skill:'ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่องรอบตัว ไม่มีใครยืนหรือผ่านกำแพงได้ (ม้ากระโดดข้ามได้) กำแพงบังการรุกได้ อยู่ 3 ตาของเราแล้วพัง มีได้พร้อมกัน 2 อัน',
+    flaw:'เดินทแยงไม่ได้ หนีการรุกได้น้อยทาง ถ้าโดนล้อมแนวตรงจะติดง่าย วางกำแพงใช้ทั้งตา'},
   v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
     skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
@@ -208,7 +222,7 @@ function randArmy(v,not){
       const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
     }
     const f=[...STD_FRONT[v]];for(let k=R(UNITS.w.cap+1);k>0;k--)f[R(f.length)]='W';
-    const out={back:a.join(''),front:f.join(''),king:'kpv'[R(3)]};
+    const out={back:a.join(''),front:f.join(''),king:'kpvm'[R(4)]};
     if(out.back!==not.back||out.front!==not.front)return out;
   }
   return{back:base,front:STD_FRONT[v],king:'k'};
@@ -359,7 +373,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220d');
+    worker=new Worker('engine.js?v=20261220e');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -460,6 +474,8 @@ function renderBoard(plan){
     const corpse=!p&&v.kd&&st.grave[sq]?`<div class="corpse">${pieceSVG(st.grave[sq])}</div>`:'';
     const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):-1;
     let hid='',extra='';
+    const wl=v.kd&&st.wl?st.wl[sq]:0;
+    if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
     if(v.kd&&!p){
       const hp=hidAt(sq);
       if(hp){const n=st.hid[C.isW(hp)?'w':'b'].n;hid=`<div class="pc shadow">${pieceSVG(hp)}</div>`;extra=`<b class="life hidn">${n}</b>`;if(mine&&C.isW(hp)===(mine==='w'))cls+=' own'}
@@ -525,6 +541,7 @@ function boardMarks(){
   if(G.mode2==='bind'){for(const m of G.legal)if(m.from===sel&&m.flag==='a')out.set(m.to,'tgt bind');return out}
   if(G.mode2==='hide'){for(const m of G.legal)if(m.from===sel&&m.flag==='i')out.set(m.to,'tgt warp');return out}
   if(G.mode2==='void'){for(const m of G.legal)if(m.from===sel&&m.flag==='z')out.set(m.to,'tgt bind');return out}
+  if(G.mode2==='wall'){for(const m of G.legal)if(m.from===sel&&m.flag==='f')out.set(m.to,'tgt spot');return out}
   if(G.mode2==='call'){
     for(const m of G.legal)if(m.flag==='u'){if(G.callK<0)out.set(m.from,'pick');else if(m.from===G.callK)out.set(m.to,'tgt spot')}
     if(G.callK>=0)out.set(G.callK,'picking');
@@ -543,7 +560,7 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u')continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f')continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
@@ -680,6 +697,12 @@ function renderSkill(){
   else if(kup){
     const x=st.kx[st.turn];
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
+    else if(x.t==='m'){
+      const n=st.wln[st.turn];
+      if(G.mode2==='wall'){body='แตะช่องว่างในระยะ 3 ช่องรอบราชาเพื่อวางกำแพง (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+      else{body=`ราชาผู้วางกำแพง: เดิน 1 ช่องแบบ + เท่านั้น (กินได้ทั้ง 8 ช่องรอบตัว) วางกำแพงบนช่องว่างในระยะ 3 ช่อง ไม่มีใครยืนหรือผ่านได้ อยู่ 3 ตาของเราแล้วพัง กำแพงตอนนี้ <b>${n}/2</b>`;
+        btns=`<button class="btn primary" data-sk="wall"${mv('f')?'':' disabled'}>วางกำแพง</button>`}
+    }
     else if(G.mode2==='void'){body=x.t==='f'?'แตะหมากข้างตัวที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน)':'แตะหมากฝั่งเราตัวไหนก็ได้ที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน แอสซาซิน หมากคืนชีพ)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
     else if(G.mode2==='call'){body=G.callK<0?'แตะ Void Knight ที่จะเรียกมาข้างโมนาร์ค':'แตะช่องว่างรอบโมนาร์คเพื่อวาง Void Knight (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
     else{
@@ -711,6 +734,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='go'){commitSummon();return}
   else if(k==='hide'){G.mode2='hide'}
   else if(k==='void'){G.mode2='void'}
+  else if(k==='wall'){G.mode2='wall'}
   else if(k==='call'){G.mode2='call';G.callK=-1}
   else if(k==='rest'){const m=G.legal.find(x=>x.flag==='p'&&x.from===G.sel);if(m){play(m);return}}
   render();
@@ -724,6 +748,11 @@ function commitSummon(){
 function skillTap(sq){
   if(G.mode2==='hide'){
     const m=G.legal.find(x=>x.from===G.sel&&x.flag==='i'&&x.to===sq);
+    if(m){play(m);return}
+    clearSkill();render();return;
+  }
+  if(G.mode2==='wall'){
+    const m=G.legal.find(x=>x.from===G.sel&&x.flag==='f'&&x.to===sq);
     if(m){play(m);return}
     clearSkill();render();return;
   }
@@ -834,6 +863,7 @@ function describe(m,mover,san,prev,score){
     else if(sp==='u')add(`โมนาร์ค${S}เรียก Void Knight มาข้างตัวที่ ${SQ(m.to)}`,1);
     else if(sp==='d'&&G.st.kx[opp].t==='v')add(`${pc}ฟัน Void Monarch${O}! แต่ถูกตรึง 2 ตา และ Void Knight${O}สลายไปแทน`,3);
     else if(sp==='d')add(pick([`${pc}ฟัน FATE SEALER${O}! แต่ตัวเองสลายไปในความว่างเปล่า`,`FATE SEALER${O}เสียชีวิตแรก และลากหมาก${S}ที่กินมันไปด้วย!`]),3);
+    else if(sp==='f')add(pick([`ราชา${S}ยกกำแพงขึ้นที่ ${SQ(m.to)}!`,`ครืน! กำแพง${S}ผุดขึ้นที่ ${SQ(m.to)}`]),1);
     else if(sp==='z')add(`${KINGS[G.st.kx[m.piece===m.piece.toUpperCase()?'w':'b'].t].name}${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
     else if(sp==='o')add(`คิง${O}รอด แต่${TH[capT]}${O}ที่อยู่ใกล้คิงที่สุดตายแทน! บาบาเลี่ยน${S}ปิดคอมโบ`,3);
     else if(sp==='x')add(pick([`แอสซาซิน${S}โผล่มาแทง${TH[capT]}${O}!`,`ฉึก! แอสซาซิน${S}ปรากฏตัวพร้อมเก็บ${TH[capT]}${O}`]),capV>=5?3:2);
@@ -983,6 +1013,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='d'&&p.sac){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'warp');this.vanish(p.sac[0],p.sac[1],delay+dur*.5,true);this.ring(p.sac[0],delay+dur*.5,'cap');return}
     if(f==='d'){this.vanish(m.from,m.piece,delay+dur*.35,true);this.ring(m.from,delay+dur*.35,'cap');this.ring(m.to,delay+dur*.5,'warp');return}
     if(f==='z'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'warp');return}
+    if(f==='f'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'raise');return}
     if(f==='o'){this.lunge(m.from,m.via,dur*.7,delay);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='x'){this.blink(m.to,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.3,true);this.ring(m.to,delay+dur*.4,'cap');return}
     if(f==='a'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+120,'pr');return}
@@ -1159,6 +1190,7 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(f==='j'){this.capture(land-60,3);this.eerie(land+40)}
     else if(f==='u'){this.whoosh(land-200);this.eerie(land)}
     else if(f==='z')this.eerie(land-60);
+    else if(f==='f')this.move(land);
     else if(f==='d'){this.capture(land-80,5);this.eerie(land+40)}
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
@@ -1191,7 +1223,7 @@ function sqFromPoint(x,y){
 }
 const ownPiece=sq=>{const p=pcAt(sq);return p&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 function tryMove(from,to,dragged){
-  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u');
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f');
   if(!ms.length)return false;
   /* a zapata next to a target can stab it (tap) or step onto it (drag) */
   for(const sp of['t','g'])if(ms.some(m=>m.flag===sp)&&ms.some(m=>m.flag!==sp))ms=ms.filter(m=>dragged?m.flag!==sp:m.flag===sp);
@@ -1878,6 +1910,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่: ราชาผู้วางกำแพง',go:'kingdom:hire',notes:[
+    'ราชาผู้วางกำแพง (350 เหรียญ): ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่อง ไม่มีใครยืนหรือผ่านได้ บังการรุกได้ อยู่ 3 ตาของเจ้าของแล้วพัง มีได้พร้อมกัน 2 อัน',
+    'ข้อเสีย: เดินได้แค่แบบ + ทีละช่อง (กินได้ทั้ง 8 ช่องรอบตัว) เข้าป้อมได้',
+    'ม้า ซัมมอนเนอร์ และการกระโดดของแอสซาซินข้ามกำแพงได้ แอสซาซินที่ล่องหนอยู่ใต้กำแพงที่ถูกวางทับจะตาย',
+    'โมเดลใหม่: ราชามงกุฎป้อมปราการหิน']},
   {v:16,date:'19 ธ.ค. 2026',title:'Void Monarch 3 เฟส และ Void Knight',go:'kingdom:hire',notes:[
     'Void Monarch แบ่งเป็น 3 เฟส: ถูกผนึก พลังกลับมา และหมดพลัง มงกุฎเปลี่ยนตามเฟส',
     'เลือกลูกน้องเป็น Void ได้สูงสุด 2 ตัว หมาก Void เห็นช่องที่ไปแล้วจะถูกกินเป็นคลื่นสีม่วง',
@@ -2022,7 +2059,7 @@ const sk=ch=>rawSVG(ch,K.skin[ch.toLowerCase()]);
 const FRONT=100;
 function armyHTML(){
   const v=kvar,base=STD_BACK[v],a=K.army[v],fr=K.front[v];
-  const slot=(ch,i,j,b0,lbl)=>`<button class="slot${j===kslot?' on':''}${ch!==b0?' hired':''}" data-slot="${j}" aria-label="ช่อง ${lbl}: ${TYPE_NAME[ch.toLowerCase()]}"${ch==='K'?' disabled':''}>${ch==='K'?kingIcon(K.king[v]||'k'):ch==='Q'&&K.king[v]==='v'?`<span class="noq" title="Void Monarch ไม่มีควีน ช่องนี้เป็นเบี้ย วางทหารจ้างแทนได้">${sk('P')}</span>`:sk(ch)}<small>${lbl}</small></button>`;
+  const slot=(ch,i,j,b0,lbl)=>`<button class="slot${j===kslot?' on':''}${ch!==b0?' hired':''}" data-slot="${j}" aria-label="ช่อง ${lbl}: ${TYPE_NAME[ch.toLowerCase()]}"${ch==='K'?' disabled':''}>${ch==='K'?kingIcon(K.king[v]||'k'):ch==='Q'&&K.king[v]==='v'?`<span class="noq" title="Void Monarch ไม่มีควีน ช่องนี้เป็นเบี้ย วางทหารจ้างแทนได้">${sk('P')}</span>`:j===C.lostAt(C.VARIANTS[v==='war'?'kwar':'kclassic'],K.king[v])&&ch===base[j]?`<span class="noq" title="${KINGS[K.king[v]].name}เสียหมากตัวนี้ ช่องนี้เป็นเบี้ย วางทหารจ้างแทนได้">${sk('P')}</span>`:sk(ch)}<small>${lbl}</small></button>`;
   const slots=[...fr].map((ch,i)=>slot(ch,i,FRONT+i,'P',C.FILES[i]+'2')).join('')+[...a].map((ch,i)=>slot(ch,i,i,base[i],C.FILES[i]+'1')).join('');
   let pick='';
   if(kslot>=0){
