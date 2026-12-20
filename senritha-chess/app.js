@@ -120,9 +120,18 @@ function bannerSVG(w){
     +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 22.5c0-6.2 3.8-10.5 9-10.5s9 4.3 9 10.5z"/><path d="M11.5 37c.6-6.3 2.6-10 4.2-13.6h10.6c1.6 3.6 3.6 7.3 4.2 13.6z"/><rect x="8.5" y="36.4" width="25" height="3.4" rx="1.1"/></g>`
     +`<g fill="none" stroke="${l}" stroke-width="1.3" stroke-linecap="round"><path d="M14.5 19.8h13M21 12.6v7.2M15 31h12"/></g></svg>`;
 }
+/* Commander: a king in a long cloak holding a command baton */
+function commanderSVG(w){
+  const k='cm'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const pal=SKINS.classic[w?'w':'b'],f=pal.fill,o='#2A2622',l=pal.line,cl=w?'#B8453F':'#7A2621';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8.5 39.5c1.6-9.5 5-16.5 14-18.5 9 2 12.4 9 14 18.5z" fill="${cl}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"/>`
+    +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M16.5 39.5c.4-6.5 2.4-11.8 6-14.5 3.6 2.7 5.6 8 6 14.5z"/><circle cx="22.5" cy="16.2" r="4.6"/><path d="M17.8 12.2l1-4.4 2 2.2 1.7-3.4 1.7 3.4 2-2.2 1 4.4z"/><rect x="7.5" y="38.6" width="30" height="3" rx="1"/></g>`
+    +`<path d="M26.5 31.5l10-11" stroke="${o}" stroke-width="3.4" stroke-linecap="round"/><path d="M26.5 31.5l10-11" stroke="#E2B53E" stroke-width="1.8" stroke-linecap="round"/><circle cx="36.8" cy="20.2" r="1.6" fill="#E2B53E" stroke="${o}" stroke-width=".8"/>`
+    +`<path d="M19.5 33h6M22.5 27v12" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+}
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
-const kingIcon=t=>t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
+const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
+const kingIcon=t=>t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -177,6 +186,9 @@ const VOID_LORE="They ripped me from the fabric of their world and stitched thei
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'กระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้าเจ้าชาย ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
+  c:{name:'จอมบัญชา',price:350,move:'เดิน 1 ช่องรอบตัวแบบคิง แต่กินไม่ได้ เข้าป้อมได้',
+    skill:'ใช้ตานี้สั่งหมากฝั่งเรา 2 ตัวเดินแทนการเดินของราชา ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก (หยุดหลังตัวแรกก็ได้) สั่งแล้วต้องรอ 3 ตาจึงสั่งได้อีก',
+    flaw:'ราชากินหมากไม่ได้เลย ศัตรูเดินมายืนติดราชาได้ ต้องให้ลูกน้องคุ้มกัน'},
   h:{name:'จอมทัพธงศึก',price:300,move:'เดิน 1 ช่องรอบตัวแบบคิง กินด้วยท่าเดินนี้ได้',
     skill:'ใช้ 1 ตาปักธงบนหมากฝั่งเรา (ยกเว้นคิง) เลือกได้ 2 แบบ ธงรับ (น้ำเงิน): ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับที่เดิม แล้วธงหาย ธงรุก (แดง): กินได้แล้วเดินต่อได้อีก 1 ครั้งในตาเดียวกัน (ครั้งที่สองห้ามกิน) แล้วธงหาย มีได้อย่างละ 1 อัน ปักแล้วต้องรอ 4 ตาจึงปักใหม่ได้',
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเข้าป้อมไม่ได้'},
@@ -235,7 +247,7 @@ function randArmy(v,not){
       const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
     }
     const f=[...STD_FRONT[v]];for(let k=R(UNITS.w.cap+1);k>0;k--)f[R(f.length)]='W';
-    const out={back:a.join(''),front:f.join(''),king:'kpvmh'[R(5)]};
+    const out={back:a.join(''),front:f.join(''),king:'kpvmhc'[R(6)]};
     if(out.back!==not.back||out.front!==not.front)return out;
   }
   return{back:base,front:STD_FRONT[v],king:'k'};
@@ -386,7 +398,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220f');
+    worker=new Worker('engine.js?v=20261220g');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -669,7 +681,7 @@ function renderStatus(){
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
   const vw=voidWarn().length;if(vw&&!chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}`;
 }
 /* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
 function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1;G.callK=-1}
@@ -714,6 +726,11 @@ function renderSkill(){
   else if(kup){
     const x=st.kx[st.turn];
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
+    else if(x.t==='c'){
+      if(st.cmd!==-1){body=st.cmd===-2?'สั่งการอยู่: แตะหมากฝั่งเราตัวแรกที่จะเดิน (กินได้)':'สั่งการอยู่: แตะหมากอีกตัวที่จะเดิน (ห้ามกิน ห้ามรุก)';btns=`<button class="btn" data-sk="rest">หยุดคำสั่ง</button>`}
+      else{body='จอมบัญชา: เดินแบบคิงแต่กินไม่ได้ ใช้ตานี้สั่งหมาก 2 ตัวเดินแทน ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก'+(x.r?` <b>สั่งได้อีกใน ${x.r} ตา</b>`:'');
+        btns=`<button class="btn primary" data-sk="order"${mv('G')?'':' disabled'}>สั่งการ</button>`}
+    }
     else if(x.t==='h'){
       let hd=-1,ha=-1;for(const q of st.pl[st.turn]){if(st.fl[q]&1)hd=q;if(st.fl[q]&2)ha=q}
       if(G.mode2==='flagD'||G.mode2==='flagA'){body=G.mode2==='flagD'?'แตะหมากฝั่งเราที่จะปักธงรับ (ใช้ 1 ตา)':'แตะหมากฝั่งเราที่จะปักธงรุก (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
@@ -760,6 +777,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='void'){G.mode2='void'}
   else if(k==='wall'){G.mode2='wall'}
   else if(k==='flagD'||k==='flagA'){G.mode2=k}
+  else if(k==='order'){const m=G.legal.find(x=>x.flag==='G'&&x.from===G.sel);if(m){play(m);return}}
   else if(k==='call'){G.mode2='call';G.callK=-1}
   else if(k==='rest'){const m=G.legal.find(x=>x.flag==='p'&&x.from===G.sel);if(m){play(m);return}}
   render();
@@ -893,6 +911,7 @@ function describe(m,mover,san,prev,score){
     else if(sp==='u')add(`โมนาร์ค${S}เรียก Void Knight มาข้างตัวที่ ${SQ(m.to)}`,1);
     else if(sp==='d'&&G.st.kx[opp].t==='v')add(`${pc}ฟัน Void Monarch${O}! แต่ถูกตรึง 2 ตา และ Void Knight${O}สลายไปแทน`,3);
     else if(sp==='d')add(pick([`${pc}ฟัน FATE SEALER${O}! แต่ตัวเองสลายไปในความว่างเปล่า`,`FATE SEALER${O}เสียชีวิตแรก และลากหมาก${S}ที่กินมันไปด้วย!`]),3);
+    else if(sp==='G')add(pick([`จอมบัญชา${S}ออกคำสั่ง! หมาก 2 ตัวจะเดินในตานี้`,`จอมบัญชา${S}ชูคทาสั่งทัพ!`]),1);
     else if(sp==='D'||sp==='A')add(`จอมทัพ${S}ปักธง${sp==='D'?'รับ':'รุก'}ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
     else if(sp==='B')add(`${pc}พุ่งใส่${TH[C.typ(m.captured)]}${O} แต่ธงรับป้องกันไว้! เด้งกลับที่เดิม`,2);
     else if(sp==='f')add(pick([`ราชา${S}ยกกำแพงขึ้นที่ ${SQ(m.to)}!`,`ครืน! กำแพง${S}ผุดขึ้นที่ ${SQ(m.to)}`]),1);
@@ -1045,6 +1064,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='d'&&p.sac){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'warp');this.vanish(p.sac[0],p.sac[1],delay+dur*.5,true);this.ring(p.sac[0],delay+dur*.5,'cap');return}
     if(f==='d'){this.vanish(m.from,m.piece,delay+dur*.35,true);this.ring(m.from,delay+dur*.35,'cap');this.ring(m.to,delay+dur*.5,'warp');return}
     if(f==='z'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'warp');return}
+    if(f==='G'){this.ring(m.from,delay,'pr');return}
     if(f==='D'||f==='A'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'pr');return}
     if(f==='B'){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'pr');return}
     if(f==='f'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'raise');return}
@@ -1225,7 +1245,7 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(f==='u'){this.whoosh(land-200);this.eerie(land)}
     else if(f==='z')this.eerie(land-60);
     else if(f==='f')this.move(land);
-    else if(f==='D'||f==='A')this.chime(land);
+    else if(f==='D'||f==='A'||f==='G')this.chime(land);
     else if(f==='B')this.capture(land-60,1);
     else if(f==='d'){this.capture(land-80,5);this.eerie(land+40)}
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
@@ -1946,14 +1966,18 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
-  {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่: ราชาผู้วางกำแพง และจอมทัพธงศึก',go:'kingdom:hire',notes:[
+  {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่ 3 แบบ: ผู้วางกำแพง จอมทัพธงศึก จอมบัญชา',go:'kingdom:hire',notes:[
     'ราชาผู้วางกำแพง (350 เหรียญ): ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่อง ไม่มีใครยืนหรือผ่านได้ บังการรุกได้ อยู่ 3 ตาของเจ้าของแล้วพัง มีได้พร้อมกัน 2 อัน',
     'ข้อเสีย: เดินได้แค่แบบ + ทีละช่อง (กินได้ทั้ง 8 ช่องรอบตัว) เข้าป้อมได้',
     'ม้า ซัมมอนเนอร์ และการกระโดดของแอสซาซินข้ามกำแพงได้ แอสซาซินที่ล่องหนอยู่ใต้กำแพงที่ถูกวางทับจะตาย',
     'โมเดลใหม่: ราชามงกุฎป้อมปราการหิน',
     'จอมทัพธงศึก (300 เหรียญ): ปักธงรับหรือธงรุกบนหมากฝั่งเรา ธงรับกันการถูกกินครั้งแรก ตัวที่กินเด้งกลับ ธงรุกกินแล้วเดินต่อได้อีก 1 ครั้ง ปักได้ทุก 4 ตา',
     'ข้อเสีย: ไม่มีเรือฝั่งซ้าย (เป็นเบี้ย หรือวางทหารจ้างแทน) และเข้าป้อมไม่ได้',
-    'โมเดลใหม่: ราชาหมวกขนนกถือเสาธงแดงและน้ำเงิน']},
+    'โมเดลใหม่: ราชาหมวกขนนกถือเสาธงแดงและน้ำเงิน',
+    'จอมบัญชา (350 เหรียญ): ใช้ตานั้นสั่งหมาก 2 ตัวเดิน ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก สั่งได้ทุก 3 ตา',
+    'ข้อเสีย: ราชากินหมากไม่ได้เลย ศัตรูเดินมายืนติดได้',
+    'โมเดลใหม่: ราชาสวมผ้าคลุมยาวถือคทาบัญชาการ',
+    'แก้: เบี้ยฝ่ายเดียวกันกินแบบ en passant ไม่ได้ในตาที่เดินหลายครั้ง']},
   {v:16,date:'19 ธ.ค. 2026',title:'Void Monarch 3 เฟส และ Void Knight',go:'kingdom:hire',notes:[
     'Void Monarch แบ่งเป็น 3 เฟส: ถูกผนึก พลังกลับมา และหมดพลัง มงกุฎเปลี่ยนตามเฟส',
     'เลือกลูกน้องเป็น Void ได้สูงสุด 2 ตัว หมาก Void เห็นช่องที่ไปแล้วจะถูกกินเป็นคลื่นสีม่วง',
