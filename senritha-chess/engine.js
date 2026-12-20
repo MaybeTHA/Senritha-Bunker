@@ -163,7 +163,7 @@ function readExtra(st,x){
   for(const c of g[7]||'')if(c==='w'||c==='b')st.stl[c]=1;
   {const[cq,cr]=(g[8]||'').split(':'),q=sqIndex(v,cq||'');if(q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(st.turn==='w')){st.chain=q;st.rage=Math.max(1,Math.min(7,+cr||1))}}
   for(const it of list(9)){const c=it[0],q=sqIndex(v,it.slice(1));if((c==='w'||c==='b')&&q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(c==='w'))st.tired[c]=q}
-  for(const it of list(10)){const m=/^([wb])([kpvfmhc])(?:(\d):(\d):(\d+)(?::(\d+))?(?::(\d))?(?::(\d):(\d))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
+  for(const it of list(10)){const m=/^([wb])([kpvfmhco])(?:(\d):(\d):(\d+)(?::(\d+))?(?::(\d))?(?::(\d):(\d))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];
     if((x.t==='v'||x.t==='f'||x.t==='h'||x.t==='c')&&m[3]){x.l=Math.max(1,Math.min(x.t==='v'?3:2,+m[3]));x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(63,+m[6]):3;x.c=m[7]!=null?Math.min(3,+m[7]):0;x.d=m[8]==='1'?1:0;x.h=m[9]==='1'?1:0}}
   for(const it of list(11)){const a=it.endsWith('*'),q=sqIndex(v,a?it.slice(0,-1):it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=a?2:1}
   for(const it of list(12)){const[q,o]=it.split('=');const s=sqIndex(v,q),k=OGT.indexOf(o);if(s>=0&&b[s]&&typ(b[s])==='v'&&k>0)st.og[s]=k}
@@ -234,7 +234,7 @@ function hit(v,b,sq,by,lf){
   const tv=lf?(b[sq]?PTS[typ(b[sq])]:99):0,ok=s=>lf[s]!==FOREVER||PTS[typ(b[s])]>=tv;
   for(const s of v.PA[w?'b':'w'][sq])if(b[s]===P&&(!lf||ok(s)))return true;
   for(const s of v.KN[sq])if(b[s]===N&&(!lf||ok(s)))return true;
-  {const kx=b.kx&&b.kx[by];if(!kx||kx.t==='k'){for(const s of v.KG[sq])if(b[s]===K)return true}else if(kingHits(v,b,sq,by,kx))return true}
+  {const kx=b.kx&&b.kx[by];if(!kx||kx.t==='k'||kx.t==='o'){for(const s of v.KG[sq])if(b[s]===K)return true}else if(kingHits(v,b,sq,by,kx))return true}
   for(const ray of v.RR[sq])for(const s of ray){const p=b[s];if(p){if((p===R||p===Q)&&(!lf||ok(s)))return true;break}}
   for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if((p===B||p===Q)&&(!lf||ok(s)))return true;break}}
   if(v.kd){
@@ -275,7 +275,7 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    straight. Its first death turns it back into the piece it was, still Void, where it stands, and the taker stays
    put (flag j). With a Void Monarch in phase 2 or a FATE SEALER, the monarch may call one Void Knight to a free square
    next to it (flag u, from: the knight), then not again for 3 turns (c). */
-const KT='kpvfmhc',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3))*4+(x.d?2:0)+(x.h?1:0);
+const KT='kpvfmhco',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3))*4+(x.d?2:0)+(x.h?1:0);
 /* a Void piece the monarch did not mark (a promotion) hashes apart: it can never become a Void Knight */
 const VDKv=(sq,val)=>val===2?(16<<20)+sq:VDK(sq);
 /* what a Void Knight was, by index (st.og) */
@@ -474,7 +474,7 @@ function gen(st,capsOnly,bot){
         if(q){if(isW(q)!==w)push(to,q,'c')}
         else if(st.ep.length&&st.ep.includes(to))out.push(mv(s,to,p,w?'p':'P','e',null,st.epPawn));
       }
-    }else if(t==='k'&&v.kd&&st.kx[us].t!=='k'){
+    }else if(t==='k'&&v.kd&&st.kx[us].t!=='k'&&st.kx[us].t!=='o'){ /* Foresight (o) steps as a king; its skill lives in the app */
       kingMoves(st,s,p,capsOnly,out,bot);if((st.kx[us].t==='m'||st.kx[us].t==='c')&&v.castling&&!capsOnly)castles(st,s,p,out);
     }else if(t==='n'||t==='k'){
       for(const to of(t==='n'?v.KN:v.KG)[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}

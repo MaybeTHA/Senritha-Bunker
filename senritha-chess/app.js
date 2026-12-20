@@ -129,9 +129,18 @@ function commanderSVG(w){
     +`<path d="M26.5 31.5l10-11" stroke="${o}" stroke-width="3.4" stroke-linecap="round"/><path d="M26.5 31.5l10-11" stroke="#E2B53E" stroke-width="1.8" stroke-linecap="round"/><circle cx="36.8" cy="20.2" r="1.6" fill="#E2B53E" stroke="${o}" stroke-width=".8"/>`
     +`<path d="M19.5 33h6M22.5 27v12" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 }
+/* Foresight: a sharp, minimal king in a see-through frame, a time ring floating over its head (it spins and glows in Flow Mode) */
+function foresightSVG(w){
+  const k='fo'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const f=w?'#F1F3F7':'#2B2F3A',o=w?'#2A2F3B':'#0E1016',l=w?'#8FA3C0':'#7E93B4',g='#5EC8F0',au='#E2B53E';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g class="fring"><ellipse cx="22.5" cy="6.5" rx="8.2" ry="2.6" fill="none" stroke="${g}" stroke-width="1.5"/><path d="M14.6 6.1l2.2-.4M28.2 5.7l2.2.4M22.5 3.9v-.9" stroke="${au}" stroke-width="1.2" stroke-linecap="round"/></g>`
+    +`<path d="M22.5 11l9.5 13.5-9.5 4.5-9.5-4.5z" fill="${g}" fill-opacity=".16" stroke="${g}" stroke-width="1" stroke-linejoin="round"/>`
+    +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M22.5 13.5l5.5 9.5-2.4 9.5h-6.2L17 23z"/><path d="M12.5 38.5l2.4-6h15.2l2.4 6z"/><rect x="9.5" y="38" width="26" height="3.2" rx=".8"/></g>`
+    +`<path d="M22.5 13.5v19M18.7 26.5h7.6M14.9 32.5h15.2" fill="none" stroke="${l}" stroke-width=".9"/></svg>`;
+}
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
-const kingIcon=t=>t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
+const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
+const kingIcon=t=>t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -186,6 +195,9 @@ const VOID_LORE="They ripped me from the fabric of their world and stitched thei
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'กระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้าเจ้าชาย ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
+  o:{name:'ญาณทัศน์ (Foresight)',price:450,move:'เดิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
+    skill:'Flow Mode: มีเวลารวม 1:30 ต่อเกม เปิดได้ครั้งละไม่เกิน 30 วินาที กดหยุดก่อนได้เพื่อเก็บเวลา (หักขั้นต่ำ 3 วินาทีต่อครั้ง) ระหว่างเปิด: ลองเดินบนกระดานจำลองแล้วดูท่าตอบที่ดีที่สุดของอีกฝ่าย และกระดานไฮไลต์ช่องแดง (ไปแล้วโดนกิน) กับช่องทอง (กินหมากสำคัญหรือรุกได้) นาฬิกาหลักเดินช้าลงครึ่งหนึ่ง หยุดแล้วต้องรอ 1 ตาจึงเปิดใหม่ได้',
+    flaw:'เข้าป้อมไม่ได้ ยังเสียเวลาจริงระหว่างจำลอง และเมื่อเวลา Flow หมดจะเป็นคิงธรรมดาที่เข้าป้อมไม่ได้ไปจนจบเกม บอทที่ได้ราชานี้มีเวลา Flow 1:30 เหมือนกัน เปิดแล้วเก่งขึ้น 1 ระดับนาน 30 วินาทีของเวลาคิด แล้วรอ 1 ตา (ระดับเซียนไม่มีผล)'},
   c:{name:'จอมบัญชา',price:350,move:'เดิน 1 ช่องรอบตัวแบบคิง แต่กินไม่ได้ เข้าป้อมได้',
     skill:'ใช้ตานี้สั่งหมากฝั่งเรา 2 ตัวเดินแทนการเดินของราชา ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก (หยุดหลังตัวแรกก็ได้) สั่งแล้วต้องรอ 3 ตาจึงสั่งได้อีก',
     flaw:'ราชากินหมากไม่ได้เลย ศัตรูเดินมายืนติดราชาได้ ต้องให้ลูกน้องคุ้มกัน'},
@@ -247,7 +259,7 @@ function randArmy(v,not){
       const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
     }
     const f=[...STD_FRONT[v]];for(let k=R(UNITS.w.cap+1);k>0;k--)f[R(f.length)]='W';
-    const out={back:a.join(''),front:f.join(''),king:'kpvmhc'[R(6)]};
+    const out={back:a.join(''),front:f.join(''),king:'kpvmhco'[R(7)]};
     if(out.back!==not.back||out.front!==not.front)return out;
   }
   return{back:base,front:STD_FRONT[v],king:'k'};
@@ -287,7 +299,7 @@ function newGame(o=settings){
     G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king});
   }
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
-  G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];
+  G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];G.flow=null;G.ghost=null;G.flowSeen={};
   if(G.mode==='team'){T.own=teamOwners(G.st);T.next='L'}
   G.skinSides=G.mode==='bot'||G.mode==='team'?[G.human]:['w','b'];G.rewarded=false;G.away=false;clearSkill();
   G.clocks={w:G.tc?G.tc.base:0,b:G.tc?G.tc.base:0};G.lastTick=performance.now();
@@ -309,6 +321,9 @@ const seeHid=c=>G.mode!=='bot'||c===G.human;
 const hidAt=sq=>{const st=G.st;if(!G.v.kd)return null;for(const c of['w','b']){const H=st.hid[c];if(H&&H.sq===sq&&seeHid(c))return c==='w'?'I':'i'}return null};
 const pcAt=sq=>G.st.board[sq]||hidAt(sq);
 function play(m,animate=true,score=null){
+  if(G.v.kd&&!Net.applying&&!isBot(G.st.turn)&&flowOn(G.st.turn)&&!G.flowCommit){trial(m);return} /* Flow Mode: the move is tried on the ghost board */
+  if(G.v.kd&&flowOn(G.st.turn)){if(isBot(G.st.turn))botFlowSpend(G.st.turn,performance.now()-(G.botStart||performance.now()));else stopFlow(G.st.turn,true)}
+  G.ghost=null;
   const san=C.san(G.st,m,G.legal);
   const mover=G.st.turn,prev=G.hist.length?G.hist[G.hist.length-1].move:null,foeHid=G.v.kd?G.st.hid[mover==='w'?'b':'w']:null;
   tickClock();
@@ -320,6 +335,7 @@ function play(m,animate=true,score=null){
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
   const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
+  if(!streak&&G.flow&&G.flow[G.st.turn]&&G.flow[G.st.turn].cd>0)G.flow[G.st.turn].cd--; /* Flow Mode's wait counts the side's turns */
   if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
   G.lastTick=performance.now();
   G.keys.push(C.key(G.st));
@@ -369,11 +385,93 @@ function undo(){
   maybeBot();
 }
 
+/* ---------- Foresight: Flow Mode (a pool of real time, a ghost board to try moves on, danger and chance marks) ---------- */
+const FLOW_POOL=90000,FLOW_MAX=30000,FLOW_MIN=3000;
+const isFlowKing=c=>!!(G.v&&G.v.kd&&G.st&&G.st.kx&&G.st.kx[c].t==='o');
+const flowOf=c=>{G.flow=G.flow||{};return G.flow[c]||(G.flow[c]={pool:FLOW_POOL,on:false,since:0,cd:0})};
+const flowOn=c=>!!(G.flow&&G.flow[c]&&G.flow[c].on);
+const flowLeft=c=>{const f=flowOf(c);return f.on&&!f.bot?Math.max(0,f.pool-(performance.now()-f.since)):f.pool};
+const flowSpan=c=>{const f=flowOf(c);return f.on?Math.min(FLOW_MAX,f.pool)-(performance.now()-f.since):0};
+function startFlow(c){
+  const f=flowOf(c);if(!isFlowKing(c)||f.on||f.cd>0||f.pool<=0||!canAct())return;
+  f.on=true;f.since=performance.now();G.ghost=null;
+  boardEl.classList.remove('flowwave');void boardEl.offsetWidth;boardEl.classList.add('flowwave');Sfx.chime(0);
+  if(G.mode==='team')Net.flow(c,true);
+  render();
+}
+function stopFlow(c,quiet){
+  const f=flowOf(c);if(!f.on)return;
+  f.pool=Math.max(0,f.pool-Math.max(FLOW_MIN,performance.now()-f.since));f.on=false;f.cd=2;G.ghost=null;
+  if(G.mode==='team')Net.flow(c,false);
+  if(!f.pool&&!quiet)toast('เวลา Flow หมดแล้ว ญาณทัศน์ไม่มีสกิลเหลือ');
+  if(!quiet)render();
+}
+/* a bot with Foresight has the same 1:30 pool. It opens Flow in a tight spot (in check, or a rook or better under attack):
+   one level higher for up to 30 seconds of its own thinking time, then a turn's wait; none once the pool is spent (no effect at the top level) */
+function botFlow(c){
+  if(!isFlowKing(c)||G.levels[c]>=LEVELS.length)return 0;
+  const f=flowOf(c),st=G.st,foe=c==='w'?'b':'w';
+  if(f.on)return 1;
+  if(f.cd>0||f.pool<=0)return 0;
+  let tight=C.inCheck(st);
+  if(!tight)for(const q of st.pl[c]){const t=C.typ(st.board[q]);if(t!=='k'&&C.PTS[t]>=5&&C.attacked(G.v,st.board,q,foe,st.life)){tight=true;break}}
+  if(!tight)return 0;
+  f.on=true;f.bot=true;f.span=Math.min(FLOW_MAX,f.pool);f.used=0;G.flowSeen[c]=true;
+  if(G.mode!=='bvb'||settings.speed!=='fast')toast(`บอท${c==='w'?'ขาว':'ดำ'}เปิด Flow Mode! คิดเก่งขึ้น 1 ระดับ 30 วินาที`);
+  return 1;
+}
+/* a bot's move spends its Flow by the time it took to think */
+function botFlowSpend(c,ms){
+  const f=G.flow&&G.flow[c];if(!f||!f.on||!f.bot)return;
+  f.pool=Math.max(0,f.pool-ms);f.span-=ms;f.used+=ms;
+  if(f.span<=0||f.pool<=0){if(f.used<FLOW_MIN)f.pool=Math.max(0,f.pool-(FLOW_MIN-f.used));f.on=false;f.bot=false;f.cd=2;G.flowSeen[c]=false}
+}
+/* try a move on a copy of the board; the other side answers with the bot's best move */
+function trial(m){
+  const c=G.st.turn,foe=c==='w'?'b':'w';
+  const gs=C.fromFEN(C.toFEN(G.st,foe),G.v),gm=C.legalMoves(gs).find(x=>C.uid(x)===C.uid(m));
+  if(!gm){toast('ท่านี้จำลองไม่ได้');return}
+  C.make(gs,gm);const g={st:gs,m,my:[m.from,tgtOf(m)],rep:[],note:''};
+  if(gs.turn!==c&&C.legalMoves(gs).length){
+    const lv=LEVELS[Math.min(4,Math.max(3,G.levels[foe]||3))-1][G.variant];
+    const r=C.think(C.toFEN(gs,c),Object.assign({variant:G.v.id},lv,{timeMs:Math.min(600,lv.timeMs||600)}));
+    const rm=r&&r.move&&C.legalMoves(gs).find(x=>C.uid(x)===C.uid(r.move));
+    if(rm){g.note=C.san(gs,rm,C.legalMoves(gs));g.rep=[rm.from,rm.to];C.make(gs,rm)}
+  }else if(gs.turn!==c)g.note='อีกฝ่ายไม่มีท่าเดิน';
+  G.ghost=g;G.sel=-1;clearSkill();render();
+}
+function renderFlow(){
+  const el=$('#flowBar');if(!el)return;
+  const c=G.st&&G.st.turn,show=G.v&&G.v.kd&&!G.over&&isFlowKing(c)&&!isBot(c)&&(G.mode!=='team'||teamCtrl()===T.me);
+  if(!show){el.hidden=true;return}
+  el.hidden=false;
+  const f=flowOf(c),left=flowLeft(c);
+  let btns='';
+  if(f.on){btns=G.ghost?`<button class="btn" data-fl="reset">ลองใหม่</button><button class="btn primary" data-fl="commit">เดินท่านี้จริง</button>`:'';btns+=`<button class="btn" data-fl="stop">หยุด Flow</button>`}
+  else btns=`<button class="btn primary" data-fl="start"${f.cd>0||left<=0||!canAct()?' disabled':''}>เปิด Flow Mode</button>`;
+  const info=f.on?(G.ghost?`จำลอง: ${G.ghost.note?'อีกฝ่ายตอบ <b>'+G.ghost.note+'</b>':'ท่าของเรา'}`:'ลากหมากเพื่อลองเดิน ช่องแดง: ไปแล้วโดนกิน ช่องทอง: กินหมากสำคัญหรือรุก')
+    :left<=0?'เวลา Flow หมดแล้ว':f.cd>1?"พัก 1 ตา แล้วเปิดได้อีก":f.cd>0?"ตานี้พัก เปิดได้ตาหน้า":'ญาณทัศน์: เปิดเพื่อจำลองท่าเดิน';
+  el.innerHTML=`<div class="fl-head"><span class="fl-ring${f.on?' on':''}"></span><b class="fl-time">${fmt(left)}</b>${f.on?`<small class="fl-span">รอบนี้เหลือ ${Math.max(0,Math.ceil(flowSpan(c)/1000))} วิ</small>`:''}</div><p class="fl-info">${info}</p><div class="fl-btns">${btns}</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fl]');if(!b)return;const c=G.st.turn;
+  if(b.dataset.fl==='start')startFlow(c);
+  else if(b.dataset.fl==='stop')stopFlow(c);
+  else if(b.dataset.fl==='reset'){G.ghost=null;render()}
+  else if(b.dataset.fl==='commit'&&G.ghost&&canAct()){const m=G.ghost.m;G.ghost=null;G.flowCommit=true;try{play(m)}finally{G.flowCommit=false}}
+});
+setInterval(()=>{
+  if(!G.flow||!G.st)return;
+  for(const c of['w','b']){const f=G.flow[c];if(!f||!f.on||f.bot)continue;
+    if(G.over||flowSpan(c)<=0||flowLeft(c)<=0){stopFlow(c);continue}
+    const t=$('#flowBar .fl-time'),sp=$('#flowBar .fl-span');if(t)t.textContent=fmt(flowLeft(c));if(sp)sp.textContent=`รอบนี้เหลือ ${Math.max(0,Math.ceil(flowSpan(c)/1000))} วิ`}
+},200);
+
 /* ---------- Clock ---------- */
 function tickClock(){
   const now=performance.now(),dt=now-G.lastTick;G.lastTick=now;
   if(!clockRuns())return;
-  const c=G.st.turn;G.clocks[c]=Math.max(0,G.clocks[c]-dt);
+  const c=G.st.turn;G.clocks[c]=Math.max(0,G.clocks[c]-dt*(flowOn(c)?.5:1)); /* Flow Mode: the main clock runs at half speed */
   if(G.clocks[c]<=0){
     const opp=c==='w'?'b':'w';
     finish(C.canMate(G.st,opp)?opp:null,'timeout');
@@ -398,7 +496,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261220g');
+    worker=new Worker('engine.js?v=20261220h');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -409,8 +507,8 @@ function cancelBot(){
   G.thinking=0;
   if(worker){worker.terminate();worker=null}
 }
-function botOptions(){
-  const o=Object.assign({variant:G.v.id},LEVELS[G.levels[G.st.turn]-1][G.variant]);
+function botOptions(boost){
+  const o=Object.assign({variant:G.v.id},LEVELS[Math.min(LEVELS.length,G.levels[G.st.turn]+(boost||0))-1][G.variant]);
   if(G.mode==='team'){const c=teamCtrl();if(c!=='S'){o.from=[];for(let q=0;q<G.v.N;q++)if(T.own[q]===SIDE_N[c])o.from.push(q)}}
   if(G.tc){const left=G.clocks[G.st.turn];o.timeMs=Math.max(150,Math.min(o.timeMs,left/30+G.tc.inc*.7))}
   return o;
@@ -419,7 +517,7 @@ function botOptions(){
    where it vanished and how many turns ago, and is wary of it (more so the harder the level) */
 const WARY=[0,0,.3,.6,1];
 function botMsg(id){
-  const us=G.st.turn,foe=us==='w'?'b':'w',opt=botOptions(),H=G.v.kd&&G.st.hid[foe],lv=G.levels[us];
+  const us=G.st.turn,foe=us==='w'?'b':'w',opt=botOptions(botFlow(us)),H=G.v.kd&&G.st.hid[foe],lv=G.levels[us];
   if(H&&WARY[lv-1]){opt.ghost={sq:H.seen,age:5-H.n};opt.wary=WARY[lv-1]}
   return{id,fen:C.toFEN(G.st,foe),history:G.hist.map(h=>h.fen),opt};
 }
@@ -471,8 +569,17 @@ function togglePause(){
 const boardEl=$('#board');
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
 function render(plan){renderBoard(plan);renderPanels()}
-function renderPanels(){renderPlayers();renderStatus();renderSkill();renderMoves();renderButtons();renderEval()}
+function renderPanels(){renderPlayers();renderStatus();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
+  boardEl.classList.toggle('flowing',!!(G.v.kd&&flowOn(G.st.turn)));
+  if(!G.ghost){boardEl.classList.remove('gboard');renderBoard0(plan);return}
+  const s0=G.st,l0=G.legal,sel=G.sel,m2=G.mode2;G.st=G.ghost.st;G.legal=[];G.sel=-1;G.mode2=null;
+  try{renderBoard0(null)}finally{G.st=s0;G.legal=l0;G.sel=sel;G.mode2=m2}
+  boardEl.classList.add('gboard');
+  const mark=(q,c)=>{const e=boardEl.querySelector(`.sq[data-sq="${q}"]`);if(e)e.classList.add(c)};
+  for(const q of G.ghost.my)mark(q,'gmine');for(const q of G.ghost.rep)mark(q,'greply');
+}
+function renderBoard0(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
   const targets=boardMarks(),vwarn=voidWarn();
@@ -515,6 +622,7 @@ function renderBoard(plan){
     if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
     if(p&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
     if(p&&v.kd&&st.ext===sq)cls+=' extmv';
+    if(p&&v.kd&&C.typ(p)==='k'&&(flowOn(C.isW(p)?'w':'b')||G.flowSeen[C.isW(p)?'w':'b']))cls+=' flowk';
     if(p&&v.kd&&st.fz[sq]){cls+=' frozen';extra+=`<b class="frz" title="ถูกตรึง เดินไม่ได้อีก ${st.fz[sq]} ตา">${st.fz[sq]}</b>`}
     if(p&&v.kd&&C.typ(p)==='y'){if(st.chain===sq)extra+=`<b class="rage" title="คลั่ง">${st.rage}</b>`;else if(st.tired[C.isW(p)?'w':'b']===sq)extra+='<b class="tired" title="หมดแรง ตาหน้าขยับไม่ได้">z</b>'}
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
@@ -593,6 +701,16 @@ function boardMarks(){
     out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
     if(f==='o')out.set(m.to,'stabnear');
+  }
+  /* Flow Mode: red where the piece would be taken, gold where it takes a piece worth 3 or more, or gives check */
+  if(v.kd&&flowOn(us)&&!G.ghost){
+    const them=us==='w'?'b':'w';
+    for(const m of G.legal){
+      if(m.from!==sel||C.SPEC[m.flag]&&m.flag!=='x')continue;const to=tgtOf(m);if(!out.has(to))continue;
+      const gold=m.captured&&C.PTS[C.typ(m.captured)]>=3;
+      const u=C.make(st,m);const chk=st.turn!==us&&C.inCheck(st),die=st.board[m.to]&&threatened(st,them,[m.to]).size>0;C.unmake(st,m,u);
+      if(die)out.set(to,out.get(to)+' fdie');else if(gold||chk)out.set(to,out.get(to)+' fgold');
+    }
   }
   /* death lines: a Void piece, a Void Knight or a monarch that is not royal sees where it would be taken,
      by any move or skill of the enemy (not just plain attacks), its vanished assassin left out */
@@ -681,7 +799,7 @@ function renderStatus(){
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
   const vw=voidWarn().length;if(vw&&!chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&(flowOn(G.st.turn)||G.flowSeen[G.st.turn])?': Flow Mode':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}`;
 }
 /* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
 function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1;G.callK=-1}
@@ -1289,6 +1407,7 @@ function tryMove(from,to,dragged){
 }
 boardEl.addEventListener('pointerdown',e=>{
   if(e.button>0||!canAct())return;
+  if(G.ghost){toast('กำลังดูกระดานจำลอง: กด "ลองใหม่" หรือ "เดินท่านี้จริง"');return}
   const sq=sqFromPoint(e.clientX,e.clientY);if(sq<0)return;
   if(G.mode2){skillTap(sq);e.preventDefault();return}
   if(G.sel>=0&&sq!==G.sel&&!ownPiece(sq)){
@@ -1726,6 +1845,7 @@ const Net={
       return;
     }
     if(d.t==='resign'&&this.started&&G.mode==='team'&&!G.over){this.endResign(me);return}
+    if(d.t==='flow'&&this.started){G.flowSeen[d.c]=d.on;this.broadcast(d);render();return}
     if(d.t==='sync')c.send(this.syncMsg());
   },
   drop(c){
@@ -1805,6 +1925,7 @@ const Net={
       this.applying=true;play(m,true);this.applying=false;return;
     }
     if(d.t==='resign'){localResign(d.c,d.by);return}
+    if(d.t==='flow'){if(!flowOn(d.c))G.flowSeen[d.c]=d.on;render();return}
     if(d.t==='bye'){this.lost();return}
   },
   ask(){if(this.conn)this.conn.send({t:'sync'})},
@@ -1819,6 +1940,7 @@ const Net={
     if(G.over)setTimeout(showEnd,250);
   },
   /* ---- both ---- */
+  flow(c,on){const msg={t:'flow',c,on};if(this.host)this.broadcast(msg);else if(this.conn)this.conn.send(msg)},
   sendMove(m,n){
     const msg={t:'mv',u:C.uid(m),n};
     if(this.host)this.broadcast(msg);else if(this.conn)this.conn.send(msg);
@@ -1966,7 +2088,7 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
-  {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่ 3 แบบ: ผู้วางกำแพง จอมทัพธงศึก จอมบัญชา',go:'kingdom:hire',notes:[
+  {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่ 4 แบบ: ผู้วางกำแพง จอมทัพธงศึก จอมบัญชา ญาณทัศน์',go:'kingdom:hire',notes:[
     'ราชาผู้วางกำแพง (350 เหรียญ): ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่อง ไม่มีใครยืนหรือผ่านได้ บังการรุกได้ อยู่ 3 ตาของเจ้าของแล้วพัง มีได้พร้อมกัน 2 อัน',
     'ข้อเสีย: เดินได้แค่แบบ + ทีละช่อง (กินได้ทั้ง 8 ช่องรอบตัว) เข้าป้อมได้',
     'ม้า ซัมมอนเนอร์ และการกระโดดของแอสซาซินข้ามกำแพงได้ แอสซาซินที่ล่องหนอยู่ใต้กำแพงที่ถูกวางทับจะตาย',
@@ -1977,7 +2099,11 @@ const PATCHES=[
     'จอมบัญชา (350 เหรียญ): ใช้ตานั้นสั่งหมาก 2 ตัวเดิน ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก สั่งได้ทุก 3 ตา',
     'ข้อเสีย: ราชากินหมากไม่ได้เลย ศัตรูเดินมายืนติดได้',
     'โมเดลใหม่: ราชาสวมผ้าคลุมยาวถือคทาบัญชาการ',
-    'แก้: เบี้ยฝ่ายเดียวกันกินแบบ en passant ไม่ได้ในตาที่เดินหลายครั้ง']},
+    'แก้: เบี้ยฝ่ายเดียวกันกินแบบ en passant ไม่ได้ในตาที่เดินหลายครั้ง',
+    'ญาณทัศน์ (450 เหรียญ): Flow Mode เวลารวม 1:30 ต่อเกม ครั้งละไม่เกิน 30 วินาที ลองเดินบนกระดานจำลองและดูท่าตอบที่ดีที่สุดของอีกฝ่าย ไฮไลต์ช่องอันตรายสีแดงและช่องโอกาสสีทอง นาฬิกาหลักเดินช้าลงครึ่งหนึ่ง',
+    'ข้อเสีย: เข้าป้อมไม่ได้ หยุดแล้วต้องรอ 1 ตา หักขั้นต่ำ 3 วินาทีต่อครั้ง หมดเวลา Flow แล้วไม่มีสกิลเหลือ',
+    'บอทที่ได้ญาณทัศน์มีเวลา Flow 1:30 เหมือนกัน เปิดแล้วเก่งขึ้น 1 ระดับนาน 30 วินาทีของเวลาคิดของมัน แล้วรอ 1 ตา (ระดับเซียนไม่มีผล)',
+    'โมเดลใหม่: คิงเรขาคณิตเหลี่ยมคมในกรอบโปร่งแสง มีวงแหวนเวลาลอยเหนือหัว หมุนและเรืองแสงตอนเปิด Flow']},
   {v:16,date:'19 ธ.ค. 2026',title:'Void Monarch 3 เฟส และ Void Knight',go:'kingdom:hire',notes:[
     'Void Monarch แบ่งเป็น 3 เฟส: ถูกผนึก พลังกลับมา และหมดพลัง มงกุฎเปลี่ยนตามเฟส',
     'เลือกลูกน้องเป็น Void ได้สูงสุด 2 ตัว หมาก Void เห็นช่องที่ไปแล้วจะถูกกินเป็นคลื่นสีม่วง',
