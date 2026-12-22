@@ -93,8 +93,11 @@ def witness(v):
     d=H-.05;t=T(d)[:,None]/d;put(b,sweep(d,[(0,5200),(1,2300)],.6)*t**2.2,0,.35);put(b,choir([659.3,987.8],d)*t**2,0,.5)
     lo=1. if v=='A' else .6
     crack(b,.62,.32,5200)                                    # the flash
-    for at,g,f in((H,1,700),(H+.07,.85,932)):                # a sword on each victim
-        crack(b,at,.65*g,3300);put(b,ring(f if v=='A' else f*1.26,.9,BLADE,6.5),at,.2*g)
+    for i,(at,d,g,hz) in enumerate(((H-.16,.5,1.,5200),(H+.06,.55,.8,4300),(H+.26,.65,.62,3500),(H+.5,.8,.42,2800))):   # the slashes: a blade's rush that circles the head
+        n=T(d);x=sweep(d,[(0,700),(.32,hz),(1,900)],.55)*(np.minimum(1,n/(.3*d))**2*np.exp(-3.2*np.maximum(0,n-.3*d)/d))[:,None]
+        p=np.sin(2*np.pi*n/d*.9+i*1.9)*.8;x[:,0]*=1-np.maximum(0,p);x[:,1]*=1+np.minimum(0,p);x[-N(.02):]*=np.linspace(1,0,N(.02))[:,None]
+        put(b,x,at,.85*g);put(b,ring([1396.9,1864.7,2349.3,2793.8][i]*(1 if v=='A' else 1.26),1.,BLADE,7),at+.3*d,.1*g)
+    crack(b,H,.55,3300)
     boom(b,H,1.2 if v=='A' else .65,118,44,.9*lo)
     put(b,sweep(.45,[(0,5200),(.4,2600),(1,900)],.7)*env(.45,.03,4)[:,None],H+.02,.4)
     d=L-H-.1;put(b,choir([659.3,987.8,1318.5],d,3800)*np.exp(-4*T(d)/d)[:,None],H+.05,.42)

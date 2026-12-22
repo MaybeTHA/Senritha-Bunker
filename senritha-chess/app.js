@@ -155,20 +155,20 @@ function luminositySVG(w){
   const o=w?'#1B3566':'#050B1C',e=w?'#FFFFFF':'#8FC4FF',a=w?'#7DB4FF':'#5C9BFF',i=w?'#4F86DC':'#4F8BE0';
   const both=x=>x+`<g transform="matrix(-1 0 0 1 45 0)">${x}</g>`;
   const blade=(d,n)=>`<path d="${d}" fill="none" stroke="${o}" stroke-width="2.1"/><path d="${d}" fill="url(#${k}g)" stroke="${e}" stroke-width=".85"/><path d="${n}" fill="none" stroke="${i}" stroke-width=".55" stroke-linecap="round"/>`;
+  const wing=(n,d,l)=>`<g class="lumw w${n}">${blade(d,l)}</g>`;
   const ray=[[-76,21,1.3],[-36,22,2],[-19,21,1.4],[19,21,1.4],[36,22,2],[76,21,1.3],[108,22,1.6],[-108,22,1.6],[150,20,1.6],[-150,20,1.6]].map(([r,l,b])=>`<path d="M0 0L${-b} ${-l}H${b}z" transform="translate(22.5 19.5) rotate(${r})"/>`).join('');
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><linearGradient id="${k}g" gradientUnits="userSpaceOnUse" x1="23" y1="19.5" x2="42" y2="9">${w?'<stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#A9CCFF"/><stop offset="1" stop-color="#F4F9FF"/>':'<stop offset="0" stop-color="#2F5CB4"/><stop offset=".35" stop-color="#0B1638"/><stop offset="1" stop-color="#152F6E"/>'}</linearGradient>`
     +`<radialGradient id="${k}n" cx=".5" cy=".46" r=".5"><stop offset="0" stop-color="${w?'#2E66F0':'#122C78'}" stop-opacity=".9"/><stop offset=".5" stop-color="${w?'#2B5CE0':'#0D1F5C'}" stop-opacity=".55"/><stop offset="1" stop-color="${w?'#2B5CE0':'#0D1F5C'}" stop-opacity="0"/></radialGradient>`
     +`<radialGradient id="${k}r" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="21"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#CFE2FF" stop-opacity=".75"/><stop offset="1" stop-color="#7FAEFF" stop-opacity="0"/></radialGradient>`
     +`<radialGradient id="${k}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#F3F8FF" stop-opacity=".95"/><stop offset=".62" stop-color="#8DBBFF" stop-opacity=".55"/><stop offset="1" stop-color="#5E95FF" stop-opacity="0"/></radialGradient></defs>`
-    +`<circle cx="22.5" cy="22.5" r="22.5" fill="url(#${k}n)"/><g class="lumaura" fill="url(#${k}r)">${ray}</g>`
-    +`<ellipse cx="22.5" cy="39" rx="14.5" ry="4.3" fill="#0B1738" fill-opacity=".85" stroke="${o}" stroke-width="1"/><ellipse cx="22.5" cy="39" rx="12.8" ry="3.4" fill="none" stroke="${e}" stroke-width=".9"/><ellipse cx="22.5" cy="39" rx="8.4" ry="2" fill="none" stroke="${a}" stroke-width=".8"/>`
-    +`<g stroke-linejoin="round">`+both(
-      blade('M25.4 22.4L32 25.8 39 35.8 30.6 30.8 25.6 25z','M27.6 24.6L32 28.4 35.6 32.6')
-      +blade('M25 18.8L30.6 19.4 37.4 22.4 29.6 22.2z','M27.6 20.4L33 21.6')
-      +blade('M25.4 14.6L31.8 11.9 35.6 7.9 43.7 3.9 39.4 10.9 34.4 14 28.2 17.8 25.8 17.8z','M28 15.7L33.8 12.4 36.9 9.4 40.6 6.9'))
+    +`<circle cx="22.5" cy="22.5" r="22.5" fill="url(#${k}n)"/><g class="lumaura" fill="url(#${k}r)">${ray}</g><g class="lumring">`
+    +`<ellipse cx="22.5" cy="39" rx="14.5" ry="4.3" fill="#0B1738" fill-opacity=".85" stroke="${o}" stroke-width="1"/><ellipse cx="22.5" cy="39" rx="12.8" ry="3.4" fill="none" stroke="${e}" stroke-width=".9"/><ellipse cx="22.5" cy="39" rx="8.4" ry="2" fill="none" stroke="${a}" stroke-width=".8"/></g>`
+    +`<path d="M18 36.6h9L22.5 42z" fill="${e}" stroke="${a}" stroke-width=".7" stroke-linejoin="round"/><g class="lumf" stroke-linejoin="round">`+both(
+      wing(3,'M25.4 22.4L32 25.8 39 35.8 30.6 30.8 25.6 25z','M27.6 24.6L32 28.4 35.6 32.6')
+      +wing(2,'M25 18.8L30.6 19.4 37.4 22.4 29.6 22.2z','M27.6 20.4L33 21.6')
+      +wing(1,'M25.4 14.6L31.8 11.9 35.6 7.9 43.7 3.9 39.4 10.9 34.4 14 28.2 17.8 25.8 17.8z','M28 15.7L33.8 12.4 36.9 9.4 40.6 6.9'))
     +blade('M22.5 1.6L24.6 11.6 23.7 17.6H21.3L20.4 11.6z','M22.5 6.5V15')
-    +`<path d="M18 36.6h9L22.5 42z" fill="${e}" stroke="${a}" stroke-width=".7"/></g>`
-    +`<circle cx="22.5" cy="19.5" r="8.6" fill="url(#${k}c)"/><path class="lumcore" d="M22.5 10.6L23.8 18.2 31.4 19.5 23.8 20.8 22.5 28.4 21.2 20.8 13.6 19.5 21.2 18.2z" fill="#FFFFFF"/><circle cx="22.5" cy="19.5" r="3.1" fill="#FFFFFF"/></svg>`;
+    +`<circle cx="22.5" cy="19.5" r="8.6" fill="url(#${k}c)"/><path class="lumcore" d="M22.5 10.6L23.8 18.2 31.4 19.5 23.8 20.8 22.5 28.4 21.2 20.8 13.6 19.5 21.2 18.2z" fill="#FFFFFF"/><circle cx="22.5" cy="19.5" r="3.1" fill="#FFFFFF"/></g></svg>`;
 }
 /* Luminosity's seal, about the origin and 98 units from centre to star tip: three stars, three flame arcs and three discs on a chain */
 const LUM_SEAL=(()=>{
@@ -560,7 +560,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222m');
+    worker=new Worker('engine.js?v=20261222n');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -694,6 +694,7 @@ function renderBoard0(plan){
     h+=`<div class="${cls}" data-sq="${sq}">${co}${corpse}${hid}${p?`<div class="pc">${pieceSVG(p)}</div>`:''}${life}${extra}${num>=0?`<b class="sumn">${num+1}</b>`:''}</div>`;
   }
   boardEl.innerHTML=h;
+  if(boardEl.querySelector('.lumf'))for(const a of boardEl.getAnimations({subtree:true}))if((a.animationName||'').startsWith('lum'))a.startTime=0; /* one clock for the floating, so a redraw does not make it jump */
   boardEl.classList.toggle('can',!!mine);
   if(plan)Show.run(plan);
 }
@@ -1273,7 +1274,7 @@ const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
 const PH={burst:550,fade:200,gap:900};
 /* Luminosity's skills take their time (ms). Prism's crystals land PZ.step apart, the great one PZ.last after the first, at any speed, as in its sound */
 const SKILL_MS={W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
-const skillTail=(f,dur)=>f==='P'?dur*.4+PZ.last+420:SKILL_MS[f]?dur*1.3:0;
+const skillTail=(f,dur)=>f==='P'?dur*.4+PZ.last+420:f==='W'?dur*1.6:SKILL_MS[f]?dur*1.3:0;
 const phaseTime=(ph,land)=>ph.length?land+(ph.length>1?PH.gap:0)+(ph.at(-1)[2]===2?PH.burst+850:PH.fade+1500):0;
 const Show={timers:[],lastZoom:-99,
   reset(){this.timers.forEach(clearTimeout);this.timers=[];this.endPhase();camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
@@ -1340,7 +1341,7 @@ const Show={timers:[],lastZoom:-99,
     if(ev.mate)this.topple(delay+dur+350);
   },
   /* Luminosity's light, drawn over the whole board in square units. Every skill opens the seal under the king; W a dimmed board,
-     eight shards and a sword from the sky on each victim, R a charged beam, N one sword from the sky, L a streak with after-images, P nine crystals rising one after another */
+     a burst of light and a ring of slashes that spins round the king, R a charged beam, N one sword from the sky, L a streak with after-images, P nine crystals rising one after another */
   lum(m,dur,delay){
     const W=G.v.W,H=G.v.H,c=q=>{const d=disp(q);return[d%W+.5,((d/W)|0)+.5]},[x,y]=c(m.from),[tx,ty]=c(m.to),f=m.flag,NS='http://www.w3.org/2000/svg';
     const el=document.createElementNS(NS,'svg');el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('class','lumfx');el.setAttribute('aria-hidden','true');boardEl.appendChild(el);const low=el.cloneNode();low.classList.add('low');boardEl.appendChild(low);
@@ -1361,9 +1362,23 @@ const Show={timers:[],lastZoom:-99,
     if(f!=='R')seal(x,y,f==='W'?2.1:1.75,dur*1.7);
     if(f==='W'){
       go(add('rect',{x:0,y:0,width:W,height:H},'dim'),[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],dur*1.7,0);
-      go(add('circle',{cx:x,cy:y,r:1.6},'flash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.35)'}],dur*1.2,dur*.35);
-      for(let i=0;i<8;i++){const a=i*45+22.5,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.62,y+Math.sin(r)*.62,a,.9),[{opacity:0,transform:'translate(-.6px,0) scale(.2)'},{opacity:1,transform:'none',offset:.45},{opacity:1,transform:'translate(.1px,0)',offset:.55},{opacity:0,transform:'translate(1.5px,0) scale(1.3,.5)'}],dur*1.2,0)}
-      (m.capSq>=0?[m.capSq,m.to]:[m.to]).forEach((q,i)=>{const[a,b]=c(q);sword(a,b,dur*.75+i*70)});
+      inner(el,'<radialGradient id="lufl"><stop offset=".45" stop-color="#fff"/><stop offset=".7" stop-color="#CFE4FF" stop-opacity=".85"/><stop offset="1" stop-color="#5B96FF" stop-opacity="0"/></radialGradient><radialGradient id="ludk"><stop offset=".12" stop-color="#4256E8" stop-opacity="0"/><stop offset=".4" stop-color="#4256E8" stop-opacity=".6"/><stop offset=".86" stop-color="#5C7CFF" stop-opacity=".72"/><stop offset="1" stop-color="#5C8CFF" stop-opacity="0"/></radialGradient>');
+      go(add('circle',{cx:x,cy:y,r:2.1},'burst'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(.45)',offset:.4},{opacity:1,transform:'scale(1)',offset:.62},{opacity:0,transform:'scale(1.5,1.1)'}],dur*.62,dur*.3);
+      for(let i=0;i<12;i++){const a=i*30+15,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.55,y+Math.sin(r)*.42,a,i%2?1.1:.75),[{opacity:0,transform:'translate(-.6px,0) scale(.2)'},{opacity:1,transform:'none',offset:.55},{opacity:0,transform:'translate(1.3px,0) scale(1.7,.4)'}],dur*.55,dur*.32)}
+      /* the slashes lie on the ground in one flattened disc; hit is when they cut */
+      const hit=dur*.75,Q=.7,flat=p=>{const g=add('g',{transform:`translate(${x} ${y}) scale(1 ${Q})`},'cuts');p.appendChild(g);return g};
+      const cres=(R,w,span)=>{let o='',n='';for(let i=0;i<=30;i++){const k=i/30,a=k*span*Math.PI/180,q=R-w*Math.sin(Math.PI*Math.pow(k,1.7));o+=(i?'L':'M')+(R*Math.cos(a)).toFixed(3)+' '+(R*Math.sin(a)).toFixed(3);n='L'+(q*Math.cos(a)).toFixed(3)+' '+(q*Math.sin(a)).toFixed(3)+n}return o+n+'z'};
+      const T=dur*.85,at=hit-dur*.1,D=flat(el),F=flat(el);
+      let dial='<circle class="dl" r="1.95"/><circle class="dl" r="2.62" cx=".1" cy=".06"/><circle class="dl" r="2.66" cx="-.08" cy=".1"/>';for(let i=0;i<24;i++)dial+=`<path class="dl" transform="rotate(${i*15})" d="M1.95 0H${i%6?2.05:2.35}"/>`;
+      go(inner(D,'<circle class="dk" r="3"/>'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1)',offset:.16},{opacity:.9,transform:'scale(1)',offset:.55},{opacity:0,transform:'scale(1.06)'}],T,at);
+      go(inner(D,dial),[{opacity:0,transform:'rotate(-60deg) scale(.3)'},{opacity:1,transform:'rotate(0deg) scale(1)',offset:.2},{opacity:1,transform:'rotate(18deg) scale(1)',offset:.6},{opacity:0,transform:'rotate(26deg) scale(1.05)'}],T,at);
+      /* [radius, width, length in degrees, start, turn] */
+      [[2.6,.42,250,-200,430],[2.55,.16,200,20,400],[2.2,.3,215,-60,520],[1.8,.36,230,110,600],[1.42,.26,205,-120,680],[1.05,.22,220,60,760]].forEach(([R,w,span,a0,turn],i)=>{
+        const t=at+i*T*.025;go(inner(F,`<path class="cb" d="${cres(R+.05,w+.1,span)}"/><path class="cw" d="${cres(R,w,span)}"/>`),[{opacity:0,transform:`rotate(${a0-turn*.5}deg) scale(.35)`},{opacity:1,transform:`rotate(${a0}deg) scale(1)`,offset:.17},{opacity:1,transform:`rotate(${a0+turn*.32}deg) scale(1)`,offset:.55},{opacity:0,transform:`rotate(${a0+turn*.45}deg) scale(1.05)`}],T,t);
+      });
+      /* sparks thrown outwards, and one cut across each victim */
+      for(let i=0;i<20;i++){const a=i*137.5,r=a*Math.PI/180,k=.9+(i%5)*.3;go(shard(x+Math.cos(r)*k,y+Math.sin(r)*k*Q,Math.atan2(Math.sin(r)*Q,Math.cos(r))*180/Math.PI,.16+i%4*.07),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none',offset:.12},{opacity:.9,transform:`translate(${(1.3+i%3*.4)}px,0)`,offset:.55},{opacity:0,transform:`translate(${1.8+i%3*.6}px,0) scale(.3)`}],T*.9,hit-dur*.05)}
+      (m.capSq>=0?[m.capSq,m.to]:[m.to]).forEach((q,i)=>{const[a,b]=c(q),n=Math.atan2(b-y,a-x)+Math.PI/2,k=.8;go(add('line',{x1:a-Math.cos(n)*k,y1:b-Math.sin(n)*k,x2:a+Math.cos(n)*k,y2:b+Math.sin(n)*k,pathLength:1},'slash'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.3},{strokeDashoffset:0,opacity:0,strokeWidth:0}],dur*.35,hit+i*70)});
     }else if(f==='R'){
       go(add('rect',{x:0,y:0,width:W,height:H},'dim soft'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.65},{opacity:0}],dur*1.8,0);seal(x,y,1.75,dur*1.7);
       for(let i=0;i<8;i++){const a=i*45,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.2,y+Math.sin(r)*.2,a,.55),[{opacity:0,transform:'translate(1.3px,0)'},{opacity:1,offset:.6},{opacity:0,transform:'none'}],dur*.6,i*12,'ease-in')}
@@ -1523,7 +1538,7 @@ function renderEval(){
 
 /* ---------- Sound effects: synthesised with Web Audio, no audio files ---------- */
 /* recorded files for Luminosity (l) and Void Monarch (v), made by sfx/make: [second of the hit, length, volume]. Any that has not loaded falls back to the synthesised sound */
-const SMP={l:{witness:[1.12,2.9,.45],brilliance:[1.2,3.3,.5],annihilate:[.78,2.1,.38],lightspeed:[.6,1.2,.26],prism:[.42,2.9,.4]},
+const SMP={l:{witness:[1.12,2.9,.38],brilliance:[1.2,3.3,.5],annihilate:[.78,2.1,.38],lightspeed:[.6,1.2,.26],prism:[.42,2.9,.4]},
   v:{bind:[.14,1.7,.3],forge:[.26,1.8,.34],shell:[.14,1,.36],call:[.14,.95,.26],pin:[.14,2,.42],unseal:[.55,3,.52],spent:[.05,2.3,.36]}};
 const Sfx={ctx:null,out:null,noise:null,buf:{},
   ensure(){
@@ -1546,7 +1561,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222m`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222n`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -2368,6 +2383,8 @@ const PATCHES=[
   {v:25,date:'22 ธ.ค. 2026',title:'Luminosity: Prism ขังศัตรูได้',go:'kingdom:hire',notes:[
     'Prism: ศัตรูที่อยู่ในคริสตัลถูกขัง 1 ตา ขยับ กิน ใช้สกิล และรุกคิงไม่ได้ (คิงไม่โดนขัง) ศัตรูข้างนอกเข้าหรือผ่านไม่ได้เหมือนเดิม',
     'Prism: เสียงและอนิเมชันใหม่ ผลึกยักษ์พุ่งลงมาปักทีละก้อน',
+    'Blinding Witness: เปลี่ยนจากดาบตกจากฟ้าเป็นระเบิดแสงแล้วฟันหมุนรอบตัว พร้อมเสียงใหม่',
+    'หมาก Luminosity: ผลึกลอยขึ้นลงและขยับปีกตลอดเวลา',
     'สกิลทั้ง 5 ของ Luminosity เล่นช้าลง 2 เท่า เห็นวงเวท ดาบ และลำแสงชัดขึ้น']},
   {v:24,date:'22 ธ.ค. 2026',title:'เสียงใหม่และอนิเมชันเปลี่ยนเฟส',notes:[
     'Luminosity: เสียงใหม่ครบ 5 สกิล ตรงจังหวะกับแสงและดาบ',
