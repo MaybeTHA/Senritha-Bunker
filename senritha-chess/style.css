@@ -686,3 +686,40 @@ html.flowdark .board.flowing{box-shadow:0 0 0 3px #7FE6FF,0 0 40px 8px rgba(63,1
 .clip .board.flowing .sq{animation:none;box-shadow:inset 0 0 0 1px #F2FEFF,inset 0 0 0 2px rgba(120,230,255,.7),inset 0 0 8px rgba(94,200,240,.45)}
 .clip .board.flowing .sq.gmine{box-shadow:inset 0 0 0 3px #E2B53E,inset 0 0 10px rgba(226,181,62,.7)}
 .clip .board.flowing .sq.greply{box-shadow:inset 0 0 0 3px #FF5A46,inset 0 0 10px rgba(255,90,70,.7)}
+/* ---------- Training ---------- */
+.tl-sum{margin:0;color:var(--fg-2);font-size:14px}
+.tl-sum b{color:var(--fg)}
+#tutList h2{margin:6px 0 -4px;font-size:17px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.tl-i{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.tl-i:hover{border-color:var(--line-2)}
+.tl-i .u-ic{flex:none}
+.tl-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.tl-t b{font-size:15px}.tl-t small{font-size:12.5px;color:var(--fg-2)}
+.tl-r{flex:none;display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13.5px}
+.tl-i.done .tl-r{color:var(--accent-ink);font-size:12.5px}
+.tut-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column}
+.tut-card[hidden]{display:none}
+.tut-card p{margin:0}
+.tu-dots{display:flex;gap:5px;margin-bottom:8px}
+.tu-dots i{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
+.tu-dots i.ok{background:var(--accent)}.tu-dots i.now{background:#D9A22E}
+.tu-n{font-size:12.5px;color:var(--fg-2)}
+.tu-say{font-size:16px;font-weight:600;line-height:1.45}
+.tut-card .tu-do{min-height:1.5em;margin-top:4px;font-size:14px;line-height:1.5;color:var(--fg-2)}
+.tut-card.bad .tu-do{color:var(--danger);font-weight:600}
+.tut-card.win .tu-do{color:var(--accent-ink);font-weight:600}
+.tu-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tu-btns .btn{flex:1;min-width:110px}
+body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:none}
+.sq.tgo{z-index:3}
+.sq.tgo::before{content:"";position:absolute;inset:3%;border-radius:10%;background:none;border:max(3px,calc(var(--bs)*.007)) solid #F0B429;box-shadow:0 0 0 2px rgba(40,25,10,.55);animation:tgo .9s ease-in-out infinite alternate;pointer-events:none;z-index:4;opacity:1}
+.sq.tbad{box-shadow:inset 0 0 0 calc(var(--bs)*.045/var(--w)) var(--danger)}
+.btn.tgo-b{outline:3px solid #F0B429;outline-offset:2px;animation:tgob .9s ease-in-out infinite alternate}
+@keyframes tgo{to{opacity:.35;transform:scale(.88)}}
+@keyframes tgob{to{outline-color:rgba(240,180,41,.25)}}
+.h-foot{display:flex;gap:8px}
+.h-foot>*{flex:1}.h-buy{display:flex}
+@media (max-width:900px){.tut-card{order:-1}}
+@media (prefers-reduced-motion:reduce){.sq.tgo::before,.btn.tgo-b{animation:none}}
+.tu-do svg{vertical-align:-3px;margin-right:5px}

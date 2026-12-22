@@ -147,13 +147,62 @@ Ui:{tag:'หายตัว แล้วแทงจากเงา',grid:['x...
       s:{pos:K+'qe5 pc6',hid:'I=d4:3:c3',view:['b6',5],steps:[{t:'ควีนไม่รู้ตัวว่ามีคนอยู่ข้างๆ',mv:'d4e5',f:'x'},{t:'แทงแล้วปรากฏตัว',hold:1400}]}},
   ]},
 };
+/* ---------- Training levels ----------
+   A level plays the character's skill scenes with the person making white's moves, then ends with a puzzle.
+   LESSONS replaces the scenes where the clip's steps do not fit (Flow Mode has its own buttons: fl start, reset, commit; try = a trial move).
+   A puzzle is one white turn; goal: take a type, kills n pieces, safe the piece that moved cannot be taken, keep a type of ours safe,
+   mate, aim a type we can shoot next turn, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
+const LESSONS={Ko:[
+  {n:'กระดานจำลอง',s:{pos:'Nc3 pd5 pe6 Kb2 kh8',kx:'wo',steps:[{t:'ญาณทัศน์ลองเดินก่อนได้',fl:'start'},{t:'ลองกินเบี้ยดู',try:'c3d5'},{t:'เห็นคำตอบแล้ว: ม้าจะโดนกินคืน',fl:'reset'},{t:'ลองท่าอื่นที่ปลอดภัย',try:'c3b5'},{t:'พอใจแล้วเดินจริงได้เลย',fl:'commit',mv:'c3b5'}]}},
+  {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
+]};
+const PUZZLES={
+Kp:{q:'เจ้าชายโดนเรือรุก หนีให้พ้นและกินบิชอปในตาเดียว',h:'เจ้าชายกระโดดแบบม้าได้ เพราะมีเบี้ยอยู่ข้างหน้า',pos:'Kd2 Pe4 Pc3 rb2 bf3 pg6 kh8',kx:'wp',goal:{take:'b'},sol:[{mv:'d2f3'}]},
+Ko:{q:'ม้ากินได้ 3 ตัว มีตัวเดียวที่ไม่โดนกินคืน หาให้เจอ',h:'เปิด Flow แล้วแตะม้า ดูว่าช่องไหนเป็นสีทอง',pos:'Nd4 nc6 pb7 bf5 pg6 rb3 Kg1 kh8',kx:'wo',goal:{kills:1,safe:1},sol:[{mv:'d4b3'}]},
+Kc:{q:'ควีนกำลังโดนเรือเล็ง กินบิชอปให้ได้ และต้องไม่เสียควีน',h:'สั่งการ: ให้ม้ากินก่อน แล้วพาควีนหนี',pos:'Kb1 Qe2 Nd3 re8 bf4 pg7 kh8',kx:'wc',goal:{take:'b',keep:'QN'},sol:[{mv:'b1b1',f:'G'},{mv:'d3f4'},{mv:'e2f3'}]},
+Kh:{q:'ม้ามีธงรุกอยู่ กินควีนแล้วหนีให้พ้นในตาเดียว',h:'หลังกินแล้ว ม้าเดินต่อได้อีก 1 ครั้ง เลือกช่องที่ไม่มีใครเล็ง',pos:'Kb1 Nd3 qe5 pd6 bh6 rc8 kg8',kx:'wh',fl:'d3:2',goal:{take:'q',safe:1},sol:[{mv:'d3e5'},{mv:'e5g4'}]},
+Km:{q:'เรือรุกคิง ถ้าคิงหลบ ควีนข้างหลังจะโดนกิน ช่วยทั้งคู่ให้ได้',h:'ปิดทางเรือด้วยกำแพง',pos:'Kd3 Qd1 rd8 kh8',kx:'wm',goal:{keep:'Q'},sol:[{mv:'d3d5',f:'f'}]},
+Kv:{q:'เลือกหมากมาเป็น Void ให้ตาหน้าเข้าถึงแถว 6 ได้ทันที',h:'ดูว่าตัวไหนเดินครั้งเดียวถึงแถว 6',pos:'Kc2 Ne4 Pb3 Pd4 Bf1 Pe2 Pg2 kh8',kx:'wv1:2:0:3',goal:{void6:1},sol:[{mv:'c2e4',f:'z'}]},
+Kf:{q:'มีเรือ 2 ตัว กินตัวที่ไม่มีใครคุ้มกัน',h:'ชีวิตแรกเดินได้ไกล 5 ช่อง ลองดูแนวทแยงด้วย',pos:'Kb2 rb5 pa6 rf6 pd2 kh8',kx:'wf1:0:0:0',goal:{take:'r',safe:1},sol:[{mv:'b2f6'}]},
+Ua:{q:'จับคู่กับหมากที่ทำให้ตาหน้ายิงควีนได้',h:'นักธนูยิงได้ 8 ช่องรอบคู่หู',pos:K+'Ac2 Bb5 Nd4 Pg2 qe5 pa7 ph7',goal:{aim:'q'},multi:1,sol:[{mv:'c2d4',f:'a'}]},
+Uz:{q:'แทงครั้งเดียวให้ได้ 2 ตัว',h:'หาศัตรูที่เรียงกัน 2 ตัวในแนวเดียวกับพลหอก',pos:K+'Zd4 pc5 pd5 ne5 bf6 pe3',goal:{kills:2},sol:[{mv:'d4f6',f:'t'}]},
+Uc:{q:'กินให้ได้พวกใหม่ที่ไม่โดนกินคืน',h:'ดูว่าตัวไหนไม่มีเบี้ยคุ้มกัน',pos:K+'Cd3 nb5 pa6 bf5 pc4 pb5',goal:{kills:1,safe:1},sol:[{mv:'d3f5',f:'r'}]},
+Us:{q:'รุกฆาตในตาเดียวด้วยการซัมมอน',h:'คิงถูกพวกเดียวกันล้อมไว้ ตัวที่กระโดดข้ามหมากได้รุกถึง',pos:'Kb1 Se6 Na3 Bc1 kh8 rg8 pg7 ph7',goal:{mate:1},sol:[{by:'e6',sum:[['a3','f7']]}]},
+Uw:{q:'กินให้คุ้มที่สุดโดยไม่โดนกินคืน',h:'นักรบกินตรงหน้าได้ ตัวไหนไม่มีคนคุ้มกัน',pos:K+'We4 pd5 be5 nf5 pg6 pc6',goal:{take:'b',safe:1},sol:[{mv:'e4e5'}]},
+Uy:{q:'กินให้หมดทั้ง 4 ตัวในตาเดียว',h:'กินครบ 1 ตัวพุ่งได้ 2 ช่อง ครบ 2 ตัวพุ่งได้ 3 ช่อง เก็บตัวไกลไว้ท้ายสุด',pos:K+'Yd2 pc3 pe3 ne5 bb5',goal:{kills:4},sol:[{mv:'d2c3'},{mv:'c3e3'},{mv:'e3e5'},{mv:'e5b5'},{mv:'b5b5',f:'p'}]},
+Ul:{q:'บิชอปกำลังเล็งม้า กินเบี้ยให้ได้ และม้าต้องปลอดภัย',h:'พาลาดินคุ้มกันตัวที่อยู่ข้างหลัง 1 ช่อง',pos:K+'Ld4 Nf3 pf4 pd6 bb7',goal:{kills:1,keep:'N'},sol:[{mv:'d4f4'}]},
+Ui:{q:'แอสซาซินซ่อนอยู่ แทงตัวใหญ่ที่ไม่มีใครคุ้มกัน',h:'แทงแล้วจะปรากฏตัว ระวังโดนกินคืน',pos:K+'qe5 pd6 rc4 pc5 pb6',hid:'I=d4:3:b2',goal:{take:'r',safe:1},sol:[{mv:'d4c4',f:'x'}]},
+};
+/* can black take the white piece on square q next turn? returns the taker's square or -1 */
+function takenBy(C,st,q){
+  const p=st.board[q];if(!p||!C.isW(p)||st.turn!=='b')return-1;
+  for(const m of C.legalMoves(st)){const u=C.make(st,m),x=st.board[q],gone=x!==p||(m.to===q&&!!m.captured);C.unmake(st,m,u);if(gone)return m.from}
+  return-1;
+}
+/* did the turn from st0 to st (white moved, black to play) reach the goal? "" when it did, else why not */
+function goalMiss(C,st0,st,m,g){
+  const cnt=(s,t)=>s.board.reduce((n,p)=>n+(p&&!C.isW(p)&&(!t||C.typ(p)===t)?1:0),0),need=(g.kills||1);
+  if(g.mate)return C.inCheck(st)&&!C.legalMoves(st).length?'':'ยังไม่ใช่รุกฆาต';
+  if(g.safe&&m.captured){const by=takenBy(C,st,m.to);if(by>=0)return{by,q:m.to}} /* the most useful reason first */
+  if(g.take&&cnt(st,g.take)>=cnt(st0,g.take))return'ยังไม่ได้กินตัวที่โจทย์บอก';
+  if(g.kills&&cnt(st0)-cnt(st)<need)return need>1?`ได้แค่ ${cnt(st0)-cnt(st)} ตัว`:'ยังไม่ได้กินตัวไหนเลย';
+  const chk=[];if(g.safe)chk.push(m.to);
+  if(g.keep)st.board.forEach((p,q)=>{if(p&&g.keep.includes(p))chk.push(q)});
+  for(const q of chk){const by=takenBy(C,st,q);if(by>=0)return{by,q}}
+  if(g.aim||g.void6){
+    const n=passTurn(C,st);
+    if(g.aim)return C.legalMoves(n).some(x=>x.flag==='s'&&C.typ(n.board[x.to])===g.aim)?'':'ตาหน้ายังยิงไม่ถึง';
+    return m.flag==='z'&&C.legalMoves(n).some(x=>x.from===m.to&&x.to<24)?'':'ตาหน้ายังไปไม่ถึงแถว 6';
+  }
+  return'';
+}
 /* a scene as a FEN the engine reads */
 function sceneFEN(s){
   const g=Array.from({length:8},()=>Array(8).fill(''));
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||''];
+  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
@@ -166,6 +215,6 @@ function sceneMove(C,st,x){
 }
 /* the same position with the other side to move */
 function passTurn(C,st){const f=C.toFEN(st).split(' ');f[1]=f[1]==='w'?'b':'w';f[3]='-';return C.fromFEN(f.join(' '),st.v)}
-const api={HEROES,sceneFEN,sceneMove,passTurn};
+const api={HEROES,LESSONS,PUZZLES,goalMiss,sceneFEN,sceneMove,passTurn};
 if(typeof module!=='undefined')module.exports=api;else window.Heroes=api;
 })();
