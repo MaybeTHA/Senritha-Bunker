@@ -7,6 +7,7 @@ const C=window.Chess;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- Pieces: original flat silhouettes, viewBox 45x45 ---------- */
+const PED='<path d="M16.2 31.5c2.3-2.6 3.3-4.8 3.5-7.5h5.6c.2 2.7 1.2 4.9 3.5 7.5z"/><path d="M11.5 37c.3-2.6 1.5-4.3 3.5-5.5h15c2 1.2 3.2 2.9 3.5 5.5z"/>',COL='<rect x="15" y="21.2" width="15" height="3.4" rx="1.7"/>';
 const SHAPES={
   p:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:''},
   r:{body:'<path d="M11 37v-3.5l3-1.5 1.5-2.5v-12L13 15V9h4v2.5h3V9h5v2.5h3V9h4v6l-2.5 2.5v12L31 32l3 1.5V37z"/>',line:'<path d="M15.5 17.5h14M15.5 29.5h14M13 15h19"/>'},
@@ -14,7 +15,22 @@ const SHAPES={
   b:{body:'<circle cx="22.5" cy="8.2" r="2.6"/><path d="M22.5 11.2c-5.6 4-8.2 9.4-5.8 15.3h11.6c2.4-5.9-.2-11.3-5.8-15.3z"/><path d="M15.8 26.5h13.4l.9 3H14.9z"/><path d="M12 37c.6-2.6 2.4-4.4 5-5h11c2.6.6 4.4 2.4 5 5z"/>',line:'<path d="M25.4 15.2l-4.6 5.4M17.5 29.5h10"/>'},
   q:{body:'<circle cx="9.5" cy="14" r="2.2"/><circle cx="16.3" cy="10.4" r="2.2"/><circle cx="22.5" cy="9" r="2.2"/><circle cx="28.7" cy="10.4" r="2.2"/><circle cx="35.5" cy="14" r="2.2"/><path d="M12.5 31.5 9.8 16.2l5.7 8.3.8-11.6 4.1 10.8 2.1-11.8 2.1 11.8 4.1-10.8.8 11.6 5.7-8.3-2.7 15.3z"/><path d="M11.5 37c0-2.5 1-4.5 1-5.5h20c0 1 1 3 1 5.5z"/>',line:'<path d="M13 34h19"/>'},
   k:{body:'<path d="M21 4.5h3v3h3v3h-3v3.2h-3v-3.2h-3v-3h3z"/><path d="M22.5 15c-6.5 0-11.5 3-11.5 8 0 4 3 6 3.5 8.5h16c.5-2.5 3.5-4.5 3.5-8.5 0-5-5-8-11.5-8z"/><path d="M12.5 37c0-2.6.8-4.2 2-5.5h16c1.2 1.3 2 2.9 2 5.5z"/>',line:'<path d="M22.5 17.5v11M14.5 31.5h16"/>'},
-  /* hired units */
+  /* hired units: every model is a turned chess piece (base, stem, collar) with the idea in the head only, never a person; earlier ones are in OG */
+  a:{body:PED+'<path d="M21.2 6h2.6v15.5h-2.6z"/><path d="M7.2 16.5C8.5 9 14.5 5.8 22.5 5.8s14 3.2 15.3 10.7l-2.2.7C33.7 11.8 29.3 9.5 22.5 9.5S11.3 11.8 9.4 17.2z"/><path d="M22.5 1.6l3.7 5.6h-7.4z"/>'+COL,line:'<path d="M8.5 16.8L22.5 20.3 36.5 16.8M15.2 31.5h14.6"/>'},
+  c:{body:PED+'<path d="M10.5 5.5c-1.5 9 3.5 16 12 16s13.5-7 12-16c-2 6-6.3 9.3-12 9.3s-10-3.3-12-9.3z"/><circle cx="22.5" cy="7.8" r="4.7"/>'+COL,line:'<path d="M20.8 9.6c-.6-2.2.5-3.6 2.3-4M15.2 31.5h14.6M14 14.5c2 2.8 4.9 4.3 8.5 4.3"/>'},
+  z:{body:PED+'<path d="M11.5 10.5c.2 5.8 3 9.6 7.5 10.7h7c4.5-1.1 7.3-4.9 7.5-10.7-2.2 3-4.6 4.6-7.5 4.9h-7c-2.9-.3-5.3-1.9-7.5-4.9z"/><path d="M22.5 1.5l5 11.3-2.7 8.4h-4.6l-2.7-8.4z"/>'+COL,line:'<path d="M22.5 6.5v11.5M15.2 31.5h14.6"/>'},
+  s:{body:PED+'<path fill-rule="evenodd" d="M22.5 1.8a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM22.5 5.3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/><path d="M22.5 7.3l2.7 4.5-2.7 4.5-2.7-4.5z"/>'+COL,line:'<path d="M15.2 31.5h14.6"/>'},
+  w:{body:PED+'<path d="M10.5 2.8l4 .9 14.2 14.8-3 2.9L11.5 6.6z"/><path d="M34.5 2.8l-4 .9-14.2 14.8 3 2.9L33.5 6.6z"/><path d="M12.3 15.8l2-1.9 6 6.2-2 1.9zM32.7 15.8l-2-1.9-6 6.2 2 1.9z"/>'+COL,line:'<path d="M15.2 31.5h14.6"/>'},
+  y:{body:PED+'<path d="M20.8 8.5c-3.3-.6-6-2.3-8.3-5.5-3.6 5.5-3.6 11.5 0 17 2.3-3.2 5-4.9 8.3-5.5zM24.2 8.5c3.3-.6 6-2.3 8.3-5.5 3.6 5.5 3.6 11.5 0 17-2.3-3.2-5-4.9-8.3-5.5z"/><path d="M20.7 21.5V5l1.8-3.2L24.3 5v16.5z"/>'+COL,line:'<path d="M13.3 6.8c-1.3 3.2-1.3 6.2 0 9.4M31.7 6.8c1.3 3.2 1.3 6.2 0 9.4M15.2 31.5h14.6"/>'},
+  l:{body:PED+'<path d="M12.8 4.8c3.9 0 7.2-.9 9.7-3 2.5 2.1 5.8 3 9.7 3v6.4c0 5-3.5 8.6-9.7 11.3-6.2-2.7-9.7-6.3-9.7-11.3z"/>'+COL,line:'<path d="M22.5 5.8v11.8M17 10h11M15.2 31.5h14.6"/>'},
+  i:{body:PED+'<path d="M26.5 1.8L25.0 9.3L32.3 15.6L24.8 14.1L18.5 21.4L20.0 13.9L12.7 7.6L20.2 9.1z"/>'+COL,line:'<circle cx="22.5" cy="11.6" r="1.5"/><path d="M15.2 31.5h14.6"/>'},
+  t:{body:'<path d="M16.2 31.5c2.3-2.6 3.3-4.8 3.5-7.5h5.6c.2 2.7 1.2 4.9 3.5 7.5z"/><path d="M11.5 37c.3-2.6 1.5-4.3 3.5-5.5h15c2 1.2 3.2 2.9 3.5 5.5z"/><path d="M21.8 23.6A10.6 10.6 0 0 1 16.9 3.3L17.2 7.1L18.8 11.0L14.6 12.5L18.5 14.2L16.6 18.2L20.5 16.7L21.9 20.9z"/><path d="M23.2 23.6A10.6 10.6 0 0 0 28.1 3.3L27.8 7.1L26.2 11.0L30.4 12.5L26.5 14.2L28.4 18.2L24.5 16.7L23.1 20.9z"/><rect x="15" y="21.2" width="15" height="3.4" rx="1.7"/>',line:'<path d="M15.2 31.5h14.6M17.3 20.5A9.1 9.1 0 0 1 14.8 8.2M27.7 20.5A9.1 9.1 0 0 0 30.2 8.2"/>'},
+  m:{body:'<path d="M14.5 31.5c2.6-3 3.8-6 3.8-9.5h8.4c0 3.5 1.2 6.5 3.8 9.5z"/><path d="M11.5 37c.3-2.6 1.5-4.3 3.5-5.5h15c2 1.2 3.2 2.9 3.5 5.5z"/><path d="M22.5 4c-1.3 3.4-6.8 6-6.8 11 0 3.9 3 6.3 6.8 6.3s6.8-2.4 6.8-6.3c0-5-5.5-7.6-6.8-11z"/><path d="M14.5 20.3h16c1.2 0 1.9.8 1.9 1.8v3.2c0 2.2-2.9 2.2-2.9 0 0-1.6-2-1.6-2 0v2.5c0 2.4-3 2.4-3 0v-2c0-1.6-2.2-1.6-2.2 0v.6c0 2.2-2.9 2.2-2.9 0v-1c0-1.6-2-1.6-2 0 0 2.2-4.8 2-4.8-.8v-2.5c0-1 .7-1.8 1.9-1.8z"/>',line:'<path d="M18.7 15c.1-1.9 1-3.3 2.3-4.6M15 31.5h15M16.5 20.8h12"/>'},
+  j:{body:'<path d="M17.5 33.2c1.7-1.7 2.5-3.2 2.6-5.2h4.8c.1 2 .9 3.5 2.6 5.2z"/><path d="M14 37.5c.2-2.2 1.2-3.5 2.7-4.3h11.6c1.5.8 2.5 2.1 2.7 4.3z"/><path d="M22.5 13.5c-1 2.5-5 4.5-5 8.3 0 2.8 2.2 4.5 5 4.5s5-1.7 5-4.5c0-3.8-4-5.8-5-8.3z"/><path d="M17 25.5h11c.9 0 1.4.6 1.4 1.3v1.7c0 1.6-2.2 1.6-2.2 0 0-1.1-1.5-1.1-1.5 0v1.3c0 1.7-2.2 1.7-2.2 0v-1c0-1.1-1.6-1.1-1.6 0 0 1.6-2.1 1.6-2.1 0 0-1.1-1.5-1.1-1.5 0 0 1.5-2.7 1.4-2.7-.4v-1.6c0-.7.5-1.3 1.4-1.3z"/>',line:'<path d="M19.7 21.7c.1-1.4.7-2.4 1.6-3.3M18.8 26.4h7.4"/>'},
+  u:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:'<path d="M21 11.5l2 2.5-1.5 2M24 24l-2 3 1.5 2.5"/><circle cx="20.8" cy="12.2" r=".6" class="eye"/><circle cx="24.3" cy="12.2" r=".6" class="eye"/>'},
+};
+/* the OG skin: the first models, drawn as people (and a slime with a face) */
+const OG={
   a:{body:'<circle cx="19.5" cy="10.5" r="4.3"/><path d="M13 31.5c.2-7.2 2.6-12.3 6.5-14.5 3.9 2.2 6.3 7.3 6.5 14.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h9.8c2.5.9 4.2 2.8 4.6 5.5z"/>',line:'<path d="M30.5 7.5c5.6 5.4 5.6 18.6 0 24"/><path d="M30.5 7.5v24"/><path d="M18 19.5h17.5M32.5 17l3 2.5-3 2.5"/>'},
   c:{body:'<circle cx="33.5" cy="7.5" r="3.2"/><path d="M20.5 6c-5.2 1.8-7.8 6.6-7.3 12.6L10.5 31.5h20l-2.7-12.9c.5-6-2.1-10.8-7.3-12.6z"/><path d="M9.5 37c.5-2.6 2.2-4.6 4.6-5.5h12.8c2.4.9 4.1 2.9 4.6 5.5z"/>',line:'<path d="M33.5 11v26"/><path d="M17.5 15.5h6"/><path d="M15.5 24.5c3.3 1.4 6.7 1.4 10 0"/>'},
   z:{body:'<path d="M15.5 14a7 7 0 0 1 14 0v3.5h-14z"/><path d="M14.5 31.5l1.8-12.5h12.4l1.8 12.5z"/><path d="M12 37c.4-2.7 2.1-4.6 4.6-5.5h11.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M36.5 3.5l-.9 7-5.2-3.9z"/>',line:'<path d="M8 38.5 33.5 8.5"/><path d="M22.5 7v-2.5M17.5 22h10"/>'},
@@ -23,11 +39,9 @@ const SHAPES={
   y:{body:'<path d="M16 18.5a6.5 6.5 0 0 1 13 0z"/><path d="M17 14.5c-3.2-.8-5-3.8-4.6-7.3 1.8 2.2 3.6 3.2 5.8 3.6zM28 14.5c3.2-.8 5-3.8 4.6-7.3-1.8 2.2-3.6 3.2-5.8 3.6z"/><path d="M13 31.5c.5-7 3.6-11.4 9.5-12.5 5.9 1.1 9 5.5 9.5 12.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M36.5 8.5c4 1.2 6 4.4 5.6 8.6-1.7-1.4-3.6-2-5.6-1.8z"/>',line:'<path d="M36.5 7v29"/><path d="M18 23.5c3 1.5 6 1.5 9 0"/>'},
   l:{body:'<path d="M16 16.5a6.5 6.5 0 0 1 13 0v3H16z"/><path d="M14 31.5l1.8-11.5h13.4l1.8 11.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M22.5 21l8 2.6v5.4c0 4.2-3.4 6.8-8 8.3-4.6-1.5-8-4.1-8-8.3v-5.4z"/>',line:'<path d="M22.5 25v9.5M18.5 28.5h8M22.5 10V5.5M18.5 15h8"/>'},
   i:{body:'<path d="M22.5 5.5c-5.3 1.2-8.4 6.2-8.2 12.8 2.4-1.2 5.2-1.8 8.2-1.8s5.8.6 8.2 1.8c.2-6.6-2.9-11.6-8.2-12.8z"/><path d="M13 31.5c.9-7.3 3.8-12 9.5-13.3 5.7 1.3 8.6 6 9.5 13.3z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/>',line:'<circle cx="20.3" cy="13.6" r=".9" class="eye"/><circle cx="24.7" cy="13.6" r=".9" class="eye"/><path d="M31 21.5 38.5 14M33.2 16.2l2.6 2.6"/>'},
-  /* the three below, as every piece: base, stem and collar, with the idea in the head only (trap jaws; a drop running over the collar) */
-  t:{body:'<path d="M16.2 31.5c2.3-2.6 3.3-4.8 3.5-7.5h5.6c.2 2.7 1.2 4.9 3.5 7.5z"/><path d="M11.5 37c.3-2.6 1.5-4.3 3.5-5.5h15c2 1.2 3.2 2.9 3.5 5.5z"/><path d="M21.8 23.6A10.6 10.6 0 0 1 16.9 3.3L17.2 7.1L18.8 11.0L14.6 12.5L18.5 14.2L16.6 18.2L20.5 16.7L21.9 20.9z"/><path d="M23.2 23.6A10.6 10.6 0 0 0 28.1 3.3L27.8 7.1L26.2 11.0L30.4 12.5L26.5 14.2L28.4 18.2L24.5 16.7L23.1 20.9z"/><rect x="15" y="21.2" width="15" height="3.4" rx="1.7"/>',line:'<path d="M15.2 31.5h14.6M17.3 20.5A9.1 9.1 0 0 1 14.8 8.2M27.7 20.5A9.1 9.1 0 0 0 30.2 8.2"/>'},
-  m:{body:'<path d="M14.5 31.5c2.6-3 3.8-6 3.8-9.5h8.4c0 3.5 1.2 6.5 3.8 9.5z"/><path d="M11.5 37c.3-2.6 1.5-4.3 3.5-5.5h15c2 1.2 3.2 2.9 3.5 5.5z"/><path d="M22.5 4c-1.3 3.4-6.8 6-6.8 11 0 3.9 3 6.3 6.8 6.3s6.8-2.4 6.8-6.3c0-5-5.5-7.6-6.8-11z"/><path d="M14.5 20.3h16c1.2 0 1.9.8 1.9 1.8v3.2c0 2.2-2.9 2.2-2.9 0 0-1.6-2-1.6-2 0v2.5c0 2.4-3 2.4-3 0v-2c0-1.6-2.2-1.6-2.2 0v.6c0 2.2-2.9 2.2-2.9 0v-1c0-1.6-2-1.6-2 0 0 2.2-4.8 2-4.8-.8v-2.5c0-1 .7-1.8 1.9-1.8z"/>',line:'<path d="M18.7 15c.1-1.9 1-3.3 2.3-4.6M15 31.5h15M16.5 20.8h12"/>'},
-  j:{body:'<path d="M17.5 33.2c1.7-1.7 2.5-3.2 2.6-5.2h4.8c.1 2 .9 3.5 2.6 5.2z"/><path d="M14 37.5c.2-2.2 1.2-3.5 2.7-4.3h11.6c1.5.8 2.5 2.1 2.7 4.3z"/><path d="M22.5 13.5c-1 2.5-5 4.5-5 8.3 0 2.8 2.2 4.5 5 4.5s5-1.7 5-4.5c0-3.8-4-5.8-5-8.3z"/><path d="M17 25.5h11c.9 0 1.4.6 1.4 1.3v1.7c0 1.6-2.2 1.6-2.2 0 0-1.1-1.5-1.1-1.5 0v1.3c0 1.7-2.2 1.7-2.2 0v-1c0-1.1-1.6-1.1-1.6 0 0 1.6-2.1 1.6-2.1 0 0-1.1-1.5-1.1-1.5 0 0 1.5-2.7 1.4-2.7-.4v-1.6c0-.7.5-1.3 1.4-1.3z"/>',line:'<path d="M19.7 21.7c.1-1.4.7-2.4 1.6-3.3M18.8 26.4h7.4"/>'},
-  u:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:'<path d="M21 11.5l2 2.5-1.5 2M24 24l-2 3 1.5 2.5"/><circle cx="20.8" cy="12.2" r=".6" class="eye"/><circle cx="24.3" cy="12.2" r=".6" class="eye"/>'},
+  t:{body:'<path d="M18 14.5h9v3.2a4.5 4.5 0 0 1-9 0z"/><path d="M13.5 31.5c.6-6.3 2.7-10 6-11.7l3 1.9 3-1.9c3.3 1.7 5.4 5.4 6 11.7z"/><path d="M11.5 13.2c3.2-.7 5-1.5 5.5-4.7.4-2.6 2.4-4 5.5-4s5.1 1.4 5.5 4c.5 3.2 2.3 4 5.5 4.7-2.9 1.6-6.7 2.3-11 2.3s-8.1-.7-11-2.3z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><circle cx="32" cy="25.5" r="6.3"/>',line:'<path d="M26.4 24l2.3 3 2.2-3.2 2.2 3.2 2.2-3.2 2 2.7"/><path d="M17.3 10.3c3.4 1 7 1 10.4 0"/><circle cx="20.7" cy="17.2" r=".8" class="eye"/><circle cx="24.3" cy="17.2" r=".8" class="eye"/>'},
+  m:{body:'<path d="M22.5 7.5c-2 4-5.3 5.3-8.3 9.3C11 21 8.5 25.5 8.5 29.6c0 5.4 5.3 7.9 14 7.9s14-2.5 14-7.9c0-4.1-2.5-8.6-5.7-12.8-3-4-6.3-5.3-8.3-9.3z"/>',line:'<ellipse cx="17.7" cy="25.5" rx="1.7" ry="2.4" class="eye"/><ellipse cx="27.3" cy="25.5" rx="1.7" ry="2.4" class="eye"/><path d="M19.3 30.7c2 1.6 4.4 1.6 6.4 0M13.5 24.5c.7-2.3 1.9-4.2 3.5-5.9"/>'},
+  j:{body:'<path d="M22.5 17.5c-1.3 2.7-3.5 3.5-5.5 6.1-2.1 2.7-3.6 5.5-3.6 8.2 0 3.7 3.5 5.7 9.1 5.7s9.1-2 9.1-5.7c0-2.7-1.5-5.5-3.6-8.2-2-2.6-4.2-3.4-5.5-6.1z"/>',line:'<ellipse cx="19.5" cy="29.8" rx="1.3" ry="1.9" class="eye"/><ellipse cx="25.5" cy="29.8" rx="1.3" ry="1.9" class="eye"/><path d="M21 33.6c1 .8 2 .8 3 0"/>'},
 };
 /* Skins: a light and a dark version of each, so the two sides always read apart */
 const SKINS={
@@ -37,6 +51,7 @@ const SKINS={
   ruby:{name:'ทับทิม',price:200,w:{fill:'#F4C1C1',line:'#6E1620'},b:{fill:'#8E2430',line:'#F7CACA'}},
   sapphire:{name:'ไพลิน',price:200,w:{fill:'#C5D6F2',line:'#1D3566'},b:{fill:'#25427A',line:'#C9D9F5'}},
   obsidian:{name:'นิลกาฬ',price:260,w:{fill:'#DCD6EA',line:'#2B2440'},b:{fill:'#1B1726',line:'#B59CF0'}},
+  og:{name:'OG',price:0,free:true,w:{fill:'#FBF8F1',line:'#2A2622'},b:{fill:'#2A2622',line:'#D9CFBF'}},
 };
 const ZOMBIE={w:{fill:'#CFE3BC',line:'#2F4A26'},b:{fill:'#3E5A33',line:'#CFE3BC'}};
 const svgCache={};
@@ -44,15 +59,21 @@ function rawSVG(p,skin){
   const t=C.typ(p),k=p+(t==='u'?'':skin||'classic');
   if(t==='v')return vknightSVG(C.isW(p));
   if(svgCache[k])return svgCache[k];
-  const w=C.isW(p),s=SHAPES[t],pal=t==='u'?ZOMBIE[w?'w':'b']:(SKINS[skin]||SKINS.classic)[w?'w':'b'];
+  const w=C.isW(p),s=skin==='og'&&OG[t]||SHAPES[t],pal=t==='u'?ZOMBIE[w?'w':'b']:(SKINS[skin]||SKINS.classic)[w?'w':'b'];
   const fill=pal.fill,stroke='#2A2622',line=pal.line;
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${line}" stroke="none"`)}</g></svg>`;
 }
 /* in a game, skins dress the player's own side (both sides when two people share the device or bots play) */
 const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[C.typ(p)==='j'?'m':C.typ(p)]||'classic':'classic'; /* a small slime wears the slime's */
-/* Monarch of Void: FATE SEALER has its own model: spired void crown, halo, glowing core, rune circle */
+/* Monarch of Void: FATE SEALER: a turned piece under a spired void crown, with a halo, a glowing core and a rune circle */
 function sealerSVG(w){
   const k='fs'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const f=w?'#D9CCF7':'#1E1433',o=w?'#2B1D4A':'#0C0816',d=w?'#7B4FD6':'#B99BFF',g=w?'#A46BFF':'#C08BFF',e=w?'#F3EAFF':'#E9DBFF',h=w?'#3A2366':'#120B22';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><radialGradient id="${k}a" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".55"/><stop offset=".6" stop-color="${g}" stop-opacity=".18"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient><radialGradient id="${k}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${g}"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs><circle cx="22.5" cy="24" r="21" fill="url(#${k}a)"/><ellipse cx="22.5" cy="39.2" rx="16" ry="3.6" fill="none" stroke="${g}" stroke-width="1.2" opacity=".9"/><ellipse cx="22.5" cy="39.2" rx="12" ry="2.5" fill="none" stroke="${d}" stroke-width=".8" stroke-dasharray="1.6 1.4"/><g stroke="${o}" stroke-width="1.3" stroke-linejoin="round"><path d="M16 35.5c2-3.5 2.7-7 2.7-11.5h7.6c0 4.5.7 8 2.7 11.5z" fill="${f}"/><path d="M12.5 39.3c.3-2 1.3-3.3 3-3.8h14c1.7.5 2.7 1.8 3 3.8-3.2.9-6.5 1.3-10 1.3s-6.8-.4-10-1.3z" fill="${f}"/><path d="M15 21.5C11.5 17.5 10.3 12.5 11.5 6.5c1.7 3.3 3.3 5.5 5.3 7.2.6-4.9 2.2-9.2 5.7-13.2 3.5 4 5.1 8.3 5.7 13.2 2-1.7 3.6-3.9 5.3-7.2 1.2 6 0 11-3.5 15z" fill="${h}"/><rect x="13.5" y="20.8" width="18" height="3.6" rx="1.8" fill="${f}"/></g><ellipse cx="22.5" cy="11.5" rx="13.5" ry="3.2" fill="none" stroke="${g}" stroke-width="1.3"/><ellipse cx="22.5" cy="11.5" rx="13.5" ry="3.2" fill="none" stroke="${e}" stroke-width=".450"/><circle cx="22.5" cy="16" r="3.6" fill="url(#${k}c)"/><path d="M22.5 13.3l1.5 2.7-1.5 2.7-1.5-2.7z" fill="${e}" stroke="${d}" stroke-width=".6"/><path d="M22.5 27.5v5M16.5 35.7h12" stroke="${d}" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+/* its first model, in the OG skin */
+function sealerOG(w){
+  const k='fso'+(w?'w':'b');if(svgCache[k])return svgCache[k];
   const f=w?'#D9CCF7':'#1E1433',o=w?'#2B1D4A':'#0C0816',d=w?'#7B4FD6':'#B99BFF',g=w?'#A46BFF':'#C08BFF',e=w?'#F3EAFF':'#E9DBFF',h=w?'#3A2366':'#120B22';
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><radialGradient id="${k}a" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".55"/><stop offset=".6" stop-color="${g}" stop-opacity=".18"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient><radialGradient id="${k}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${g}"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs>`
   +`<circle cx="22.5" cy="24" r="21" fill="url(#${k}a)"/>`
@@ -124,9 +145,15 @@ function wallKingSVG(w){
     +`<g fill="none" stroke="${l}" stroke-width=".9" stroke-linecap="round"><path d="M12.6 17h19.8M17 13v4M27.8 13v4M14.6 17v4M22.5 17v2M30.2 17v4M15.2 27.5h14.6M19.5 21.5v6M25.5 27.5v6M13 36h19"/></g>`
     +`<path d="M20.4 21.3v-2.2a2.1 2.1 0 0 1 4.2 0v2.2z" fill="${o}"/><path d="M12.6 12.8h3.1M19.5 12.8h1.9M25.2 12.8h1.9M30 12.8h2.4" stroke="${m}" stroke-width=".8"/><path d="M22.5 1.8v6.4M19.8 4.4h5.4" stroke="${o}" stroke-width="3" stroke-linecap="round"/><path d="M22.5 1.8v6.4M19.8 4.4h5.4" stroke="#E2B53E" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 }
-/* Banner Marshal: a king in a plumed helmet with a banner pole flying a red and a blue flag */
+/* Banner Marshal: a turned king whose crown carries a standard flying a red and a blue flag */
 function bannerSVG(w){
   const k='bm'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const g='#E2B53E',f=w?'#FBF8F1':'#2A2622',o='#2A2622',l=w?'#2A2622':'#D9CFBF';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M24 5.5h13.5l-3.3 4.2 3.3 4.3H24z" fill="#D2463C" stroke="${o}" stroke-width="1.1" stroke-linejoin="round"/><path d="M21 5.5H7.5l3.3 4.2L7.5 14H21z" fill="#3B6FD0" stroke="${o}" stroke-width="1.1" stroke-linejoin="round"/><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M14.5 34.5c2.3-3.2 3.3-6.5 3.5-10h9c.2 3.5 1.2 6.8 3.5 10z"/><path d="M10.5 39c.4-2.2 1.5-3.7 3.3-4.5h17.4c1.8.8 2.9 2.3 3.3 4.5z"/><rect x="8.5" y="38.6" width="28" height="3" rx="1"/><path d="M16 21.5l-1.5-5.5 4.2 2.2 3.8-3 3.8 3 4.2-2.2-1.5 5.5z"/><rect x="14" y="21.2" width="17" height="3.5" rx="1.7"/></g><path d="M22.5 5v11" stroke="${o}" stroke-width="3.4" stroke-linecap="round"/><path d="M22.5 5v11" stroke="#B08A4A" stroke-width="1.7" stroke-linecap="round"/><path d="M22.5.8l2.2 3.7-2.2 1.7-2.2-1.7z" fill="${g}" stroke="${o}" stroke-width="1" stroke-linejoin="round"/><path d="M14.5 34.7h16" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+}
+/* its first model, in the OG skin */
+function bannerOG(w){
+  const k='bmo'+(w?'w':'b');if(svgCache[k])return svgCache[k];
   const pal=SKINS.classic[w?'w':'b'],f=pal.fill,o='#2A2622',l=pal.line;
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M33.5 3.5v35" stroke="${o}" stroke-width="2.6" stroke-linecap="round"/><path d="M33.5 3.5v35" stroke="#B08A4A" stroke-width="1.2" stroke-linecap="round"/>`
     +`<path d="M34.3 4.5h8l-2.4 3 2.4 3h-8z" fill="#D2463C" stroke="${o}" stroke-width=".9" stroke-linejoin="round"/><path d="M34.3 11.8h7l-2.1 2.6 2.1 2.6h-7z" fill="#3B6FD0" stroke="${o}" stroke-width=".9" stroke-linejoin="round"/>`
@@ -134,9 +161,15 @@ function bannerSVG(w){
     +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 22.5c0-6.2 3.8-10.5 9-10.5s9 4.3 9 10.5z"/><path d="M11.5 37c.6-6.3 2.6-10 4.2-13.6h10.6c1.6 3.6 3.6 7.3 4.2 13.6z"/><rect x="8.5" y="36.4" width="25" height="3.4" rx="1.1"/></g>`
     +`<g fill="none" stroke="${l}" stroke-width="1.3" stroke-linecap="round"><path d="M14.5 19.8h13M21 12.6v7.2M15 31h12"/></g></svg>`;
 }
-/* Commander: a king in a long cloak holding a command baton */
+/* Commander: a turned king with a red mantle for a collar and a crown tipped with two gold orders */
 function commanderSVG(w){
   const k='cm'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const g='#E2B53E',f=w?'#FBF8F1':'#2A2622',o='#2A2622',l=w?'#2A2622':'#D9CFBF',cl=w?'#B8453F':'#7A2621';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M14.5 34.5c2.3-3.5 3.3-7.5 3.5-12h9c.2 4.5 1.2 8.5 3.5 12z"/><path d="M10.5 39c.4-2.2 1.5-3.7 3.3-4.5h17.4c1.8.8 2.9 2.3 3.3 4.5z"/><rect x="8.5" y="38.6" width="28" height="3" rx="1"/><path d="M15.5 17l-3-10.2 5.5 4.5 4.5-7 4.5 7 5.5-4.5-3 10.2z"/></g><path d="M11.5 26c1.8-4.7 5.5-7.5 11-7.5s9.2 2.8 11 7.5c-2.2-.6-3.9-.2-5.2 1.4-1.7-1.7-3.8-2-5.8-.2-2-1.8-4.1-1.5-5.8.2-1.3-1.6-3-2-5.2-1.4z" fill="${cl}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"/><rect x="14.5" y="16.3" width="16" height="3" rx="1.5" fill="${g}" stroke="${o}" stroke-width="1.1"/><g fill="${g}" stroke="${o}" stroke-width="1"><circle cx="12.5" cy="6" r="1.9"/><circle cx="32.5" cy="6" r="1.9"/></g><path d="M14.5 34.7h16" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+}
+/* its first model, in the OG skin */
+function commanderOG(w){
+  const k='cmo'+(w?'w':'b');if(svgCache[k])return svgCache[k];
   const pal=SKINS.classic[w?'w':'b'],f=pal.fill,o='#2A2622',l=pal.line,cl=w?'#B8453F':'#7A2621';
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M8.5 39.5c1.6-9.5 5-16.5 14-18.5 9 2 12.4 9 14 18.5z" fill="${cl}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"/>`
     +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M16.5 39.5c.4-6.5 2.4-11.8 6-14.5 3.6 2.7 5.6 8 6 14.5z"/><circle cx="22.5" cy="16.2" r="4.6"/><path d="M17.8 12.2l1-4.4 2 2.2 1.7-3.4 1.7 3.4 2-2.2 1 4.4z"/><rect x="7.5" y="38.6" width="30" height="3" rx="1"/></g>`
@@ -188,8 +221,11 @@ const LUM_SEAL=(()=>{
 /* the blade of light that falls on a target: point at the origin, 100 units long, straight up */
 const LUM_SWORD='<path class="sb" d="M0 0L-4.2-13-2.8-18.8-4.8-21-2.8-24V-44L-3.9-51-7.2-57.4-7.5-61.5-2.5-62-7.7-65-6.5-68-7.7-68.6-10-79 -7-76.5-5.6-73-4.8-75-1.8-76.2V-94.4L-3-96-3.8-99.6-1.2-98 0-100 1.2-98 3.8-99.6 3-96 1.8-94.4V-76.2L4.8-75 5.6-73 7-76.5 10-79 7.7-68.6 6.5-68 7.7-65 2.5-62 7.5-61.5 7.2-57.4 3.9-51 2.8-44V-24L4.8-21 2.8-18.8 4.2-13z"/><path class="sl" d="M0-3L-2.4-13 0-19 2.4-13zM-1.5-24H1.5V-32H-1.5zM-1.8-37H1.8V-46L3-53H-3L-1.8-46z"/><path class="sf" d="M0-84L1.4-73.4 14-72 1.4-70.6 0-60-1.4-70.6-14-72-1.4-73.4z"/>';
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='p')return princeSVG(C.isW(p));if(x&&x.t==='l')return luminositySVG(C.isW(p));if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
-const kingIcon=t=>t==='l'?luminositySVG(true):t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
+const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
+const kingSVG=(t,w,l,skin)=>(skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
+/* an upgraded king's skin is kept under K and its letter (Kc): only the OG one, for the three that have it */
+const pieceSVG=p=>{const x=monOf(p),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):rawSVG(p,skinOf(p))};
+const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,K.skin['K'+t]):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -279,7 +315,7 @@ const K=(()=>{
   const k=Object.assign({},KDEF,store.get('chess.kingdom',{}));
   k.gold=Math.max(0,Math.floor(+k.gold||0));
   k.units=Object.assign({},k.units);for(const t in UNITS)k.units[t]=Math.max(0,Math.min(UNITS[t].cap,k.units[t]|0));
-  k.skins=Array.isArray(k.skins)?k.skins.filter(x=>SKINS[x]):['classic'];if(!k.skins.includes('classic'))k.skins.unshift('classic');
+  k.skins=Array.isArray(k.skins)?k.skins.filter(x=>SKINS[x]):['classic'];k.skins=['classic',...k.skins.filter(x=>x!=='classic'&&x!=='og'),'og']; /* OG is free for everyone */
   k.skin=Object.assign({},k.skin);for(const t in k.skin)if(!k.skins.includes(k.skin[t]))delete k.skin[t];
   k.army=Object.assign({},k.army);k.used=Array.isArray(k.used)?k.used.filter(x=>typeof x==='string'):[];
   k.front=Object.assign({},k.front);k.tut=Array.isArray(k.tut)?k.tut.filter(x=>typeof x==='string'):[];
@@ -2471,7 +2507,9 @@ const PATCHES=[
   {v:26,date:'22 ธ.ค. 2026',title:'ทหารใหม่: นักวางกับดัก และสไลม์',go:'kingdom:hire',notes:[
     'นักวางกับดัก (160): วางกับดักที่ศัตรูมองไม่เห็น รู้แค่ว่าวางแล้วกี่อัน เหยียบหรือวิ่งผ่านแล้วติด 2 ตา ตัวที่เคยติดแล้วโดนซ้ำตายทันที',
     'สไลม์ (140): ถูกกินแล้วแตกเป็นสไลม์จิ๋ว 2 ตัว เดินมาทับกันเพื่อรวมร่างเป็นตัวใหญ่ได้',
-    'ทั้งสองตัวมีด่านสอน คลิปสกิล เสียง และใช้ใน Pick Lock กับทัพบอทสุ่มได้']},
+    'ทั้งสองตัวมีด่านสอน คลิปสกิล เสียง และใช้ใน Pick Lock กับทัพบอทสุ่มได้',
+    'โมเดลใหม่: ทหารจ้างทุกแบบ จอมบัญชา และจอมทัพธงศึก เปลี่ยนเป็นหมากกลึงเข้าชุดกับหมากปกติ',
+    'สกิน OG แจกฟรี: โมเดลรุ่นแรกทั้งหมดยังเลือกใช้ได้ในแท็บสกิน']},
   {v:25,date:'22 ธ.ค. 2026',title:'Luminosity: Prism ขังศัตรูได้',go:'kingdom:hire',notes:[
     'Prism: ศัตรูที่อยู่ในคริสตัลถูกขัง 1 ตา ขยับ กิน ใช้สกิล และรุกคิงไม่ได้ (คิงไม่โดนขัง) ศัตรูข้างนอกเข้าหรือผ่านไม่ได้เหมือนเดิม',
     'Prism: เสียงและอนิเมชันใหม่ ผลึกยักษ์พุ่งลงมาปักทีละก้อน',
@@ -2990,13 +3028,13 @@ $('#tutList').addEventListener('click',e=>{const b=e.target.closest('[data-lv]')
 function skinHTML(){
   const shop=Object.entries(SKINS).map(([id,s])=>{
     const own=K.skins.includes(id);
-    return`<div class="skin"><div class="sw">${rawSVG('N',id)}${rawSVG('n',id)}</div><b>${s.name}</b>${own?'<small>มีแล้ว</small>':`<button class="btn primary sm" data-buy="${id}"${K.gold<s.price?' disabled':''}>${COIN}${s.price}</button>`}</div>`;
+    return`<div class="skin"><div class="sw">${rawSVG(id==='og'?'A':'N',id)}${rawSVG(id==='og'?'w':'n',id)}</div><b>${s.name}</b>${s.free?'<small>แจกฟรี</small>':own?'<small>มีแล้ว</small>':`<button class="btn primary sm" data-buy="${id}"${K.gold<s.price?' disabled':''}>${COIN}${s.price}</button>`}</div>`;
   }).join('');
-  const rows=['k','q','r','b','n','p','a','z','c','s','w','y','l','i','t','m'].map(t=>{
-    const cur=K.skin[t]||'classic';
-    return`<div class="srow"><div class="s-ic">${rawSVG(t.toUpperCase(),cur)}${rawSVG(t,cur)}</div><span>${TYPE_NAME[t]}</span><div class="chips">${K.skins.map(id=>`<button class="chip${id===cur?' on':''}" data-skin="${t}:${id}" style="--f:${SKINS[id].w.fill};--l:${SKINS[id].b.fill}" aria-label="${TYPE_NAME[t]} สกิน${SKINS[id].name}" title="${SKINS[id].name}"></button>`).join('')}</div></div>`;
-  }).join('');
-  return`<div class="kp-head"><div><h3>สกิน</h3><p class="hint">ซื้อครั้งเดียว ใช้กับหมากแบบไหนก็ได้ ในเกมสกินจะแสดงกับหมากฝั่งของคุณ</p></div></div>
+  const chip=(t,n,id,cur)=>`<button class="chip${id==='og'?' og':''}${id===cur?' on':''}" data-skin="${t}:${id}" style="--f:${SKINS[id].w.fill};--l:${SKINS[id].b.fill}" aria-label="${n} สกิน${SKINS[id].name}" title="${SKINS[id].name}">${id==='og'?'OG':''}</button>`;
+  const row=(t,n,a,b,ids)=>`<div class="srow"><div class="s-ic">${a}${b}</div><span>${n}</span><div class="chips">${ids.map(id=>chip(t,n,id,K.skin[t]||'classic')).join('')}</div></div>`;
+  const rows=['k','q','r','b','n','p','a','z','c','s','w','y','l','i','t','m'].map(t=>row(t,TYPE_NAME[t],rawSVG(t.toUpperCase(),K.skin[t]),rawSVG(t,K.skin[t]),K.skins.filter(id=>id!=='og'||OG[t]))).join('')
+    +Object.keys(KING_OG).filter(t=>!KINGS[t].code||K.kings.includes(t)).map(t=>row('K'+t,KINGS[t].name,kingSVG(t,true,1,K.skin['K'+t]),kingSVG(t,false,1,K.skin['K'+t]),['classic','og'])).join('');
+  return`<div class="kp-head"><div><h3>สกิน</h3><p class="hint">ซื้อครั้งเดียว ใช้กับหมากแบบไหนก็ได้ ในเกมสกินจะแสดงกับหมากฝั่งของคุณ สกิน OG คือโมเดลรุ่นแรก มีเฉพาะทหารจ้างและราชาบางตัว</p></div></div>
     <div class="skins">${shop}</div><h4 class="sub-h">แต่งหมากแต่ละแบบ</h4><div class="srows">${rows}</div>`;
 }
 $('#ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ktab=b.dataset.t;kslot=-1;renderKingdom()});
