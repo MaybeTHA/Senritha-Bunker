@@ -285,7 +285,7 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
    put (flag j). With a Void Monarch in phase 2 or a FATE SEALER, the monarch may call one Void Knight to a free square
    next to it (flag u, from: the knight), then not again for 3 turns (c). */
 const KT='kpvfmhcol',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3))*4+(x.d?2:0)+(x.h?1:0);
-/* Luminosity (l): a king's step, never castles. Each skill takes the turn, and none can take a king:
+/* Luminosity (l): a king's step, never castles, starts without its left rook (LOSE). Each skill takes the turn, and none can take a king:
      W Blinding Witness: takes one or two enemies next to it where it stands, once a game (h: spent)
      P Prism: a 3x3 zone, centre within 3, no king in it, that enemy pieces may not enter or cross on their next turn (r: turns to wait, 4)
      L Lightspeed: two squares in a line, over and onto free squares (c: turns to wait, 3)
@@ -1327,7 +1327,7 @@ VARIANTS.kwar=makeVariant('kwar',16,16,VARIANTS.war.start,{pawnMax:3,castling:fa
 /* a start position from a back rank and a front rank (white's, left to right, upper case);
    black mirrors white's unless it is given its own (bBack, bFront, also upper case, files a to h) */
 /* kings: upgraded kings on kingdom boards, e.g. {w:'p',b:'v'} (only a plain king castles) */
-const LOSE={h:'R'};
+const LOSE={h:'R',l:'R'};
 /* the square (index in the back rank) a king type gives up, -1 for none */
 function lostAt(v,t){const L=LOSE[t];if(!L)return-1;const r=v.start.split(' ')[0].split('/').pop().replace(/\d+/g,n=>'.'.repeat(+n));return r.indexOf(L)}
 function startFrom(v,back,front,bBack,bFront,kings){
@@ -1341,7 +1341,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
   /* a Void Monarch's side fields no queen: a queen left in its line-up stands as a pawn instead */
   const noQ=(r,c)=>kt(c)==='v'?r.replace(/Q/g,'P'):r;
   back=noQ(back,'w');front=noQ(front,'w');bBack=noQ(bBack,'b');bFront=noQ(bFront,'b');
-  /* the Banner Marshal gives up one piece: its first square in the standard line-up stands as a pawn, unless a hired unit holds it */
+  /* the Banner Marshal and Luminosity give up one piece each: its first square in the standard line-up stands as a pawn, unless a hired unit holds it */
   const lose=(r,c)=>{const L=LOSE[kt(c)];if(!L)return r;const i=lostAt(v,kt(c));return i>=0&&r[i]===L?r.slice(0,i)+'P'+r.slice(i+1):r};
   back=lose(back,'w');bBack=lose(bBack,'b');
   const kx=['w','b'].filter(c=>kt(c)!=='k').map(c=>c+kt(c)+(kt(c)==='v'||kt(c)==='f'?'1:2:0:3':'')).join(',');
