@@ -369,7 +369,7 @@ function kingMoves(st,s,p,capsOnly,out,bot){
   if(capsOnly)return;
   if(x.t==='f'){if(x.n>0)for(const to of v.KG[s])if(b[to]&&isW(b[to])===w&&markable(st,to))out.push(mv(s,to,p,null,'z'))}
   else if(x.n>0&&voidCount(st,us)<2)for(const q of st.pl[us])if(markable(st,q))out.push(mv(s,q,p,null,'z'));
-  if(!x.c){const VK=w?'V':'v';for(const k of st.pl[us])if(b[k]===VK&&!st.fz[k]&&cheb(v,k,s)>1)for(const to of v.KG[s])if(!b[to])out.push(mv(k,to,VK,null,'u'))}
+  if(!x.c&&(x.t==='f'||x.l===2)){const VK=w?'V':'v';for(const k of st.pl[us])if(b[k]===VK&&!st.fz[k]&&cheb(v,k,s)>1)for(const to of v.KG[s])if(!b[to])out.push(mv(k,to,VK,null,'u'))}
 }
 /* a move that would take a Void Knight on its square: the knight turns back into what it was and the taker stays (flag j) */
 const MOVING={c:1,r:1,x:1};
