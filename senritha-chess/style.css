@@ -926,3 +926,26 @@ body[data-variant="siege"] .side{height:calc(var(--bs)*1.25)}
 .sg-rules .rimd svg{stroke-width:2.2}
 @media (prefers-reduced-motion:reduce){.shore{animation:none}.board.tide2 .sq.rim .rimc{animation:none;background:rgba(47,127,159,.45)}}
 html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
+
+/* fire wheel: the wheel's own spin, and the squares it leaves burning for a turn */
+.whl{transform-box:view-box;transform-origin:22.5px 13px}
+.sq.burn{box-shadow:inset 0 0 0 999px rgba(222,84,20,.34)}
+.sq .flm{position:absolute;left:8%;right:8%;bottom:1%;height:86%;z-index:1;pointer-events:none;transform-origin:50% 100%}
+.sq.burn:has(>.pc) .flm{z-index:3;height:46%}
+.flm svg{display:block;width:100%;height:100%;overflow:visible}
+.flm path{fill:#E8571C;stroke:#8E2A0A;stroke-width:1.1;stroke-linejoin:round}
+.flm .n{fill:#FFC53D;stroke:none}
+.flm g{transform-box:fill-box;transform-origin:50% 100%;animation:flm .62s ease-in-out infinite alternate}
+.flm .f2{animation-duration:.48s;animation-delay:-.2s}
+.flm .f3{animation-duration:.55s;animation-delay:-.35s}
+@keyframes flm{from{transform:scale(1.06,.9) skewX(3deg)}to{transform:scale(.94,1.08) skewX(-4deg)}}
+@media (prefers-reduced-motion:reduce){.flm g{animation:none}}
+/* cannon: the ball, its shadow on the board and the smoke at the mouth */
+.sq .cball,.sq .cshade{position:absolute;left:34%;top:34%;width:32%;height:32%;z-index:9;border-radius:50%;pointer-events:none;opacity:0;
+  transform-origin:50% 50%;background:radial-gradient(circle at 34% 30%,#8A8F98 0 12%,#3A3E46 38%,#17191D 100%);box-shadow:0 0 0 1px #0C0D10}
+.sq .cshade{z-index:4;top:52%;height:18%;background:rgba(20,14,8,.5);box-shadow:none}
+.sq .cpuff{position:absolute;left:50%;top:50%;width:46%;height:46%;z-index:8;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#F4F0E8 0 30%,rgba(214,206,194,.85) 60%,rgba(190,180,166,0) 72%)}
+/* Card King: the back of the card each of the two becomes on the way */
+.sq .kcard{position:absolute;left:20%;top:6%;width:60%;height:88%;z-index:9;border-radius:8%/6%;pointer-events:none;box-sizing:border-box;
+  border:2px solid #FBF6EA;background:repeating-linear-gradient(45deg,#B3261E 0 3px,#8E1A14 3px 6px);box-shadow:0 0 0 1px #2A1410,0 3px 8px rgba(0,0,0,.45)}
+.sq .kcard::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:#E2B53E;box-shadow:0 0 0 1.5px #5C3D06}
