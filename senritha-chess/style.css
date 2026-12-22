@@ -767,3 +767,21 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 @keyframes lumseal{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.h-seal>g{animation:none}}
 .h-m.lum .h-base{display:none}
+
+/* Void Monarch changing phase: chains that burst (2), colour that drains away (3) */
+.phfx{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.phfx>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.phfx svg *{transform-box:fill-box;transform-origin:center}
+.phfx>svg g{transform-box:view-box;transform-origin:0 0}
+.phfx .phk{position:absolute}.phfx .phk svg{width:100%;height:100%;display:block;overflow:visible}
+.phfx .phk svg *{transform-box:view-box;transform-origin:0 0}
+.phfx .pdim{fill:rgba(14,6,34,.72)}
+.phfx .pglow{fill:rgba(140,80,240,.55);filter:blur(.18px)}
+.phfx .pflash{fill:#F6EEFF;filter:blur(.13px) drop-shadow(0 0 .3px #A46BFF)}
+.phfx .wave{fill:none;stroke:#C9A6FF;stroke-width:.09}
+.phfx .leak{stroke:#F3EAFF;stroke-width:.07;stroke-linecap:round;stroke-dasharray:1;filter:drop-shadow(0 0 .08px #A46BFF)}
+.phfx .vsh{fill:#B98BFF;stroke:#2A1650;stroke-width:.03;stroke-linejoin:round}
+.phfx .lk{fill:none;stroke:#C5BEDB;stroke-width:.06;filter:drop-shadow(0 .02px 0 #1A1030)}
+.phfx .lk.e{fill:#8C84A6;stroke:#D9D3EA;stroke-width:.02}
+.phfx .anchor{fill:#2A1650;stroke:#A46BFF;stroke-width:.05}
+.phfx .wring{fill:none;stroke:#A46BFF;stroke-width:.05}
