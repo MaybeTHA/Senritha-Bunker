@@ -336,6 +336,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .srow>span{font-size:14px;font-weight:500;min-width:96px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .chip{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--f) 50%,var(--l) 50%);border:1.5px solid #2A2622;transition:transform .12s}
+.chip.og{width:auto;min-width:34px;padding:0 7px;border-radius:999px;background:#E9C46A;color:#2A2622;font-size:11.5px;font-weight:800;line-height:1}
 .chip:hover{transform:scale(1.1)}
 .chip.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
 
@@ -470,7 +471,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .pk-cell.front:not(.swap){opacity:.8}
 .pk-cell.swap{background:#F6E3B0}
 .pk-pawns{margin:0;font-size:12px;color:var(--muted);text-align:center}
-.pk-pool{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pk-pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pk-t{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:11.5px;line-height:1.2;text-align:center;min-width:0}
 .pk-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pk-t svg{width:30px;height:30px}
@@ -726,6 +727,18 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 
 /* ---------- Luminosity ---------- */
 .board{position:relative}
+.ring.slime{border-color:rgba(108,196,92,.95);box-shadow:0 0 14px rgba(108,196,92,.7)}
+/* traps: the owner's view of one lying on the board, the mark on a piece caught before, the jaws as they snap, the count by the player's name */
+.sq .trap{position:absolute;inset:20% 14% 8%;z-index:1;pointer-events:none;opacity:.9}
+.trap svg,.tkm svg,.snap svg,.trn svg{display:block;width:100%;height:100%;overflow:visible;fill:#7C8794;stroke:#23282E;stroke-width:1.6;stroke-linejoin:round}
+.trap circle,.tkm circle,.snap circle,.trn circle{fill:#C8452F}
+.sq .trap.tb svg{fill:#4B535D;stroke:#E7ECF2;stroke-width:1.2}
+.sq .tkm{position:absolute;left:3%;bottom:3%;width:27%;height:27%;z-index:6;pointer-events:none;border-radius:50%;background:rgba(251,248,241,.92);padding:2%;box-sizing:border-box}
+.sq .tkm.on{left:20%;bottom:0;width:60%;height:34%;background:none;padding:0}
+.sq .snap{position:absolute;inset:2%;z-index:7;pointer-events:none}
+.snap svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.caps .trn{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--fg);font-weight:600}
+.caps .trn svg{width:15px;height:15px}
 .ring.lum{border-color:rgba(214,240,255,.98);box-shadow:0 0 16px rgba(90,170,255,.95)}
 .sq .prism{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(135deg,rgba(190,228,255,.62),rgba(96,164,240,.42) 55%,rgba(214,198,255,.5));box-shadow:inset 0 0 0 1.5px rgba(238,248,255,.95),inset 0 0 14px rgba(70,140,230,.6)}
 .sq.pzb .prism{background:linear-gradient(135deg,rgba(44,78,150,.62),rgba(22,44,98,.55) 55%,rgba(74,60,140,.55));box-shadow:inset 0 0 0 1.5px rgba(140,200,255,.9),inset 0 0 14px rgba(90,170,255,.6)}
