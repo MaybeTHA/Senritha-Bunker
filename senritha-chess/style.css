@@ -899,6 +899,34 @@ body[data-variant="siege"] .side{height:calc(var(--bs)*1.25)}
 .sg-rules i svg{display:block;width:100%;height:100%}
 .sg-rules p{margin:0;font-size:14px;line-height:1.5}
 
+/* ---------- Three kings: 10 wide, 14 deep ---------- */
+body[data-variant="trio"]{--bs:min(calc((100dvh - 204px)/1.4),calc(100vw - 400px),760px)}
+body[data-variant="trio"] .board-wrap{height:calc(var(--bs)*1.4)}
+body[data-variant="trio"] .side{height:calc(var(--bs)*1.4)}
+@media (max-width:900px){
+  body[data-variant="trio"]{--bs:min(calc(100vw - 12px),calc((100dvh - 250px)/1.4),600px)}
+  body[data-variant="trio"] .side{height:auto}
+}
+.sq.rested .pc{opacity:.5}
+.siege-bar.trio .sg-head b{color:var(--fg)}
+.tr-row{display:grid;grid-template-columns:84px 1fr 52px;align-items:center;gap:8px;font-size:13px}
+.tr-row span:first-child{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tr-row b{text-align:right;font-variant-numeric:tabular-nums}
+.tr-row .sg-track.b i{background:#4A4640}
+html[data-theme="dark"] .tr-row .sg-track.b i{background:#9A9286}
+.status .pass{margin-left:auto;margin-block:-4px;flex:none}
+.sg-rules span.k3{flex-wrap:wrap}
+.sg-rules span.k3 i{width:31px;height:31px}
+.kpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.kpick[hidden]{display:none}
+.kpick button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-height:78px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:12px;line-height:1.25;color:var(--fg-2)}
+.kpick button[aria-pressed="true"]{border-color:var(--fg);background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 0 0 1px var(--fg)}
+.kpick button.full{opacity:.55}
+.kpick i{width:44px;height:44px}
+.kpick i svg{display:block;width:100%;height:100%}
+.kpick b{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--fg);color:var(--card);font-size:11px;line-height:18px;text-align:center}
+html[data-theme="dark"] .kpick i{background:#E9DDC6;border-radius:6px}
+
 /* ---------- Sinking island: water, the cracked ring that goes under next, the foam at the shore ---------- */
 .seg.wrap{flex-wrap:wrap}
 @media (max-width:480px){.seg.wrap button{flex:1 0 calc(50% - 4px)}}
