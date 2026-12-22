@@ -16,6 +16,7 @@
    Sky Anvil F: a king's step; or it leaps into the sky (flag S, st.sky) marking a square 2 or 3 away in a line, seen by all, and comes down
    there when its side's next turn ends, killing the enemy on it. Its own side may not step there meanwhile. If it cannot come down it goes back.
    Saturn O: one square straight, or up to 3 (6 on the large board) diagonally, and the left and right edges of the board are joined for it (v.OS).
+   Castle wall X (only on the siege board): never moves; the first hit cracks it (its flag in st.fl goes), the second takes it.
    A vanished assassin is off the board (st.hid): nobody's pieces see it, and a piece that lands on its square kills it. */
 (function(root){
 'use strict';
@@ -103,8 +104,8 @@ const rowOf=(v,s)=>(s/v.W)|0, colOf=(v,s)=>s%v.W;
 
 /* ---------- Hashing (Zobrist, two 32-bit halves, kept up to date by make/unmake) ---------- */
 const PI={P:0,N:1,B:2,R:3,Q:4,K:5,p:6,n:7,b:8,r:9,q:10,k:11,A:12,C:13,Z:14,S:15,U:16,a:17,c:18,z:19,s:20,u:21,
-  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47};
-const NP=48;
+  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47,X:48,x:49};
+const NP=50;
 /* extra state on kingdom boards (unit data, spent archer squares, last death) hashes through a mixer */
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
 const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*64+PI[p],
@@ -590,6 +591,7 @@ function gen(st,capsOnly,bot){
     const p=b[s];
     const t=typ(p),n0=out.length;
     if(t==='y'&&v.kd&&st.tired[us]===s)continue; /* worn out after a rampage: sits this turn out */
+    if(t==='x')continue; /* a castle wall (siege) never moves */
     if(v.kd&&st.fz[s])continue; /* frozen */
     if(t==='p'){
       const dir=w?-W:W,promoRow=w?0:v.H-1,one=s+dir;
@@ -630,6 +632,7 @@ function gen(st,capsOnly,bot){
       const P=w?'I':'i';
       for(const to of v.KG[H.sq]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(H.sq,to,P,null,'v'))}else if(isW(q)!==w&&(typ(q)!=='k'||shell(b,other(us)))&&!shielded(v,b,to))out.push(mv(H.sq,to,P,q,'x'))}
     }
+    if(v.siege&&!w){let k=0;for(const m of out)if(m.captured||typ(m.piece)==='k'||!v.siege.T.includes(m.to))out[k++]=m;out.length=k} /* defenders step on the throne only to take an intruder; their king may stand there */
     prismCut(st,out);fixRoyal(st,out);fixVK(st,out);flagCut(st,out);wallCut(st,out);skyCut(st,out);
   }
   return out;
@@ -783,7 +786,7 @@ const cheb=(v,a,b)=>Math.max(Math.abs(a%v.W-b%v.W),Math.abs(((a/v.W)|0)-((b/v.W)
 const smv=(s,p,f1,t1,f2,t2)=>{const m=mv(s,t1,p,null,'m');m.sum=[f1,t1,f2,t2];return m};
 /* only pieces worth under 4 points come (pawn, knight, bishop, archer, spearman, warrior, barbarian, raised pawn);
    a pawn may not be summoned onto the first or last rank */
-const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4};
+const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,x:1};
 const summonable=q=>PTS[typ(q)]<4;
 const spotOK=(v,piece,to)=>{const t=typ(piece);if(t!=='p'&&t!=='u')return true;const r=(to/v.W)|0;return r!==0&&r!==v.H-1};
 function summons(st,s,p,out,bot){
@@ -998,7 +1001,7 @@ function makeK0(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
   const u={castle:st.castle,ep:st.ep,epPawn:st.epPawn,half:st.half,hl:st.hl,hh:st.hh,epHashed:st.epHashed,death:st.death,nid:st.nid,caps:[],dec:[],odat:0,gr:[],
     hw:st.hid.w,hb:st.hid.b,sw:st.stl.w,sb:st.stl.b,hide:null,rev:-1,bump:null,tw:st.tired.w,tb:st.tired.b,kxw:{...st.kx.w},kxb:{...st.kx.b},own:null,
-    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,flc:st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
+    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,flc:v.siege||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
   let raised=-1;const lit=m.captured&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjd'.includes(f)&&st.fu[m.to]===1;
   const kill=sq=>{if(typ(b[sq])==='v'){u.rv.push(revertVK(st,them,sq));return false}const r=kRemove(st,them,sq);u.caps.push(r);bury(st,u,r);setDeath(st,sq);return true};
   if(f==='a'){u.odat=st.dat[m.from];if(u.odat)tg(st,DK(m.from,u.odat));st.dat[m.from]=st.id[m.to];tg(st,DK(m.from,st.dat[m.from]))}
@@ -1337,7 +1340,7 @@ function san(st,m,legal){
 }
 
 /* ---------- Evaluation ---------- */
-const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390};
+const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390,x:90};
 /* Classic 8x8 tables, from White's side, index 0 = a8 */
 const C8={
 p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
@@ -1373,7 +1376,7 @@ function buildEval(v){
   for(const ch of start)if(/[nbrqNBRQ]/.test(ch))ph+=PV[ch.toLowerCase()];
   v.phaseMax=ph;
   /* hired units borrow the closest table */
-  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b}
+  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b;T.x=new Array(N).fill(0)}
 }
 const VOID_LIFE=1000;
 function evaluate(st){
@@ -1387,13 +1390,13 @@ function evaluate(st){
     const p=b[s],t=typ(p);if(t==='k')continue;
     sc+=PV[t]+P[t][s];wMat+=PV[t];if(LF&&LF[s])sc-=Math.round(PV[t]*(LF[s]===FOREVER?.15:1-.15*LF[s])); /* a raised piece will fall soon, or cannot take bigger pieces */
     if(t==='p'){wp.push(s);const f=s%W,r=(s/W)|0;wFile[f]++;if(r>wMax[f])wMax[f]=r}
-    else if(t!=='u'&&t!=='j'){phase+=PV[t];if(t==='b')wBish++;else if(t==='r')wr.push(s);else if(t==='a'&&st.dat[s])sc+=25}
+    else if(t!=='u'&&t!=='j'&&t!=='x'){phase+=PV[t];if(t==='b')wBish++;else if(t==='r')wr.push(s);else if(t==='a'&&st.dat[s])sc+=25}
   }
   for(const s of st.pl.b){
     const p=b[s],t=typ(p);if(t==='k')continue;
     sc-=PV[t]+P[t][flip[s]];bMat+=PV[t];if(LF&&LF[s])sc+=Math.round(PV[t]*(LF[s]===FOREVER?.15:1-.15*LF[s]));
     if(t==='p'){bp.push(s);const f=s%W,r=(s/W)|0;bFile[f]++;if(r<bMin[f])bMin[f]=r}
-    else if(t!=='u'&&t!=='j'){phase+=PV[t];if(t==='b')bBish++;else if(t==='r')br.push(s);else if(t==='a'&&st.dat[s])sc-=25}
+    else if(t!=='u'&&t!=='j'&&t!=='x'){phase+=PV[t];if(t==='b')bBish++;else if(t==='r')br.push(s);else if(t==='a'&&st.dat[s])sc-=25}
   }
   if(wBish>1)sc+=30;if(bBish>1)sc-=30;
   if(LF){ /* a vanished assassin still counts, and so does a vanish not yet spent */
@@ -1454,6 +1457,11 @@ function evaluate(st){
     const kd=Math.abs(win%W-lc)+Math.abs(((win/W)|0)-lr);
     sc+=lead*(cd*12+(W+H-2-kd)*5);
   }
+  if(v.siege){ /* who holds the throne squares, and how near the attackers' pieces are to them */
+    const T=v.siege.T;
+    for(const q of T){if(attacked(v,b,q,'w',st.life))sc+=30;if(!attacked(v,b,q,'b',st.life))sc+=60}
+    for(const s of st.pl.w){const t=typ(b[s]);if(t!=='k'&&t!=='p')sc+=3*(H-Math.min(cheb(v,s,T[0]),cheb(v,s,T[1])))}
+  }
   if(st.ghost)sc+=ghostTerm(st);
   return(st.turn==='w'?sc:-sc)+10; /* small bonus for having the move */
 }
@@ -1484,7 +1492,23 @@ function setSnare(st,opt){
   for(const L of opt.snare)for(const q of L)if(!st.board[q]){at[q]+=Math.min(1,opt.wary)/L.length;any=true}
   if(any)st.snare={me:st.turn,at};
 }
-const hasPieces=(st,c)=>{for(const s of st.pl[c]){const t=typ(st.board[s]);if(t!=='p'&&t!=='k')return true}return false};
+const hasPieces=(st,c)=>{for(const s of st.pl[c]){const t=typ(st.board[s]);if(t!=='p'&&t!=='k'&&t!=='x')return true}return false};
+
+/* ---------- Siege: white storms a castle, black holds it ----------
+   White wins with any piece on a throne square (v.siege.T) as white's turn begins; black wins once it has made v.siege.N moves.
+   A side with no move loses, in check or not. The same position a third time with a check: the side giving it loses.
+   Castle walls (x) are black's: they never move, and the first hit on one only cracks it (its defence flag, st.fl). */
+function siegeEnd(st){
+  const S=st.v.siege;if(!S||st.turn!=='w')return null;
+  for(const q of S.T){const p=st.board[q];if(p&&isW(p))return{winner:'w',reason:'throne'}}
+  return st.full>S.N?{winner:'b',reason:'held'}:null;
+}
+/* score for the side to move of a siege that is over, null while it goes on */
+function siegeScore(st,ply){
+  const e=siegeEnd(st);if(!e)return null;
+  if(e.winner==='w'&&inCheck(st)&&!legalMoves(st).length)return-MATE+ply; /* mated first */
+  return e.winner===st.turn?MATE-ply:-MATE+ply;
+}
 
 /* ---------- Search ---------- */
 const MATE=100000,INF=1e9,EXACT=0,LOWER=1,UPPER=2;
@@ -1511,6 +1535,10 @@ function think(fen,opt){
   let nodes=0,stop=false;
   const tt=new Map(),killers=[],hist=new Int32Array(v.N*v.N),path=[];
   const seen=new Set();for(const f of opt.history||[])seen.add(hval(fromFEN(f,v)));
+  if(v.siege&&opt.history){ /* do not give the check that repeats a position for the third time: that loses */
+    const n={};for(const f of opt.history){const k=key(fromFEN(f,v));n[k]=(n[k]||0)+1}
+    const r=root.filter(m=>{const u=make(st,m),bad=inCheck(st)&&n[key(st)]>=2;unmake(st,m,u);return!bad});if(r.length)root=r;
+  }
   const tick=()=>{if((++nodes&511)===0&&Date.now()>deadline)stop=true;return stop};
   const order=(moves,ttKey,ply)=>{
     const k=killers[ply]||NONE;
@@ -1522,6 +1550,7 @@ function think(fen,opt){
   };
   function qs(alpha,beta,qd=0){
     if(tick())return 0;
+    if(v.siege){const e=siegeScore(st,50);if(e!==null)return e}
     const stand=evaluate(st);
     if(stand>=beta||qd>=12)return stand; /* raises keep the material count, so captures alone may not end */
     if(stand>alpha)alpha=stand;
@@ -1539,8 +1568,9 @@ function think(fen,opt){
   }
   function ab(depth,alpha,beta,ply,allowNull){
     if(tick())return 0;
-    const h=hval(st);
-    if(ply>0&&(st.half>=100||seen.has(h)||path.includes(h)))return 0;
+    const h=v.siege?((st.hh^Math.imul(st.full,0x9E3779B1))&0xFFFFF)*4294967296+(st.hl>>>0):hval(st); /* in a siege the turn number matters, and nothing is a draw */
+    if(v.siege){const e=ply>0?siegeScore(st,ply):null;if(e!==null)return e}
+    else if(ply>0&&(st.half>=100||seen.has(h)||path.includes(h)))return 0;
     const us=st.turn,them=other(us),chk=inCheck(st);
     if(chk&&ply<60)depth++;
     if(depth<=0&&v.kd&&(st.fun[them]||st.sky.w||st.sky.b)&&ply<60)depth=1; /* a lit fuse or an anvil in the sky: look on, past the blast or the fall */
@@ -1593,7 +1623,7 @@ function think(fen,opt){
     }
     if(!legal&&v.kd){const m=waits(st);if(m){legal=1;const u=make(st,m);best=-ab(depth-1,-beta,-a0,ply+1,false);unmake(st,m,u);if(stop){path.pop();return 0}bestKey=mkey(m)}}
     path.pop();
-    if(!legal)return chk?-MATE+ply:0;
+    if(!legal)return chk||v.siege?-MATE+ply:0;
     const s=best>MATE-1000?best+ply:best<-MATE+1000?best-ply:best;
     if(tt.size>1500000)tt.clear();
     tt.set(h,{d:depth,s,f:best<=a0?UPPER:best>=beta?LOWER:EXACT,m:bestKey});
@@ -1634,6 +1664,9 @@ const VARIANTS={
 /* the same two boards with hired units allowed; the start comes from the player's line-up */
 VARIANTS.kclassic=makeVariant('kclassic',8,8,VARIANTS.classic.start,{pawnMax:2,castling:true,kd:true});
 VARIANTS.kwar=makeVariant('kwar',16,16,VARIANTS.war.start,{pawnMax:3,castling:false,kd:true});
+/* the siege: 8 wide, 10 deep, thrones on d9 e9, a wall with a gate on d7 e7; every wall starts whole (flag 1) */
+VARIANTS.siege=makeVariant('siege',8,10,'r3k2r/1n4n1/2xb1x2/xxxppxxx/8/8/8/PPPPPPPP/1N1BB1N1/R2QK2R w - - 0 1 ;;;;;;;;;;;;;;;c8:1,f8:1,a7:1,b7:1,c7:1,f7:1,g7:1,h7:1',{pawnMax:1,castling:false,kd:true});
+VARIANTS.siege.siege={T:[11,12],N:36};
 /* a start position from a back rank and a front rank (white's, left to right, upper case);
    black mirrors white's unless it is given its own (bBack, bFront, also upper case, files a to h) */
 /* kings: upgraded kings on kingdom boards, e.g. {w:'p',b:'v'} (only a plain king, the Wall King, the Commander and the Lawgiver castle) */
@@ -1658,7 +1691,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
   return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`+(kx?' '+';'.repeat(10)+kx:'');
 }
 
-const Chess={VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
+const Chess={siegeEnd,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
   uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT};
 root.Chess=Chess;
 
