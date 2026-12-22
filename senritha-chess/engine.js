@@ -16,10 +16,16 @@
    Sky Anvil F: a king's step; or it leaps into the sky (flag S, st.sky) marking a square 2 or 3 away in a line, seen by all, and comes down
    there when its side's next turn ends, killing the enemy on it. Its own side may not step there meanwhile. If it cannot come down it goes back.
    Saturn O: one square straight, or up to 3 (6 on the large board) diagonally, and the left and right edges of the board are joined for it (v.OS).
-   Cannon H: up to 3 straight without taking; it takes an enemy within 5 in a straight line when exactly one piece of its own side stands
+   Cannon H: up to 3 straight without taking; it takes an enemy within 7 in a straight line when exactly one piece of its own side stands
    between, and goes to that square. Walls and crystals stop the shot, a trap below it does not.
    Fire wheel X: up to 3 straight, taking as it goes. The square it leaves and those it rolls over burn (st.fr) through the other side's next
    turn: none of that side's pieces enters or crosses them, kings aside; jumps pass over.
+   Soul Chain Ç: a king's step. It may bind an enemy within 3 worth 5 points or less (flag C, st.dat: the piece's id), one at a time. Killed while it holds
+   one, that piece dies with it (one link only). More than 4 apart, or worth more than 5, and the chain is off.
+   Draughtsman Ø: one square diagonally without taking. It takes by jumping (flag J): over an enemy next to it on a diagonal, onto the free square
+   right behind, up to 3 in one move, stopping where it likes. Stopping on the last rank it becomes a flying one, Ö: any distance along a diagonal,
+   and over an enemy at any distance, landing right behind it. Neither jumps over a king: it checks one it could jump. Its jumps pass over traps,
+   but it stops on one it lands on. These letters lie outside a to z (none were left), which isW knows.
    Castle wall { (only on the siege board, always Black's): never moves; the first hit cracks it (its flag in st.fl goes), the second takes it.
    A vanished assassin is off the board (st.hid): nobody's pieces see it, and a piece that lands on its square kills it. */
 (function(root){
@@ -29,7 +35,7 @@
 const TIDE=17,TIDE_END=85;
 const isleLevel=pn=>Math.min(4,Math.floor(pn/TIDE));
 const FILES='abcdefghijklmnopqrstuvwxyz';
-const isW=p=>p<'a';
+const isW=p=>p<'a'||p>'~'&&p<'ß'; /* capitals: A to Z, and Ç Ø Ö */
 const typ=p=>p.toLowerCase();
 const other=c=>c==='w'?'b':'w';
 const NONE=[];
@@ -94,7 +100,8 @@ function makeVariant(id,W,H,start,o){
     v.EM={p:{q:up([[[0,-1]],1]),c:up([ahead,1])},n:same(both(one(v.KN))),b:same(both(lim(DG,far))),r:same(both(lim(ST,far))),q:same(both(lim(ST.concat(DG),far))),
       k:step,m:step,y:step,g:{q:step.q,c:both(NO)},a:{q:up([[[0,-1]],1]),c:both(NO)},c:same({w:v.CM.w,b:v.CM.b}),z:same({w:v.ZM.w,b:v.ZM.b}),s:same(both(one(v.RING))),
       w:{q:up([[[0,-1]],2],[[[0,1]],1]),c:up([[[0,-1],...ahead],1])},l:same(both(v.R2)),i:same(both(one(v.AS))),v:same(both(cat(v.R2,lim(DG,1)))),t:same(both(lim(ST,1))),
-      j:{q:creep,c:up([ahead,1])},d:{q:creep,c:both(NO)},f:step,o:same(both(v.OS)),h:{q:both(lim(ST,3)),c:both(NO)},x:same(both(lim(ST,3)))};
+      j:{q:creep,c:up([ahead,1])},d:{q:creep,c:both(NO)},f:step,o:same(both(v.OS)),h:{q:both(lim(ST,3)),c:both(NO)},x:same(both(lim(ST,3))),
+      ç:step,ø:{q:both(lim(DG,1)),c:both(NO)},ö:{q:both(lim(DG,far)),c:both(NO)}};
     v.EM.u=v.EM.p;
   }
   /* castling rights kept after a move touches a square: K=1 Q=2 k=4 q=8 (classic only) */
@@ -111,8 +118,8 @@ const rowOf=(v,s)=>(s/v.W)|0, colOf=(v,s)=>s%v.W;
 
 /* ---------- Hashing (Zobrist, two 32-bit halves, kept up to date by make/unmake) ---------- */
 const PI={P:0,N:1,B:2,R:3,Q:4,K:5,p:6,n:7,b:8,r:9,q:10,k:11,A:12,C:13,Z:14,S:15,U:16,a:17,c:18,z:19,s:20,u:21,
-  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47,X:48,x:49,H:50,h:51,'{':52};
-const NP=53;
+  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47,X:48,x:49,H:50,h:51,'{':52,Ç:53,ç:54,Ø:55,ø:56,Ö:57,ö:58};
+const NP=59;
 /* extra state on kingdom boards (unit data, spent archer squares, last death) hashes through a mixer */
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
 const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*64+PI[p],
@@ -195,7 +202,7 @@ function readExtra(st,x){
   st.fu=new Uint8Array(N);st.fun={w:0,b:0};st.mi={w:'',b:''};b.mi=st.mi;st.sky={w:null,b:null};b.sky=st.sky;st.fr={w:NONE,b:NONE};b.fr=st.fr; /* fr: squares a side's fire wheel set alight, there for the other side's next turn; sky: a side's anvil in the air: sq marked, from, n own turns until it lands */ /* lit barrels and how many a side has; the type each side's mimic copies ('' : no mimic) */
   let n=0;for(let s=0;s<N;s++)if(b[s])st.id[s]=++n;st.nid=n;
   const g=(x&&x!=='-'?x:'').split(';'),list=i=>(g[i]||'').split(',').filter(Boolean);
-  for(const it of list(0)){const[a,t]=it.split('>').map(q=>sqIndex(v,q));if(a>=0&&t>=0&&b[a]&&typ(b[a])==='a'&&b[t]&&isW(b[t])===isW(b[a]))st.dat[a]=st.id[t]}
+  for(const it of list(0)){const[a,t]=it.split('>').map(q=>sqIndex(v,q));if(a>=0&&t>=0&&b[a]&&b[t]&&(typ(b[a])==='a'?isW(b[t])===isW(b[a]):typ(b[a])==='ç'&&held(v,b,a,t)))st.dat[a]=st.id[t]}
   for(const c of['w','b'])for(const it of list(c==='w'?1:2)){const s=sqIndex(v,it);if(s>=0)st.shot[c][s]=1}
   for(const it of list(3)){const[q,l]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&typ(b[s])!=='k')st.life[s]=+l===FOREVER?FOREVER:Math.max(1,Math.min(3,+l||3))}
   for(const it of list(5)){const[q,pc]=it.split('=');const s=sqIndex(v,q);if(s>=0&&pc&&PI[pc]!=null&&typ(pc)!=='k')st.grave[s]=pc}
@@ -219,9 +226,10 @@ function readExtra(st,x){
   for(const it of list(20)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.tk[q]=1}
   for(const it of list(21)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])==='d'&&!st.fu[q]){st.fu[q]=1;st.fun[isW(b[q])?'w':'b']++}}
   if(b.includes('E'))st.mi.w='p';if(b.includes('e'))st.mi.b='p';
-  for(const it of list(22)){const m=/^([wb])([a-z])$/.exec(it);if(m&&st.mi[m[1]]&&v.EM[m[2]])st.mi[m[1]]=m[2]}
+  for(const it of list(22)){const m=/^([wb])(.)$/.exec(it);if(m&&st.mi[m[1]]&&v.EM[m[2]])st.mi[m[1]]=m[2]}
   for(const it of list(23)){const m=/^([a-z]\d+)<([a-z]\d+):([12])([wb])$/.exec(it);if(!m)continue;const q=sqIndex(v,m[1]),f=sqIndex(v,m[2]);if(q>=0&&q<N&&f>=0&&f<N)st.sky[m[4]]={sq:q,from:f,n:+m[3]}}
   for(const it of list(24)){const m=/^([a-z]\d+)([wb])$/.exec(it),q=m?sqIndex(v,m[1]):-1;if(q>=0&&q<N&&!st.fr[m[2]].includes(q)&&(st.turn!==m[2]||st.ext>=0||st.cmd!==-1))st.fr[m[2]]=st.fr[m[2]].concat(q)}
+  st.cn=b.concat(st.grave).some(p=>p==='Ç'||p==='ç'); /* a chain is, or may come, into play */
   for(let s=0;s<N;s++)if(b[s]&&typ(b[s])==='v'){if(!st.og[s])st.og[s]=1;st.vd[s]=1} /* a Void Knight is a Void piece; it remembers what it was */
   for(let s=0;s<N;s++)if(b[s]){if(typ(b[s])==='u'&&!st.life[s])st.life[s]=3;if(st.life[s])st.nz[isW(b[s])?'w':'b']++}
 }
@@ -230,6 +238,7 @@ function extraStr(st,hide){
   for(let s=0;s<v.N;s++){
     const p=b[s];
     if(p&&typ(p)==='a'){const ps=partnerOf(st,isW(p)?'w':'b',s);if(ps>=0)links.push(nm(s)+'>'+nm(ps))}
+    if(p&&typ(p)==='ç'&&st.dat[s]){const ps=partnerOf(st,isW(p)?'b':'w',s);if(ps>=0)links.push(nm(s)+'>'+nm(ps))}
     if(p&&st.life[s])zs.push(nm(s)+':'+st.life[s]);
     if(st.shot.w[s])sw.push(nm(s));if(st.shot.b[s])sb.push(nm(s));
     if(st.grave[s])gv.push(nm(s)+'='+st.grave[s]);
@@ -309,14 +318,16 @@ function hit(v,b,sq,by,lf){
   for(const s of v.KN[sq])if(b[s]===N&&(!lf||ok(s)))return true;
   if(kHit(v,b,sq,by))return true;
   for(const ray of v.RR[sq])for(const s of ray){const p=b[s];if(p){if((p===R||p===Q)&&(!lf||ok(s)))return true;break}}
-  for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if((p===B||p===Q)&&(!lf||ok(s)))return true;break}}
+  for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if((p===B||p===Q)&&(!lf||ok(s)))return true;
+    if(p===(w?'Ø':'ø')&&s===ray[0]||p===(w?'Ö':'ö')){const q=behind(v,sq,ray[0]);if(q>=0&&!b[q]&&(!lf||ok(s)))return true} /* a draughtsman, if the square behind is free to land on */
+    break}}
   if(v.kd){
     const U=w?'U':'u',Cn=w?'C':'c',Zp=w?'Z':'z',Wr=w?'W':'w',Y=w?'Y':'y',L=w?'L':'l',I=w?'I':'i'; /* archers and summoners never capture by moving, so never check */
     for(const s of v.PA[w?'b':'w'][sq])if((b[s]===U||b[s]===Wr)&&(!lf||ok(s)))return true;
     {const s=w?sq+v.W:sq-v.W;if(s>=0&&s<v.N&&b[s]===Wr&&(!lf||ok(s)))return true} /* a warrior also takes straight ahead */
     for(const s of v.AS[sq])if(b[s]===I&&(!lf||ok(s)))return true;
     const M=w?'M':'m',T=w?'T':'t',J=w?'J':'j',An=w?'F':'f',Or=w?'O':'o'; /* slime, anvil: a king's step; trapper: a plus; small slime: diagonally ahead; saturn: its rays run round the board */
-    for(const s of v.KG[sq])if((b[s]===M||b[s]===An)&&(!lf||ok(s)))return true;
+    for(const s of v.KG[sq])if((b[s]===M||b[s]===An||b[s]===(w?'Ç':'ç'))&&(!lf||ok(s)))return true;
     for(const ray of v.OS[sq])for(const s of ray){const p=b[s];if(p){if(p===Or&&(!lf||ok(s)))return true;break}}
     for(const ray of v.RR[sq])if(b[ray[0]]===T&&(!lf||ok(ray[0])))return true;
     for(const s of v.PA[w?'b':'w'][sq])if(b[s]===J)return true;
@@ -327,8 +338,8 @@ function hit(v,b,sq,by,lf){
     for(const ray of v.R2[sq])if(ray.length>1&&!b[ray[0]]&&b[ray[1]]===VK&&(!lf||ok(ray[1])))return true;
     for(const ray of v.R2[sq])for(const s of ray){const p=b[s];if(p){if(p===L&&(!lf||ok(s)))return true;break}}
     const X=w?'X':'x',Cq=w?'H':'h';
-    for(const ray of v.RR[sq]){ /* fire wheel: within 3; cannon: within 5, over the one piece between, its own side's */
-      const n=Math.min(5,ray.length);let k=0;while(k<n&&!b[ray[k]])k++;if(k>=n)continue;
+    for(const ray of v.RR[sq]){ /* fire wheel: within 3; cannon: within 7, over the one piece between, its own side's */
+      const n=Math.min(7,ray.length);let k=0;while(k<n&&!b[ray[k]])k++;if(k>=n)continue;
       const p=b[ray[k]];if(p===X&&k<3&&(!lf||ok(ray[k])))return true;
       if(p==='#'||p!=='!'&&isW(p)!==w)continue;
       k++;while(k<n&&!b[ray[k]])k++;if(k<n&&b[ray[k]]===Cq&&(!lf||ok(ray[k])))return true;
@@ -346,6 +357,10 @@ function hit(v,b,sq,by,lf){
   }
   return false;
 }
+/* the square right behind sq as seen from the square next to it, -1 off the board */
+const behind=(v,sq,from)=>{const q=2*sq-from,W=v.W;return q>=0&&q<v.N&&Math.abs(q%W-sq%W)<=1?q:-1};
+/* may the chain on a hold the piece on t? */
+const held=(v,b,a,t)=>isW(b[t])!==isW(b[a])&&typ(b[t])!=='k'&&b[t]!=='{'&&PTS[typ(b[t])]<=5&&cheb(v,a,t)<=4;
 const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
 /* Upgraded kings (kingdom boards; st.kx[c].t): k the king, p the Prince, v the Void Monarch, f the FATE SEALER (below).
    Prince: a king step or a knight jump, but only to a row behind its side's most advanced other piece;
@@ -377,7 +392,7 @@ const KT='kpvfmhcoles',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,
 /* a Void piece the monarch did not mark (a promotion) hashes apart: it can never become a Void Knight */
 const VDKv=(sq,val)=>val===2?(16<<20)+sq:VDK(sq);
 /* what a Void Knight was, by index (st.og) */
-const OGT=' pnbrawzcsyltmgdeohx';
+const OGT=' pnbrawzcsyltmgdeohxçøö';
 function setKx(st,c,k,val){const x=st.kx[c];tg(st,KXK(c,kxCode(x)));x[k]=val;tg(st,KXK(c,kxCode(x)))}
 /* a Void monarch with its power: FATE SEALER in its first life, Void Monarch before phase 3 */
 const voidL1=(b,c)=>{const x=b.kx&&b.kx[c];return!!x&&(x.t==='f'&&x.l===1||x.t==='v'&&x.l<3)};
@@ -516,7 +531,7 @@ function kingMoves(st,s,p,capsOnly,out,bot){
 /* a piece of its own the Card King may trade places with */
 const swappable=(st,q)=>{const p=st.board[q];return!!p&&!'kpu'.includes(typ(p))&&!st.life[q]&&!st.fz[q]&&!st.fu[q]&&st.tired[isW(p)?'w':'b']!==q};
 /* a move that would take a Void Knight on its square: the knight turns back into what it was and the taker stays (flag j) */
-const MOVING={c:1,r:1,x:1};
+const MOVING={c:1,r:1,x:1,J:1};
 function fixVK(st,out){
   const them=other(st.turn),VK=them==='w'?'V':'v',b=st.board;let any=false;
   for(const x of st.pl[them])if(b[x]===VK){any=true;break}
@@ -524,7 +539,7 @@ function fixVK(st,out){
   const seen=new Set();let k=0;
   for(const m of out){
     if(m.captured!==VK||!MOVING[m.flag]){out[k++]=m;continue}
-    const id=m.from*4096+m.to;if(seen.has(id))continue;seen.add(id);out[k++]=mv(m.from,m.to,m.piece,VK,'j');
+    const at=m.flag==='J'?m.capSq:m.to,id=m.from*4096+at;if(seen.has(id))continue;seen.add(id);out[k++]=mv(m.from,at,m.piece,VK,'j');
   }
   out.length=k;return out;
 }
@@ -542,12 +557,12 @@ function fixRoyal(st,out){
 }
 /* d a piece takes a monarch that is not royal (it pays instead), z a monarch marks a piece (to) as Void,
    j a hit on a Void Knight (it turns back), u a monarch calls a Void Knight (from) next to it */
-const SPEC={S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1};
+const SPEC={C:1,S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1};
 /* a piece standing right behind its own paladin (one square toward its home side) cannot be taken; a king still can be checked */
 const shielded=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return false;const w=isW(p),f=w?sq-v.W:sq+v.W;return f>=0&&f<v.N&&b[f]===(w?'L':'l')};
 /* the squares a move puts one of the mover's pieces on */
 function lands(m){const f=m.flag;
-  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='z'||f==='d'||f==='j'||f==='f'||f==='D'||f==='A'||f==='B'||f==='G'||f==='W'||f==='P'||f==='R'||f==='N'||f==='T'||f==='F'||f==='S'||f==='E')return NONE;
+  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='z'||f==='d'||f==='j'||f==='f'||f==='D'||f==='A'||f==='B'||f==='G'||f==='W'||f==='P'||f==='R'||f==='N'||f==='T'||f==='F'||f==='S'||f==='E'||f==='C')return NONE;
   if(f==='X')return[m.to,m.from];
   if(f==='m')return m.sum[2]>=0?[m.sum[1],m.sum[3]]:[m.sum[1]];
   if(f==='k')return[m.to,m.to-1];if(f==='q')return[m.to,m.to+1];
@@ -603,7 +618,7 @@ function skyCut(st,out){
   out.length=k;return out;
 }
 /* a hit on a piece under a defence flag fails: the flag is spent, the attacker stays where it was (flag B, to: the victim) */
-const BOUNCE={c:1,e:1,r:1,s:1,t:1,x:1,o:1,R:1};
+const BOUNCE={J:1,c:1,e:1,r:1,s:1,t:1,x:1,o:1,R:1};
 function flagCut(st,out){
   const them=other(st.turn),fl=st.fl;let any=false;
   for(const q of st.pl[them])if(fl[q]&1){any=true;break}
@@ -611,7 +626,7 @@ function flagCut(st,out){
   const seen=new Set();let k=0;
   for(const m of out){
     if(!BOUNCE[m.flag]||!m.captured){out[k++]=m;continue}
-    const vs=m.flag==='e'?[m.capSq]:m.flag==='t'&&m.capSq>=0?[m.capSq,m.to]:[m.to],q=vs.find(x=>fl[x]&1);
+    const vs=m.flag==='e'||m.flag==='J'?[m.capSq]:m.flag==='t'&&m.capSq>=0?[m.capSq,m.to]:[m.to],q=vs.find(x=>fl[x]&1);
     if(q==null){out[k++]=m;continue}
     const id=m.from*4096+q;if(seen.has(id))continue;seen.add(id);out[k++]=mv(m.from,q,m.piece,st.board[q],'B');
   }
@@ -662,7 +677,7 @@ function gen(st,capsOnly,bot){
     }else if(t==='n'||t==='k'){
       for(const to of(t==='n'?v.KN:v.KG)[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
       if(t==='k'&&v.castling&&!capsOnly)castles(st,s,p,out);
-    }else if(v.kd&&'aczsuwylivtmjgdefohx'.includes(t)){
+    }else if(v.kd&&'aczsuwylivtmjgdefohxçøö'.includes(t)){
       genK(st,s,p,t,capsOnly,out,bot);
     }else{
       for(const ray of(t==='r'?v.RR:t==='b'?v.BR:v.QR)[s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else{if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}}
@@ -672,7 +687,7 @@ function gen(st,capsOnly,bot){
       for(let j=n0;j<out.length;j++){const m=out[j];if(!m.captured||PTS[typ(m.captured)]<=own)out[k++]=m}
       out.length=k;
     }
-    if(PL){let k=n0;for(let j=n0;j<out.length;j++){const m=out[j];if(!m.captured||!shielded(v,b,m.flag==='e'?m.capSq:m.to))out[k++]=m}out.length=k}
+    if(PL){let k=n0;for(let j=n0;j<out.length;j++){const m=out[j];if(!m.captured||m.flag==='J'||!shielded(v,b,m.flag==='e'?m.capSq:m.to))out[k++]=m}out.length=k}
   }
   if(v.kd){
     const H=st.hid[us];
@@ -803,12 +818,23 @@ function genK(st,s,p,t,capsOnly,out,bot){
     for(const ray of v.OS[s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}
   }else if(t==='x'){ /* fire wheel: straight lines up to 3; what it leaves burning is in makeK0 */
     for(const ray of v.RR[s])for(let k=0;k<3&&k<ray.length;k++){const to=ray[k],q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}
-  }else if(t==='h'){ /* cannon: straight up to 3 without taking; takes over exactly one piece of its own, up to 5 away */
+  }else if(t==='h'){ /* cannon: straight up to 3 without taking; takes over exactly one piece of its own, up to 7 away */
     for(const ray of v.RR[s]){
-      const n=Math.min(5,ray.length);let k=0;for(;k<n&&!b[ray[k]];k++)if(k<3&&!capsOnly)out.push(mv(s,ray[k],p,null,'n'));
+      const n=Math.min(7,ray.length);let k=0;for(;k<n&&!b[ray[k]];k++)if(k<3&&!capsOnly)out.push(mv(s,ray[k],p,null,'n'));
       if(k>=n||isW(b[ray[k]])!==w)continue;
       k++;while(k<n&&!b[ray[k]])k++;if(k<n&&isW(b[ray[k]])!==w)out.push(mv(s,ray[k],p,b[ray[k]],'c'));
     }
+  }else if(t==='ç'){ /* soul chain: a king's step; or binds an enemy within 3 */
+    for(const to of v.KG[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
+    if(!capsOnly){
+      let L=st.pl[other(us)].filter(x=>cheb(v,s,x)<=3&&held(v,b,s,x)&&!shielded(v,b,x)&&st.id[x]!==st.dat[s]);
+      if(bot)L=L.filter(x=>PTS[typ(b[x])]>=3).sort((x,y)=>PV[typ(b[y])]-PV[typ(b[x])]).slice(0,3);
+      for(const x of L)out.push(mv(s,x,p,null,'C'));
+    }
+  }else if(t==='ø'||t==='ö'){ /* draughtsman: a step or (flying) any distance along a diagonal; takes by jumping */
+    const fly=t==='ö';
+    if(!capsOnly)for(const ray of v.BR[s])for(const to of ray){if(b[to])break;out.push(mv(s,to,p,null,'n'));if(!fly)break}
+    jumpsOf(st,s,p,fly,out);
   }else if(t==='m'){ /* slime: a king's step */
     for(const to of v.KG[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
   }else if(t==='j'){ /* small slime: a step ahead or sideways, onto its twin to merge; takes diagonally ahead */
@@ -840,11 +866,31 @@ function genK(st,s,p,t,capsOnly,out,bot){
     if(!capsOnly&&!st.stl[us]){out.push(mv(s,s,p,null,'i'));for(const to of v.KG[s])if(b[to]==null)out.push(mv(s,to,p,null,'i'))} /* vanish where it stands, or vanish and slip one square away */
   }
 }
+/* every way a draughtsman may jump from s, each stop a move of its own: caps the squares taken, path those landed on. Walls, the other side's crystals
+   and its fire stop a jump, and it may not land where our assassin hides or our anvil comes down. What cannot simply be taken (a Void Knight, a monarch
+   that is not royal, a piece under a defence flag) is only hit first and ends it: the move is turned into what such a hit does */
+function jumpsOf(st,s,p,fly,out){
+  const v=st.v,b=st.board,us=st.turn,them=other(us),w=us==='w',own=st.life[s]===FOREVER?PTS[typ(p)]:99,vk=shell(b,them);
+  const pc=st.pz[them],fr=st.fr[them],H=st.hid[us],K=st.sky[us],stop=q=>st.wl[q]||pc>=0&&cheb(v,q,pc)<=1||fr.includes(q),caps=[],path=[],got=[];
+  const go=at=>{
+    for(const ray of v.BR[at]){
+      let i=0;if(fly)while(i<ray.length&&!b[ray[i]]&&!stop(ray[i]))i++;
+      const x=ray[i],to=ray[i+1],q=b[x];if(to==null||!q||isW(q)===w||q==='{'||b[to]||stop(x)||stop(to)||H&&H.sq===to||K&&K.sq===to)continue;
+      const t=typ(q);if(t==='k'&&!vk||PTS[t]>own&&t!=='k'||shielded(v,b,x))continue;
+      const odd=t==='k'||t==='v'||st.fl[x]&1;if(odd&&caps.length)continue;
+      caps.push(x);path.push(to);got.push(q);
+      const m=mv(s,to,p,got[0],'J',null,caps[0]);m.caps=caps.slice();m.path=path.slice();if(got[1])m.cap1=got[1];if(got[2])m.cap2=got[2];out.push(m);
+      if(!odd&&caps.length<3){b[x]=null;go(to);b[x]=q}
+      caps.pop();path.pop();got.pop();
+    }
+  };
+  b[s]=null;go(s);b[s]=p;
+}
 const cheb=(v,a,b)=>Math.max(Math.abs(a%v.W-b%v.W),Math.abs(((a/v.W)|0)-((b/v.W)|0)));
 const smv=(s,p,f1,t1,f2,t2)=>{const m=mv(s,t1,p,null,'m');m.sum=[f1,t1,f2,t2];return m};
 /* only pieces worth under 4 points come (pawn, knight, bishop, archer, spearman, warrior, barbarian, raised pawn);
    a pawn may not be summoned onto the first or last rank */
-const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,'{':1};
+const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,'{':1,ç:3,ø:3,ö:5};
 const summonable=q=>PTS[typ(q)]<4;
 const spotOK=(v,piece,to)=>{const t=typ(piece);if(t!=='p'&&t!=='u')return true;const r=(to/v.W)|0;return r!==0&&r!==v.H-1};
 function summons(st,s,p,out,bot){
@@ -872,7 +918,7 @@ function summonMove(st,s,pairs){
   const nt=st.noT;st.noT=1;const u=make(st,m),bad=unsafe(st,us);unmake(st,m,u);st.noT=nt;
   return bad?null:m;
 }
-const uid=m=>m.flag+m.from+'.'+m.to+'.'+(m.promo||'')+(m.flag==='W'?'.'+m.capSq:'')+(m.sum?'.'+m.sum.join('.'):'');
+const uid=m=>m.flag+m.from+'.'+m.to+'.'+(m.promo||'')+(m.flag==='W'?'.'+m.capSq:m.flag==='J'?'.'+m.caps.join('.'):'')+(m.sum?'.'+m.sum.join('.'):'');
 function castles(st,s,p,out){ /* classic 8x8 only */
   const v=st.v,b=st.board,w=st.turn==='w',them=w?'b':'w',home=w?60:4;
   if(s!==home||(v.kd&&!'kmce'.includes(st.kx[st.turn].t)))return;
@@ -952,8 +998,12 @@ function trapOnWay(st,m){
 /* the move as a trap on its way cuts it short, or null */
 function sprung(st,m){
   if(!st.v.kd)return null;
-  const q=trapOnWay(st,m);if(q<0)return null;
-  const us=st.turn,m2=mv(m.from,q,m.piece,null,'n'),u=makeK0(st,m2),bad=exposed(st,us);unmakeK(st,m2,u);
+  let m2;const us=st.turn;
+  if(m.flag==='J'){ /* a jump that comes down on a trap ends there */
+    const T=st.tr[other(us)],i=st.noT?-1:m.path.findIndex(q=>T.includes(q));if(i<0||i===m.path.length-1)return null;
+    m2=mv(m.from,m.path[i],m.piece,m.captured,'J',null,m.capSq);m2.caps=m.caps.slice(0,i+1);m2.path=m.path.slice(0,i+1);if(i)m2.cap1=m.cap1;
+  }else{const q=trapOnWay(st,m);if(q<0)return null;m2=mv(m.from,q,m.piece,null,'n')}
+  const u=makeK0(st,m2),bad=exposed(st,us);unmakeK(st,m2,u);
   return bad?null:m2;
 }
 function springTraps(st,u,us){
@@ -1000,10 +1050,27 @@ function blast(st,u,c){
   setCastle(st,dead.map(x=>x[0]));if(dead.length)st.half=0;
   u.boom={at,dead};
 }
-function unblast(st,u){
-  const b=st.board,L=u.bl;
+/* the chains on the board that hold a piece: whose, its id, the held piece's id, where it stands */
+function chainsOf(st){const L=[];for(const c of['w','b']){const P=c==='w'?'Ç':'ç';for(const s of st.pl[c])if(st.board[s]===P&&st.dat[s])L.push([c,st.id[s],st.dat[s],s])}return L}
+const whereIs=(st,c,id)=>{for(const x of st.pl[c])if(st.id[x]===id)return x;return-1};
+/* after what may have killed a chain: the piece it held dies with it (not for one that was raised and fell by itself), as in a blast; what those dead
+   held goes free. Then chains stretched past 4, or whose piece is gone or grew, come off. Returns the log to undo it */
+function loosen(st,u,cs){
+  const v=st.v,b=st.board,L=[],due=[];
+  for(const[c,id,h,s]of cs)if(whereIs(st,c,id)<0&&!u.dec.some(d=>d[2]&&d[2][2]===id)){const q=whereIs(st,other(c),h);if(q>=0)due.push([s,h,other(c)])}
+  if(due.length){u.sl=[];const dead=[];
+    for(const[s,h,c]of due){const q=whereIs(st,c,h);if(q<0)continue;const p=b[q],gone=burn(st,u,L,q);if(gone)dead.push(q);(u.drag||(u.drag=[])).push({at:s,sq:q,piece:p,side:c,dead:gone})}
+    if(u.sl.length){const n=u.sp.length;splitSlimes(st,u);for(let i=n;i<u.sp.length;i+=2)L.push(['s',u.sp[i],u.sp[i+1]]);u.spb=(u.spb||[]).concat(u.sp.splice(n))}
+    u.sl=null;if(dead.length){setCastle(st,dead);st.half=0;u.dragged=true}}
+  for(const c of['w','b'])for(const s of st.pl[c]){const d=st.dat[s];if(!d)continue;const t=typ(b[s]);
+    if(t==='ç'){const q=whereIs(st,other(c),d);if(q>=0&&held(v,b,s,q))continue}else if(!(t==='v'&&OGT[st.og[s]]==='ç'))continue;
+    tg(st,DK(s,d));st.dat[s]=0;L.push(['d',s,d])}
+  return L;
+}
+function unblast(st,L){
+  const b=st.board;
   for(let j=L.length-1;j>=0;j--){const x=L[j];
-    if(x[0]==='k')kRestore(st,x[1],x[2]);else if(x[0]==='v'){b[x[1]]=x[2];st.og[x[1]]=x[3]}
+    if(x[0]==='k')kRestore(st,x[1],x[2]);else if(x[0]==='v'){b[x[1]]=x[2];st.og[x[1]]=x[3]}else if(x[0]==='d')st.dat[x[1]]=x[2];
     else{plRemove(st,x[2],x[1]);b[x[1]]=null;st.id[x[1]]=0}}
 }
 /* our turn is over and our anvil comes down on its mark: the enemy there dies (a king, a piece behind its paladin, one under a defence flag and a
@@ -1068,10 +1135,11 @@ function makeK0(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
   const u={castle:st.castle,ep:st.ep,epPawn:st.epPawn,half:st.half,hl:st.hl,hh:st.hh,epHashed:st.epHashed,death:st.death,nid:st.nid,caps:[],dec:[],odat:0,gr:[],
     hw:st.hid.w,hb:st.hid.b,sw:st.stl.w,sb:st.stl.b,hide:null,rev:-1,bump:null,tw:st.tired.w,tb:st.tired.b,kxw:{...st.kx.w},kxb:{...st.kx.b},own:null,
-    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,flc:v.siege||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
+    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,la:null,lb:null,lbz:0,laz:0,drag:null,dragged:false,crown:0,flc:v.siege||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
   let raised=-1;const lit=m.captured&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjd'.includes(f)&&st.fu[m.to]===1;
   const kill=sq=>{if(typ(b[sq])==='v'){u.rv.push(revertVK(st,them,sq));return false}const r=kRemove(st,them,sq);u.caps.push(r);bury(st,u,r);setDeath(st,sq);return true};
-  if(f==='a'){u.odat=st.dat[m.from];if(u.odat)tg(st,DK(m.from,u.odat));st.dat[m.from]=st.id[m.to];tg(st,DK(m.from,st.dat[m.from]))}
+  const cs=st.cn?chainsOf(st):null;
+  if(f==='a'||f==='C'){u.odat=st.dat[m.from];if(u.odat)tg(st,DK(m.from,u.odat));st.dat[m.from]=st.id[m.to];tg(st,DK(m.from,st.dat[m.from]))}
   else if(f==='s'){kill(m.to);st.shot[us][m.to]=1;tg(st,SK(us,m.to))}
   else if(f==='r'){
     u.caps.push(kRemove(st,them,m.to));setDeath(st,m.to);
@@ -1122,7 +1190,8 @@ function makeK0(st,m){
   else if(f==='p'){}
   else{
     const capSq=f==='e'?m.capSq:m.captured?m.to:-1;
-    if(capSq>=0){u.caps.push(kRemove(st,them,capSq));bury(st,u,u.caps[0]);setDeath(st,capSq)}
+    if(f==='J'){for(const q of m.caps){const r=kRemove(st,them,q);u.caps.push(r);bury(st,u,r);setDeath(st,q)}setCastle(st,m.caps)}
+    else if(capSq>=0){u.caps.push(kRemove(st,them,capSq));bury(st,u,u.caps[0]);setDeath(st,capSq)}
     kMove(st,us,m.from,m.to,m.promo||m.piece);
     if(f==='k')kMove(st,us,m.to+1,m.to-1);else if(f==='q')kMove(st,us,m.to-2,m.to+1);
     if(m.piece==='K')st.kw=m.to;else if(m.piece==='k')st.kb=m.to;
@@ -1132,6 +1201,7 @@ function makeK0(st,m){
         const cur=b[m.to],t2=typ(cur),o=OGT.indexOf(m.promo?'p':t2);
         if(o>0){if(t2!=='v'){const VK=us==='w'?'V':'v';tp(st,cur,m.to);tp(st,VK,m.to);b[m.to]=VK}st.og[m.to]=o;tg(st,OGK(m.to,o));u.vk=1}
       }
+      if(b[m.to]===(us==='w'?'Ø':'ø')&&rt===far&&rf!==far){const X=us==='w'?'Ö':'ö';tp(st,b[m.to],m.to);tp(st,X,m.to);b[m.to]=X;u.crown=1} /* a draughtsman crowned */
       /* a Void Monarch's promoted piece takes the Void by itself, while there are fewer than 2; it can never become a Void Knight */
       if(m.promo&&!st.vd[m.to]&&typ(m.promo)!=='v'){const x=st.kx[us];if(x.t==='v'&&x.l<3&&voidCount(st,us)<2){u.te.push([m.to,0]);st.vd[m.to]=2;tg(st,VDKv(m.to,2))}}}
     if(v.castling){const c=st.castle&v.CR[m.from]&v.CR[m.to];if(c!==st.castle){st.hl^=Z.lo[Z.castle+st.castle]^Z.lo[Z.castle+c];st.hh^=Z.hi[Z.castle+st.castle]^Z.hi[Z.castle+c];st.castle=c}}
@@ -1156,12 +1226,13 @@ function makeK0(st,m){
     }
   }
   if(st.tr.w.length||st.tr.b.length)springTraps(st,u,us);
+  if(cs){u.laz=u.fzs.length;u.la=loosen(st,u,cs)}
   u.bt=u.te.length;
   if(st.mi.w||st.mi.b){if(st.mi[them]&&f!=='p'){const t=typ(m.piece);setMi(st,them,t==='e'?u[us==='w'?'miw':'mib']||'p':t)}lostMi(st)}
   if(st.epHashed)for(const s of st.ep){st.hl^=Z.lo[Z.ep+s];st.hh^=Z.hi[Z.ep+s]}
   if(f==='b'){const step=m.to>m.from?v.W:-v.W,ep=[];for(let s=m.from+step;s!==m.to;s+=step)ep.push(s);st.ep=ep;st.epPawn=m.to}
   else{st.ep=NONE;st.epPawn=-1}
-  st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.bump||u.td.length)?0:st.half+1;
+  st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.bump||u.td.length||u.dragged)?0:st.half+1;
   /* a barbarian's kill of an unguarded piece: it moves again (if it can), the turn stays; its rage grows */
   u.chain=st.chain;u.rage=st.rage;
   for(const c of['w','b']){const t=st.tired[c];if(t>=0&&(b[t]!==(c==='w'?'Y':'y'))){tg(st,TK(c,t));st.tired[c]=-1}} /* a worn-out barbarian taken or moved away */
@@ -1172,17 +1243,21 @@ function makeK0(st,m){
   if(next>=0){tg(st,CK(next,st.rage));u.stay=true;st.epHashed=false;return u}
   if(st.ext>=0){tg(st,EXK(st.ext));st.ext=-1}
   /* an attack flag's capture: the flag is spent and the piece moves once more, without taking */
-  if((f==='c'||f==='e')&&u.ext<0&&st.fl[m.to]&2&&!st.fz[m.to]&&b[m.to]&&isW(b[m.to])===(us==='w')){setFl(st,m.to,st.fl[m.to]&~2,u);st.ext=m.to;tg(st,EXK(m.to));u.stay=true;st.epHashed=false;return u}
+  if((f==='c'||f==='e'||f==='J')&&u.ext<0&&st.fl[m.to]&2&&!st.fz[m.to]&&b[m.to]&&isW(b[m.to])===(us==='w')){setFl(st,m.to,st.fl[m.to]&~2,u);st.ext=m.to;tg(st,EXK(m.to));u.stay=true;st.epHashed=false;return u}
   /* a commander's orders: after the call the first is due; after the first, the second; after that (or a stop) the turn ends */
   {const c0=st.cmd,ks=kingSq(st,us);let nc=-1;
     if(f==='G'){nc=-2;setKx(st,us,'r',3)}
-    else if(c0===-2&&!(f==='p'&&m.from===ks)){const q='ncbehwux'.includes(f)?m.to:m.from;nc=b[q]&&isW(b[q])===(us==='w')?q:-3} /* -3: the first piece left the board (or hides) */
+    else if(c0===-2&&!(f==='p'&&m.from===ks)){const q='ncbehwuxJ'.includes(f)?m.to:m.from;nc=b[q]&&isW(b[q])===(us==='w')?q:-3} /* -3: the first piece left the board (or hides) */
     if(nc!==c0){if(c0!==-1)tg(st,CMK(c0));st.cmd=nc;if(nc!==-1)tg(st,CMK(nc))}
     if(nc!==-1){u.stay=true;st.epHashed=false;return u}}
   /* the turn ends: a barbarian whose rampage ended is worn out for our next turn; last turn's weariness is over */
   {let tz=(u.chain>=0||u.ext>=0||yKill)?('opjd'.includes(f)?m.from:m.to):-1;if(tz>=0&&b[tz]!==(us==='w'?'Y':'y'))tz=-1;const ot=st.tired[us];if(ot!==tz){if(ot>=0)tg(st,TK(us,ot));st.tired[us]=tz;if(tz>=0)tg(st,TK(us,tz))}}
+  const cs2=st.cn&&(st.fun[them]||st.sky[us])?chainsOf(st):null;
   if(st.fun[them]){blast(st,u,them);if(st.mi.w||st.mi.b)lostMi(st)}
   if(st.sky[us]){if(st.sky[us].n>1)setSky(st,us,{...st.sky[us],n:1});else{land(st,u,us);if(st.mi.w||st.mi.b)lostMi(st)}}
+  if(cs2){u.lbz=u.fzs.length;u.lb=loosen(st,u,cs2);
+    if(st.mi.w||st.mi.b)lostMi(st);if(st.epPawn>=0&&!b[st.epPawn]){st.ep=NONE;st.epPawn=-1}
+    for(const h of['w','b']){const t=st.tired[h];if(t>=0&&b[t]!==(h==='w'?'Y':'y')){tg(st,TK(h,t));st.tired[h]=-1}}}
   /* the turn's end for the Void: frozen pieces thaw a turn, the call cools down, the first mark comes due, kills by Void pieces let the monarch mark again, phases change */
   if(st.fzn[us])for(const s of st.pl[us])if(st.fz[s]&&s!==u.frz&&!u.trz.includes(s))setFz(st,us,s,st.fz[s]-1,u);
   if(st.wln[us]){const o=us==='b'?8:0;for(let s=0;s<v.N;s++){const x=st.wl[s];if(x&&(x&8)===o&&s!==u.wp)setWl(st,s,(x&7)>1?x-1:0,u)}} /* our walls crumble a turn */
@@ -1216,8 +1291,10 @@ function unmakeK(st,m,u){
   for(let j=u.wls.length-1;j>=0;j--){const[sq,o]=u.wls[j],n=st.wl[sq];if(n)st.wln[n&8?'b':'w']--;if(o)st.wln[o&8?'b':'w']++;st.wl[sq]=o}
   st.mi.w=u.miw;st.mi.b=u.mib;
   const thaw=(hi,lo)=>{for(let j=hi-1;j>=lo;j--){const[sq,o,c]=u.fzs[j],n=st.fz[sq];st.fz[sq]=o;if(!n&&o)st.fzn[c]++;else if(n&&!o)st.fzn[c]--}};
-  let hi=u.fzs.length;if(u.ld){thaw(hi,u.lz);unland(st,u);hi=u.lz}
-  if(u.bl){thaw(hi,u.bz);unblast(st,u);hi=u.bz}
+  let hi=u.fzs.length;if(u.lb){thaw(hi,u.lbz);unblast(st,u.lb);hi=u.lbz}
+  if(u.ld){thaw(hi,u.lz);unland(st,u);hi=u.lz}
+  if(u.bl){thaw(hi,u.bz);unblast(st,u.bl);hi=u.bz}
+  if(u.la){thaw(hi,u.laz);unblast(st,u.la);hi=u.laz}
   thaw(hi,u.dz);st.sky.w=u.skw;st.sky.b=u.skb;
   for(let j=u.td.length-1;j>=0;j--)kRestore(st,u.td[j][0],u.td[j][1]);
   for(const q of u.tks)st.tk[q]=0;
@@ -1230,7 +1307,7 @@ function unmakeK(st,m,u){
   for(let j=u.sp.length-2;j>=0;j-=2){const q=u.sp[j];plRemove(st,u.sp[j+1],q);b[q]=null;st.id[q]=0}
   Object.assign(st.kx.w,u.kxw);Object.assign(st.kx.b,u.kxb);
   st.hid.w=u.hw;st.hid.b=u.hb;st.stl.w=u.sw;st.stl.b=u.sb;
-  if(f==='a')st.dat[m.from]=u.odat;
+  if(f==='a'||f==='C')st.dat[m.from]=u.odat;
   else if(f==='i'||f==='S')kRestore(st,us,u.hide);
   else if(f==='v'){}
   else if(f==='x')kRestore(st,them,u.caps[0]);
@@ -1255,7 +1332,7 @@ function unmakeK(st,m,u){
     if(f==='k')kBack(st,us,m.to+1,m.to-1,b[m.to-1]);else if(f==='q')kBack(st,us,m.to-2,m.to+1,b[m.to+1]);
     if(u.vk)st.og[m.to]=0;
     kBack(st,us,m.from,m.to,m.piece);
-    if(u.caps.length)kRestore(st,them,u.caps[0]);
+    for(let j=u.caps.length-1;j>=0;j--)kRestore(st,them,u.caps[j]);
     if(m.piece==='K')st.kw=m.from;else if(m.piece==='k')st.kb=m.from;
   }
   for(let j=u.gr.length-1;j>=0;j--)st.grave[u.gr[j][0]]=u.gr[j][1];
@@ -1347,7 +1424,7 @@ function waits(st){
 function insufficient(st){
   const v=st.v,minors=[];let aid=false; /* a magnet or a barrel cannot mate alone, but may help a minor piece to */
   for(let s=0;s<v.N;s++){const p=st.board[s];if(!p)continue;const t=typ(p);
-    if(t==='k'||t==='a'||t==='u')continue;if(t==='g'||t==='d'){aid=true;continue}if('prqczswylivtmjefox'.includes(t))return false;minors.push({t,s})}
+    if(t==='k'||t==='a'||t==='u')continue;if(t==='g'||t==='d'){aid=true;continue}if('prqczswylivtmjefoxç'.includes(t))return false;minors.push({t,s})}
   if(v.kd&&(st.sky.w||st.sky.b||st.hid.w||st.hid.b||voidL1(st.board,'w')||voidL1(st.board,'b')))return false;
   const lum=c=>v.kd&&st.kx[c].t==='l'&&!st.kx[c].d; /* Brilliance still to spend: with a minor piece it can mate */
   if(minors.length&&(lum('w')||lum('b')))return false;
@@ -1361,7 +1438,7 @@ function insufficient(st){
 function canMate(st,c){
   let n=0,b=0;
   if(st.v.kd&&(st.hid[c]||st.sky[c]||voidL1(st.board,c)))return true;
-  for(const p of st.board){if(!p||(c==='w')!==isW(p))continue;const t=typ(p);if('prqczswylivtmjefox'.includes(t))return true;if(t==='n'||t==='h')n++;if(t==='b')b++}
+  for(const p of st.board){if(!p||(c==='w')!==isW(p))continue;const t=typ(p);if('prqczswylivtmjefoxç'.includes(t))return true;if(t==='n'||t==='h'||t==='ø'||t==='ö')n++;if(t==='b')b++}
   return n+b>=(st.v.kd&&st.kx[c].t==='l'&&!st.kx[c].d?1:2);
 }
 function san(st,m,legal){
@@ -1369,6 +1446,8 @@ function san(st,m,legal){
   const v=st.v;let s;
   const nm=q=>sqName(v,q),L=typ(m.piece).toUpperCase();
   if(m.flag==='k')s='O-O';
+  else if(m.flag==='J')s=L+nm(m.from)+m.path.map(q=>'x'+nm(q)).join('');
+  else if(m.flag==='C')s=`${L}${nm(m.from)}~${nm(m.to)}`;
   else if(m.flag==='q')s='O-O-O';
   else if(m.flag==='a')s=`${L}${nm(m.from)}~${nm(m.to)}`;
   else if(m.flag==='s')s=`${L}${nm(m.from)}*${nm(m.to)}`;
@@ -1416,13 +1495,15 @@ function san(st,m,legal){
   }
   const u=make(st,m);const chk=inCheck(st);const mate=chk&&legalMoves(st).length===0;unmake(st,m,u);
   if(u.trap)s+=u.trap.dead?'(t)x':'(t)';
+  if(u.crown)s+='='+(st.turn==='w'?'Ö':'ö').toUpperCase();
+  if(u.drag)s+='(c)x';
   if(u.burnt||u.boom)s+='(b)';
   if(u.land)s+=u.land.back?'(s)':u.land.hit?'(s)x':'(s)';
   return s+(mate?'#':chk?'+':'');
 }
 
 /* ---------- Evaluation ---------- */
-const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390,h:330,x:350,'{':90};
+const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390,h:330,x:350,'{':90,ç:310,ø:240,ö:430};
 /* Classic 8x8 tables, from White's side, index 0 = a8 */
 const C8={
 p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
@@ -1458,7 +1539,7 @@ function buildEval(v){
   for(const ch of start)if(/[nbrqNBRQ]/.test(ch))ph+=PV[ch.toLowerCase()];
   v.phaseMax=ph;
   /* hired units borrow the closest table */
-  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b;T.h=T.b;T.x=T.n;T['{']=new Array(N).fill(0)}
+  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b;T.h=T.b;T.x=T.n;T['{']=new Array(N).fill(0);T.ç=T.n;T.ö=T.b;T.ø=T.b.map((x,s)=>x+Math.round(60*Math.pow((H-1-((s/W)|0))/(H-1),2)))}
 }
 const VOID_LIFE=1000;
 function evaluate(st){
@@ -1472,13 +1553,13 @@ function evaluate(st){
     const p=b[s],t=typ(p);if(t==='k')continue;
     sc+=PV[t]+P[t][s];wMat+=PV[t];if(LF&&LF[s])sc-=Math.round(PV[t]*(LF[s]===FOREVER?.15:1-.15*LF[s])); /* a raised piece will fall soon, or cannot take bigger pieces */
     if(t==='p'){wp.push(s);const f=s%W,r=(s/W)|0;wFile[f]++;if(r>wMax[f])wMax[f]=r}
-    else if(t!=='u'&&t!=='j'&&t!=='{'){phase+=PV[t];if(t==='b')wBish++;else if(t==='r')wr.push(s);else if(t==='a'&&st.dat[s])sc+=25}
+    else if(t!=='u'&&t!=='j'&&t!=='{'){phase+=PV[t];if(t==='b')wBish++;else if(t==='r')wr.push(s);else if((t==='a'||t==='ç')&&st.dat[s]){if(t==='a')sc+=25;else if(t==='ç'){const q=whereIs(st,'b',st.dat[s]);if(q>=0)sc+=12+Math.round(PV[typ(b[q])]*.08)}}}
   }
   for(const s of st.pl.b){
     const p=b[s],t=typ(p);if(t==='k')continue;
     sc-=PV[t]+P[t][flip[s]];bMat+=PV[t];if(LF&&LF[s])sc+=Math.round(PV[t]*(LF[s]===FOREVER?.15:1-.15*LF[s]));
     if(t==='p'){bp.push(s);const f=s%W,r=(s/W)|0;bFile[f]++;if(r<bMin[f])bMin[f]=r}
-    else if(t!=='u'&&t!=='j'&&t!=='{'){phase+=PV[t];if(t==='b')bBish++;else if(t==='r')br.push(s);else if(t==='a'&&st.dat[s])sc-=25}
+    else if(t!=='u'&&t!=='j'&&t!=='{'){phase+=PV[t];if(t==='b')bBish++;else if(t==='r')br.push(s);else if((t==='a'||t==='ç')&&st.dat[s]){if(t==='a')sc-=25;else if(t==='ç'){const q=whereIs(st,'w',st.dat[s]);if(q>=0)sc-=12+Math.round(PV[typ(b[q])]*.08)}}}
   }
   if(wBish>1)sc+=30;if(bBish>1)sc-=30;
   if(LF){ /* a vanished assassin still counts, and so does a vanish not yet spent */
@@ -1617,13 +1698,13 @@ function isleScore(st,ply){
 
 /* ---------- Search ---------- */
 const MATE=100000,INF=1e9,EXACT=0,LOWER=1,UPPER=2;
-const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,z:15,d:16,j:17,u:18,f:19,D:20,A:21,B:22,G:23,L:24,N:25,R:26,W:27,P:29,T:30,M:31,F:14,H:32,S:33,E:34,X:35};
-const capV=m=>m.captured?PV[typ(m.captured)]+(m.cap1?PV[typ(m.cap1)]:0):0;
+const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,z:15,d:16,j:17,u:18,f:19,D:20,A:21,B:22,G:23,L:24,N:25,R:26,W:27,P:29,T:30,M:31,F:14,H:32,S:33,E:34,X:35,J:36,C:37};
+const capV=m=>m.captured?PV[typ(m.captured)]+(m.cap1?PV[typ(m.cap1)]:0)+(m.cap2?PV[typ(m.cap2)]:0):0;
 /* the second victim of a Blinding Witness, as one of the 8 directions (boards are 8 or 16 wide: the row step tells which) */
 const wdir=m=>{const d=m.capSq-m.from,a=Math.abs(d),i=a===1?0:a===7||a===15?1:a===8||a===16?2:3;return i*2+(d>0?1:0)};
 const mkey=m=>m.sum?(m.sum[0]|m.sum[1]<<9|5<<21|(m.sum[2]>=0?((m.sum[2]*7+m.sum[3])&127)+1:0)<<24)
   :m.flag==='W'?m.from|m.to<<9|(m.capSq>=0?wdir(m):0)<<18|(m.capSq>=0?27:28)<<21
-  :m.from|m.to<<9|(m.promo?'qrbn'.indexOf(typ(m.promo))+1:0)<<18|(FC[m.flag]||0)<<21;
+  :m.from|m.to<<9|(m.promo?'qrbn'.indexOf(typ(m.promo))+1:m.caps?m.caps.length:0)<<18|(FC[m.flag]||0)<<21;
 const LMR=[];for(let d=0;d<64;d++){LMR[d]=[];for(let n=0;n<256;n++)LMR[d][n]=d&&n?Math.floor(0.6+Math.log(d)*Math.log(n)/2.2):0}
 function think(fen,opt){
   const v=VARIANTS[opt.variant]||VARIANTS.classic;
@@ -1814,7 +1895,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
 }
 
 const Chess={siegeEnd,isleEnd,awash,exposed,points,TIDE,TIDE_END,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT};
+  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */
