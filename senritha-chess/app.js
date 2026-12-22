@@ -206,7 +206,7 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
+const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true,cuts:true,cutsOk:false};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
@@ -326,7 +326,7 @@ const G={
 const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
 const isBot=c=>G.mode==='bvb'||(G.mode==='tut'&&c!=='w')||(G.mode==='bot'&&c!==G.human)||(G.mode==='team'&&!!G.st&&c===G.st.turn&&!!T.bots[teamCtrl()]);
 const isBotTurn=()=>isBot(G.st.turn);
-const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending&&(G.mode!=='team'||teamCtrl()===T.me);
+const canAct=()=>!G.over&&!Cut.busy&&!G.thinking&&!isBotTurn()&&!G.promoPending&&(G.mode!=='team'||teamCtrl()===T.me);
 const clockRuns=()=>G.tc&&!G.over&&G.hist.length>0&&!G.paused&&!G.away&&performance.now()>=G.busyUntil; /* the clock waits while a move is being shown */
 function parseTC(tc){if(!tc||tc==='0')return null;const[m,i]=tc.split('+').map(Number);return{base:m*60000,inc:i*1000}}
 
@@ -359,7 +359,7 @@ function newGame(o=settings){
   $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':armyTag();
   const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
   document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
-  G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
+  G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();Cut.reset();Cut.warm();
   render();
   if(G.mode==='bvb')Caster.intro();
   maybeBot();
@@ -401,13 +401,18 @@ function play(m,animate=true,score=null){
     toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${b.l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
   if(kx0&&G.mode!=='bvb'&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb')toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
-  G.busyUntil=performance.now()+(plan?plan.total:0);
-  render(plan);
-  Sfx.onMove(m,ev,plan&&plan.dur?plan.delay+plan.dur*.86:0); /* sound lands with the piece */
-  if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
-  if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
-  else if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
-  else maybeBot();
+  const total=plan?plan.total:0,h=G.hist[G.hist.length-1],over=G.over,cut=animate&&kx0?Cut.pick(m,mover,kx0):null;
+  const show=()=>{
+    G.busyUntil=cut&&!cut.before?Infinity:performance.now()+total;
+    render(plan);
+    Sfx.onMove(m,ev,plan&&plan.dur?plan.delay+plan.dur*.86:0); /* sound lands with the piece */
+    if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
+    if(cut&&!cut.before)Cut.busy=true,setTimeout(()=>Cut.inGame(cut,h,over,()=>{if(over)showEnd()}),total);
+    if(G.mode==='tut')Tut.after(m,total);
+    else if(G.over){if(!cut||cut.before)setTimeout(showEnd,total+(G.mode==='bvb'?900:250))}
+    else maybeBot();
+  };
+  if(cut&&cut.before)Cut.inGame(cut,h,over,show);else show();
 }
 function checkEnd(){
   if(G.mode==='tut')return; /* a lesson's position may be a bare or lost one */
@@ -430,7 +435,7 @@ function undo(){
   const pop=()=>{const h=G.hist.pop();G.keys.pop();G.st=C.fromFEN(h.fen,G.v);G.clocks={...h.clocks}};
   pop();
   if(G.mode==='bot')while(G.hist.length&&G.st.turn!==G.human)pop();
-  G.over=null;G.sel=-1;clearSkill();G.lastTick=performance.now();
+  G.over=null;G.sel=-1;clearSkill();G.lastTick=performance.now();if(Cut.busy){Cut.reset();G.busyUntil=0}
   G.legal=C.legalMoves(G.st);
   if(G.mode==='2p'&&settings.autoFlip)G.flipped=G.st.turn==='b';
   closeDialog('#dlgEnd');
@@ -522,6 +527,88 @@ setInterval(()=>{
     const t=$('#flowBar .fl-time'),sp=$('#flowBar .fl-span');if(t)t.textContent=fmt(flowLeft(c));if(sp)sp.textContent=`รอบนี้เหลือ ${Math.max(0,Math.ceil(flowSpan(c)/1000))} วิ`}
 },200);
 
+/* ---------- Cutscenes: short films at a king's great moment, and on its character page ----------
+   Add one: put the film in cuts/ (see README) and a line here.
+     on: 'unseal' Void Monarch enters phase 2, 'W' or 'R' that skill of Luminosity's, 'win' the king's side gives mate; leave it out
+     for a film seen only on the character page. src: the short cut a game plays; full: the whole film, for the character page.
+     by and url: whose work it is, shown with the film wherever it plays.
+   Online rooms play with the standard army, so no king there has one. */
+const TAKUN={by:'@29_takun',url:'https://www.youtube.com/@29_takun'}; /* both films used with the maker's permission */
+const CUTS=[
+  {id:'lumi',king:'l',on:'R',name:'The Absolute Radiance',src:'cuts/lumi.mp4',full:'cuts/lumi-full.mp4',poster:'cuts/lumi.jpg',...TAKUN},
+  {id:'void',king:'v',on:'unseal',name:'Monarch',src:'cuts/void.mp4',full:'cuts/void-full.mp4',poster:'cuts/void.jpg',...TAKUN},
+];
+const cutsOf=t=>CUTS.filter(c=>c.king===t);
+const cutBy=c=>c.by?`<span class="cut-by">Animation: ${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${c.by}</a>`:c.by}</span>`:'';
+const Cut={busy:false,films:{},stop:null,
+  /* a film is fetched once a game that may need it begins */
+  film(c,inGame){
+    const src=inGame?c.src:c.full||c.src;if(this.films[src])return this.films[src];
+    const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.src=src;return this.films[src]=v;
+  },
+  allowed(){return settings.cuts&&(G.mode==='bot'||G.mode==='2p'||G.mode==='bvb'&&settings.speed!=='fast')&&!reducedMotion()},
+  warm(){if(this.allowed()&&G.v.kd)for(const c of CUTS)if(c.on&&(G.st.kx.w.t===c.king||G.st.kx.b.t===c.king))this.film(c,true).load()},
+  reset(){this.busy=false;if(this.stop)this.stop()},
+  /* the film for a move just made, if any; one a move at most. A skill's film comes before its effect, the others after */
+  pick(m,mover,kx0){
+    if(!CUTS.length||!this.allowed())return null;
+    const mine=cutsOf(kx0[mover].t),find=on=>mine.find(c=>c.on===on);let c=(m.flag==='W'||m.flag==='R')&&find(m.flag);
+    if(c)return{c,before:true};
+    if(G.over)c=G.over.reason==='mate'&&G.over.winner===mover&&find('win');
+    else if(kx0[mover].l===1&&G.st.kx[mover].l===2)c=find('unseal');
+    return c?{c,before:false}:null;
+  },
+  /* play it if the game is still where it was, then go on; the clock and the bot wait for G.busyUntil */
+  inGame(cut,h,over,then){
+    if(G.hist[G.hist.length-1]!==h||G.over!==over){if(G.hist[G.hist.length-1]===h){this.busy=false;G.busyUntil=0}return}
+    const go=()=>{if(G.hist[G.hist.length-1]!==h)return;this.busy=false;G.busyUntil=0;G.lastTick=performance.now();then()};
+    if(G.away){go();return}
+    G.busyUntil=Infinity;this.busy=true;Voice.stop();
+    (settings.cutsOk?Promise.resolve(true):this.ask()).then(ok=>ok&&this.play(cut.c,true)).then(go);
+  },
+  /* the films flash: before the first one in a game, say so and let the person choose. Closing it only skips this one */
+  ask(){
+    return new Promise(res=>{
+      const d=$('#dlgCut');
+      const end=ok=>{if(!this.stop)return;this.stop=null;d.onclose=$('#cutYes').onclick=$('#cutNo').onclick=null;d.classList.remove('ask');if(!ok&&d.open)d.close();res(ok)};
+      this.stop=()=>end(false);d.classList.remove('wait');d.classList.add('ask');
+      $('#cutYes').onclick=()=>{settings.cutsOk=true;saveSettings();end(true)};
+      $('#cutNo').onclick=()=>{this.off();end(false)};
+      d.onclose=()=>{if(!d.open)end(false)};
+      if(!d.open)d.showModal();$('#cutYes').focus();
+    });
+  },
+  off(){settings.cuts=false;saveSettings();toast('ปิดคัตซีนแล้ว เปิดใหม่ได้ในหน้าต่างเกมใหม่')},
+  /* resolves when it ends, is skipped or cannot be played: a film never holds the game up */
+  play(c,inGame){
+    if(this.stop)this.stop();
+    return new Promise(res=>{
+      const d=$('#dlgCut'),v=this.film(c,inGame);let done=false,last=-1,still=0,watch=0;
+      const end=bad=>{
+        if(done)return;done=true;clearInterval(watch);this.stop=null;v.onended=v.onerror=v.onplaying=null;d.onclose=null;v.pause();
+        if(bad){for(const k in this.films)if(this.films[k]===v)delete this.films[k];if(!inGame)toast('เปิดคัตซีนไม่ได้ ลองเช็กอินเทอร์เน็ต')}
+        if(d.open)d.close();$('#cutFilm').replaceChildren();res();
+      };
+      this.stop=()=>end(false);
+      $('#cutFilm').replaceChildren(v);$('#cutCredit').innerHTML=cutBy(c);$('#cutOff').hidden=!inGame;d.classList.add('wait');
+      try{v.currentTime=0}catch(e){}
+      v.muted=!settings.sfx;v.onended=()=>end(false);v.onerror=()=>end(true);v.onplaying=()=>d.classList.remove('wait');d.onclose=()=>{if(!d.open)end(false)}; /* not a late close event from the film before */
+      if(!d.open)d.showModal();
+      if(v.error){end(true);return}
+      const start=()=>v.play().catch(e=>{if(done||document.hidden)return;if(e.name==='NotAllowedError'&&!v.muted){v.muted=true;start()}else if(e.name!=='AbortError')end(true)});
+      start();
+      /* no picture moving for 3 seconds (8 on the character page): give up. A hidden tab pauses it instead */
+      watch=setInterval(()=>{
+        if(document.hidden){if(!v.paused)v.pause();return}
+        if(v.paused&&!v.ended&&v.readyState>2)start();
+        if(v.currentTime!==last){last=v.currentTime;still=0}else if((still+=250)>=(inGame?3000:8000))end(true);
+      },250);
+    });
+  },
+};
+$('#cutSkip').addEventListener('click',()=>{if(Cut.stop)Cut.stop()});
+$('#cutOff').addEventListener('click',()=>{Cut.off();if(Cut.stop)Cut.stop()});
+
 /* ---------- Clock ---------- */
 function tickClock(){
   const now=performance.now(),dt=now-G.lastTick;G.lastTick=now;
@@ -539,7 +626,8 @@ function fmt(ms){
   const t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return`${m}:${String(s).padStart(2,'0')}`;
 }
 setInterval(()=>{
-  if(!clockRuns())return;tickClock();renderClocks();
+  if(!clockRuns()){G.lastTick=performance.now();return} /* time spent showing a move or a cutscene is nobody's */
+  tickClock();renderClocks();
   /* under ten seconds: a tick each second, sharper for the last three */
   const ms=G.clocks[G.st.turn];
   if(!G.over&&ms>0&&ms<10000){const sec=Math.ceil(ms/1000);if(sec!==G.tickSec){G.tickSec=sec;Sfx.tick(sec<=3)}}else G.tickSec=0;
@@ -551,7 +639,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222g');
+    worker=new Worker('engine.js?v=20261222i');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1684,6 +1772,7 @@ function syncForm(){
   $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
+  $('#optCuts').checked=!!draft.cuts;$('#optCuts').parentElement.hidden=!CUTS.some(c=>c.on);
   const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
@@ -1699,6 +1788,7 @@ $('#formNew').addEventListener('click',e=>{
   syncForm();
 });
 $('#optAutoFlip').addEventListener('change',e=>{draft.autoFlip=e.target.checked});
+$('#optCuts').addEventListener('change',e=>{draft.cuts=e.target.checked});
 function openNew(){draft={...settings};syncForm();const d=$('#dlgNew');d.returnValue='';d.showModal()}
 $('#btnNew').addEventListener('click',openNew);
 $('#dlgNew').addEventListener('close',()=>{
@@ -2260,6 +2350,12 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:22,date:'22 ธ.ค. 2026',title:'คัตซีน: Void Monarch และ Luminosity',go:'kingdom:hire',notes:[
+    'Void Monarch ปลดผนึกเข้าเฟส 2 และ Luminosity ใช้ Brilliance: มีคัตซีนสั้นเล่นคั่น นาฬิกาและบอทหยุดรอ',
+    'ดูคลิปเต็มได้ในหน้าตัวละครของทั้งสองราชา',
+    'กดข้ามหรือปิดคัตซีนได้ เปิดกลับในหน้าต่างเกมใหม่ คลิปมีแสงกะพริบ เกมจะถามก่อนเล่นครั้งแรก',
+    'Animation: @29_takun (ได้รับอนุญาตจากเจ้าของ)',
+    'แก้: นาฬิกาไม่หักเวลาช่วงที่หมากกำลังขยับแล้ว']},
   {v:21,date:'22 ธ.ค. 2026',title:'Luminosity โฉมใหม่',go:'kingdom:hire',notes:[
     'โมเดลใหม่: ปีกผลึกเรืองแสง 6 ใบ ยอดแหลม แกนแสง และวงแสงที่พื้น ลอยอยู่โดยไม่มีตัวและไม่มีอาวุธ',
     'ทุกสกิลเปิดวงเวทตราของ Luminosity ใต้ราชา และตราอยู่ในหน้าตัวละครด้วย',
@@ -2548,6 +2644,7 @@ function heroHTML(id){
     <div class="h-m${id==='Kl'?' lum':''}">${id==='Kl'?`<svg class="h-seal" viewBox="-104 -104 208 208" aria-hidden="true"><g>${LUM_SEAL}</g></svg>`:''}<div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
     <div class="h-r"><h3 class="ok">ข้อดี</h3><ul>${li(h.pros)}</ul><h3 class="no">ข้อเสีย</h3><ul>${li(h.cons)}</ul></div>
   </section>
+  ${king&&cutsOf(t).length?`<h3 class="h-sk">คัตซีน</h3><div class="h-cuts">${cutsOf(t).map(c=>`<figure><button class="h-cut" data-cut="${c.id}" aria-label="ดูคัตซีน ${c.name}">${c.poster?`<img src="${c.poster}" alt="" loading="lazy">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><figcaption>${c.name}${cutBy(c)}</figcaption></figure>`).join('')}</div><p class="cut-warn">คลิปมีแสงกะพริบเร็ว อาจไม่เหมาะกับผู้ที่แพ้แสงกะพริบ</p>`:''}
   <h3 class="h-sk">คำอธิบายสกิล</h3>
   ${h.skills.map((k,i)=>`<section class="h-row"><div class="clip" data-clip="${i}" style="--n:${k.s.view[1]};--fx:${k.s.view[0].charCodeAt(0)-97};--fy:${8-+k.s.view[0][1]}">
       <div class="cv" role="button" tabindex="0" aria-label="คลิปสกิล ${k.n} แตะเพื่อหยุดหรือเล่นต่อ"><div class="board" aria-hidden="true"></div><span class="cp" aria-hidden="true"></span></div><p class="clip-t"></p></div>
@@ -2569,6 +2666,7 @@ function clipToggle(el){const c=clips.find(x=>x.box.contains(el));if(c){c.paused
 $('#dlgHero').addEventListener('click',e=>{
   if(e.target===e.currentTarget||e.target.closest('[data-close]')){e.currentTarget.close();return}
   const cv=e.target.closest('.cv');if(cv){clipToggle(cv);return}
+  const cu=e.target.closest('[data-cut]');if(cu){Cut.play(CUTS.find(c=>c.id===cu.dataset.cut),false);return}
   const b=e.target.closest('.h-foot button');if(!b||b.disabled)return;
   if(b.dataset.try){const id=b.dataset.try;e.currentTarget.close();Tut.start(id,'kingdom');return}
   if(buyItem(b.dataset)){renderKingdom();e.currentTarget.querySelector('.h-buy').innerHTML=buyBtn(heroId)}
