@@ -149,7 +149,7 @@ function foresightSVG(w){
     +`<path d="M22.5 13.5v19M18.7 26.5h7.6M14.9 32.5h15.2" fill="none" stroke="${l}" stroke-width=".9"/></svg>`;
 }
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
+const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='p')return princeSVG(C.isW(p));if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
 const kingIcon=t=>t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
 
 /* ---------- Settings ---------- */
@@ -506,7 +506,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222a');
+    worker=new Worker('engine.js?v=20261222b');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -576,7 +576,7 @@ function togglePause(){
 }
 
 /* ---------- Rendering ---------- */
-const boardEl=$('#board');
+let boardEl=$('#board'); /* a skill clip borrows it while it draws (see onStage) */
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
 function render(plan){renderBoard(plan);renderPanels()}
 function renderPanels(){renderPlayers();renderStatus();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
@@ -625,8 +625,8 @@ function renderBoard0(plan){
     }
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
-    if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];if(x.t==='p')extra+='<b class="kt pr" title="เจ้าชาย">P</b>';
-      else if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
+    if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];
+      if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
     if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
@@ -2099,9 +2099,10 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
-  {v:18,date:'22 ธ.ค. 2026',title:'แก้พลหอก: รุกคิงที่ยืนติดได้ทุกทิศ',go:'kingdom:hire',notes:[
+  {v:18,date:'22 ธ.ค. 2026',title:'หน้าตัวละครใหม่พร้อมคลิปสกิล และแก้พลหอก',go:'kingdom:hire',notes:[
+    'หน้าตัวละครใหม่: กด "ดูสกิล" ในแท็บจ้างทหาร ดูค่า ท่าเดิน ข้อดี ข้อเสีย และคลิปตัวอย่างของทุกสกิล (แตะคลิปเพื่อหยุด)',
     'แก้: คิงศัตรูที่ยืนติดพลหอกถือว่าถูกรุกทั้ง 8 ทิศ เดินมาชิดพลหอกไม่ได้แล้ว (เดิมยืนทแยงข้างหน้าหรือข้างหลังตรงได้โดยไม่ถูกรุก)',
-    'เจ้าชายมีโมเดลใหม่: ทรงหมากเรียว สวมมงกุฎทองยอดสูง']},
+    'เจ้าชายมีโมเดลใหม่: ทรงหมากเรียว สวมมงกุฎทองยอดสูง ใช้บนกระดานด้วยแล้ว (แทนคิงติดป้าย P)']},
   {v:17,date:'20 ธ.ค. 2026',title:'ราชาใหม่ 4 แบบ: ผู้วางกำแพง จอมทัพธงศึก จอมบัญชา ญาณทัศน์',go:'kingdom:hire',notes:[
     'ราชาผู้วางกำแพง (350 เหรียญ): ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่อง ไม่มีใครยืนหรือผ่านได้ บังการรุกได้ อยู่ 3 ตาของเจ้าของแล้วพัง มีได้พร้อมกัน 2 อัน',
     'ข้อเสีย: เดินได้แค่แบบ + ทีละช่อง (กินได้ทั้ง 8 ช่องรอบตัว) เข้าป้อมได้',
@@ -2285,22 +2286,120 @@ function armyHTML(){
     }).join('')}</div>
     <div class="kp-foot"><small class="hint">เลือก "ทัพของฉัน" ตอนเริ่มเกมเพื่อใช้ทัพนี้ (รวมราชา) ทั้งสองฝ่ายใช้ทัพเดียวกัน</small><button class="btn" data-act="reset">คืนค่ามาตรฐาน</button></div>`;
 }
+/* shop cards stay short; the character page (openHero) explains the piece and plays its skill clips */
+function buyBtn(id){
+  const t=id[1];
+  if(id[0]==='U'){const u=UNITS[t],full=K.units[t]>=u.cap;return`<button class="btn${full?'':' primary'}" data-hire="${t}"${full||K.gold<u.price?' disabled':''}>${full?'ครบจำนวนแล้ว':`${COIN}จ้าง ${u.price}`}</button>`}
+  const u=KINGS[t],own=K.kings.includes(t);
+  return u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||K.gold<u.price?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button>`;
+}
+function heroCard(id,name,icon,sub,cls){
+  const h=HEROES[id];
+  return`<article class="unit${cls||''}"><div class="u-top"><div class="u-ic">${icon}</div><div><h4>${name}</h4><small>${sub}</small></div></div>
+    <p class="u-tag">${h.tag}</p><div class="u-btns"><button class="btn" data-hero="${id}" aria-label="ดูสกิล ${name}">ดูสกิล</button>${buyBtn(id)}</div></article>`;
+}
 function hireHTML(){
-  return`<div class="kp-head"><div><h3>จ้างทหาร</h3><p class="hint">จ่ายด้วยเหรียญทองจากการเล่น สกิลใช้แทนการเดินในตานั้น</p></div></div>
-  <div class="units">${Object.entries(UNITS).map(([t,u])=>{
-    const full=K.units[t]>=u.cap,poor=K.gold<u.price;
-    return`<article class="unit"><div class="u-top"><div class="u-ic">${sk(t.toUpperCase())}</div><div><h4>${u.name}</h4><small>มีแล้ว ${K.units[t]} จาก ${u.cap}</small></div></div>
-    <dl><dt>แต้ม</dt><dd>${VAL[t]}</dd><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
-    <button class="btn${full?'':' primary'}" data-hire="${t}"${full||poor?' disabled':''}>${full?'ครบจำนวนแล้ว':`${COIN}จ้าง ${u.price}`}</button></article>`;
-  }).join('')}</div>
+  return`<div class="kp-head"><div><h3>จ้างทหาร</h3><p class="hint">จ่ายด้วยเหรียญทองจากการเล่น กด "ดูสกิล" เพื่อดูวิธีเดินและคลิปตัวอย่าง</p></div></div>
+  <div class="units">${Object.entries(UNITS).map(([t,u])=>heroCard('U'+t,u.name,sk(t.toUpperCase()),`มีแล้ว ${K.units[t]} จาก ${u.cap}`)).join('')}</div>
   <h4 class="sub-h">อัปเกรดคิง</h4><p class="hint">ซื้อครั้งเดียว แล้วเลือกราชาในแท็บจัดทัพ ใช้เมื่อเริ่มเกมด้วย "ทัพของฉัน"</p>
-  <div class="units">${Object.entries(KINGS).filter(([t,u])=>!u.code||K.kings.includes(t)).map(([t,u])=>{
-    const own=K.kings.includes(t),poor=K.gold<u.price;
-    return`<article class="unit${u.code?' secret':''}"><div class="u-top"><div class="u-ic">${kingIcon(t)}</div><div><h4>${u.name}</h4><small>${own?'มีแล้ว':u.code?'ปลดล็อคด้วยโค้ดลับ':'อัปเกรดคิง'}</small></div></div>
-    <dl><dt>เดิน</dt><dd>${u.move}</dd><dt>สกิล</dt><dd>${u.skill}</dd><dt>ข้อเสีย</dt><dd>${u.flaw}</dd></dl>
-    ${u.lore?`<blockquote class="lore">${u.lore}</blockquote>`:''}${u.hist?`<p class="hist">${u.hist}</p>`:''}
-    ${u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||poor?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button>`}</article>`;
-  }).join('')}</div>`;
+  <div class="units">${Object.entries(KINGS).filter(([t,u])=>!u.code||K.kings.includes(t)).map(([t,u])=>heroCard('K'+t,u.name,kingIcon(t),K.kings.includes(t)?'มีแล้ว':u.code?'ปลดล็อคด้วยโค้ดลับ':'อัปเกรดคิง',u.code?' secret':'')).join('')}</div>`;
+}
+
+/* ---------- Character page: value, moves, strengths, and skill clips played on a small board by the real engine ---------- */
+const{HEROES,sceneFEN,sceneMove,passTurn}=window.Heroes;
+const KV=C.VARIANTS.kclassic;
+let heroId='',clips=[],clipEye=null;
+/* draw with the game's own board code: G and the board element stand in for the clip's, only while fn runs */
+function onStage(c,fn){
+  const keep={...G},be=boardEl;
+  Object.assign(G,{st:c.st,v:KV,mode:'bot',human:'w',hist:c.last?[{move:c.last}]:[],legal:c.legal,sel:c.sel,mode2:c.mode2,sum:c.sum,sumPick:-1,callK:c.callK,
+    flipped:false,over:null,thinking:0,ghost:null,flow:c.s.flow?{w:{on:true},b:{}}:null,flowSeen:{},promoPending:null,skinSides:['w']});
+  boardEl=c.board;
+  try{fn()}finally{for(const k of Object.keys(G))if(!(k in keep))delete G[k];Object.assign(G,keep);boardEl=be}
+}
+const kq=n=>C.sqIndex(KV,n);
+function clipDraw(c,plan){
+  onStage(c,()=>renderBoard0(plan));
+  c.board.classList.remove('can');
+  c.board.classList.toggle('flowing',!!c.s.flow);
+  for(const[q,cls]of c.marks){const e=c.board.querySelector(`[data-sq="${q}"]`);if(e)e.classList.add(cls)}
+}
+function clipAim(c,sel,x){
+  c.legal=C.legalMoves(c.st);c.sel=sel?kq(sel):-1;c.mode2=x&&x.mode||null;c.sum=x&&x.sum?x.sum.map(([a,b])=>[kq(a),kq(b)]):[];c.callK=x&&x.mode==='call'?kq(x.mv.slice(0,2)):-1;
+}
+function clipReset(c){c.st=C.fromFEN(sceneFEN(c.s),KV);c.last=null;c.marks=[];clipAim(c)}
+async function clipRun(c){
+  const id=++c.run,live=()=>c.run===id&&c.box.isConnected;
+  const wait=ms=>new Promise(r=>{let left=ms,t=performance.now();const tick=()=>{if(!live())return;const n=performance.now();if(!c.paused&&!document.hidden)left-=n-t;t=n;left<=0?r():setTimeout(tick,Math.min(120,Math.max(20,left)))};tick()});
+  const say=t=>{if(t!=null)c.cap.textContent=t};
+  for(;;){
+    clipReset(c);clipDraw(c);say(c.s.steps[0].t);await wait(700);
+    for(let i=0;i<c.s.steps.length;i++){
+      const x=c.s.steps[i];
+      if(x.reset){clipReset(c)}
+      if(x.pass){c.st=passTurn(C,c.st);c.last=null}
+      say(x.t);
+      const mine=c.st.turn==='w',act=x.mv||x.sum,sel=x.sel||(act&&mine?(x.by||x.mv.slice(0,2)):'');
+      clipAim(c,sel,x);clipDraw(c);
+      await wait(x.hold||(!act?1500:x.sel||mine?1250:650));
+      if(!act)continue;
+      const m=sceneMove(C,c.st,x);if(!m)break;
+      if(x.mark)c.marks=[[m.from,x.mark],[m.to,x.mark]];
+      const u=C.make(c.st,m);c.last=m;clipAim(c);
+      clipDraw(c,{m,ev:{},dur:reducedMotion()?0:520,delay:0,hold:0,zoom:false,banner:false,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
+      await wait(1150);
+    }
+    await wait(900);
+  }
+}
+function stopClips(){if(clipEye)clipEye.disconnect();clipEye=null;for(const c of clips)c.run++;clips=[]}
+const GRID_CLS={x:'gx',m:'gm',c:'gc',s:'gs'},GRID_KEY={x:'เดินและกิน',m:'เดินอย่างเดียว',c:'กินอย่างเดียว',s:'ช่องหลังสลับท่า'};
+function heroHTML(id){
+  const h=HEROES[id],king=id[0]==='K',t=id[1],u=king?KINGS[t]:UNITS[t],all=h.grid.join('');
+  const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  return`<header class="h-head"><h2 id="heroTitle">${u.name}</h2><p>${h.tag}</p><button class="h-x" data-close aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="h-scroll">
+  <section class="h-top">
+    <div class="h-l"><p class="h-val">ค่า <b>${king?'∞':VAL[t]}</b><small>${king?'เสียแล้วแพ้':'แต้ม'}</small></p>
+      <h3>การเดิน</h3><div class="mg" role="img" aria-label="ท่าเดิน: ${h.sym}">${[...all].map((c,i)=>`<i class="${(i%2?'d ':'')+(GRID_CLS[c]||'')}">${c==='@'?(king?kingIcon(t):sk(t.toUpperCase())):''}</i>`).join('')}</div>
+      <p class="h-sym">${h.sym}</p><ul class="h-key">${Object.keys(GRID_KEY).filter(c=>all.includes(c)).map(c=>`<li><i class="${GRID_CLS[c]}"></i>${GRID_KEY[c]}</li>`).join('')}</ul></div>
+    <div class="h-m"><div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
+    <div class="h-r"><h3 class="ok">ข้อดี</h3><ul>${li(h.pros)}</ul><h3 class="no">ข้อเสีย</h3><ul>${li(h.cons)}</ul></div>
+  </section>
+  <h3 class="h-sk">คำอธิบายสกิล</h3>
+  ${h.skills.map((k,i)=>`<section class="h-row"><div class="clip" data-clip="${i}" style="--n:${k.s.view[1]};--fx:${k.s.view[0].charCodeAt(0)-97};--fy:${8-+k.s.view[0][1]}">
+      <div class="cv" role="button" tabindex="0" aria-label="คลิปสกิล ${k.n} แตะเพื่อหยุดหรือเล่นต่อ"><div class="board" aria-hidden="true"></div><span class="cp" aria-hidden="true"></span></div><p class="clip-t"></p></div>
+    <div class="h-txt"><h4>${k.n}</h4><p>${k.d}</p></div></section>`).join('')}
+  ${u.lore?`<blockquote class="lore">${u.lore}</blockquote>`:''}${u.hist?`<p class="hist">${u.hist}</p>`:''}
+  </div><footer class="h-foot">${buyBtn(id)}</footer>`;
+}
+function openHero(id){
+  if(!HEROES[id])return;
+  stopClips();heroId=id;
+  const d=$('#dlgHero');d.innerHTML=heroHTML(id);if(!d.open)d.showModal();
+  clips=[...d.querySelectorAll('.clip')].map(box=>({box,s:HEROES[id].skills[+box.dataset.clip].s,board:box.querySelector('.board'),cap:box.querySelector('.clip-t'),run:0,on:false,paused:false,marks:[],sel:-1}));
+  for(const c of clips){clipReset(c);clipDraw(c);c.cap.textContent=c.s.steps[0].t}
+  clipEye=new IntersectionObserver(es=>{for(const e of es){const c=clips.find(x=>x.box===e.target);if(!c||c.on===e.isIntersecting)continue;c.on=e.isIntersecting;if(c.on)clipRun(c);else c.run++}},{root:d.querySelector('.h-scroll'),threshold:.35});
+  for(const c of clips)clipEye.observe(c.box);
+  d.querySelector('.h-scroll').scrollTop=0;
+}
+function clipToggle(el){const c=clips.find(x=>x.box.contains(el));if(c){c.paused=!c.paused;c.box.classList.toggle('paused',c.paused)}}
+$('#dlgHero').addEventListener('click',e=>{
+  if(e.target===e.currentTarget||e.target.closest('[data-close]')){e.currentTarget.close();return}
+  const cv=e.target.closest('.cv');if(cv){clipToggle(cv);return}
+  const b=e.target.closest('.h-foot button');if(!b||b.disabled)return;
+  if(buyItem(b.dataset)){renderKingdom();e.currentTarget.querySelector('.h-foot').innerHTML=buyBtn(heroId)}
+});
+$('#dlgHero').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('cv')){e.preventDefault();clipToggle(e.target)}});
+$('#dlgHero').addEventListener('close',stopClips);
+/* hire a piece or buy a king; true when it went through */
+function buyItem(d){
+  if(d.kbuy){
+    const t=d.kbuy,u=KINGS[t];if(!u||u.code||K.kings.includes(t)||K.gold<u.price)return false;
+    K.gold-=u.price;K.kings.push(t);saveK();Sfx.promote(0);toast(`ได้${u.name}แล้ว ไปเลือกในแท็บจัดทัพได้เลย`);return true;
+  }
+  const t=d.hire,u=UNITS[t];if(!u||K.units[t]>=u.cap||K.gold<u.price)return false;
+  K.gold-=u.price;K.units[t]++;saveK();Sfx.promote(0);toast(`จ้าง${u.name}แล้ว ไปวางในแท็บกองทัพได้เลย`);return true;
 }
 function skinHTML(){
   const shop=Object.entries(SKINS).map(([id,s])=>{
@@ -2327,16 +2426,8 @@ $('#kpanel').addEventListener('click',e=>{
   }
   else if(d.act==='reset'){K.army[kvar]=STD_BACK[kvar];K.front[kvar]=STD_FRONT[kvar];saveK();kslot=-1}
   else if(d.king){if(d.king==='k'||K.kings.includes(d.king)){K.king[kvar]=d.king;saveK();Sfx.move(0)}}
-  else if(d.kbuy){
-    const t=d.kbuy,u=KINGS[t];if(!u||u.code||K.kings.includes(t)||K.gold<u.price)return;
-    K.gold-=u.price;K.kings.push(t);saveK();Sfx.promote(0);toast(`ได้${u.name}แล้ว ไปเลือกในแท็บจัดทัพได้เลย`);
-  }
-  else if(d.hire){
-    const t=d.hire,u=UNITS[t];
-    if(K.units[t]>=u.cap||K.gold<u.price)return;
-    K.gold-=u.price;K.units[t]++;saveK();Sfx.promote(0);
-    toast(`จ้าง${u.name}แล้ว ไปวางในแท็บกองทัพได้เลย`);
-  }
+  else if(d.hero){openHero(d.hero);return}
+  else if(d.kbuy||d.hire){if(!buyItem(d))return}
   else if(d.buy){
     const s=SKINS[d.buy];if(!s||K.skins.includes(d.buy)||K.gold<s.price)return;
     K.gold-=s.price;K.skins.push(d.buy);saveK();Sfx.promote(0);toast(`ได้สกิน${s.name}แล้ว`);
