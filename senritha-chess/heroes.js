@@ -1,7 +1,7 @@
 /* Character pages: short facts, a move grid and skill clips. A clip is a scene the real engine plays, so it always
    follows the rules (every step must be a legal move).
-   grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance.
-   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before, fu lit barrels, mi what the mimics copy); view [top-left square, size];
+   grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance, k the squares an anvil may aim at.
+   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before, fu lit barrels, mi what the mimics copy, sky "d5<d2:1w" an anvil in the air); view [top-left square, size];
    steps: {t caption, sel square shown selected, mode skill being aimed (via the piece a magnet drags), mv "d2f3", f move flag, sum pairs of a summon,
    and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
@@ -62,6 +62,16 @@ Km:{tag:'เสกกำแพงปิดทาง',grid:['.....','.cxc.','.x@x
       s:{pos:'Kd2 rd6 kh8',kx:'wm',view:['b6',5],steps:[{t:'เรือกำลังรุกคิง',hold:1300},{t:'เลือกช่องวางกำแพง',mode:'wall',mv:'d2d4',f:'f'},{t:'แนวรุกถูกปิดแล้ว',hold:1500}]}},
     {n:'กินได้รอบตัว',d:'เดินได้แค่แนวตรง แต่ถ้ามีศัตรูอยู่ช่องทแยงก็กินได้',
       s:{pos:'Kd3 ne4 kh8',kx:'wm',view:['b6',5],steps:[{t:'เดินทแยงไม่ได้ แต่กินทแยงได้',sel:'d3',hold:2000},{t:'กินม้า',mv:'d3e4'}]}},
+  ]},
+Ke:{tag:'ห้ามหมาก 1 ชนิดเดินทั้งกระดาน',grid:['.....','.xxx.','.x@x.','.xxx.','.....'],sym:'แบบคิง',
+  pros:['หยุดศัตรูได้ทั้งชนิดในตาเดียว','แก้การรุกได้โดยไม่ต้องหนี','เข้าป้อมได้'],cons:['หมากชนิดเดียวกันของเราโดนด้วย','ตรากฎใช้ทั้งตา แล้วรอ 5 ตา','ควีนโดนห้ามแค่ 1 ตา','ห้ามคิงไม่ได้'],
+  skills:[
+    {n:'ตรากฎ',d:'ใช้ 1 ตาเลือกหมาก 1 ชนิดที่ศัตรูมี หมากชนิดนั้นเดิน กิน และรุกไม่ได้ฝ่ายละ 2 ตา แต่ยังถูกกินได้ตามปกติ',
+      s:{pos:'Kb2 Be3 rd6 rf4 ph7 kg8',kx:'we',view:['b8',7],steps:[{t:'ศัตรูมีเรือ 2 ตัว',hold:1100},{t:'ตรากฎห้ามเรือเดิน',mode:'law',mv:'b2d6',f:'E'},{t:'เรือขยับไม่ได้ ศัตรูต้องเดินตัวอื่น',mv:'g8g7'},{t:'เก็บเรือได้เลย',mv:'e3f4'}]}},
+    {n:'ใช้แก้การรุกได้',d:'ถ้าตัวที่รุกอยู่ถูกห้าม การรุกจะหายไปทันที 2 ตา พอครบแล้วมันกลับมารุกได้อีก รีบพาราชาหนีก่อน',
+      s:{pos:'Kb2 Pa2 Pc3 rb8 nf6 kh8',kx:'we',view:['a8',8],steps:[{t:'เรือกำลังรุกราชา',hold:1100},{t:'ห้ามเรือเดิน การรุกหายไป',mode:'law',mv:'b2b8',f:'E'},{t:'เรือยังยืนอยู่ แต่รุกไม่ได้',mv:'f6e4'},{t:'พาราชาหนีก่อนครบ 2 ตา',mv:'b2c2'}]}},
+    {n:'โดนทั้งสองฝ่าย',d:'หมากชนิดเดียวกันของเราก็หยุดด้วย ควีนโดนแค่ฝ่ายละ 1 ตา ตรากฎแล้วต้องรอ 5 ตาจึงตราใหม่ได้',
+      s:{pos:'Kc2 Qd3 qe6 pg7 kh8',kx:'we',view:['b8',7],steps:[{t:'ห้ามควีนเดิน',mode:'law',mv:'c2e6',f:'E'},{t:'ควีนศัตรูหยุด 1 ตา',mv:'h8g8'},{t:'ควีนของเราก็หยุด 1 ตาเหมือนกัน',sel:'d3',hold:1900},{t:'ต้องเดินตัวอื่นไปก่อน',mv:'c2d2'},{t:'ครบแล้ว ควีนศัตรูเดินได้อีกครั้ง',mv:'e6e5'}]}},
   ]},
 Kv:{tag:'ราชาแห่ง Void โตได้ 3 เฟส',grid:['.....','.sxs.','.x@x.','.sxs.','.....'],sym:'+ สลับกับ x',note:'เฟส 2 เดินแบบควีน ไกลสุด 5 ช่อง',
   pros:['สร้าง Void Knight ได้','เฟส 2 เดินแบบควีนและไม่ถูกรุก','มองเห็นทางตาย'],cons:['ช่วงแรกอ่อนแอ ถูกรุกได้','ไม่มีควีน และเลื่อนขั้นเป็นควีนไม่ได้','Void หรือ Void Knight ตายหมด พลังหายถาวร (เฟส 3)','เข้าป้อมไม่ได้'],
@@ -206,13 +216,31 @@ Ue:{tag:'เดินแบบตัวที่ศัตรูเพิ่ง�
     {n:'รุกคิงได้',d:'คิงที่อยู่ในระยะของร่างปัจจุบันถือว่าโดนรุก ศัตรูแก้ได้ด้วยการหนี กิน หรือเดินหมากแบบอื่นให้เราเปลี่ยนร่าง',
       s:{pos:'Kh1 Eb4 ke6 qg7',view:['b7',6],steps:[{pass:1,t:'ศัตรูเดินควีน',mv:'g7g6'},{t:'เป็นควีนระยะ 2 ช่อง เดินไปรุกคิง',mv:'b4c4'},{t:'คิงหนี เราก็กลายเป็นคิงตาม',mv:'e6d7'},{t:'ศัตรูเดินอะไร เราเป็นตัวนั้น',hold:1500}]}},
   ]},
+Uf:{tag:'ลอยขึ้นฟ้า แล้วตกลงมาทับ',grid:['k.k.k','.xxx.','kx@xk','.xxx.','k.k.k'],sym:'แบบคิง + เล็ง 2 ถึง 3 ช่อง',
+  pros:['ข้ามหมากและกำแพงได้ทุกอย่าง','ฆ่าตัวที่หนีไม่ได้หรือถูกตรึงอยู่','ลอยอยู่ไม่มีใครกินได้'],cons:['ศัตรูเห็นช่องที่เล็ง และมีเวลาหนี 1 ตา','หมากเราเดินเข้าช่องนั้นไม่ได้','ลอยได้ทีละ 1 อัน','เล็งคิงไม่ได้'],
+  skills:[
+    {n:'ลอยขึ้นฟ้า',d:'ใช้ 1 ตาเล็งช่องที่ห่าง 2 หรือ 3 ช่องในแนวตรงหรือทแยง ศัตรูเดิน 1 ตา เราเดินอีก 1 ตา แล้วทั่งตกลงมา ใครยืนอยู่ตรงนั้นตาย',
+      s:{pos:'Kb1 Re3 Pc3 Fh4 be7 ke8 pc7',view:['c8',6],steps:[{t:'บิชอปบังคิงอยู่ ขยับหนีไม่ได้',hold:1200},{t:'เล็งบิชอป แล้วลอยขึ้นฟ้า',mode:'sky',mv:'h4e7',f:'S'},{t:'ศัตรูมีเวลา 1 ตา',mv:'c7c6'},{t:'เราเดินตัวอื่น แล้วทั่งก็ตกลงมา',mv:'c3c4'},{t:'บิชอปตาย และคิงถูกรุกฆาต',hold:1600}]}},
+    {n:'ลงจอดช่องว่างข้างคิง',d:'ช่องที่เล็งถือว่าเราคุมอยู่ คิงศัตรูเดินเข้าไม่ได้ พอทั่งลงจอดข้างคิงก็รุกทันที ถ้ามีพวกเราคุมช่องนั้นไว้ คิงกินทั่งไม่ได้',
+      s:{pos:'Kb1 Rg1 Fe5 kh8 ph7 pf7',view:['a8',8],steps:[{t:'เรือคุมช่องข้างคิงอยู่',hold:1100},{t:'เล็งช่องว่างข้างคิง',mode:'sky',mv:'e5g7',f:'S'},{t:'คิงศัตรูเข้าช่องนั้นไม่ได้',mv:'f7f5'},{t:'เดินให้เรือยังคุมช่องเดิม',mv:'g1g2'},{t:'ทั่งลงจอด: รุกฆาต',hold:1700}]}},
+    {n:'ลงไม่ได้ กลับที่เดิม',d:'ถ้าเป้ามีพาลาดินคุ้มกัน มีธงรับ หรือมีกำแพงกับคริสตัลมาขวาง ทั่งจะเด้งกลับไปที่เดิม',
+      s:{pos:K+'Ff4 Pa2 ld5 nd6 pa7',view:['a7',6],steps:[{t:'พาลาดินคุ้มกันม้าอยู่',hold:1100},{t:'เล็งม้า',mode:'sky',mv:'f4d6',f:'S'},{t:'ศัตรูไม่ต้องหนี',mv:'a7a6'},{t:'ทั่งตกใส่ แต่ม้าไม่ตาย',mv:'a2a3'},{t:'ทั่งเด้งกลับไปที่เดิม',hold:1500}]}},
+  ]},
+Uo:{tag:'เดินทะลุขอบกระดานได้',grid:['x...x','.xxx.','.x@x.','.xxx.','x...x'],sym:'ตรง 1 ช่อง ทแยง 3 ช่อง',
+  pros:['โจมตีจากฝั่งที่ศัตรูไม่ทันมอง','รุกคิงข้ามขอบได้','อยู่ริมกระดานก็ยังเก่งเท่าเดิม'],cons:['ข้ามหมากไม่ได้','แนวตรงไปได้ทีละช่อง','ทแยงสั้นกว่าบิชอป','ขอบบนกับขอบล่างไม่ต่อกัน'],
+  skills:[
+    {n:'วงโคจร',d:'ขอบซ้ายกับขอบขวาต่อกันเหมือนกระดานม้วนเป็นวง ออกขอบหนึ่งแล้วเดินต่อจากอีกขอบ ทแยงรวมไม่เกิน 3 ช่อง (6 ช่องบนกระดานใหญ่)',
+      s:{pos:'Kd1 Ob4 rg7 kd8',view:['a8',8],steps:[{t:'ดูช่องที่ไปได้: ข้ามไปอีกฝั่งด้วย',sel:'b4',hold:2100},{t:'ออกขอบซ้าย โผล่ขอบขวา กินเรือ',mv:'b4g7'},{t:'รวมแล้ว 3 ช่องในแนวทแยง',hold:1500}]}},
+    {n:'รุกข้ามขอบ',d:'คิงที่อยู่ในแนวหลังทะลุขอบถือว่าโดนรุก ศัตรูแก้ได้ด้วยการหนี กิน หรือเอาตัวมาบังในแนว',
+      s:{pos:'Kd1 Ob3 kg7 pf7 pd7',view:['a8',8],steps:[{t:'คิงศัตรูอยู่อีกฝั่งของกระดาน',hold:1200},{t:'ขยับ 1 ช่อง: รุกข้ามขอบ',mv:'b3b4'},{t:'คิงต้องหนี',mv:'g7g8'}]}},
+  ]},
 };
 /* ---------- Training levels ----------
    A level plays the character's skill scenes with the person making white's moves, then ends with a puzzle.
    LESSONS replaces the scenes where the clip's steps do not fit (Flow Mode has its own buttons: fl start, reset, commit; try = a trial move).
    A puzzle is one white turn; goal: take a type, kills n pieces, safe the piece that moved cannot be taken, keep a type of ours safe,
    mate, aim a type we can shoot next turn, trap a type that a trap would kill on its way next turn,
-   boom points black must lose to a blast whatever it plays, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
+   boom points black must lose to a blast whatever it plays, fall the same for an anvil's fall, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
 const LESSONS={Ko:[
   {n:'กระดานจำลอง',s:{pos:'Nc3 pd5 pe6 Kb2 kh8',kx:'wo',steps:[{t:'ญาณทัศน์ลองเดินก่อนได้',fl:'start'},{t:'ลองกินเบี้ยดู',try:'c3d5'},{t:'เห็นคำตอบแล้ว: ม้าจะโดนกินคืน',fl:'reset'},{t:'ลองท่าอื่นที่ปลอดภัย',try:'c3b5'},{t:'พอใจแล้วเดินจริงได้เลย',fl:'commit',mv:'c3b5'}]}},
   {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
@@ -224,6 +252,7 @@ Ko:{q:'ม้ากินได้ 3 ตัว มีตัวเดียวท
 Kc:{q:'ควีนกำลังโดนเรือเล็ง กินบิชอปให้ได้ และต้องไม่เสียควีน',h:'สั่งการ: ให้ม้ากินก่อน แล้วพาควีนหนี',pos:'Kb1 Qe2 Nd3 re8 bf4 pg7 kh8',kx:'wc',goal:{take:'b',keep:'QN'},sol:[{mv:'b1b1',f:'G'},{mv:'d3f4'},{mv:'e2f3'}]},
 Kh:{q:'ม้ามีธงรุกอยู่ กินควีนแล้วหนีให้พ้นในตาเดียว',h:'หลังกินแล้ว ม้าเดินต่อได้อีก 1 ครั้ง เลือกช่องที่ไม่มีใครเล็ง',pos:'Kb1 Nd3 qe5 pd6 bh6 rc8 kg8',kx:'wh',fl:'d3:2',goal:{take:'q',safe:1},sol:[{mv:'d3e5'},{mv:'e5g4'}]},
 Km:{q:'เรือรุกคิง ถ้าคิงหลบ ควีนข้างหลังจะโดนกิน ช่วยทั้งคู่ให้ได้',h:'ปิดทางเรือด้วยกำแพง',pos:'Kd3 Qd1 rd8 kh8',kx:'wm',goal:{keep:'Q'},sol:[{mv:'d3d5',f:'f'}]},
+Ke:{q:'บิชอป 2 ตัวเล็งควีนกับเรือพร้อมกัน ช่วยทั้งคู่ให้รอดในตาเดียว',h:'กฎข้อเดียวหยุดหมากชนิดเดียวกันได้ทุกตัว',pos:'Kh1 Qe2 Re5 bh5 bb8 nc8 pf5 ra7 pg6 kh7',kx:'we',goal:{keep:'QR'},sol:[{mv:'h1b8',f:'E'}]},
 Kv:{q:'เลือกหมากมาเป็น Void ให้ตาหน้าเข้าถึงแถว 6 ได้ทันที',h:'ดูว่าตัวไหนเดินครั้งเดียวถึงแถว 6',pos:'Kc2 Ne4 Pb3 Pd4 Bf1 Pe2 Pg2 kh8',kx:'wv1:2:0:3',goal:{void6:1},sol:[{mv:'c2e4',f:'z'}]},
 Kf:{q:'มีเรือ 2 ตัว กินตัวที่ไม่มีใครคุ้มกัน',h:'ชีวิตแรกเดินได้ไกล 5 ช่อง ลองดูแนวทแยงด้วย',pos:'Kb2 rb5 pa6 rf6 pd2 kh8',kx:'wf1:0:0:0',goal:{take:'r',safe:1},sol:[{mv:'b2f6'}]},
 Ua:{q:'จับคู่กับหมากที่ทำให้ตาหน้ายิงควีนได้',h:'นักธนูยิงได้ 8 ช่องรอบคู่หู',pos:K+'Ac2 Bb5 Nd4 Pg2 qe5 pa7 ph7',goal:{aim:'q'},multi:1,sol:[{mv:'c2d4',f:'a'}]},
@@ -239,6 +268,8 @@ Um:{q:'รุกฆาตในตาเดียวด้วยการรว�
 Ud:{q:'จุดถังใบที่ศัตรูจะเสียเรือหรือแพงกว่านั้นแน่นอน ไม่ว่าจะหนียังไง',h:'ศัตรูพาหนีได้ตาละตัว ถังใบไหนติดตัวใหญ่ 2 ตัว',pos:'Kh2 De4 Dc4 Dg4 qf5 re5 bc5 nb5 pb4 bh5 pd6 pa6 kh8',goal:{boom:5},sol:[{mv:'e4e4',f:'F'}]},
 Ug:{q:'รุกฆาตในตาเดียวด้วยแม่เหล็ก',h:'นักรบบังแนวเรืออยู่ ลากออกไปให้ไกลพอจะกลับมาบังไม่ได้',pos:'Kh1 Ra8 Gc5 wf8 pf7 pg7 ph7 kg8',goal:{mate:1},sol:[{mv:'c5d6',f:'H'}]},
 Ue:{q:'ศัตรูเพิ่งเดินเรือ กินตัวที่ไม่มีใครคุ้มกัน',h:'ตอนนี้เป็นเรือที่ไปได้ 2 ช่อง ดูว่าตัวไหนไม่มีเบี้ยคุ้ม',pos:K+'Ed4 rd6 pc7 bf4 pg5 nb4 pg7',mi:'wr',goal:{kills:1,safe:1},sol:[{mv:'d4b4'}]},
+Uf:{q:'ลอยขึ้นฟ้าแล้วเล็งตัวที่หนีไม่ทันแน่นอน',h:'หาตัวที่ถูกพวกเดียวกันล้อมไว้จนขยับไม่ได้',pos:'Kb1 Fe5 rh8 kg8 ph7 pf7 qc7 nb5 bg5 pa6',goal:{fall:5},sol:[{mv:'e5h8',f:'S'}]},
+Uo:{q:'กินตัวที่ไม่มีใครคุ้มกัน',h:'มองออกไปนอกขอบกระดานด้วย',pos:'Kd1 Oa3 bc5 pd6 rg5 pd4 kc8',goal:{kills:1,safe:1},sol:[{mv:'a3g5'}]},
 };
 /* can black take the white piece on square q next turn? returns the taker's square or -1 */
 function takenBy(C,st,q){
@@ -263,6 +294,12 @@ function goalMiss(C,st0,st,m,g){
     for(const x of C.legalMoves(st)){const u=C.make(st,x);low=Math.min(low,v0-val(st));C.unmake(st,x,u)}
     return low>=g.boom?'':`ศัตรูหนีได้ จะเสียแค่ ${low} แต้ม`;
   }
+  if(g.fall){ /* an anvil went up: whatever black plays, our next move and its fall take at least this much */
+    const val=s=>s.board.reduce((n,p)=>n+(p&&!C.isW(p)&&C.typ(p)!=='k'?C.PTS[C.typ(p)]:0),0),v0=val(st);let low=99;
+    if(m.flag!=='S')return'ยังไม่ได้ลอยขึ้นฟ้า';
+    for(const x of C.legalMoves(st)){const u=C.make(st,x);let top=0;for(const y of C.legalMoves(st)){const w=C.make(st,y);top=Math.max(top,v0-val(st));C.unmake(st,y,w)}C.unmake(st,x,u);low=Math.min(low,top)}
+    return low>=g.fall?'':'ศัตรูพาตัวที่เล็งไว้หนีได้';
+  }
   if(g.aim||g.void6){
     const n=passTurn(C,st);
     if(g.aim)return C.legalMoves(n).some(x=>x.flag==='s'&&C.typ(n.board[x.to])===g.aim)?'':'ตาหน้ายังยิงไม่ถึง';
@@ -276,7 +313,7 @@ function sceneFEN(s){
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||''];
+  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||'',s.sky||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
