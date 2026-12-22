@@ -779,6 +779,12 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .cut-bar #cutCredit{flex:1;min-width:0}
 .cut-bar .btn{min-height:44px;background:rgba(20,20,24,.72);color:#fff;border:1px solid rgba(255,255,255,.4)}
 .cut-bar .btn.primary{background:#fff;color:#16130F;border-color:#fff}
+.cut-ask{display:none;position:absolute;inset:0;padding:24px;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.cut.ask .cut-ask{display:flex}.cut.ask .cut-bar{display:none}
+.cut-ask h2{margin:0;font-size:22px}.cut-ask p{margin:0 0 12px;max-width:34ch;color:#D5D0C8;line-height:1.55}
+.cut-ask div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cut-ask .btn{min-height:44px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}.cut-ask .btn.primary{background:#fff;color:#16130F;border-color:#fff}
+.cut-warn{margin:10px 0 0;font-size:13px;color:var(--fg-2)}
 .cut-by{font-size:13px;overflow-wrap:anywhere}.cut-by a{color:inherit;text-underline-offset:3px}
 .h-cuts{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .h-cuts figure{margin:0}.h-cuts figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:8px;font-size:14px;font-weight:600}

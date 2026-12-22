@@ -206,7 +206,7 @@ const LEVELS=[
 ];
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true,cuts:true};
+const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true,cuts:true,cutsOk:false};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
@@ -528,22 +528,26 @@ setInterval(()=>{
 },200);
 
 /* ---------- Cutscenes: short films at a king's great moment, and on its character page ----------
-   Add one: put the film in cuts/ (see README) and a line here. Nothing about cutscenes shows until there is one.
-     {id:'lumi',king:'l',on:'R',name:'Brilliance',src:'cuts/lumi.mp4',poster:'cuts/lumi.jpg',by:'@name',url:'https://...'}
-   on: 'unseal' Void Monarch enters phase 2, 'W' or 'R' that skill of Luminosity's, 'win' the king's side gives mate; leave it out
-   for a film seen only on the character page. by and url: whose work it is, shown with the film wherever it plays.
+   Add one: put the film in cuts/ (see README) and a line here.
+     on: 'unseal' Void Monarch enters phase 2, 'W' or 'R' that skill of Luminosity's, 'win' the king's side gives mate; leave it out
+     for a film seen only on the character page. src: the short cut a game plays; full: the whole film, for the character page.
+     by and url: whose work it is, shown with the film wherever it plays.
    Online rooms play with the standard army, so no king there has one. */
-const CUTS=[];
+const TAKUN={by:'@29_takun',url:'https://www.youtube.com/@29_takun'}; /* both films used with the maker's permission */
+const CUTS=[
+  {id:'lumi',king:'l',on:'R',name:'The Absolute Radiance',src:'cuts/lumi.mp4',full:'cuts/lumi-full.mp4',poster:'cuts/lumi.jpg',...TAKUN},
+  {id:'void',king:'v',on:'unseal',name:'Monarch',src:'cuts/void.mp4',full:'cuts/void-full.mp4',poster:'cuts/void.jpg',...TAKUN},
+];
 const cutsOf=t=>CUTS.filter(c=>c.king===t);
 const cutBy=c=>c.by?`<span class="cut-by">Animation: ${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${c.by}</a>`:c.by}</span>`:'';
 const Cut={busy:false,films:{},stop:null,
   /* a film is fetched once a game that may need it begins */
-  film(c){
-    if(this.films[c.id])return this.films[c.id];
-    const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.src=c.src;return this.films[c.id]=v;
+  film(c,inGame){
+    const src=inGame?c.src:c.full||c.src;if(this.films[src])return this.films[src];
+    const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.src=src;return this.films[src]=v;
   },
   allowed(){return settings.cuts&&(G.mode==='bot'||G.mode==='2p'||G.mode==='bvb'&&settings.speed!=='fast')&&!reducedMotion()},
-  warm(){if(this.allowed()&&G.v.kd)for(const c of CUTS)if(c.on&&(G.st.kx.w.t===c.king||G.st.kx.b.t===c.king))this.film(c).load()},
+  warm(){if(this.allowed()&&G.v.kd)for(const c of CUTS)if(c.on&&(G.st.kx.w.t===c.king||G.st.kx.b.t===c.king))this.film(c,true).load()},
   reset(){this.busy=false;if(this.stop)this.stop()},
   /* the film for a move just made, if any; one a move at most. A skill's film comes before its effect, the others after */
   pick(m,mover,kx0){
@@ -560,16 +564,29 @@ const Cut={busy:false,films:{},stop:null,
     const go=()=>{if(G.hist[G.hist.length-1]!==h)return;this.busy=false;G.busyUntil=0;G.lastTick=performance.now();then()};
     if(G.away){go();return}
     G.busyUntil=Infinity;this.busy=true;Voice.stop();
-    this.play(cut.c,true).then(go);
+    (settings.cutsOk?Promise.resolve(true):this.ask()).then(ok=>ok&&this.play(cut.c,true)).then(go);
   },
+  /* the films flash: before the first one in a game, say so and let the person choose. Closing it only skips this one */
+  ask(){
+    return new Promise(res=>{
+      const d=$('#dlgCut');
+      const end=ok=>{if(!this.stop)return;this.stop=null;d.onclose=$('#cutYes').onclick=$('#cutNo').onclick=null;d.classList.remove('ask');if(!ok&&d.open)d.close();res(ok)};
+      this.stop=()=>end(false);d.classList.remove('wait');d.classList.add('ask');
+      $('#cutYes').onclick=()=>{settings.cutsOk=true;saveSettings();end(true)};
+      $('#cutNo').onclick=()=>{this.off();end(false)};
+      d.onclose=()=>{if(!d.open)end(false)};
+      if(!d.open)d.showModal();$('#cutYes').focus();
+    });
+  },
+  off(){settings.cuts=false;saveSettings();toast('ปิดคัตซีนแล้ว เปิดใหม่ได้ในหน้าต่างเกมใหม่')},
   /* resolves when it ends, is skipped or cannot be played: a film never holds the game up */
   play(c,inGame){
     if(this.stop)this.stop();
     return new Promise(res=>{
-      const d=$('#dlgCut'),v=this.film(c);let done=false,last=-1,still=0,watch=0;
+      const d=$('#dlgCut'),v=this.film(c,inGame);let done=false,last=-1,still=0,watch=0;
       const end=bad=>{
         if(done)return;done=true;clearInterval(watch);this.stop=null;v.onended=v.onerror=v.onplaying=null;d.onclose=null;v.pause();
-        if(bad){delete this.films[c.id];if(!inGame)toast('เปิดคัตซีนไม่ได้ ลองเช็กอินเทอร์เน็ต')}
+        if(bad){for(const k in this.films)if(this.films[k]===v)delete this.films[k];if(!inGame)toast('เปิดคัตซีนไม่ได้ ลองเช็กอินเทอร์เน็ต')}
         if(d.open)d.close();$('#cutFilm').replaceChildren();res();
       };
       this.stop=()=>end(false);
@@ -590,7 +607,7 @@ const Cut={busy:false,films:{},stop:null,
   },
 };
 $('#cutSkip').addEventListener('click',()=>{if(Cut.stop)Cut.stop()});
-$('#cutOff').addEventListener('click',()=>{settings.cuts=false;saveSettings();if(Cut.stop)Cut.stop();toast('ปิดคัตซีนแล้ว เปิดใหม่ได้ในหน้าต่างเกมใหม่')});
+$('#cutOff').addEventListener('click',()=>{Cut.off();if(Cut.stop)Cut.stop()});
 
 /* ---------- Clock ---------- */
 function tickClock(){
@@ -622,7 +639,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222h');
+    worker=new Worker('engine.js?v=20261222i');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -2333,6 +2350,12 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:22,date:'22 ธ.ค. 2026',title:'คัตซีน: Void Monarch และ Luminosity',go:'kingdom:hire',notes:[
+    'Void Monarch ปลดผนึกเข้าเฟส 2 และ Luminosity ใช้ Brilliance: มีคัตซีนสั้นเล่นคั่น นาฬิกาและบอทหยุดรอ',
+    'ดูคลิปเต็มได้ในหน้าตัวละครของทั้งสองราชา',
+    'กดข้ามหรือปิดคัตซีนได้ เปิดกลับในหน้าต่างเกมใหม่ คลิปมีแสงกะพริบ เกมจะถามก่อนเล่นครั้งแรก',
+    'Animation: @29_takun (ได้รับอนุญาตจากเจ้าของ)',
+    'แก้: นาฬิกาไม่หักเวลาช่วงที่หมากกำลังขยับแล้ว']},
   {v:21,date:'22 ธ.ค. 2026',title:'Luminosity โฉมใหม่',go:'kingdom:hire',notes:[
     'โมเดลใหม่: ปีกผลึกเรืองแสง 6 ใบ ยอดแหลม แกนแสง และวงแสงที่พื้น ลอยอยู่โดยไม่มีตัวและไม่มีอาวุธ',
     'ทุกสกิลเปิดวงเวทตราของ Luminosity ใต้ราชา และตราอยู่ในหน้าตัวละครด้วย',
@@ -2621,7 +2644,7 @@ function heroHTML(id){
     <div class="h-m${id==='Kl'?' lum':''}">${id==='Kl'?`<svg class="h-seal" viewBox="-104 -104 208 208" aria-hidden="true"><g>${LUM_SEAL}</g></svg>`:''}<div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
     <div class="h-r"><h3 class="ok">ข้อดี</h3><ul>${li(h.pros)}</ul><h3 class="no">ข้อเสีย</h3><ul>${li(h.cons)}</ul></div>
   </section>
-  ${king&&cutsOf(t).length?`<h3 class="h-sk">คัตซีน</h3><div class="h-cuts">${cutsOf(t).map(c=>`<figure><button class="h-cut" data-cut="${c.id}" aria-label="ดูคัตซีน ${c.name}">${c.poster?`<img src="${c.poster}" alt="" loading="lazy">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><figcaption>${c.name}${cutBy(c)}</figcaption></figure>`).join('')}</div>`:''}
+  ${king&&cutsOf(t).length?`<h3 class="h-sk">คัตซีน</h3><div class="h-cuts">${cutsOf(t).map(c=>`<figure><button class="h-cut" data-cut="${c.id}" aria-label="ดูคัตซีน ${c.name}">${c.poster?`<img src="${c.poster}" alt="" loading="lazy">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><figcaption>${c.name}${cutBy(c)}</figcaption></figure>`).join('')}</div><p class="cut-warn">คลิปมีแสงกะพริบเร็ว อาจไม่เหมาะกับผู้ที่แพ้แสงกะพริบ</p>`:''}
   <h3 class="h-sk">คำอธิบายสกิล</h3>
   ${h.skills.map((k,i)=>`<section class="h-row"><div class="clip" data-clip="${i}" style="--n:${k.s.view[1]};--fx:${k.s.view[0].charCodeAt(0)-97};--fy:${8-+k.s.view[0][1]}">
       <div class="cv" role="button" tabindex="0" aria-label="คลิปสกิล ${k.n} แตะเพื่อหยุดหรือเล่นต่อ"><div class="board" aria-hidden="true"></div><span class="cp" aria-hidden="true"></span></div><p class="clip-t"></p></div>

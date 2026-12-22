@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261222h">
+<link rel="stylesheet" href="style.css?v=20261222i">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -197,7 +197,7 @@
     </div>
 
     <label class="switch" data-show="2p"><input type="checkbox" id="optAutoFlip"><span></span>หมุนกระดานให้ฝ่ายที่กำลังเดิน</label>
-    <label class="switch" hidden><input type="checkbox" id="optCuts"><span></span>เล่นคัตซีนระหว่างเกม</label>
+    <label class="switch" hidden><input type="checkbox" id="optCuts"><span></span>เล่นคัตซีนระหว่างเกม (มีแสงกะพริบ)</label>
 
     <div class="dlg-actions">
       <button class="btn" value="cancel" type="submit">ยกเลิก</button>
@@ -292,12 +292,14 @@
 
 <dialog class="cut" id="dlgCut" aria-label="คัตซีน">
   <div class="cut-film" id="cutFilm"></div>
+  <div class="cut-ask"><h2>คัตซีนมีแสงกะพริบ</h2><p>ภาพสว่างวาบเร็ว อาจไม่เหมาะกับผู้ที่แพ้แสงกะพริบ</p>
+    <div><button class="btn" type="button" id="cutNo">ไม่ดู ปิดคัตซีน</button><button class="btn primary" type="button" id="cutYes">ดูคัตซีน</button></div></div>
   <div class="cut-bar"><span id="cutCredit"></span><button class="btn" type="button" id="cutOff">ปิดคัตซีน</button><button class="btn primary" type="button" id="cutSkip" autofocus>ข้าม</button></div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261222h"></script>
-<script src="heroes.js?v=20261222h"></script>
-<script src="app.js?v=20261222h"></script>
+<script src="engine.js?v=20261222i"></script>
+<script src="heroes.js?v=20261222i"></script>
+<script src="app.js?v=20261222i"></script>
 </body>
 </html>
