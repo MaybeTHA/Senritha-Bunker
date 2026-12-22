@@ -736,11 +736,17 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .sq.pzprev{box-shadow:inset 0 0 0 999px rgba(110,180,255,.38),inset 0 0 0 2px rgba(240,250,255,.95)}
 .sq.beamlit{box-shadow:inset 0 0 0 999px rgba(120,190,255,.42)}
 .lumfx{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;overflow:hidden}
+.lumfx.low{z-index:1}
 .lumfx *{transform-box:fill-box;transform-origin:center;vector-effect:none}
 .lumfx g{transform-box:view-box;transform-origin:0 0} /* placed by their transform attribute, about the board's corner */
 .lumfx .dim{fill:rgba(5,12,34,.72)}.lumfx .dim.soft{fill:rgba(5,12,34,.42)}
 .lumfx .flash{fill:#F2FAFF;filter:drop-shadow(0 0 .3px #6FB9FF)}
 .lumfx .halo{fill:none;stroke:#DDF1FF;stroke-width:.07}
+.lumfx .seal>*,.lumfx .seal>* *,.lumfx .sword>*,.lumfx .sword>* *{transform-box:view-box;transform-origin:0 0}
+.seal,.h-seal{filter:drop-shadow(0 0 3px rgba(90,150,255,.9))}
+:is(.seal,.h-seal) .s1{fill:#A9C6FF}:is(.seal,.h-seal) .s2{fill:#E0E8FF}:is(.seal,.h-seal) .s3{fill:none;stroke:#A9C0FF;stroke-width:1.2}:is(.seal,.h-seal) .s4{fill:#fff}:is(.seal,.h-seal) .d{fill:rgba(8,16,44,.8);stroke:#B4C8FF;stroke-width:1.6}
+.sword{filter:drop-shadow(0 0 .12px #5FA2FF)}
+.sword .sb{fill:#14295C;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.sword .sl{fill:#C4DCFF}.sword .sf{fill:#fff}
 .lumfx .sh{fill:#F1F9FF;stroke:#5BA8F2;stroke-width:.04;stroke-linejoin:round}
 .lumfx line,.lumfx .edge{stroke-dasharray:1;stroke-linecap:round;fill:none}
 .lumfx .b1{stroke:rgba(70,150,255,.55);stroke-width:.7}.lumfx .b2{stroke:rgba(170,218,255,.95);stroke-width:.34}.lumfx .b3{stroke:#fff;stroke-width:.13}
@@ -753,3 +759,11 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .skill-card.lum .sk-btns .btn{flex:1 1 auto;height:auto;min-height:40px;padding:6px 12px}
 .sk-btns .btn small{opacity:.8;font-weight:500;margin-left:4px}
 @media (prefers-reduced-motion:reduce){.sq .lumaura{animation:none}}
+.h-m.lum{position:relative;border-radius:14px;padding:0 0 12px;background:radial-gradient(circle at 50% 42%,#2A55C8 0,#101F52 48%,#080F28 100%);color:#DCE8FF;overflow:hidden}
+.h-m.lum>*{position:relative}.h-m.lum p{color:#DCE8FF;margin-top:4px}
+.h-m .h-seal{position:absolute;left:50%;top:0;width:100%;aspect-ratio:1;transform:translate(-50%,0);opacity:.95}
+.h-m.lum .h-pc{aspect-ratio:1;display:grid;place-items:center}.h-m.lum .h-pc svg{width:58%}
+.h-seal>g{animation:lumseal 60s linear infinite}
+@keyframes lumseal{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.h-seal>g{animation:none}}
+.h-m.lum .h-base{display:none}

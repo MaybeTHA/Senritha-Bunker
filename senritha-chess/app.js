@@ -148,25 +148,41 @@ function foresightSVG(w){
     +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M22.5 13.5l5.5 9.5-2.4 9.5h-6.2L17 23z"/><path d="M12.5 38.5l2.4-6h15.2l2.4 6z"/><rect x="9.5" y="38" width="26" height="3.2" rx=".8"/></g>`
     +`<path d="M22.5 13.5v19M18.7 26.5h7.6M14.9 32.5h15.2" fill="none" stroke="${l}" stroke-width=".9"/></svg>`;
 }
-/* Luminosity: a crystal piece hung in the air over an oval base (never a person): diamond head and body with a light ring for a
-   core, a halo, eight crystal wings (two great blades, two slim ones, two at the waist, two fins off the base) and a floating spear */
+/* Luminosity: only what floats, no body and no weapon: six crystal blades and a spire round a burst of light, over a ring of
+   light on the ground. White's blades are lit through, black's are dark glass with burning edges */
 function luminositySVG(w){
   const k='lu'+(w?'w':'b');if(svgCache[k])return svgCache[k];
-  const f=w?'#FBFDFF':'#1B2A4A',f2=w?'#D3E6FB':'#0F1A31',o=w?'#27406B':'#060C1A',a=w?'#5AA9F5':'#6FC0FF',e=w?'#FFFFFF':'#E6F5FF',g=w?'#6DB8FF':'#4FA8FF',wa=w?'#F4FAFF':'#2C4C86',wb=w?'#8CC6FF':'#9BD6FF';
-  const wing=(d,q)=>`<path d="${d}" fill="url(#${k}${q||'w'})"/>`,both=(d,q)=>wing(d,q)+`<g transform="matrix(-1 0 0 1 45 0)">${wing(d,q)}</g>`,mir=x=>x+`<g transform="matrix(-1 0 0 1 45 0)">${x}</g>`;
-  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><linearGradient id="${k}w" x1="1" y1=".7" x2="0" y2=".1"><stop offset="0" stop-color="${wa}"/><stop offset="1" stop-color="${wb}"/></linearGradient><linearGradient id="${k}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f}"/><stop offset="1" stop-color="${f2}"/></linearGradient>`
-    +`<radialGradient id="${k}a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".6"/><stop offset=".55" stop-color="${g}" stop-opacity=".2"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs>`
-    +`<circle class="lumaura" cx="22.5" cy="22" r="21.5" fill="url(#${k}a)"/>`
-    +`<ellipse cx="22.5" cy="39.4" rx="14" ry="4" fill="${f2}" stroke="${o}" stroke-width="1.3"/><ellipse cx="22.5" cy="38.7" rx="10.6" ry="2.5" fill="none" stroke="${a}" stroke-width="1"/>`
-    +`<g stroke="${o}" stroke-width="1.05" stroke-linejoin="round" class="lumw">`
-    +both('M17.4 14.6L14.8 11 1.2 4.6l5.6 9.2 9.4 3.6z')+both('M18.4 11.2L10.4 1.8l3 8.2 4 3.4z')+both('M15.8 20.6l-4.4-2.4-6 2.8 5.2 5.4 4.6-2z')+both('M20.6 37.2L9.4 28.6l2.2 8.6z')+`</g>`
-    +mir(`<path d="M15.4 14.4L3.6 6.4M14.2 21.6l-6.4-.3M18.4 35.8l-7-5" fill="none" stroke="${e}" stroke-width=".75" stroke-linecap="round"/>`)
-    +`<g fill="url(#${k}b)" stroke="${o}" stroke-width="1.25" stroke-linejoin="round"><path d="M22.5 6.8l5 6.2-5 5.4-5-5.4z"/><path d="M22.5 17.8l5 2.8-1.6 5.4-3.4 2.2-3.4-2.2-1.6-5.4z"/><path d="M22.5 26.8l5.6 4-5.6 8.4-5.6-8.4z"/></g>`
-    +`<path d="M22.5 6.8v11M17.5 13h10M16.9 30.8h11.2M22.5 26.8v12" stroke="${a}" stroke-width=".65" opacity=".85"/>`
-    +`<circle cx="22.5" cy="22.8" r="2.9" fill="${e}" stroke="${a}" stroke-width="1.1"/><circle cx="22.5" cy="22.8" r="1.1" fill="${a}"/>`
-    +`<ellipse cx="22.5" cy="4.2" rx="6.6" ry="1.9" fill="none" stroke="${o}" stroke-width="2.3"/><ellipse cx="22.5" cy="4.2" rx="6.6" ry="1.9" fill="none" stroke="${w?'#7FC4FF':'#BFE6FF'}" stroke-width="1.2"/>`
-    +`<path d="M41 41V22" stroke="${o}" stroke-width="2.6" stroke-linecap="round"/><path d="M41 41V22" stroke="${e}" stroke-width="1.1" stroke-linecap="round"/><path d="M41 13.6l2.7 7-2.7 3.2-2.7-3.2z" fill="${e}" stroke="${o}" stroke-width="1" stroke-linejoin="round"/><path d="M41 15v7.4" stroke="${a}" stroke-width=".8"/></svg>`;
+  const o=w?'#1B3566':'#050B1C',e=w?'#FFFFFF':'#8FC4FF',a=w?'#7DB4FF':'#5C9BFF',i=w?'#4F86DC':'#4F8BE0';
+  const both=x=>x+`<g transform="matrix(-1 0 0 1 45 0)">${x}</g>`;
+  const blade=(d,n)=>`<path d="${d}" fill="none" stroke="${o}" stroke-width="2.1"/><path d="${d}" fill="url(#${k}g)" stroke="${e}" stroke-width=".85"/><path d="${n}" fill="none" stroke="${i}" stroke-width=".55" stroke-linecap="round"/>`;
+  const ray=[[-76,21,1.3],[-36,22,2],[-19,21,1.4],[19,21,1.4],[36,22,2],[76,21,1.3],[108,22,1.6],[-108,22,1.6],[150,20,1.6],[-150,20,1.6]].map(([r,l,b])=>`<path d="M0 0L${-b} ${-l}H${b}z" transform="translate(22.5 19.5) rotate(${r})"/>`).join('');
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><linearGradient id="${k}g" gradientUnits="userSpaceOnUse" x1="23" y1="19.5" x2="42" y2="9">${w?'<stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#A9CCFF"/><stop offset="1" stop-color="#F4F9FF"/>':'<stop offset="0" stop-color="#2F5CB4"/><stop offset=".35" stop-color="#0B1638"/><stop offset="1" stop-color="#152F6E"/>'}</linearGradient>`
+    +`<radialGradient id="${k}n" cx=".5" cy=".46" r=".5"><stop offset="0" stop-color="${w?'#2E66F0':'#122C78'}" stop-opacity=".9"/><stop offset=".5" stop-color="${w?'#2B5CE0':'#0D1F5C'}" stop-opacity=".55"/><stop offset="1" stop-color="${w?'#2B5CE0':'#0D1F5C'}" stop-opacity="0"/></radialGradient>`
+    +`<radialGradient id="${k}r" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="21"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#CFE2FF" stop-opacity=".75"/><stop offset="1" stop-color="#7FAEFF" stop-opacity="0"/></radialGradient>`
+    +`<radialGradient id="${k}c" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#F3F8FF" stop-opacity=".95"/><stop offset=".62" stop-color="#8DBBFF" stop-opacity=".55"/><stop offset="1" stop-color="#5E95FF" stop-opacity="0"/></radialGradient></defs>`
+    +`<circle cx="22.5" cy="22.5" r="22.5" fill="url(#${k}n)"/><g class="lumaura" fill="url(#${k}r)">${ray}</g>`
+    +`<ellipse cx="22.5" cy="39" rx="14.5" ry="4.3" fill="#0B1738" fill-opacity=".85" stroke="${o}" stroke-width="1"/><ellipse cx="22.5" cy="39" rx="12.8" ry="3.4" fill="none" stroke="${e}" stroke-width=".9"/><ellipse cx="22.5" cy="39" rx="8.4" ry="2" fill="none" stroke="${a}" stroke-width=".8"/>`
+    +`<g stroke-linejoin="round">`+both(
+      blade('M25.4 22.4L32 25.8 39 35.8 30.6 30.8 25.6 25z','M27.6 24.6L32 28.4 35.6 32.6')
+      +blade('M25 18.8L30.6 19.4 37.4 22.4 29.6 22.2z','M27.6 20.4L33 21.6')
+      +blade('M25.4 14.6L31.8 11.9 35.6 7.9 43.7 3.9 39.4 10.9 34.4 14 28.2 17.8 25.8 17.8z','M28 15.7L33.8 12.4 36.9 9.4 40.6 6.9'))
+    +blade('M22.5 1.6L24.6 11.6 23.7 17.6H21.3L20.4 11.6z','M22.5 6.5V15')
+    +`<path d="M18 36.6h9L22.5 42z" fill="${e}" stroke="${a}" stroke-width=".7"/></g>`
+    +`<circle cx="22.5" cy="19.5" r="8.6" fill="url(#${k}c)"/><path class="lumcore" d="M22.5 10.6L23.8 18.2 31.4 19.5 23.8 20.8 22.5 28.4 21.2 20.8 13.6 19.5 21.2 18.2z" fill="#FFFFFF"/><circle cx="22.5" cy="19.5" r="3.1" fill="#FFFFFF"/></svg>`;
 }
+/* Luminosity's seal, about the origin and 98 units from centre to star tip: three stars, three flame arcs and three discs on a chain */
+const LUM_SEAL=(()=>{
+  const by3=(x,n=3)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n})">${x}</g>`).join('');
+  const chain=s=>{let d='';for(let i=0;i<=24;i++){const t=i/24;d+=(i?'L':'M')+(-20.5+41*t).toFixed(1)+' '+(-19.5+s*2*Math.sin(t*Math.PI*4)).toFixed(1)}return`<path d="${d}"/>`};
+  const disc=(x,y,g)=>`<g transform="translate(${x} ${y})"><circle r="12.3" class="d"/>${g}</g>`;
+  return`<g class="s1">${by3('<path d="M0-98C1.5-75 3.5-62 15-57C6-54 2.5-48 0-35C-2.5-48-6-54-15-57C-3.5-62-1.5-75 0-98z"/><path d="M-9-7C-10-18-2-26 6-25C11-22 14-17 13-12C9-17 3-17 0-12C-2-8-2-6-3-1C-6-3-8-4-9-7z"/>')}</g>`
+    +`<g class="s2">${by3('<path d="M-38 45.5C-14 53 14 53 38 45.5C22 59-22 59-38 45.5z"/><path d="M-46 50.5C-34 51-28 53-21 57C-11 57-5 61-6 69C-10 66-14 68-27 66C-20 65-15 63-14 61.5C-24 61-30 53-46 50.5z"/><path d="M1 57L8 57C4 63 5 69 1 76C0 69 3 64 1 57z"/><path d="M42 51.5C28 56 18 58 12 64C18 66 22 63 28 62C20 69 14 70 8 69C8 64 12 58 22 56C28 55 32 53 42 51.5z"/><path d="M6 71.5L10.5 76 7 80 5 90 4.5 79z"/>')}</g>`
+    +`<g class="s3">${by3(chain(1)+chain(-1))}</g><g class="s4">`
+    +disc(-33.8,-19.5,by3('<path d="M0-1C3-3 4-7 1-10C7-8 7-2 1 1z"/>',6))+disc(33.8,-19.5,'<path d="M-2-9.6A9.8 9.8 0 1 1-2 9.6A10.6 10.6 0 0 0-2-9.6z"/>')
+    +disc(0,39,by3('<path d="M0-1C-6-2-7-9-1-10C5-10.5 6-4.5 1.5-4C3.5-7-.5-8.2-2-6C-3-4-1.5-2 0-1z"/>'))+`</g>`;
+})();
+/* the blade of light that falls on a target: point at the origin, 100 units long, straight up */
+const LUM_SWORD='<path class="sb" d="M0 0L-4.2-13-2.8-18.8-4.8-21-2.8-24V-44L-3.9-51-7.2-57.4-7.5-61.5-2.5-62-7.7-65-6.5-68-7.7-68.6-10-79 -7-76.5-5.6-73-4.8-75-1.8-76.2V-94.4L-3-96-3.8-99.6-1.2-98 0-100 1.2-98 3.8-99.6 3-96 1.8-94.4V-76.2L4.8-75 5.6-73 7-76.5 10-79 7.7-68.6 6.5-68 7.7-65 2.5-62 7.5-61.5 7.2-57.4 3.9-51 2.8-44V-24L4.8-21 2.8-18.8 4.2-13z"/><path class="sl" d="M0-3L-2.4-13 0-19 2.4-13zM-1.5-24H1.5V-32H-1.5zM-1.8-37H1.8V-46L3-53H-3L-1.8-46z"/><path class="sf" d="M0-84L1.4-73.4 14-72 1.4-70.6 0-60-1.4-70.6-14-72-1.4-73.4z"/>';
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
 const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='p')return princeSVG(C.isW(p));if(x&&x.t==='l')return luminositySVG(C.isW(p));if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
 const kingIcon=t=>t==='l'?luminositySVG(true):t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
@@ -535,7 +551,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222f');
+    worker=new Worker('engine.js?v=20261222g');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1250,7 +1266,7 @@ const Show={timers:[],lastZoom:-99,
     if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
     const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
     const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
-    const dur=Math.round(({W:760,R:760,P:520,N:560,L:460}[m.flag]||240+Math.min(dist,8)*22)*f); /* Luminosity's skills take their time */
+    const dur=Math.round(({W:760,R:760,P:520,N:720,L:460}[m.flag]||240+Math.min(dist,8)*22)*f); /* Luminosity's skills take their time */
     const zoom=bvb&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
     if(zoom)this.lastZoom=G.hist.length;
     const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
@@ -1276,7 +1292,7 @@ const Show={timers:[],lastZoom:-99,
       const T=[m.to];if(m.capSq>=0)T.unshift(m.capSq);
       this.lum(m,dur,delay);T.forEach((q,i)=>{this.vanish(q,i===T.length-1?m.captured:m.cap1,delay+dur*.75+i*70,true);this.ring(q,delay+dur*.75+i*70,'lum')});this.pop(m.from,delay);this.later(()=>this.shake(),delay+dur*.75);return}
     if(f==='R'){this.lum(m,dur,delay);this.pop(m.from,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'lum');this.later(()=>this.shake(),delay+dur*.8);return}
-    if(f==='N'){this.lum(m,dur,delay);this.lunge(m.from,m.to,dur*.5,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.55,true);this.ring(m.to,delay+dur*.55,'lum');return}
+    if(f==='N'){this.lum(m,dur,delay);this.pop(m.from,delay);this.later(()=>this.shake(),delay+dur*.55);this.vanish(m.to,m.captured,delay+dur*.55,true);this.ring(m.to,delay+dur*.55,'lum');return}
     if(f==='P'){this.lum(m,dur,delay);this.pop(m.from,delay);return}
     if(f==='L'){this.lum(m,dur,delay);this.ring(m.from,delay,'lum');this.slide(m.from,m.to,dur*.55,delay+dur*.2,false);this.ring(m.to,delay+dur*.7,'lum');return}
     if(f==='G'){this.ring(m.from,delay,'pr');return}
@@ -1306,31 +1322,39 @@ const Show={timers:[],lastZoom:-99,
     if(G.mode==='bvb'&&(ev.capT==='q'||ev.mate))this.later(()=>this.shake(),delay+dur*.84);
     if(ev.mate)this.topple(delay+dur+350);
   },
-  /* Luminosity's light, drawn over the whole board in square units: W a dimmed board and eight shards, R a charged beam,
-     N a spear thrust, L a streak with after-images, P nine crystals rising one after another */
+  /* Luminosity's light, drawn over the whole board in square units. Every skill opens the seal under the king; W a dimmed board,
+     eight shards and a sword from the sky on each victim, R a charged beam, N one sword from the sky, L a streak with after-images, P nine crystals rising one after another */
   lum(m,dur,delay){
     const W=G.v.W,H=G.v.H,c=q=>{const d=disp(q);return[d%W+.5,((d/W)|0)+.5]},[x,y]=c(m.from),[tx,ty]=c(m.to),f=m.flag,NS='http://www.w3.org/2000/svg';
-    const el=document.createElementNS(NS,'svg');el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('class','lumfx');el.setAttribute('aria-hidden','true');boardEl.appendChild(el);
+    const el=document.createElementNS(NS,'svg');el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('class','lumfx');el.setAttribute('aria-hidden','true');boardEl.appendChild(el);const low=el.cloneNode();low.classList.add('low');boardEl.appendChild(low);
     const add=(t,at,cls)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(cls)e.setAttribute('class',cls);el.appendChild(e);return e};
     const go=(e,k,d,at,ez)=>e.animate(k,{duration:Math.max(60,d),delay:delay+at,easing:ez||'ease-out',fill:'both'});
     const len=Math.hypot(tx-x,ty-y),ux=len?(tx-x)/len:0,uy=len?(ty-y)/len:0,ang=Math.atan2(uy,ux)*180/Math.PI;
     const shard=(sx,sy,a,s)=>{const g=add('g',{transform:`translate(${sx} ${sy}) rotate(${a}) scale(${s})`}),p=document.createElementNS(NS,'path');p.setAttribute('d','M-.5 0L0-.11.62 0 0 .11z');p.setAttribute('class','sh');g.appendChild(p);return p};
+    const inner=(g,h)=>{const e=document.createElementNS(NS,'g');e.innerHTML=h;g.appendChild(e);return e};
+    /* the seal opens and turns; the sword lands on (sx,sy) at time at */
+    const seal=(sx,sy,r,d,at)=>{const g=add('g',{transform:`translate(${sx} ${sy}) scale(${r/98})`},'seal');low.appendChild(g);go(inner(g,LUM_SEAL),[{opacity:0,transform:'rotate(-70deg) scale(.2)'},{opacity:1,transform:'rotate(0deg) scale(1)',offset:.3},{opacity:1,transform:'rotate(24deg) scale(1)',offset:.7},{opacity:0,transform:'rotate(50deg) scale(1.12)'}],d,at||0)};
+    const sword=(sx,sy,at)=>{
+      const d=dur*1.25,t0=at-d*.3,top=sy<1.6,lean=top?(sy<1?70:42)*(sx<W/2?1:-1):0,l=top?.02:.026,q=lean*Math.PI/180; /* no sky left above the top rows: it comes in slanted */
+      go(add('line',{x1:sx+Math.sin(q)*6,y1:sy-Math.cos(q)*6,x2:sx,y2:sy,pathLength:1},'b2'),[{strokeDashoffset:1,opacity:.9},{strokeDashoffset:0,opacity:.9,offset:.5},{strokeDashoffset:0,opacity:0,strokeWidth:0}],d*.6,t0);
+      go(inner(add('g',{transform:`translate(${sx} ${sy+.18}) rotate(${lean}) scale(${l})`},'sword'),LUM_SWORD),[{opacity:0,transform:'translate(0,-190px)'},{opacity:1,transform:'translate(0,-160px)',offset:.05,easing:'cubic-bezier(.6,0,1,.7)'},{opacity:1,transform:'translate(0,0)',offset:.3},{opacity:1,transform:'translate(0,0)',offset:.72},{opacity:0,transform:'translate(0,0)'}],d,t0,'linear');
+      go(add('ellipse',{cx:sx,cy:sy+.2,rx:.62,ry:.24},'halo'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.7)'}],dur*.8,at);
+      for(let i=0;i<7;i++){const a=200+i*23.3,r=a*Math.PI/180;go(shard(sx+Math.cos(r)*.25,sy+.15+Math.sin(r)*.12,a,.34),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none',offset:.25},{opacity:0,transform:`translate(${1.1+i%3*.3}px,0) scale(.5)`}],dur*.8,at)}
+    };
+    if(f!=='R')seal(x,y,f==='W'?2.1:1.75,dur*1.7);
     if(f==='W'){
       go(add('rect',{x:0,y:0,width:W,height:H},'dim'),[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],dur*1.7,0);
       go(add('circle',{cx:x,cy:y,r:1.6},'flash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.35)'}],dur*1.2,dur*.35);
       for(let i=0;i<8;i++){const a=i*45+22.5,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.62,y+Math.sin(r)*.62,a,.9),[{opacity:0,transform:'translate(-.6px,0) scale(.2)'},{opacity:1,transform:'none',offset:.45},{opacity:1,transform:'translate(.1px,0)',offset:.55},{opacity:0,transform:'translate(1.5px,0) scale(1.3,.5)'}],dur*1.2,0)}
-      for(const q of m.capSq>=0?[m.capSq,m.to]:[m.to]){const[a,b]=c(q);for(const s of[-1,1]){const l=add('line',{x1:a-.55,y1:b-.55*s,x2:a+.55,y2:b+.55*s,pathLength:1},'slash');go(l,[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.4},{strokeDashoffset:0,opacity:0}],dur*.9,dur*.62+(s>0?60:0))}}
+      (m.capSq>=0?[m.capSq,m.to]:[m.to]).forEach((q,i)=>{const[a,b]=c(q);sword(a,b,dur*.75+i*70)});
     }else if(f==='R'){
-      go(add('rect',{x:0,y:0,width:W,height:H},'dim soft'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.65},{opacity:0}],dur*1.8,0);
+      go(add('rect',{x:0,y:0,width:W,height:H},'dim soft'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.65},{opacity:0}],dur*1.8,0);seal(x,y,1.75,dur*1.7);
       for(let i=0;i<8;i++){const a=i*45,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.2,y+Math.sin(r)*.2,a,.55),[{opacity:0,transform:'translate(1.3px,0)'},{opacity:1,offset:.6},{opacity:0,transform:'none'}],dur*.6,i*12,'ease-in')}
       for(const b of['b1','b2','b3'])go(add('line',{x1:x+ux*.3,y1:y+uy*.3,x2:tx,y2:ty,pathLength:1},b),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.22},{strokeDashoffset:0,opacity:1,offset:.6},{strokeDashoffset:0,opacity:0,strokeWidth:0}],dur*1.2,dur*.55);
       go(add('circle',{cx:tx,cy:ty,r:.75},'flash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.3)'}],dur,dur*.78);
       for(let i=1;i<len*3;i++){const k=i/3,s=(i%2?1:-1)*(.16+Math.random()*.2),e=shard(x+ux*k-uy*s,y+uy*k+ux*s,ang+90,.24);go(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none',offset:.3},{opacity:0,transform:'translate(.8px,0)'}],dur*1.1,dur*.65+k*30)}
     }else if(f==='N'){
-      go(add('circle',{cx:x,cy:y,r:.62},'halo'),[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none',offset:.4},{opacity:0,transform:'scale(.8)'}],dur*.9,0);
-      const sp=add('g',{transform:`translate(${x} ${y}) rotate(${ang})`}),s=document.createElementNS(NS,'path');s.setAttribute('d','M-.75-.035H.2V-.13L.72 0 .2.13V.035H-.75z');s.setAttribute('class','sh');sp.appendChild(s);
-      go(s,[{opacity:0,transform:'translate(-.7px,0)'},{opacity:1,transform:'translate(-.45px,0)',offset:.35},{opacity:1,transform:`translate(${len-.2}px,0)`,offset:.6},{opacity:0,transform:`translate(${len}px,0)`}],dur*1.15,0,'cubic-bezier(.6,0,.2,1)');
-      go(add('line',{x1:tx-ux*.7-uy*.35,y1:ty-uy*.7+ux*.35,x2:tx+ux*.6+uy*.35,y2:ty+uy*.6-ux*.35,pathLength:1},'slash'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.4},{strokeDashoffset:0,opacity:0}],dur*.7,dur*.55);
+      sword(tx,ty,dur*.55);
     }else if(f==='L'){
       for(const b of['b1','b2'])go(add('line',{x1:x,y1:y,x2:tx,y2:ty,pathLength:1},b),[{strokeDashoffset:1,opacity:.9},{strokeDashoffset:0,opacity:.9,offset:.35},{strokeDashoffset:0,opacity:0,strokeWidth:0}],dur*1.1,dur*.2);
       for(let i=1;i<7;i++){const k=i/7*len,s=(i%2?.22:-.22);go(shard(x+ux*k-uy*s,y+uy*k+ux*s,ang,.45),[{opacity:0,transform:'translate(.4px,0)'},{opacity:1,transform:'none',offset:.3},{opacity:0,transform:'translate(-.7px,0) scale(.4)'}],dur,dur*.2+i*25)}
@@ -1339,7 +1363,7 @@ const Show={timers:[],lastZoom:-99,
       const[cx,cy]=c(m.to);go(add('rect',{x:cx-1.5,y:cy-1.5,width:3,height:3,pathLength:1},'edge'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:0,opacity:0}],dur*1.7,dur*.35);
       let i=0;for(let q=0;q<G.v.N;q++)if(cheb(q,m.to)<=1){const e=boardEl.querySelector(`[data-sq="${q}"] .prism svg`);if(e)e.animate([{opacity:0,transform:'translateY(60%) scaleY(.1)'},{opacity:1,transform:'translateY(-6%) scaleY(1.15)',offset:.7},{opacity:1,transform:'none'}],{duration:380,delay:delay+dur*.4+(i++)*45,easing:'ease-out',fill:'backwards'})}
     }
-    setTimeout(()=>el.remove(),delay+dur*2.2+200);
+    setTimeout(()=>{el.remove();low.remove()},delay+dur*2.2+200);
   },
   slide(from,to,dur,delay,hop){
     const el=pieceEl(to);if(!el)return;
@@ -1497,7 +1521,7 @@ const Sfx={ctx:null,out:null,noise:null,
     if(f==='a')this.chime(land);
     else if(f==='W'){this.beam(land-420);this.capture(land,val);if(m.cap1)this.capture(land+80,VAL[C.typ(m.cap1)])}
     else if(f==='R'){this.beam(land-420);this.capture(land,val)}
-    else if(f==='N'){this.whoosh(land-240);this.capture(land-60,val);this.glass(land)}
+    else if(f==='N'){this.whoosh(land-560);this.capture(land-320,val);this.glass(land-300)}
     else if(f==='L'){this.warp(land-260);this.move(land)}
     else if(f==='P')this.glass(land-160,5);
     else if(f==='i')this.whoosh(land-200);
@@ -2236,6 +2260,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:21,date:'22 ธ.ค. 2026',title:'Luminosity โฉมใหม่',go:'kingdom:hire',notes:[
+    'โมเดลใหม่: ปีกผลึกเรืองแสง 6 ใบ ยอดแหลม แกนแสง และวงแสงที่พื้น ลอยอยู่โดยไม่มีตัวและไม่มีอาวุธ',
+    'ทุกสกิลเปิดวงเวทตราของ Luminosity ใต้ราชา และตราอยู่ในหน้าตัวละครด้วย',
+    'Blinding Witness และ Annihilate: ดาบแสงแทงลงมาจากฟ้าใส่เป้าหมาย',
+    'กติกาและความแรงเหมือนเดิม']},
   {v:20,date:'22 ธ.ค. 2026',title:'ราชาใหม่: Luminosity ราชันแห่งแสง',go:'kingdom:hire',notes:[
     'Luminosity (600 เหรียญ): คิงสายบุก มี 5 สกิล ใช้ได้ตาละ 1 สกิลแทนการเดิน เข้าป้อมไม่ได้ สกิลกำจัดคิงไม่ได้',
     'ข้อเสีย: ไม่มีเรือฝั่งซ้าย (เป็นเบี้ย หรือวางทหารจ้างแทน) เพราะ Brilliance แรงมาก',
@@ -2516,7 +2545,7 @@ function heroHTML(id){
     <div class="h-l"><p class="h-val">ค่า <b>${king?'∞':VAL[t]}</b><small>${king?'เสียแล้วแพ้':'แต้ม'}</small></p>
       <h3>การเดิน</h3><div class="mg" role="img" aria-label="ท่าเดิน: ${h.sym}">${[...all].map((c,i)=>`<i class="${(i%2?'d ':'')+(GRID_CLS[c]||'')}">${c==='@'?(king?kingIcon(t):sk(t.toUpperCase())):''}</i>`).join('')}</div>
       <p class="h-sym">${h.sym}</p><ul class="h-key">${Object.keys(GRID_KEY).filter(c=>all.includes(c)).map(c=>`<li><i class="${GRID_CLS[c]}"></i>${GRID_KEY[c]}</li>`).join('')}</ul></div>
-    <div class="h-m"><div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
+    <div class="h-m${id==='Kl'?' lum':''}">${id==='Kl'?`<svg class="h-seal" viewBox="-104 -104 208 208" aria-hidden="true"><g>${LUM_SEAL}</g></svg>`:''}<div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
     <div class="h-r"><h3 class="ok">ข้อดี</h3><ul>${li(h.pros)}</ul><h3 class="no">ข้อเสีย</h3><ul>${li(h.cons)}</ul></div>
   </section>
   <h3 class="h-sk">คำอธิบายสกิล</h3>
