@@ -148,9 +148,28 @@ function foresightSVG(w){
     +`<g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M22.5 13.5l5.5 9.5-2.4 9.5h-6.2L17 23z"/><path d="M12.5 38.5l2.4-6h15.2l2.4 6z"/><rect x="9.5" y="38" width="26" height="3.2" rx=".8"/></g>`
     +`<path d="M22.5 13.5v19M18.7 26.5h7.6M14.9 32.5h15.2" fill="none" stroke="${l}" stroke-width=".9"/></svg>`;
 }
+/* Luminosity: a crystal piece hung in the air over an oval base (never a person): diamond head and body with a light ring for a
+   core, a halo, eight crystal wings (two great blades, two slim ones, two at the waist, two fins off the base) and a floating spear */
+function luminositySVG(w){
+  const k='lu'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const f=w?'#FBFDFF':'#1B2A4A',f2=w?'#D3E6FB':'#0F1A31',o=w?'#27406B':'#060C1A',a=w?'#5AA9F5':'#6FC0FF',e=w?'#FFFFFF':'#E6F5FF',g=w?'#6DB8FF':'#4FA8FF',wa=w?'#F4FAFF':'#2C4C86',wb=w?'#8CC6FF':'#9BD6FF';
+  const wing=(d,q)=>`<path d="${d}" fill="url(#${k}${q||'w'})"/>`,both=(d,q)=>wing(d,q)+`<g transform="matrix(-1 0 0 1 45 0)">${wing(d,q)}</g>`,mir=x=>x+`<g transform="matrix(-1 0 0 1 45 0)">${x}</g>`;
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><linearGradient id="${k}w" x1="1" y1=".7" x2="0" y2=".1"><stop offset="0" stop-color="${wa}"/><stop offset="1" stop-color="${wb}"/></linearGradient><linearGradient id="${k}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f}"/><stop offset="1" stop-color="${f2}"/></linearGradient>`
+    +`<radialGradient id="${k}a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${g}" stop-opacity=".6"/><stop offset=".55" stop-color="${g}" stop-opacity=".2"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs>`
+    +`<circle class="lumaura" cx="22.5" cy="22" r="21.5" fill="url(#${k}a)"/>`
+    +`<ellipse cx="22.5" cy="39.4" rx="14" ry="4" fill="${f2}" stroke="${o}" stroke-width="1.3"/><ellipse cx="22.5" cy="38.7" rx="10.6" ry="2.5" fill="none" stroke="${a}" stroke-width="1"/>`
+    +`<g stroke="${o}" stroke-width="1.05" stroke-linejoin="round" class="lumw">`
+    +both('M17.4 14.6L14.8 11 1.2 4.6l5.6 9.2 9.4 3.6z')+both('M18.4 11.2L10.4 1.8l3 8.2 4 3.4z')+both('M15.8 20.6l-4.4-2.4-6 2.8 5.2 5.4 4.6-2z')+both('M20.6 37.2L9.4 28.6l2.2 8.6z')+`</g>`
+    +mir(`<path d="M15.4 14.4L3.6 6.4M14.2 21.6l-6.4-.3M18.4 35.8l-7-5" fill="none" stroke="${e}" stroke-width=".75" stroke-linecap="round"/>`)
+    +`<g fill="url(#${k}b)" stroke="${o}" stroke-width="1.25" stroke-linejoin="round"><path d="M22.5 6.8l5 6.2-5 5.4-5-5.4z"/><path d="M22.5 17.8l5 2.8-1.6 5.4-3.4 2.2-3.4-2.2-1.6-5.4z"/><path d="M22.5 26.8l5.6 4-5.6 8.4-5.6-8.4z"/></g>`
+    +`<path d="M22.5 6.8v11M17.5 13h10M16.9 30.8h11.2M22.5 26.8v12" stroke="${a}" stroke-width=".65" opacity=".85"/>`
+    +`<circle cx="22.5" cy="22.8" r="2.9" fill="${e}" stroke="${a}" stroke-width="1.1"/><circle cx="22.5" cy="22.8" r="1.1" fill="${a}"/>`
+    +`<ellipse cx="22.5" cy="4.2" rx="6.6" ry="1.9" fill="none" stroke="${o}" stroke-width="2.3"/><ellipse cx="22.5" cy="4.2" rx="6.6" ry="1.9" fill="none" stroke="${w?'#7FC4FF':'#BFE6FF'}" stroke-width="1.2"/>`
+    +`<path d="M41 41V22" stroke="${o}" stroke-width="2.6" stroke-linecap="round"/><path d="M41 41V22" stroke="${e}" stroke-width="1.1" stroke-linecap="round"/><path d="M41 13.6l2.7 7-2.7 3.2-2.7-3.2z" fill="${e}" stroke="${o}" stroke-width="1" stroke-linejoin="round"/><path d="M41 15v7.4" stroke="${a}" stroke-width=".8"/></svg>`;
+}
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='p')return princeSVG(C.isW(p));if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
-const kingIcon=t=>t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
+const pieceSVG=p=>{const x=monOf(p);if(x&&x.t==='p')return princeSVG(C.isW(p));if(x&&x.t==='l')return luminositySVG(C.isW(p));if(x&&x.t==='o')return foresightSVG(C.isW(p));if(x&&x.t==='c')return commanderSVG(C.isW(p));if(x&&x.t==='h')return bannerSVG(C.isW(p));if(x&&x.t==='m')return wallKingSVG(C.isW(p));if(x&&x.t==='f')return sealerSVG(C.isW(p));if(x&&x.t==='v')return crownSVG(C.isW(p),x.l);return rawSVG(p,skinOf(p))};
+const kingIcon=t=>t==='l'?luminositySVG(true):t==='o'?foresightSVG(true):t==='c'?commanderSVG(true):t==='h'?bannerSVG(true):t==='m'?wallKingSVG(true):t==='p'?princeSVG(true):t==='v'?crownSVG(true,1):t==='f'?sealerSVG(true):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -205,6 +224,10 @@ const VOID_LORE="They ripped me from the fabric of their world and stitched thei
 const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'กระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้าเจ้าชาย ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
+  l:{name:'Luminosity',price:600,move:'เดิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
+    skill:'Attack King: มี 5 สกิล ใช้ได้ตาละ 1 สกิล Blinding Witness (1 ครั้งต่อเกม): กำจัดศัตรูรอบตัว 2 ตัวพร้อมกัน Brilliance (1 ครั้งต่อเกม): ลำแสงตรงหรือทแยงไกล 4 ช่อง และรุกคิงได้ตราบใดที่ยังไม่ใช้ Annihilate: กำจัดตัวที่ติดกันโดยไม่ขยับ Lightspeed: พุ่ง 2 ช่อง Prism: คริสตัล 3x3 กันศัตรูเข้าและผ่าน 1 ตา',
+    lore:'"A King does not need to hide behind his army. He is the weapon that leads it." ราชันที่ไม่จำเป็นต้องซ่อนตัวอยู่หลังกองทัพ เพราะตัวเขาเองคืออาวุธที่นำทัพ',
+    flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ใช้สกิลแล้วเสียตาเดิน สกิลใหญ่ใช้ได้ครั้งเดียว ใช้หมดแล้วเหลือแค่การเดินพื้นฐาน ไม่มีโล่หรือการยกเลิกการโจมตี ถูกรุกและรุกจนได้เหมือนคิงทั่วไป'},
   o:{name:'ญาณทัศน์ (Foresight)',price:450,move:'เดิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
     skill:'Flow Mode: มีเวลารวม 1:30 ต่อเกม เปิดได้ครั้งละไม่เกิน 30 วินาที กดหยุดก่อนได้เพื่อเก็บเวลา (หักขั้นต่ำ 3 วินาทีต่อครั้ง) ระหว่างเปิด: ลองเดินบนกระดานจำลองแล้วดูท่าตอบที่ดีที่สุดของอีกฝ่าย และกระดานไฮไลต์ช่องแดง (ไปแล้วโดนกิน) กับช่องทอง (กินหมากสำคัญหรือรุกได้) นาฬิกาหลักเดินช้าลงครึ่งหนึ่ง หยุดแล้วต้องรอ 1 ตาจึงเปิดใหม่ได้',
     flaw:'เข้าป้อมไม่ได้ ยังเสียเวลาจริงระหว่างจำลอง และเมื่อเวลา Flow หมดจะเป็นคิงธรรมดาที่เข้าป้อมไม่ได้ไปจนจบเกม บอทที่ได้ราชานี้มีเวลา Flow 1:30 เหมือนกัน เปิดแล้วเก่งขึ้น 1 ระดับนาน 30 วินาทีของเวลาคิด แล้วรอ 1 ตา (ระดับเซียนไม่มีผล)'},
@@ -269,7 +292,7 @@ function randArmy(v,not){
       const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
     }
     const f=[...STD_FRONT[v]];for(let k=R(UNITS.w.cap+1);k>0;k--)f[R(f.length)]='W';
-    const out={back:a.join(''),front:f.join(''),king:'kpvmhco'[R(7)]};
+    const out={back:a.join(''),front:f.join(''),king:'kpvmhcol'[R(8)]};
     if(out.back!==not.back||out.front!==not.front)return out;
   }
   return{back:base,front:STD_FRONT[v],king:'k'};
@@ -512,7 +535,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222d');
+    worker=new Worker('engine.js?v=20261222f');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -621,10 +644,11 @@ function renderBoard0(plan){
     const lv=p&&v.kd?st.life[sq]:0,life=lv?`<b class="life${lv===C.FOREVER?' ever':''}">${lv===C.FOREVER?'∞':lv}</b>`:'';
     if(lv&&C.typ(p)!=='u')cls+=' undead';
     const corpse=!p&&v.kd&&st.grave[sq]?`<div class="corpse">${pieceSVG(st.grave[sq])}</div>`:'';
-    const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):-1;
+    const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):G.mode2==='lW'?G.sum.indexOf(sq):-1;
     let hid='',extra='';
     const wl=v.kd&&st.wl?st.wl[sq]:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
+    if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา">${CRYSTAL}</i>`}
     if(v.kd&&!p){
       const hp=hidAt(sq);
       if(hp){const n=st.hid[C.isW(hp)?'w':'b'].n;hid=`<div class="pc shadow">${pieceSVG(hp)}</div>`;extra=`<b class="life hidn">${n}</b>`;if(mine&&C.isW(hp)===(mine==='w'))cls+=' own'}
@@ -648,6 +672,12 @@ function renderBoard0(plan){
   boardEl.classList.toggle('can',!!mine);
   if(plan)Show.run(plan);
 }
+const cheb=(a,b)=>Math.max(Math.abs(a%G.v.W-b%G.v.W),Math.abs(((a/G.v.W)|0)-((b/G.v.W)|0)));
+const CRYSTAL='<svg viewBox="0 0 40 40"><path class="a" d="M7 38l-4-9 4-8 5 7-1 10z"/><path class="b" d="M33 38l4-11-4-9-5 9 1 11z"/><path class="c" d="M15 39l-3-12 5-10 5 10-2 12z"/></svg>';
+/* Luminosity's skills: how each is aimed (G.mode2) and the flag of its move */
+const LUM={lW:'W',lP:'P',lL:'L',lR:'R',lN:'N'};
+/* the squares a straight move or beam crosses, both ends left out */
+function between(a,b){const W=G.v.W,dr=((b/W)|0)-((a/W)|0),dc=b%W-a%W,n=Math.max(Math.abs(dr),Math.abs(dc)),d=Math.sign(dr)*W+Math.sign(dc),o=[];for(let i=1;i<n;i++)o.push(a+d*i);return o}
 const PHASE=['','เฟส 1 ถูกผนึก','เฟส 2 พลังกลับมา','เฟส 3 หมดพลัง'];
 /* which of these squares could `them` take with its next move, by any move or skill: the position as `them` sees it
    (its own vanished assassin hidden from the other side), with `them` to move */
@@ -695,6 +725,16 @@ function boardMarks(){
   if(G.mode2==='void'){for(const m of G.legal)if(m.from===sel&&m.flag==='z')out.set(m.to,'tgt bind');return out}
   if(G.mode2==='flagD'||G.mode2==='flagA'){const F=G.mode2==='flagD'?'D':'A';for(const m of G.legal)if(m.from===sel&&m.flag===F)out.set(m.to,'tgt bind');return out}
   if(G.mode2==='wall'){for(const m of G.legal)if(m.from===sel&&m.flag==='f')out.set(m.to,'tgt spot');return out}
+  if(LUM[G.mode2]){
+    const F=LUM[G.mode2],ms=G.legal.filter(m=>m.from===sel&&m.flag===F);
+    if(F==='P'){
+      if(G.sum.length)for(let q=0;q<v.N;q++)if(cheb(q,G.sum[0])<=1)out.set(q,'pzprev'+(q===G.sum[0]?' tgt spot':''));
+      for(const m of ms)if(!out.has(m.to))out.set(m.to,'tgt spot');
+    }else if(F==='W'){for(const m of ms){out.set(m.to,'tgt stab');if(m.capSq>=0)out.set(m.capSq,'tgt stab')}for(const q of G.sum)out.set(q,'tgt stab picking')}
+    else if(F==='R'){for(const m of ms){for(const q of between(sel,m.to))out.set(q,'beamlit');out.set(m.to,'tgt stab beamlit')}}
+    else for(const m of ms)out.set(m.to,F==='L'?'tgt spot':'tgt stab');
+    return out;
+  }
   if(G.mode2==='call'){
     for(const m of G.legal)if(m.flag==='u'){if(G.callK<0)out.set(m.from,'pick');else if(m.from===G.callK)out.set(m.to,'tgt spot')}
     if(G.callK>=0)out.set(G.callK,'picking');
@@ -713,7 +753,7 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A')continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRN'.includes(m.flag))continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
@@ -861,6 +901,17 @@ function renderSkill(){
   else if(kup){
     const x=st.kx[st.turn];
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
+    else if(x.t==='l'){
+      const can=f=>mv(f)?'':' disabled',cd=(n,t)=>n?` <small>อีก ${n} ตา</small>`:t||'';
+      if(G.mode2==='lW'){body=`<b>Blinding Witness</b>: แตะศัตรูรอบราชา เลือกได้ 2 ตัว (เลือกแล้ว ${G.sum.length})`;btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>กำจัด ${G.sum.length||''} ตัว</button>`}
+      else if(G.mode2==='lP'){body=G.sum.length?'<b>Prism</b>: กดวางคริสตัล หรือแตะจุดอื่นเพื่อย้าย':'<b>Prism</b>: แตะจุดกลางของพื้นที่ 3x3 ในระยะ 3 ช่อง (ไม่ทับช่องที่มีคิง)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>วางคริสตัล</button>`}
+      else if(LUM[G.mode2]){body={lL:'<b>Lightspeed</b>: แตะช่องว่างที่จะพุ่งไป (2 ช่อง ข้ามหมากไม่ได้)',lR:'<b>Brilliance</b>: แตะศัตรูตัวแรกในแนวลำแสง',lN:'<b>Annihilate</b>: แตะศัตรูที่อยู่ติดราชา ราชาไม่ขยับ'}[G.mode2];btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+      else{
+        body='เดินแบบคิง หรือใช้ 1 สกิลแทนการเดิน'+(x.d?'':' <b>Brilliance ยังอยู่</b>: แนวตรงและทแยงไกล 4 ช่องรุกคิงศัตรูได้');
+        const once=u=>u?' <small>ใช้แล้ว</small>':' <small>1 ครั้ง</small>';
+        btns=`<button class="btn primary" data-sk="lW"${can('W')}>Blinding Witness${once(x.h)}</button><button class="btn primary" data-sk="lR"${can('R')}>Brilliance${once(x.d)}</button><button class="btn" data-sk="lN"${can('N')}>Annihilate${cd(x.n)}</button><button class="btn" data-sk="lL"${can('L')}>Lightspeed${cd(x.c)}</button><button class="btn" data-sk="lP"${can('P')}>Prism${cd(x.r)}</button>`;
+      }
+    }
     else if(x.t==='c'){
       if(st.cmd!==-1){body=st.cmd===-2?'สั่งการอยู่: แตะหมากฝั่งเราตัวแรกที่จะเดิน (กินได้)':'สั่งการอยู่: แตะหมากอีกตัวที่จะเดิน (ห้ามกิน ห้ามรุก)';btns=`<button class="btn" data-sk="rest">หยุดคำสั่ง</button>`}
       else{body='จอมบัญชา: เดินแบบคิงแต่กินไม่ได้ ใช้ตานี้สั่งหมาก 2 ตัวเดินแทน ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก'+(x.r?` <b>สั่งได้อีกใน ${x.r} ตา</b>`:'');
@@ -899,6 +950,7 @@ function renderSkill(){
   if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight')+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   if(fzn)body=`<b>ถูกตรึง</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
+  el.classList.toggle('lum',!!kup&&st.kx[st.turn].t==='l');
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${kup?KINGS[st.kx[st.turn].t].name:TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
 $('#skillCard').addEventListener('click',e=>{
@@ -911,12 +963,20 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='hide'){G.mode2='hide'}
   else if(k==='void'){G.mode2='void'}
   else if(k==='wall'){G.mode2='wall'}
+  else if(LUM[k]){G.mode2=k;G.sum=[]}
+  else if(k==='lgo'){lumGo();return}
   else if(k==='flagD'||k==='flagA'){G.mode2=k}
   else if(k==='order'){const m=G.legal.find(x=>x.flag==='G'&&x.from===G.sel);if(m){play(m);return}}
   else if(k==='call'){G.mode2='call';G.callK=-1}
   else if(k==='rest'){const m=G.legal.find(x=>x.flag==='p'&&x.from===G.sel);if(m){play(m);return}}
   render();
 });
+/* Blinding Witness on the chosen one or two, or Prism on the chosen centre */
+function lumGo(){
+  const F=LUM[G.mode2],S=G.sum,m=G.legal.find(x=>x.from===G.sel&&x.flag===F&&(F==='P'?x.to===S[0]:S.length===(x.capSq>=0?2:1)&&S.includes(x.to)&&(x.capSq<0||S.includes(x.capSq))));
+  if(m){play(m);return}
+  toast('ใช้แบบนี้ไม่ได้ ราชายังโดนรุกอยู่ ลองเลือกใหม่');G.sum=[];render();
+}
 function commitSummon(){
   const m=C.summonMove(G.st,G.sel,G.sum);
   if(!m){toast('ซัมมอนแบบนี้ทำให้คิงโดนรุก ลองเลือกใหม่');G.sum=[];G.sumPick=-1;render();return}
@@ -933,6 +993,14 @@ function skillTap(sq){
     const F=G.mode2==='flagD'?'D':'A',m=G.legal.find(x=>x.from===G.sel&&x.flag===F&&x.to===sq);
     if(m){play(m);return}
     clearSkill();render();return;
+  }
+  if(LUM[G.mode2]){
+    const F=LUM[G.mode2],ms=G.legal.filter(x=>x.from===G.sel&&x.flag===F),hit=ms.find(x=>x.to===sq||F==='W'&&x.capSq===sq);
+    if(!hit){clearSkill();render();return}
+    if(F==='P'){if(G.sum[0]===sq){lumGo();return}G.sum=[sq]}
+    else if(F==='W'){const i=G.sum.indexOf(sq);if(i>=0)G.sum.splice(i,1);else{if(G.sum.length>1)G.sum.shift();G.sum.push(sq);if(G.sum.length===2){lumGo();return}}}
+    else{play(hit);return}
+    render();return;
   }
   if(G.mode2==='wall'){
     const m=G.legal.find(x=>x.from===G.sel&&x.flag==='f'&&x.to===sq);
@@ -1046,6 +1114,11 @@ function describe(m,mover,san,prev,score){
     else if(sp==='u')add(`โมนาร์ค${S}เรียก Void Knight มาข้างตัวที่ ${SQ(m.to)}`,1);
     else if(sp==='d'&&G.st.kx[opp].t==='v')add(`${pc}ฟัน Void Monarch${O}! แต่ถูกตรึง 2 ตา และ Void Knight${O}สลายไปแทน`,3);
     else if(sp==='d')add(pick([`${pc}ฟัน FATE SEALER${O}! แต่ตัวเองสลายไปในความว่างเปล่า`,`FATE SEALER${O}เสียชีวิตแรก และลากหมาก${S}ที่กินมันไปด้วย!`]),3);
+    else if(sp==='W')add(m.cap1?`Blinding Witness! Luminosity${S}ลบ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}หายไปในแสงเดียว!`:`Blinding Witness! ${TH[capT]}${O}หายไปในแสงของ Luminosity${S}!`,3);
+    else if(sp==='R')add(pick([`Brilliance! ลำแสงของ Luminosity${S}เผา${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`แสงทะลุกระดาน! ${TH[capT]}${O}ที่ ${SQ(m.to)} ไม่เหลืออะไรเลย!`]),3);
+    else if(sp==='N')add(`Annihilate! Luminosity${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)} โดยไม่ขยับจากที่`,capV>=5?3:2);
+    else if(sp==='L')add(`Lightspeed! Luminosity${S}พุ่งไป ${SQ(m.to)} ในพริบตา`,1);
+    else if(sp==='P')add(`Prism! คริสตัลของ Luminosity${S}ขึ้นปิดพื้นที่รอบ ${SQ(m.to)}`,2);
     else if(sp==='G')add(pick([`จอมบัญชา${S}ออกคำสั่ง! หมาก 2 ตัวจะเดินในตานี้`,`จอมบัญชา${S}ชูคทาสั่งทัพ!`]),1);
     else if(sp==='D'||sp==='A')add(`จอมทัพ${S}ปักธง${sp==='D'?'รับ':'รุก'}ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
     else if(sp==='B')add(`${pc}พุ่งใส่${TH[C.typ(m.captured)]}${O} แต่ธงรับป้องกันไว้! เด้งกลับที่เดิม`,2);
@@ -1177,7 +1250,7 @@ const Show={timers:[],lastZoom:-99,
     if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
     const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
     const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
-    const dur=Math.round((240+Math.min(dist,8)*22)*f);
+    const dur=Math.round(({W:760,R:760,P:520,N:560,L:460}[m.flag]||240+Math.min(dist,8)*22)*f); /* Luminosity's skills take their time */
     const zoom=bvb&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
     if(zoom)this.lastZoom=G.hist.length;
     const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
@@ -1199,6 +1272,13 @@ const Show={timers:[],lastZoom:-99,
     if(f==='d'&&p.sac){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'warp');this.vanish(p.sac[0],p.sac[1],delay+dur*.5,true);this.ring(p.sac[0],delay+dur*.5,'cap');return}
     if(f==='d'){this.vanish(m.from,m.piece,delay+dur*.35,true);this.ring(m.from,delay+dur*.35,'cap');this.ring(m.to,delay+dur*.5,'warp');return}
     if(f==='z'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'warp');return}
+    if(f==='W'){
+      const T=[m.to];if(m.capSq>=0)T.unshift(m.capSq);
+      this.lum(m,dur,delay);T.forEach((q,i)=>{this.vanish(q,i===T.length-1?m.captured:m.cap1,delay+dur*.75+i*70,true);this.ring(q,delay+dur*.75+i*70,'lum')});this.pop(m.from,delay);this.later(()=>this.shake(),delay+dur*.75);return}
+    if(f==='R'){this.lum(m,dur,delay);this.pop(m.from,delay);this.vanish(m.to,m.captured,delay+dur*.8,true);this.ring(m.to,delay+dur*.8,'lum');this.later(()=>this.shake(),delay+dur*.8);return}
+    if(f==='N'){this.lum(m,dur,delay);this.lunge(m.from,m.to,dur*.5,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.55,true);this.ring(m.to,delay+dur*.55,'lum');return}
+    if(f==='P'){this.lum(m,dur,delay);this.pop(m.from,delay);return}
+    if(f==='L'){this.lum(m,dur,delay);this.ring(m.from,delay,'lum');this.slide(m.from,m.to,dur*.55,delay+dur*.2,false);this.ring(m.to,delay+dur*.7,'lum');return}
     if(f==='G'){this.ring(m.from,delay,'pr');return}
     if(f==='D'||f==='A'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'pr');return}
     if(f==='B'){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'pr');return}
@@ -1225,6 +1305,41 @@ const Show={timers:[],lastZoom:-99,
     if(m.promo)this.pop(m.to,delay+dur);
     if(G.mode==='bvb'&&(ev.capT==='q'||ev.mate))this.later(()=>this.shake(),delay+dur*.84);
     if(ev.mate)this.topple(delay+dur+350);
+  },
+  /* Luminosity's light, drawn over the whole board in square units: W a dimmed board and eight shards, R a charged beam,
+     N a spear thrust, L a streak with after-images, P nine crystals rising one after another */
+  lum(m,dur,delay){
+    const W=G.v.W,H=G.v.H,c=q=>{const d=disp(q);return[d%W+.5,((d/W)|0)+.5]},[x,y]=c(m.from),[tx,ty]=c(m.to),f=m.flag,NS='http://www.w3.org/2000/svg';
+    const el=document.createElementNS(NS,'svg');el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('class','lumfx');el.setAttribute('aria-hidden','true');boardEl.appendChild(el);
+    const add=(t,at,cls)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(cls)e.setAttribute('class',cls);el.appendChild(e);return e};
+    const go=(e,k,d,at,ez)=>e.animate(k,{duration:Math.max(60,d),delay:delay+at,easing:ez||'ease-out',fill:'both'});
+    const len=Math.hypot(tx-x,ty-y),ux=len?(tx-x)/len:0,uy=len?(ty-y)/len:0,ang=Math.atan2(uy,ux)*180/Math.PI;
+    const shard=(sx,sy,a,s)=>{const g=add('g',{transform:`translate(${sx} ${sy}) rotate(${a}) scale(${s})`}),p=document.createElementNS(NS,'path');p.setAttribute('d','M-.5 0L0-.11.62 0 0 .11z');p.setAttribute('class','sh');g.appendChild(p);return p};
+    if(f==='W'){
+      go(add('rect',{x:0,y:0,width:W,height:H},'dim'),[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],dur*1.7,0);
+      go(add('circle',{cx:x,cy:y,r:1.6},'flash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.35)'}],dur*1.2,dur*.35);
+      for(let i=0;i<8;i++){const a=i*45+22.5,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.62,y+Math.sin(r)*.62,a,.9),[{opacity:0,transform:'translate(-.6px,0) scale(.2)'},{opacity:1,transform:'none',offset:.45},{opacity:1,transform:'translate(.1px,0)',offset:.55},{opacity:0,transform:'translate(1.5px,0) scale(1.3,.5)'}],dur*1.2,0)}
+      for(const q of m.capSq>=0?[m.capSq,m.to]:[m.to]){const[a,b]=c(q);for(const s of[-1,1]){const l=add('line',{x1:a-.55,y1:b-.55*s,x2:a+.55,y2:b+.55*s,pathLength:1},'slash');go(l,[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.4},{strokeDashoffset:0,opacity:0}],dur*.9,dur*.62+(s>0?60:0))}}
+    }else if(f==='R'){
+      go(add('rect',{x:0,y:0,width:W,height:H},'dim soft'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.65},{opacity:0}],dur*1.8,0);
+      for(let i=0;i<8;i++){const a=i*45,r=a*Math.PI/180;go(shard(x+Math.cos(r)*.2,y+Math.sin(r)*.2,a,.55),[{opacity:0,transform:'translate(1.3px,0)'},{opacity:1,offset:.6},{opacity:0,transform:'none'}],dur*.6,i*12,'ease-in')}
+      for(const b of['b1','b2','b3'])go(add('line',{x1:x+ux*.3,y1:y+uy*.3,x2:tx,y2:ty,pathLength:1},b),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.22},{strokeDashoffset:0,opacity:1,offset:.6},{strokeDashoffset:0,opacity:0,strokeWidth:0}],dur*1.2,dur*.55);
+      go(add('circle',{cx:tx,cy:ty,r:.75},'flash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.3)'}],dur,dur*.78);
+      for(let i=1;i<len*3;i++){const k=i/3,s=(i%2?1:-1)*(.16+Math.random()*.2),e=shard(x+ux*k-uy*s,y+uy*k+ux*s,ang+90,.24);go(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none',offset:.3},{opacity:0,transform:'translate(.8px,0)'}],dur*1.1,dur*.65+k*30)}
+    }else if(f==='N'){
+      go(add('circle',{cx:x,cy:y,r:.62},'halo'),[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none',offset:.4},{opacity:0,transform:'scale(.8)'}],dur*.9,0);
+      const sp=add('g',{transform:`translate(${x} ${y}) rotate(${ang})`}),s=document.createElementNS(NS,'path');s.setAttribute('d','M-.75-.035H.2V-.13L.72 0 .2.13V.035H-.75z');s.setAttribute('class','sh');sp.appendChild(s);
+      go(s,[{opacity:0,transform:'translate(-.7px,0)'},{opacity:1,transform:'translate(-.45px,0)',offset:.35},{opacity:1,transform:`translate(${len-.2}px,0)`,offset:.6},{opacity:0,transform:`translate(${len}px,0)`}],dur*1.15,0,'cubic-bezier(.6,0,.2,1)');
+      go(add('line',{x1:tx-ux*.7-uy*.35,y1:ty-uy*.7+ux*.35,x2:tx+ux*.6+uy*.35,y2:ty+uy*.6-ux*.35,pathLength:1},'slash'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.4},{strokeDashoffset:0,opacity:0}],dur*.7,dur*.55);
+    }else if(f==='L'){
+      for(const b of['b1','b2'])go(add('line',{x1:x,y1:y,x2:tx,y2:ty,pathLength:1},b),[{strokeDashoffset:1,opacity:.9},{strokeDashoffset:0,opacity:.9,offset:.35},{strokeDashoffset:0,opacity:0,strokeWidth:0}],dur*1.1,dur*.2);
+      for(let i=1;i<7;i++){const k=i/7*len,s=(i%2?.22:-.22);go(shard(x+ux*k-uy*s,y+uy*k+ux*s,ang,.45),[{opacity:0,transform:'translate(.4px,0)'},{opacity:1,transform:'none',offset:.3},{opacity:0,transform:'translate(-.7px,0) scale(.4)'}],dur,dur*.2+i*25)}
+    }else if(f==='P'){
+      const l=add('line',{x1:x,y1:y,x2:tx,y2:ty,pathLength:1},'b3');go(l,[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:0,opacity:0}],dur*.8,0);
+      const[cx,cy]=c(m.to);go(add('rect',{x:cx-1.5,y:cy-1.5,width:3,height:3,pathLength:1},'edge'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:0,opacity:0}],dur*1.7,dur*.35);
+      let i=0;for(let q=0;q<G.v.N;q++)if(cheb(q,m.to)<=1){const e=boardEl.querySelector(`[data-sq="${q}"] .prism svg`);if(e)e.animate([{opacity:0,transform:'translateY(60%) scaleY(.1)'},{opacity:1,transform:'translateY(-6%) scaleY(1.15)',offset:.7},{opacity:1,transform:'none'}],{duration:380,delay:delay+dur*.4+(i++)*45,easing:'ease-out',fill:'backwards'})}
+    }
+    setTimeout(()=>el.remove(),delay+dur*2.2+200);
   },
   slide(from,to,dur,delay,hop){
     const el=pieceEl(to);if(!el)return;
@@ -1368,10 +1483,23 @@ const Sfx={ctx:null,out:null,noise:null,
     this.tone(t+.26,1975.5,.22,{type:'triangle',gain:.08});
   },
   chime(ms){if(!this.ensure())return;const t=this.at(ms);this.tone(t,659.3,.3,{type:'triangle',gain:.13});this.tone(t+.09,987.8,.4,{type:'triangle',gain:.12})},
+  /* Luminosity: a rising charge, then a bright falling beam */
+  beam(ms){
+    if(!this.ensure())return;const c=this.ctx,t=this.at(ms);
+    this.tone(t-.0,523.3,.3,{type:'sine',gain:.07,attack:.12});this.tone(t+.08,784,.3,{type:'sine',gain:.07,attack:.12});
+    const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(1760,t+.26);o.frequency.exponentialRampToValueAtTime(220,t+.75);f.type='lowpass';f.frequency.value=3200;
+    this.env(t+.26,g,.13,.5,.01);o.connect(f);f.connect(g);g.connect(this.out);o.start(t+.26);o.stop(t+.8);
+  },
+  glass(ms,n=3){if(!this.ensure())return;const t=this.at(ms);for(let i=0;i<n;i++)this.tone(t+i*.055,1318.5*Math.pow(1.122,i*2),.35,{type:'triangle',gain:.07})},
   onMove(m,ev,land){
     if(!settings.sfx)return;
     const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
     if(f==='a')this.chime(land);
+    else if(f==='W'){this.beam(land-420);this.capture(land,val);if(m.cap1)this.capture(land+80,VAL[C.typ(m.cap1)])}
+    else if(f==='R'){this.beam(land-420);this.capture(land,val)}
+    else if(f==='N'){this.whoosh(land-240);this.capture(land-60,val);this.glass(land)}
+    else if(f==='L'){this.warp(land-260);this.move(land)}
+    else if(f==='P')this.glass(land-160,5);
     else if(f==='i')this.whoosh(land-200);
     else if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.move(land)}
     else if(f==='x'){this.whoosh(land-200);this.capture(land,val)}
@@ -1414,7 +1542,7 @@ function sqFromPoint(x,y){
 }
 const ownPiece=sq=>{const p=pcAt(sq);return p&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 function tryMove(from,to,dragged){
-  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A');
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRN'.includes(m.flag));
   if(!ms.length)return false;
   /* a zapata next to a target can stab it (tap) or step onto it (drag) */
   for(const sp of['t','g'])if(ms.some(m=>m.flag===sp)&&ms.some(m=>m.flag!==sp))ms=ms.filter(m=>dragged?m.flag!==sp:m.flag===sp);
@@ -2108,6 +2236,15 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:20,date:'22 ธ.ค. 2026',title:'ราชาใหม่: Luminosity ราชันแห่งแสง',go:'kingdom:hire',notes:[
+    'Luminosity (600 เหรียญ): คิงสายบุก มี 5 สกิล ใช้ได้ตาละ 1 สกิลแทนการเดิน เข้าป้อมไม่ได้ สกิลกำจัดคิงไม่ได้',
+    'ข้อเสีย: ไม่มีเรือฝั่งซ้าย (เป็นเบี้ย หรือวางทหารจ้างแทน) เพราะ Brilliance แรงมาก',
+    'Blinding Witness (1 ครั้งต่อเกม): กำจัดศัตรูรอบตัวได้ 2 ตัวพร้อมกัน',
+    'Brilliance (1 ครั้งต่อเกม): ลำแสงตรงหรือทแยงไกล 4 ช่อง กำจัดตัวแรกที่ขวาง ตราบใดที่ยังไม่ใช้ แนวลำแสงรุกคิงได้',
+    'Annihilate (รอ 2 ตา): กำจัดศัตรูที่ติดกันโดยไม่ขยับ Lightspeed (รอ 3 ตา): พุ่ง 2 ช่องไปช่องว่างที่ไม่โดนเล็ง',
+    'Prism (รอ 4 ตา): คริสตัล 3x3 ในระยะ 3 ช่อง ศัตรูเข้าหรือผ่านไม่ได้ 1 ตา ม้ากระโดดข้ามได้ ตัวที่อยู่ข้างในเดินออกได้',
+    'มีหน้าตัวละคร คลิปสกิล และด่านฝึกสอนของตัวเอง',
+    'แก้: เกมค้างเมื่อบาบาเลี่ยนคืนชีพกินหมากในตาสุดท้ายก่อนล้ม']},
   {v:19,date:'22 ธ.ค. 2026',title:'ฝึกสอน: ด่านละ 1 ตัวละคร',go:'tut',notes:[
     'ปุ่ม "ฝึกสอน" ในหน้าแรก: ทหารจ้างและคิงทุกตัวมีด่านของตัวเอง ลองสกิลจริงบนกระดานตามช่องที่กะพริบ แล้วปิดท้ายด้วยโจทย์ 1 ข้อ',
     'เล่นได้แม้ยังไม่ได้ซื้อตัวนั้น เข้าจากปุ่ม "ลองเล่น" ในหน้าตัวละครก็ได้',
@@ -2341,7 +2478,7 @@ function clipDraw(c,plan){
   for(const[q,cls]of c.marks){const e=c.board.querySelector(`[data-sq="${q}"]`);if(e)e.classList.add(cls)}
 }
 function clipAim(c,sel,x){
-  c.legal=C.legalMoves(c.st);c.sel=sel?kq(sel):-1;c.mode2=x&&x.mode||null;c.sum=x&&x.sum?x.sum.map(([a,b])=>[kq(a),kq(b)]):[];c.callK=x&&x.mode==='call'?kq(x.mv.slice(0,2)):-1;
+  c.legal=C.legalMoves(c.st);c.sel=sel?kq(sel):-1;c.mode2=x&&x.mode||null;c.sum=x&&x.sum?x.sum.map(([a,b])=>[kq(a),kq(b)]):x&&(x.f==='W'||x.f==='P')?[kq(x.mv.slice(2,4)),...(x.and?[kq(x.and)]:[])]:[];c.callK=x&&x.mode==='call'?kq(x.mv.slice(0,2)):-1;
 }
 function clipReset(c){c.st=C.fromFEN(sceneFEN(c.s),KV);c.last=null;c.marks=[];clipAim(c)}
 async function clipRun(c){
@@ -2423,7 +2560,7 @@ function buyItem(d){
    The game in progress is set aside in keep and put back on the way out. */
 const TUT_GOLD=50,tutDone=id=>K.tut.includes(id),tutIds=()=>Object.keys(HEROES).filter(id=>id!=='Kf'||K.kings.includes('f'));
 const heroName=id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name,heroIcon=id=>id[0]==='K'?kingIcon(id[1]):sk(id[1].toUpperCase());
-const SK_BTN={a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest'};
+const SK_BTN={a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
 const Tut={
   on:false,id:'',from:'lobby',keep:null,run:0,part:0,step:0,parts:[],wait:'',m:null,st0:'',msg:'',bad:false,help:0,gold:0,
   start(id,from){
@@ -2523,13 +2660,18 @@ const Tut={
     const at=q=>C.sqName(KV,q),f=m.flag,k=SK_BTN[f];
     const from=f==='u'?G.st.board.indexOf('K'):m.from;
     const tap=(q,t)=>{this.mark(q,'tgo');return t};
-    const press=e=>{e.classList.add('tgo-b');return`กดปุ่ม "${e.textContent.replace(/\(.*\)/,'').trim()}"`};
+    const press=e=>{e.classList.add('tgo-b');return`กดปุ่ม "${(e.firstChild?e.firstChild.textContent:'').replace(/\(.*\)/,'').trim()}"`};
     if(G.sel!==from)return tap(from,`แตะ${this.nm(pcAt(from))} ที่ช่อง ${at(from)}`);
     if(k&&(f==='G'||f==='p'||G.mode2!==k)){
       const b=$(`#skillCard [data-sk="${G.mode2?'cancel':k}"]`);if(b)return press(b);
     }
     if(!k&&G.mode2){const b=$('#skillCard [data-sk="cancel"]');if(b)return press(b)}
     if(f==='u'&&G.callK!==m.from)return tap(m.from,`แตะ Void Knight ที่ช่อง ${at(m.from)}`);
+    if(f==='W'){
+      const T=m.capSq>=0?[m.capSq,m.to]:[m.to];if(G.sum.some(q=>!T.includes(q)))return press($('#skillCard [data-sk="cancel"]'));
+      const q=T.find(q=>!G.sum.includes(q));if(q!=null)return tap(q,`แตะ${this.nm(G.st.board[q])} ที่ช่อง ${at(q)}`);return press($('#skillCard [data-sk="lgo"]'));
+    }
+    if(f==='P'&&G.sum[0]===m.to)return press($('#skillCard [data-sk="lgo"]'));
     if(f==='m'){
       const s=m.sum;for(let i=0;i<s.length;i+=2){if(s[i]==null||s[i]<0||G.sum.some(x=>x[0]===s[i]))continue;
         return G.sumPick===s[i]?tap(s[i+1],`วางลงที่ช่อง ${at(s[i+1])}`):tap(s[i],`แตะ${this.nm(G.st.board[s[i]])} ที่ช่อง ${at(s[i])}`)}

@@ -3,12 +3,28 @@
    grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance.
    scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field; view [top-left square, size];
    steps: {t caption, sel square shown selected, mode skill being aimed, mv "d2f3", f move flag, sum pairs of a summon,
-   by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
+   and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
 'use strict';
 const K='Kh1 kh8 ';
 const HEROES={
 /* ---------- Kings ---------- */
+Kl:{tag:'ราชันแห่งแสง นำทัพด้วยตัวเอง',grid:['m.m.m','.xxx.','mx@xm','.xxx.','m.m.m'],sym:'แบบคิง + พุ่ง 2 ช่อง',note:'The Blinding King',
+  pros:['กำจัดหมากได้หลายวิธีโดยไม่ต้องรอตัวอื่น','กดดันควีนและเรือได้','คล่องตัวและคุมพื้นที่ได้'],cons:['ไม่มีเรือฝั่งซ้าย','สกิลใหญ่ใช้ได้ครั้งเดียว','ใช้สกิลแล้วเสียตาเดิน','เข้าป้อมไม่ได้ และถูกรุกจนได้'],
+  skills:[
+    {n:'Blinding Witness',d:'กำจัดศัตรูใน 8 ช่องรอบตัวได้ 2 ตัวพร้อมกัน ราชาไม่ขยับ กำจัดคิงไม่ได้ ใช้ได้ 1 ครั้งต่อเกม',
+      s:{pos:'Kc3 rd4 nb4 kh8',kx:'wl',view:['a6',5],steps:[{t:'ศัตรูประชิดสองตัว',hold:1100},{t:'เลือก 2 ตัวรอบราชา',mode:'lW',mv:'c3d4',and:'b4',f:'W'},{t:'หายไปทั้งคู่ในตาเดียว',hold:1500}]}},
+    {n:'Brilliance',d:'ลำแสงตรงหรือทแยงไกล 4 ช่อง กำจัดศัตรูตัวแรกที่ขวาง ตัวข้างหลังไม่โดน ใช้ได้ 1 ครั้งต่อเกม',
+      s:{pos:'Kc2 rf5 ng6 kh8',kx:'wl',view:['b7',6],steps:[{t:'เรืออยู่ในแนวทแยง 3 ช่อง',hold:1100},{t:'เลือกตัวแรกในแนว',mode:'lR',mv:'c2f5',f:'R'},{t:'ม้าข้างหลังไม่โดน',hold:1500}]}},
+    {n:'ลำแสงรุกคิงได้',d:'ตราบใดที่ยังไม่ใช้ Brilliance คิงศัตรูในแนวลำแสงถือว่าโดนรุก ต้องหนี เอาตัวมาบัง หรือกำจัด Luminosity แต่ลำแสงกำจัดคิงโดยตรงไม่ได้',
+      s:{pos:'Kd2 kd7 ph6',kx:'wl',view:['b7',6],steps:[{t:'คิงศัตรูอยู่ห่าง 5 ช่อง',hold:1100},{t:'ก้าวเข้าระยะ 4 ช่อง: รุก',mv:'d2d3'},{t:'คิงต้องหนีออกจากแนว',mv:'d7e6'}]}},
+    {n:'Annihilate',d:'กำจัดศัตรูที่ติดกันโดยราชาไม่ขยับ ใช้กับตัวที่มีพวกคุ้มกันได้ ใช้แล้วรอ 2 ตา',
+      s:{pos:'Kd3 bd4 pe5 kh8',kx:'wl',view:['b6',5],steps:[{t:'บิชอปมีเบี้ยคุ้มกัน เดินไปกินไม่ได้',hold:1400},{t:'แทงจากที่เดิมได้',mode:'lN',mv:'d3d4',f:'N'},{t:'ราชาไม่ต้องเข้าไปเสี่ยง',hold:1500}]}},
+    {n:'Lightspeed',d:'พุ่ง 2 ช่องไปทิศไหนก็ได้ ทางต้องว่าง กินไม่ได้ และห้ามลงช่องที่โดนเล็ง ใช้แล้วรอ 3 ตา',
+      s:{pos:'Kc2 ra2 pb3 kh8',kx:'wl',view:['a5',5],steps:[{t:'เรือกำลังรุกราชา',hold:1100},{t:'เลือกช่องที่จะพุ่งไป',mode:'lL',mv:'c2e4',f:'L'},{t:'พ้นแนวรุกในตาเดียว',hold:1500}]}},
+    {n:'Prism',d:'วางคริสตัล 3x3 ในระยะ 3 ช่อง ศัตรูเข้าหรือผ่านไม่ได้ 1 ตา ตัวข้างในเดินออกได้ ม้ากระโดดข้ามได้ ฝั่งเราไม่ติด ใช้แล้วรอ 4 ตา',
+      s:{pos:'Kd2 rd7 kh8',kx:'wl',view:['b7',6],steps:[{t:'เรือกำลังรุกราชา',hold:1100},{t:'วางคริสตัลขวางทาง',mode:'lP',mv:'d2d4',f:'P'},{t:'เรือผ่านไม่ได้ ต้องไปทางอื่น',mv:'d7b7'},{t:'ครบ 1 ตา คริสตัลหายไป',hold:1500}]}},
+  ]},
 Kp:{tag:'คิงคล่องตัว กระโดดหนีได้',grid:['.x.x.','xxxxx','.x@x.','xxxxx','.x.x.'],sym:'คิง + ม้า',
   pros:['หนีรุกได้หลายทาง','กระโดดข้ามหมากได้'],cons:['ต้องมีหมากเราอยู่ข้างหน้าจึงกระโดดได้','ล้ำหน้าทัพไม่ได้','เข้าป้อมไม่ได้'],
   skills:[
@@ -157,6 +173,7 @@ const LESSONS={Ko:[
   {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
 ]};
 const PUZZLES={
+Kl:{q:'รุกฆาตในตาเดียวด้วยแนวลำแสง',h:'Brilliance ที่ยังไม่ใช้รุกคิงได้ไกล 4 ช่อง พุ่งไปยืนให้ตรงแนว',pos:'Kf4 kh8 rg8 pg7',kx:'wl',goal:{mate:1},sol:[{mv:'f4h4',f:'L'}]},
 Kp:{q:'เจ้าชายโดนเรือรุก หนีให้พ้นและกินบิชอปในตาเดียว',h:'เจ้าชายกระโดดแบบม้าได้ เพราะมีเบี้ยอยู่ข้างหน้า',pos:'Kd2 Pe4 Pc3 rb2 bf3 pg6 kh8',kx:'wp',goal:{take:'b'},sol:[{mv:'d2f3'}]},
 Ko:{q:'ม้ากินได้ 3 ตัว มีตัวเดียวที่ไม่โดนกินคืน หาให้เจอ',h:'เปิด Flow แล้วแตะม้า ดูว่าช่องไหนเป็นสีทอง',pos:'Nd4 nc6 pb7 bf5 pg6 rb3 Kg1 kh8',kx:'wo',goal:{kills:1,safe:1},sol:[{mv:'d4b3'}]},
 Kc:{q:'ควีนกำลังโดนเรือเล็ง กินบิชอปให้ได้ และต้องไม่เสียควีน',h:'สั่งการ: ให้ม้ากินก่อน แล้วพาควีนหนี',pos:'Kb1 Qe2 Nd3 re8 bf4 pg7 kh8',kx:'wc',goal:{take:'b',keep:'QN'},sol:[{mv:'b1b1',f:'G'},{mv:'d3f4'},{mv:'e2f3'}]},
@@ -210,6 +227,7 @@ for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
 function sceneMove(C,st,x){
   const q=n=>C.sqIndex(st.v,n);
   if(x.sum)return C.summonMove(st,q(x.by),x.sum.map(([a,b])=>[q(a),q(b)]));
+  if(x.and){const T=[q(x.mv.slice(2,4)),q(x.and)];return C.legalMoves(st).find(m=>m.flag===x.f&&m.capSq>=0&&T.includes(m.to)&&T.includes(m.capSq))||null} /* two victims at once */
   const a=q(x.mv.slice(0,2)),b=q(x.mv.slice(2,4)),ms=C.legalMoves(st).filter(m=>m.from===a&&m.to===b);
   return(x.f?ms.find(m=>m.flag===x.f):ms.find(m=>!C.SPEC[m.flag]||m.flag==='B')||ms[0])||null;
 }
