@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261222c">
+<link rel="stylesheet" href="style.css?v=20261222d">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -34,6 +34,7 @@
           <button class="btn primary big" id="btnPlay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Play</button>
           <button class="btn big" id="btnOnline"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5"/></svg>ออนไลน์ 2v1</button>
           <button class="btn big" id="btnKingdom"><svg viewBox="0 0 24 24"><path d="M4 20V9l3 2V6l5 3 5-3v5l3-2v11z"/><path d="M10 20v-4h4v4"/></svg>My Kingdom</button>
+          <button class="btn big" id="btnTut"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>ฝึกสอน</button>
         </div>
         <button class="resume" id="btnResume" hidden><span>เกมที่ค้างไว้</span><b id="resumeText"></b><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
@@ -64,6 +65,16 @@
   </div>
 </div>
 
+<!-- Training: the list of levels (a level itself is played in the game view) -->
+<div class="view kingdom" id="vTut" hidden>
+  <header class="top">
+    <button class="ib" id="tBack" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="brand"><b>ฝึกสอน</b></div>
+    <span class="gold" data-gold></span>
+  </header>
+  <main class="kbody" id="tutList"></main>
+</div>
+
 <div class="app view" id="vGame" hidden>
   <header class="top">
     <button class="ib" id="btnHome" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -87,6 +98,7 @@
     </section>
 
     <aside class="side">
+      <div class="tut-card" id="tutCard" aria-live="polite" hidden></div>
       <div class="status" id="status" aria-live="polite"></div>
       <div class="skill-card" id="skillCard" hidden></div>
       <div class="flow-bar" id="flowBar" hidden></div>
@@ -278,8 +290,8 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261222c"></script>
-<script src="heroes.js?v=20261222c"></script>
-<script src="app.js?v=20261222c"></script>
+<script src="engine.js?v=20261222d"></script>
+<script src="heroes.js?v=20261222d"></script>
+<script src="app.js?v=20261222d"></script>
 </body>
 </html>
