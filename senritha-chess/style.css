@@ -737,6 +737,7 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .sq.beamlit{box-shadow:inset 0 0 0 999px rgba(120,190,255,.42)}
 .lumfx{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;overflow:hidden}
 .lumfx *{transform-box:fill-box;transform-origin:center;vector-effect:none}
+.lumfx g{transform-box:view-box;transform-origin:0 0} /* placed by their transform attribute, about the board's corner */
 .lumfx .dim{fill:rgba(5,12,34,.72)}.lumfx .dim.soft{fill:rgba(5,12,34,.42)}
 .lumfx .flash{fill:#F2FAFF;filter:drop-shadow(0 0 .3px #6FB9FF)}
 .lumfx .halo{fill:none;stroke:#DDF1FF;stroke-width:.07}
