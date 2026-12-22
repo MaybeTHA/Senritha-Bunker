@@ -63,13 +63,13 @@ def crack(buf,at,g,c=3200):
     put(buf,rng.standard_normal((N(.012),2))*env(.012,.0005,4,.003)[:,None],at,g*.6)
 
 def brilliance(v):
-    H=.60;L=2.7 if v=='A' else 2.0;b=np.zeros((N(L),2))
+    H=1.2;L=3.3 if v=='A' else 2.6;b=np.zeros((N(L),2))
     r=H-.045;t=T(r)[:,None]/r                                # the charge, then a breath of silence
     put(b,sweep(r,[(0,350),(.6,1300),(1,5200)],.7)*t**2.2,0,.42)
     put(b,choir([587.3,880,1174.7],r)*t**1.6,0,.75)
     put(b,(glide(r,180,1174.7,-1.5)*T(r)**2/r**2),0,.10)
-    for i in range(14):
-        a=r*(1-(1-i/14)**1.8);put(b,ring(rng.choice([1760,2349,2637,3520]),.25,GLASS)*(.3+a),a,.13)
+    for i in range(24):
+        a=r*(1-(1-i/24)**1.8);put(b,ring(rng.choice([1760,2349,2637,3520]),.25,GLASS)*(.3+a),a,.13)
     lo=1. if v=='A' else .62
     crack(b,H,.95,3600);boom(b,H,1.7 if v=='A' else 1.0,125,41,.95*lo)
     put(b,filt(glide(.32,4200,170,4,'saw'),hi=6500)*env(.32,.001,5),H,.26)
@@ -78,7 +78,7 @@ def brilliance(v):
     d=L-H-.05;put(b,choir([587.3,880,1174.7,1760],d,3600)*np.exp(-4.2*T(d)/d)[:,None],H+.02,.62 if v=='A' else .75)
     put(b,ring(1046.5,d,GLASS,5)*.8,H+.03,.13);return finish(air(b,1.6 if v=='A' else 1.0,.30)),H
 def annihilate(v):
-    H=.40;L=1.7 if v=='A' else 1.25;b=np.zeros((N(L),2));t=T(H)[:,None]/H
+    H=.78;L=2.1 if v=='A' else 1.65;b=np.zeros((N(L),2));t=T(H)[:,None]/H
     put(b,sweep(H,[(0,500),(.7,1700),(1,4300)],.6)*t**2.4,0,.6)
     put(b,filt(glide(H,900,2600,-2),lo=300)*(T(H)/H)**3,0,.07)
     lo=1. if v=='A' else .6
@@ -88,36 +88,49 @@ def annihilate(v):
     for i in range(7):put(b,ring(rng.uniform(2500,5200),.16,GLASS,6)*rng.uniform(.4,1),H+.05+i*rng.uniform(.02,.045),.07)
     return finish(air(b,1.1 if v=='A' else .7,.24)),H
 def witness(v):
-    H=.57;L=2.3 if v=='A' else 1.7;b=np.zeros((N(L),2))
-    for i,f in enumerate([1318.5,1975.5,2637,3951]):put(b,ring(f,.7,GLASS,4),i*.045,.13)
+    H=1.12;L=2.9 if v=='A' else 2.3;b=np.zeros((N(L),2))
+    for i,f in enumerate([1318.5,1975.5,2637,3951]):put(b,ring(f,1.1,GLASS,4),i*.09,.13)
     d=H-.05;t=T(d)[:,None]/d;put(b,sweep(d,[(0,5200),(1,2300)],.6)*t**2.2,0,.35);put(b,choir([659.3,987.8],d)*t**2,0,.5)
     lo=1. if v=='A' else .6
-    crack(b,.27,.32,5200)                                    # the flash
-    for at,g,f in((H,1,700),(H+.07,.85,932)):                # a sword on each victim
-        crack(b,at,.65*g,3300);put(b,ring(f if v=='A' else f*1.26,.9,BLADE,6.5),at,.2*g)
+    crack(b,.62,.32,5200)                                    # the flash
+    for i,(at,d,g,hz) in enumerate(((H-.16,.5,1.,5200),(H+.06,.55,.8,4300),(H+.26,.65,.62,3500),(H+.5,.8,.42,2800))):   # the slashes: a blade's rush that circles the head
+        n=T(d);x=sweep(d,[(0,700),(.32,hz),(1,900)],.55)*(np.minimum(1,n/(.3*d))**2*np.exp(-3.2*np.maximum(0,n-.3*d)/d))[:,None]
+        p=np.sin(2*np.pi*n/d*.9+i*1.9)*.8;x[:,0]*=1-np.maximum(0,p);x[:,1]*=1+np.minimum(0,p);x[-N(.02):]*=np.linspace(1,0,N(.02))[:,None]
+        put(b,x,at,.85*g);put(b,ring([1396.9,1864.7,2349.3,2793.8][i]*(1 if v=='A' else 1.26),1.,BLADE,7),at+.3*d,.1*g)
+    crack(b,H,.55,3300)
     boom(b,H,1.2 if v=='A' else .65,118,44,.9*lo)
     put(b,sweep(.45,[(0,5200),(.4,2600),(1,900)],.7)*env(.45,.03,4)[:,None],H+.02,.4)
     d=L-H-.1;put(b,choir([659.3,987.8,1318.5],d,3800)*np.exp(-4*T(d)/d)[:,None],H+.05,.42)
     put(b,sweep(d,[(0,3800),(1,1500)],.9)*np.exp(-5*T(d)/d)[:,None],H+.05,.1);return finish(air(b,1.5 if v=='A' else 1.0,.3)),H
 def lightspeed(v):
-    H=.30;L=1.15 if v=='A' else .85;b=np.zeros((N(L),2))
-    put(b,filt(glide(.16,700,6200,-2.2,'saw'),lo=500,hi=9000)*env(.16,.002,3),0,.16)
-    d=.36;s=sweep(d,[(0,5200),(.35,3000),(1,900)],.75)*(np.sin(np.pi*T(d)/d)**.8)[:,None];p=np.linspace(-.8,.8,len(s))
-    s[:,0]*=np.cos((p+1)*np.pi/4)*1.4;s[:,1]*=np.sin((p+1)*np.pi/4)*1.4;put(b,s,.02,.75)
+    H=.60;L=1.45 if v=='A' else 1.2;b=np.zeros((N(L),2))
+    put(b,filt(glide(.3,500,6200,-2.2,'saw'),lo=400,hi=9000)*(T(.3)/.3)**1.5,.0,.14)
+    d=.62;s=sweep(d,[(0,5200),(.35,3000),(1,900)],.75)*(np.sin(np.pi*T(d)/d)**.8)[:,None];p=np.linspace(-.8,.8,len(s))
+    s[:,0]*=np.cos((p+1)*np.pi/4)*1.4;s[:,1]*=np.sin((p+1)*np.pi/4)*1.4;put(b,s,.1,.75)
     lo=1. if v=='A' else .6
     boom(b,H-.02,.55 if v=='A' else .32,130,50,.8*lo);crack(b,H-.02,.28,2600)
     for i,f in enumerate([2637,3520,3951,5274]):put(b,ring(f,.45,GLASS,5),H+i*.035,.09)
     return finish(air(b,.8,.26)),H
+ICE=[(1,1,1),(1.34,.8,.8),(1.87,.65,.7),(2.51,.5,.5),(3.62,.4,.4),(5.2,.22,.25)]
+STEP,LAST=.07,.74                                            # eight crystals STEP apart from H, then the great one at H+LAST
+def shard(buf,at,f,g,pan,big=False):
+    """one crystal driven into the ground: the thud, the ice splitting, the crystal's own ring"""
+    d=.5 if big else .2;w=np.array([1-pan*.6,1+pan*.6])
+    x=np.tanh(2.2*glide(d,150 if big else 175,38 if big else 62,16)*env(d,.002,5));put(buf,st(x)*w,at,g*.75)
+    put(buf,filt(np.tanh(4*glide(d*.8,340,120,14)*env(d*.8,.001,6)),170,1300)[:,None]*w,at,g*.42)      # the part a phone can play
+    put(buf,sweep(.07,[(0,5200),(1,1100)],1.0)*env(.07,.0006,5,.01)[:,None]*w,at,g*.6)
+    for i in range(9 if big else 4):                                                             # splinters
+        q=rng.uniform(.008,.02);put(buf,filt(rng.standard_normal(N(q)),1800,8000)*env(q,.0004,5,.003),at+.012+rng.uniform(0,.22 if big else .07),g*rng.uniform(.12,.34))
+    put(buf,ring(f,1.5 if big else .55,ICE,5.5)*w,at,g*(.2 if big else .17))
 def prism(v):
-    H=.21;L=1.9 if v=='A' else 1.4;b=np.zeros((N(L),2))      # nine crystals, 45 ms apart, from H
-    put(b,sweep(H+.4,[(0,1200),(.5,4200),(1,6500)],.6)*(np.sin(np.pi*T(H+.4)/(H+.4))**1.5)[:,None],0,.18)
-    sc=[1046.5,1174.7,1318.5,1568,1760,2093,2349.3,2637,3136];k=.5 if v=='A' else 1
-    for i,f in enumerate(sc):
-        at=H+i*.045;x=ring(f*k*(1 if v=='B' else 1.5 if i%3==1 else 1),.85,GLASS,5.5);pan=(-.6,0,.6)[i%3]
-        x=x*np.array([1-pan*.6,1+pan*.6]);put(b,x,at,.24);put(b,sweep(.05,[(0,7000),(1,4200)],.8)*env(.05,.0008,5,.01)[:,None],at,.24)
-        if v=='A' or i%3==0:boom(b,at,.28,105+i*3,62,.2 if v=='A' else .16)
-    at=H+.42;boom(b,at,.7,100,48,.6 if v=='A' else .32);crack(b,at,.3,4600)
-    d=L-at-.05;put(b,choir([1046.5,1568,2093],d,4200)*np.exp(-4*T(d)/d)[:,None],at,.4);return finish(air(b,1.4,.32,6500)),H
+    H=.42;L=2.9 if v=='A' else 2.2;b=np.zeros((N(L),2));t=T(H)[:,None]/H
+    put(b,sweep(H,[(0,3600),(1,900)],.5)*t**2,0,.34)                                              # falling
+    fs=[392,349.2,440,329.6,466.2,370,415.3,311.1];pans=[-.7,.6,-.2,.8,-.5,.3,-.8,.5]
+    for i in range(8):shard(b,H+i*STEP,fs[i]*(1 if v=='A' else 1.5),.5+.03*i,pans[i])
+    at=H+LAST;put(b,sweep(.2,[(0,4200),(1,700)],.5)*(T(.2)/.2)[:,None]**2,at-.2,.4)
+    shard(b,at,196 if v=='A' else 293.7,1.15,0,True);boom(b,at,1.1 if v=='A' else .6,105,33,.9 if v=='A' else .55);crack(b,at,.6,3000)
+    d=L-at-.05;put(b,choir([392,587.3,784],d,3000)*np.exp(-4*T(d)/d)[:,None],at+.02,.3)
+    return finish(air(b,1.5 if v=='A' else 1.0,.26,4600)),H
 S={'brilliance':brilliance,'annihilate':annihilate,'witness':witness,'lightspeed':lightspeed,'prism':prism}
 if __name__=='__main__':
     for n,f in S.items():
