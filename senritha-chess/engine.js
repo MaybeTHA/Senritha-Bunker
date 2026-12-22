@@ -220,7 +220,7 @@ function epCapturable(st){
 /* ---------- Attacks ---------- */
 /* a frozen piece (it tried to take a Void Monarch with its power back) neither moves nor attacks; it still blocks lines */
 /* a wall (Wall King) blocks every line, for both sides */
-/* the other side's crystals (Luminosity's Prism) stop this side's pieces from entering or crossing: like walls, for one side only */
+/* the other side's crystals (Luminosity's Prism) stop this side's pieces from entering or crossing, like walls for one side only, and hold its pieces inside: they neither move nor attack */
 function attacked(v,b,sq,by,lf){
   const F=b.fzn,WN=b.wln,fzOn=F&&F[by],wlOn=WN&&(WN.w||WN.b),pc=b.pz?b.pz[other(by)]:-1;
   if(!fzOn&&!wlOn&&pc<0)return hit(v,b,sq,by,lf);
@@ -229,7 +229,7 @@ function attacked(v,b,sq,by,lf){
   if(wlOn)for(let s=0;s<v.N;s++)if(wl[s]&&s!==sq&&!b[s]){keep.push(s,null);b[s]='#'}
   if(pc>=0){
     if(cheb(v,sq,pc)<=1){for(let j=0;j<keep.length;j+=2)b[keep[j]]=keep[j+1];return false}
-    if(!b[pc]){keep.push(pc,null);b[pc]='#'}for(const s of v.KG[pc])if(!b[s]){keep.push(s,null);b[s]='#'}
+    for(let i=-1,Z=v.KG[pc];i<Z.length;i++){const s=i<0?pc:Z[i],p=b[s];if(!p||p!=='#'&&isW(p)===w){keep.push(s,p);b[s]='#'}}
   }
   const r=hit(v,b,sq,by,lf);
   for(let j=0;j<keep.length;j+=2)b[keep[j]]=keep[j+1];
@@ -287,7 +287,7 @@ const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
 const KT='kpvfmhcol',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.n,2))*16+Math.min(x.r,15))*64+Math.min(x.e,63))*4+Math.min(x.c||0,3))*4+(x.d?2:0)+(x.h?1:0);
 /* Luminosity (l): a king's step, never castles, starts without its left rook (LOSE). Each skill takes the turn, and none can take a king:
      W Blinding Witness: takes one or two enemies next to it where it stands, once a game (h: spent)
-     P Prism: a 3x3 zone, centre within 3, no king in it, that enemy pieces may not enter or cross on their next turn (r: turns to wait, 4)
+     P Prism: a 3x3 zone, centre within 3, no king in it, that enemy pieces may not enter or cross on their next turn; those inside are held: no move, capture, skill or check (r: turns to wait, 4)
      L Lightspeed: two squares in a line, over and onto free squares (c: turns to wait, 3)
      R Brilliance: takes the first enemy in a line within 4, once a game (d: spent); until spent, its lines check the enemy king
      N Annihilate: takes an enemy next to it where it stands (n: turns to wait, 2) */
@@ -390,7 +390,7 @@ function kingMoves(st,s,p,capsOnly,out,bot){
     if(!x.c)for(const ray of v.QR[s])if(ray.length>1&&!b[ray[0]]&&!b[ray[1]])out.push(mv(s,ray[1],p,null,'L'));
     if(!x.r){const ek=kingSq(st,them),W=v.W,r0=(s/W)|0,c0=s%W,chk=bot&&attacked(v,b,s,them,st.life);
       for(let r=Math.max(0,r0-3);r<=Math.min(v.H-1,r0+3);r++)for(let c=Math.max(0,c0-3);c<=Math.min(W-1,c0+3);c++){const q=r*W+c;
-        if(cheb(v,q,s)>1&&cheb(v,q,ek)>1&&(!bot||chk||cheb(v,q,ek)===2))out.push(mv(s,q,p,null,'P'))}}
+        if(cheb(v,q,s)>1&&cheb(v,q,ek)>1&&(!bot||chk||cheb(v,q,ek)===2||b[q]&&foe(q)&&PTS[typ(b[q])]>=3))out.push(mv(s,q,p,null,'P'))}}
     return;
   }
   if(x.t==='p'){const f=princeFront(v,b,us);for(const to of v.KG[s])if(princeFits(v,f,s,to,w))add(to);if(princeEsc(v,f,s,w))for(const to of v.KN[s])if(princeFits(v,f,s,to,w))add(to);return}
@@ -456,12 +456,13 @@ function wallCut(st,out){
   }
   out.length=k;return out;
 }
-/* the other side's crystals: none of our pieces enters or crosses one (jumps cross; shots and stabs from outside are not moves) */
+/* the other side's crystals: none of our pieces enters or crosses one (jumps cross; shots and stabs from outside are not moves), and those inside do nothing */
 function prismCut(st,out){
   const pc=st.pz[other(st.turn)];if(pc<0)return out;
   const v=st.v,W=v.W,inZ=q=>cheb(v,q,pc)<=1;let k=0;
   for(const m of out){
-    let bad=false,end=m.to;const f=m.flag;for(const q of lands(m))if(inZ(q)){bad=true;break}
+    const f=m.flag;let end=m.to,bad=inZ(m.from)||f==='m'&&(inZ(m.sum[0])||m.sum[2]>=0&&inZ(m.sum[2]))||f==='k'&&inZ(m.to+1)||f==='q'&&inZ(m.to-2);
+    if(!bad)for(const q of lands(m))if(inZ(q)){bad=true;break}
     if(!bad&&f==='i'&&m.to!==m.from&&inZ(m.to))bad=true;
     if(!bad&&f==='q'&&inZ(m.to-1))bad=true;
     if(!bad&&(f==='w'||f==='o')){end=m.via;if(f==='w'&&inZ(end))bad=true}
@@ -680,10 +681,10 @@ function summons(st,s,p,out,bot){
 function summonMove(st,s,pairs){
   const v=st.v,b=st.board,us=st.turn,p=b[s];
   if(!v.kd||!p||typ(p)!=='s'||(isW(p)!==(us==='w'))||!pairs.length||pairs.length>2)return null;
-  const seenF=new Set(),seenT=new Set();
+  const seenF=new Set(),seenT=new Set(),pc=st.pz[other(us)],inZ=q=>pc>=0&&cheb(v,q,pc)<=1;if(inZ(s))return null;
   for(const[f,t]of pairs){
     const q=b[f];
-    if(!q||isW(q)!==(us==='w')||f===s||!summonable(q)||st.fz[f]||b[t]!=null||!v.KG[s].includes(t)||!spotOK(v,q,t)||seenF.has(f)||seenT.has(t))return null;
+    if(!q||isW(q)!==(us==='w')||f===s||!summonable(q)||st.fz[f]||inZ(f)||inZ(t)||b[t]!=null||!v.KG[s].includes(t)||!spotOK(v,q,t)||seenF.has(f)||seenT.has(t))return null;
     seenF.add(f);seenT.add(t);
   }
   const m=smv(s,p,pairs[0][0],pairs[0][1],pairs[1]?pairs[1][0]:-1,pairs[1]?pairs[1][1]:-1);
@@ -1195,6 +1196,7 @@ function think(fen,opt){
   let root=legalMoves(st,true);
   /* opt.from: only moves of pieces on these squares (a bot that owns half of a shared army) */
   if(opt.from){const f=new Set(opt.from),r=root.filter(m=>f.has(m.from));if(r.length)root=r}
+  if(!root.length)root=legalMoves(st); /* the bot's shorter list can be empty while the full one is not */
   if(!root.length)return null;
   /* opt.blunder: the chance that a weak level just plays some move */
   if(opt.blunder&&Math.random()<opt.blunder)return{move:root[Math.floor(Math.random()*root.length)],depth:0,score:0,nodes:0};

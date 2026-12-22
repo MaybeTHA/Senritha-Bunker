@@ -785,3 +785,11 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .phfx .lk.e{fill:#8C84A6;stroke:#D9D3EA;stroke-width:.02}
 .phfx .anchor{fill:#2A1650;stroke:#A46BFF;stroke-width:.05}
 .phfx .wring{fill:none;stroke:#A46BFF;stroke-width:.05}
+
+/* Prism: an enemy piece held in the crystal; a crystal on its way down */
+.sq.held .prism{z-index:4;background:linear-gradient(135deg,rgba(190,228,255,.3),rgba(96,164,240,.22) 55%,rgba(214,198,255,.28))}
+.sq.held .prism svg{opacity:.62}
+.sq.held .pc{filter:saturate(.3) brightness(1.1) drop-shadow(0 0 3px #7FC8F0)}
+.pfall{position:absolute;inset:0;z-index:8;pointer-events:none;transform-origin:50% 100%}
+.pfall svg{width:100%;height:100%;display:block;overflow:visible;stroke:#2C5C9C;stroke-width:1;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(120,190,255,.9))}
+.pfall .a{fill:#AAD8FF}.pfall .b{fill:#CEC2FF}.pfall .c{fill:#F0FAFF}

@@ -241,7 +241,7 @@ const KINGS={
   p:{name:'เจ้าชาย',price:250,move:'เดิน 1 ช่องรอบตัวแบบคิง หรือกระโดดแบบม้า กินด้วยท่าเดินนี้ได้',
     skill:'คิงที่คล่องตัว หนีการรุกได้หลายทาง และกระโดดข้ามหมากได้',flaw:'กระโดดแบบม้าได้เฉพาะตอนที่ยังมีหมากฝั่งเราอยู่แถวหน้าเจ้าชาย ไม่มีทัพคุ้มกันข้างหน้าก็เดินได้แค่แบบคิง ไปถึงแถวของหมากฝั่งเราที่ไปไกลที่สุดไม่ได้ ต้องอยู่ข้างหลังเสมอ ถ้าเลยแถวนั้นไปแล้ว (หมากข้างหน้าตาย) ถอยหลังหรือออกข้างได้อย่างเดียว เข้าป้อมไม่ได้'},
   l:{name:'Luminosity',price:600,move:'เดิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
-    skill:'Attack King: มี 5 สกิล ใช้ได้ตาละ 1 สกิล Blinding Witness (1 ครั้งต่อเกม): กำจัดศัตรูรอบตัว 2 ตัวพร้อมกัน Brilliance (1 ครั้งต่อเกม): ลำแสงตรงหรือทแยงไกล 4 ช่อง และรุกคิงได้ตราบใดที่ยังไม่ใช้ Annihilate: กำจัดตัวที่ติดกันโดยไม่ขยับ Lightspeed: พุ่ง 2 ช่อง Prism: คริสตัล 3x3 กันศัตรูเข้าและผ่าน 1 ตา',
+    skill:'Attack King: มี 5 สกิล ใช้ได้ตาละ 1 สกิล Blinding Witness (1 ครั้งต่อเกม): กำจัดศัตรูรอบตัว 2 ตัวพร้อมกัน Brilliance (1 ครั้งต่อเกม): ลำแสงตรงหรือทแยงไกล 4 ช่อง และรุกคิงได้ตราบใดที่ยังไม่ใช้ Annihilate: กำจัดตัวที่ติดกันโดยไม่ขยับ Lightspeed: พุ่ง 2 ช่อง Prism: คริสตัล 3x3 ขังศัตรูข้างในไม่ให้ขยับ และกันศัตรูเข้าหรือผ่าน 1 ตา',
     lore:'"A King does not need to hide behind his army. He is the weapon that leads it." ราชันที่ไม่จำเป็นต้องซ่อนตัวอยู่หลังกองทัพ เพราะตัวเขาเองคืออาวุธที่นำทัพ',
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ใช้สกิลแล้วเสียตาเดิน สกิลใหญ่ใช้ได้ครั้งเดียว ใช้หมดแล้วเหลือแค่การเดินพื้นฐาน ไม่มีโล่หรือการยกเลิกการโจมตี ถูกรุกและรุกจนได้เหมือนคิงทั่วไป'},
   o:{name:'ญาณทัศน์ (Foresight)',price:450,move:'เดิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
@@ -560,7 +560,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222l');
+    worker=new Worker('engine.js?v=20261222m');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -673,7 +673,7 @@ function renderBoard0(plan){
     let hid='',extra='';
     const wl=v.kd&&st.wl?st.wl[sq]:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
-    if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา">${CRYSTAL}</i>`}
+    if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb')+(p&&C.isW(p)!==(c==='w')?' held':'');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา ตัวที่อยู่ข้างในขยับไม่ได้">${CRYSTAL}</i>`}
     if(v.kd&&!p){
       const hp=hidAt(sq);
       if(hp){const n=st.hid[C.isW(hp)?'w':'b'].n;hid=`<div class="pc shadow">${pieceSVG(hp)}</div>`;extra=`<b class="life hidn">${n}</b>`;if(mine&&C.isW(hp)===(mine==='w'))cls+=' own'}
@@ -890,8 +890,8 @@ function renderSkill(){
   const el=$('#skillCard'),st=G.st,sel=G.sel,p=sel>=0&&pcAt(sel),t=p&&C.typ(p);
   const lf=G.v.kd&&p?st.life[sel]:0;
   const kup=t==='k'&&G.v.kd&&st.kx[st.turn].t!=='k';
-  const vdp=G.v.kd&&p&&st.vd[sel],fzn=G.v.kd&&p?st.fz[sel]:0,flg=G.v.kd&&p&&st.fl?st.fl[sel]:0,ext=G.v.kd&&st.ext>=0&&st.ext===sel;
-  if(!G.v.kd||!p||!canAct()||!('aczsuwyliv'.includes(t)||lf||kup||vdp||fzn||flg||ext)){el.hidden=true;return}
+  const vdp=G.v.kd&&p&&st.vd[sel],fzn=G.v.kd&&p?st.fz[sel]:0,hld=G.v.kd&&p&&st.pz[C.isW(p)?'b':'w']>=0&&cheb(st.pz[C.isW(p)?'b':'w'],sel)<=1,flg=G.v.kd&&p&&st.fl?st.fl[sel]:0,ext=G.v.kd&&st.ext>=0&&st.ext===sel;
+  if(!G.v.kd||!p||!canAct()||!('aczsuwyliv'.includes(t)||lf||kup||vdp||fzn||hld||flg||ext)){el.hidden=true;return}
   el.hidden=false;
   const mv=f=>G.legal.some(m=>m.from===sel&&m.flag===f),nm=s=>C.sqName(G.v,s);
   let body='',btns='';
@@ -929,7 +929,7 @@ function renderSkill(){
     else if(x.t==='l'){
       const can=f=>mv(f)?'':' disabled',cd=(n,t)=>n?` <small>อีก ${n} ตา</small>`:t||'';
       if(G.mode2==='lW'){body=`<b>Blinding Witness</b>: แตะศัตรูรอบราชา เลือกได้ 2 ตัว (เลือกแล้ว ${G.sum.length})`;btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>กำจัด ${G.sum.length||''} ตัว</button>`}
-      else if(G.mode2==='lP'){body=G.sum.length?'<b>Prism</b>: กดวางคริสตัล หรือแตะจุดอื่นเพื่อย้าย':'<b>Prism</b>: แตะจุดกลางของพื้นที่ 3x3 ในระยะ 3 ช่อง (ไม่ทับช่องที่มีคิง)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>วางคริสตัล</button>`}
+      else if(G.mode2==='lP'){body=G.sum.length?'<b>Prism</b>: กดวางคริสตัล หรือแตะจุดอื่นเพื่อย้าย':'<b>Prism</b>: แตะจุดกลางของพื้นที่ 3x3 ในระยะ 3 ช่อง (ไม่ทับช่องที่มีคิง) ศัตรูข้างในขยับไม่ได้ 1 ตา';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>วางคริสตัล</button>`}
       else if(LUM[G.mode2]){body={lL:'<b>Lightspeed</b>: แตะช่องว่างที่จะพุ่งไป (2 ช่อง ข้ามหมากไม่ได้)',lR:'<b>Brilliance</b>: แตะศัตรูตัวแรกในแนวลำแสง',lN:'<b>Annihilate</b>: แตะศัตรูที่อยู่ติดราชา ราชาไม่ขยับ'}[G.mode2];btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
       else{
         body='เดินแบบคิง หรือใช้ 1 สกิลแทนการเดิน'+(x.d?'':' <b>Brilliance ยังอยู่</b>: แนวตรงและทแยงไกล 4 ช่องรุกคิงศัตรูได้');
@@ -974,7 +974,8 @@ function renderSkill(){
   if(flg&&!ext)body+=(body?' ':'')+(flg&1?'<b>ธงรับ</b>: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ':'')+(flg&2?'<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน)':'');
   if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight')+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
-  if(fzn)body=`<b>ถูกตรึง</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
+  if(hld)body='<b>ถูกขังใน Prism</b> ตานี้ขยับ กิน หรือใช้สกิลไม่ได้';
+  else if(fzn)body=`<b>ถูกตรึง</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
   el.classList.toggle('lum',!!kup&&st.kx[st.turn].t==='l');
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${kup?KINGS[st.kx[st.turn].t].name:TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
@@ -1270,6 +1271,9 @@ const pieceEl=sq=>boardEl.querySelector(`[data-sq="${sq}"] .pc`);
 const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
 /* a Void Monarch's change of phase, in ms after the piece lands: the chains burst, the colour starts to go, and how long a second one waits */
 const PH={burst:550,fade:200,gap:900};
+/* Luminosity's skills take their time (ms). Prism's crystals land PZ.step apart, the great one PZ.last after the first, at any speed, as in its sound */
+const SKILL_MS={W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
+const skillTail=(f,dur)=>f==='P'?dur*.4+PZ.last+420:SKILL_MS[f]?dur*1.3:0;
 const phaseTime=(ph,land)=>ph.length?land+(ph.length>1?PH.gap:0)+(ph.at(-1)[2]===2?PH.burst+850:PH.fade+1500):0;
 const Show={timers:[],lastZoom:-99,
   reset(){this.timers.forEach(clearTimeout);this.timers=[];this.endPhase();camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
@@ -1278,12 +1282,12 @@ const Show={timers:[],lastZoom:-99,
     if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
     const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
     const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
-    const dur=Math.round(({W:760,R:760,P:520,N:720,L:460}[m.flag]||240+Math.min(dist,8)*22)*f); /* Luminosity's skills take their time */
+    const dur=Math.round((SKILL_MS[m.flag]||240+Math.min(dist,8)*22)*f);
     const zoom=bvb&&!ph.length&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
     if(zoom)this.lastZoom=G.hist.length;
     const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
     const banner=bvb&&ev.prio>=2&&settings.speed!=='fast';
-    return{m,ev,dur,delay,hold,zoom,banner,ph,total:Math.max(delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86))};
+    return{m,ev,dur,delay,hold,zoom,banner,ph,total:Math.max(delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86),delay+skillTail(m.flag,dur))};
   },
   run(p){
     const{m,ev,dur,delay}=p;
@@ -1374,9 +1378,20 @@ const Show={timers:[],lastZoom:-99,
     }else if(f==='P'){
       const l=add('line',{x1:x,y1:y,x2:tx,y2:ty,pathLength:1},'b3');go(l,[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:0,opacity:0}],dur*.8,0);
       const[cx,cy]=c(m.to);go(add('rect',{x:cx-1.5,y:cy-1.5,width:3,height:3,pathLength:1},'edge'),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:0,opacity:0}],dur*1.7,dur*.35);
-      let i=0;for(let q=0;q<G.v.N;q++)if(cheb(q,m.to)<=1){const e=boardEl.querySelector(`[data-sq="${q}"] .prism svg`);if(e)e.animate([{opacity:0,transform:'translateY(60%) scaleY(.1)'},{opacity:1,transform:'translateY(-6%) scaleY(1.15)',offset:.7},{opacity:1,transform:'none'}],{duration:380,delay:delay+dur*.4+(i++)*45,easing:'ease-out',fill:'backwards'})}
+/* the crystals fall one after another, the great one last on the centre; each square's own appears as its crystal lands */
+      const Z=[];for(let q=0;q<G.v.N;q++)if(q!==m.to&&cheb(q,m.to)<=1)Z.push(q);
+      const ord=[0,4,2,7,1,6,3,5].filter(n=>n<Z.length);ord.map((n,k)=>[Z[n],dur*.4+k*PZ.step,false]).concat([[m.to,dur*.4+PZ.last,true]]).forEach(([q,land,big])=>{
+        const host=sqEl(q),own=host&&host.querySelector('.prism');if(!host)return;
+        if(own)own.animate([{opacity:0},{opacity:0}],{duration:delay+land});
+        const e=document.createElement('i');e.className='pfall'+(big?' big':'');e.innerHTML=CRYSTAL;host.appendChild(e);const T=260,D=big?760:T+150;
+        e.animate(big?[{opacity:0,transform:'translateY(-420%) scale(2.7)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,offset:.08},{opacity:1,transform:'translateY(18%) scale(2.7)',offset:T/D,easing:'ease-out'},{opacity:1,transform:'translateY(26%) scale(2.95,2.3)',offset:T/D+.08},{opacity:1,transform:'translateY(18%) scale(2.7)',offset:T/D+.22},{opacity:.9,transform:'translateY(18%) scale(2.7)',offset:.8},{opacity:0,transform:'none'}]
+          :[{opacity:0,transform:'translateY(-380%) scale(1.15,1.5)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,offset:.15},{opacity:1,transform:'translateY(0) scale(1)',offset:T/D,easing:'ease-out'},{opacity:1,transform:'translateY(5%) scale(1.15,.82)',offset:T/D+.12},{opacity:0,transform:'none'}],{duration:D,delay:delay+land-T,fill:'both'}).onfinish=()=>e.remove();
+        const[a,b]=c(q);go(add('ellipse',{cx:a,cy:b+.3,rx:big?1.3:.5,ry:big?.5:.2},'halo'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(.7)',offset:.25},{opacity:0,transform:'scale(1.5)'}],big?620:340,land);
+        for(let i=0;i<(big?10:3);i++){const w=big?i*36:200+i*70,t=w*Math.PI/180;go(shard(a+Math.cos(t)*.2,b+.2+Math.sin(t)*.12,w,big?.4:.22),[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none',offset:.2},{opacity:0,transform:`translate(${big?1.7+i%3*.4:.9}px,0) scale(.4)`}],big?560:360,land)}
+        if(big)this.later(()=>this.shake(),delay+land);
+      })
     }
-    setTimeout(()=>{el.remove();low.remove()},delay+dur*2.2+200);
+    setTimeout(()=>{el.remove();low.remove()},delay+dur*2.2+400);
   },
   /* drawn in the camera layer, so a tap that redraws the board does not cut it short; the next move does */
   endPhase(){for(const e of document.querySelectorAll('#cam>.phfx'))e.remove()},
@@ -1508,7 +1523,7 @@ function renderEval(){
 
 /* ---------- Sound effects: synthesised with Web Audio, no audio files ---------- */
 /* recorded files for Luminosity (l) and Void Monarch (v), made by sfx/make: [second of the hit, length, volume]. Any that has not loaded falls back to the synthesised sound */
-const SMP={l:{witness:[.57,2.3,.45],brilliance:[.6,2.7,.5],annihilate:[.4,1.7,.38],lightspeed:[.3,.85,.26],prism:[.21,1.4,.26]},
+const SMP={l:{witness:[1.12,2.9,.45],brilliance:[1.2,3.3,.5],annihilate:[.78,2.1,.38],lightspeed:[.6,1.2,.26],prism:[.42,2.9,.4]},
   v:{bind:[.14,1.7,.3],forge:[.26,1.8,.34],shell:[.14,1,.36],call:[.14,.95,.26],pin:[.14,2,.42],unseal:[.55,3,.52],spent:[.05,2.3,.36]}};
 const Sfx={ctx:null,out:null,noise:null,buf:{},
   ensure(){
@@ -1531,7 +1546,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222l`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222m`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -2350,6 +2365,10 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:25,date:'22 ธ.ค. 2026',title:'Luminosity: Prism ขังศัตรูได้',go:'kingdom:hire',notes:[
+    'Prism: ศัตรูที่อยู่ในคริสตัลถูกขัง 1 ตา ขยับ กิน ใช้สกิล และรุกคิงไม่ได้ (คิงไม่โดนขัง) ศัตรูข้างนอกเข้าหรือผ่านไม่ได้เหมือนเดิม',
+    'Prism: เสียงและอนิเมชันใหม่ ผลึกยักษ์พุ่งลงมาปักทีละก้อน',
+    'สกิลทั้ง 5 ของ Luminosity เล่นช้าลง 2 เท่า เห็นวงเวท ดาบ และลำแสงชัดขึ้น']},
   {v:24,date:'22 ธ.ค. 2026',title:'เสียงใหม่และอนิเมชันเปลี่ยนเฟส',notes:[
     'Luminosity: เสียงใหม่ครบ 5 สกิล ตรงจังหวะกับแสงและดาบ',
     'Void Monarch: เสียงใหม่ตอนเสก Void ตอนเรียก Void Knight ตอน Void Knight เสียเกราะ และตอนตัวที่กินราชาถูกตรึง',
@@ -2628,8 +2647,9 @@ async function clipRun(c){
       const m=sceneMove(C,c.st,x);if(!m)break;
       if(x.mark)c.marks=[[m.from,x.mark],[m.to,x.mark]];
       const k0={w:{...c.st.kx.w},b:{...c.st.kx.b}},u=C.make(c.st,m),ph=phaseChanges(k0,c.st.kx);c.last=m;clipAim(c);
-      clipDraw(c,{m,ev:{},dur:reducedMotion()?0:520,delay:0,hold:0,zoom:false,banner:false,ph,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
-      await wait(ph.length&&!reducedMotion()?2300:1150);
+      const ms=reducedMotion()?0:SKILL_MS[m.flag]||520;
+      clipDraw(c,{m,ev:{},dur:ms,delay:0,hold:0,zoom:false,banner:false,ph,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
+      await wait(ph.length&&ms?2300:Math.max(1150,skillTail(m.flag,ms)+350));
     }
     await wait(900);
   }
