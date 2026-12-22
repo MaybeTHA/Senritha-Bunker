@@ -23,6 +23,9 @@ const SHAPES={
   y:{body:'<path d="M16 18.5a6.5 6.5 0 0 1 13 0z"/><path d="M17 14.5c-3.2-.8-5-3.8-4.6-7.3 1.8 2.2 3.6 3.2 5.8 3.6zM28 14.5c3.2-.8 5-3.8 4.6-7.3-1.8 2.2-3.6 3.2-5.8 3.6z"/><path d="M13 31.5c.5-7 3.6-11.4 9.5-12.5 5.9 1.1 9 5.5 9.5 12.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M36.5 8.5c4 1.2 6 4.4 5.6 8.6-1.7-1.4-3.6-2-5.6-1.8z"/>',line:'<path d="M36.5 7v29"/><path d="M18 23.5c3 1.5 6 1.5 9 0"/>'},
   l:{body:'<path d="M16 16.5a6.5 6.5 0 0 1 13 0v3H16z"/><path d="M14 31.5l1.8-11.5h13.4l1.8 11.5z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><path d="M22.5 21l8 2.6v5.4c0 4.2-3.4 6.8-8 8.3-4.6-1.5-8-4.1-8-8.3v-5.4z"/>',line:'<path d="M22.5 25v9.5M18.5 28.5h8M22.5 10V5.5M18.5 15h8"/>'},
   i:{body:'<path d="M22.5 5.5c-5.3 1.2-8.4 6.2-8.2 12.8 2.4-1.2 5.2-1.8 8.2-1.8s5.8.6 8.2 1.8c.2-6.6-2.9-11.6-8.2-12.8z"/><path d="M13 31.5c.9-7.3 3.8-12 9.5-13.3 5.7 1.3 8.6 6 9.5 13.3z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/>',line:'<circle cx="20.3" cy="13.6" r=".9" class="eye"/><circle cx="24.7" cy="13.6" r=".9" class="eye"/><path d="M31 21.5 38.5 14M33.2 16.2l2.6 2.6"/>'},
+  t:{body:'<path d="M18 14.5h9v3.2a4.5 4.5 0 0 1-9 0z"/><path d="M13.5 31.5c.6-6.3 2.7-10 6-11.7l3 1.9 3-1.9c3.3 1.7 5.4 5.4 6 11.7z"/><path d="M11.5 13.2c3.2-.7 5-1.5 5.5-4.7.4-2.6 2.4-4 5.5-4s5.1 1.4 5.5 4c.5 3.2 2.3 4 5.5 4.7-2.9 1.6-6.7 2.3-11 2.3s-8.1-.7-11-2.3z"/><path d="M11.5 37c.4-2.7 2.1-4.6 4.6-5.5h12.8c2.5.9 4.2 2.8 4.6 5.5z"/><circle cx="32" cy="25.5" r="6.3"/>',line:'<path d="M26.4 24l2.3 3 2.2-3.2 2.2 3.2 2.2-3.2 2 2.7"/><path d="M17.3 10.3c3.4 1 7 1 10.4 0"/><circle cx="20.7" cy="17.2" r=".8" class="eye"/><circle cx="24.3" cy="17.2" r=".8" class="eye"/>'},
+  m:{body:'<path d="M22.5 7.5c-2 4-5.3 5.3-8.3 9.3C11 21 8.5 25.5 8.5 29.6c0 5.4 5.3 7.9 14 7.9s14-2.5 14-7.9c0-4.1-2.5-8.6-5.7-12.8-3-4-6.3-5.3-8.3-9.3z"/>',line:'<ellipse cx="17.7" cy="25.5" rx="1.7" ry="2.4" class="eye"/><ellipse cx="27.3" cy="25.5" rx="1.7" ry="2.4" class="eye"/><path d="M19.3 30.7c2 1.6 4.4 1.6 6.4 0M13.5 24.5c.7-2.3 1.9-4.2 3.5-5.9"/>'},
+  j:{body:'<path d="M22.5 17.5c-1.3 2.7-3.5 3.5-5.5 6.1-2.1 2.7-3.6 5.5-3.6 8.2 0 3.7 3.5 5.7 9.1 5.7s9.1-2 9.1-5.7c0-2.7-1.5-5.5-3.6-8.2-2-2.6-4.2-3.4-5.5-6.1z"/>',line:'<ellipse cx="19.5" cy="29.8" rx="1.3" ry="1.9" class="eye"/><ellipse cx="25.5" cy="29.8" rx="1.3" ry="1.9" class="eye"/><path d="M21 33.6c1 .8 2 .8 3 0"/>'},
   u:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:'<path d="M21 11.5l2 2.5-1.5 2M24 24l-2 3 1.5 2.5"/><circle cx="20.8" cy="12.2" r=".6" class="eye"/><circle cx="24.3" cy="12.2" r=".6" class="eye"/>'},
 };
 /* Skins: a light and a dark version of each, so the two sides always read apart */
@@ -45,7 +48,7 @@ function rawSVG(p,skin){
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${line}" stroke="none"`)}</g></svg>`;
 }
 /* in a game, skins dress the player's own side (both sides when two people share the device or bots play) */
-const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[C.typ(p)]||'classic':'classic';
+const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[C.typ(p)==='j'?'m':C.typ(p)]||'classic':'classic'; /* a small slime wears the slime's */
 /* Monarch of Void: FATE SEALER has its own model: spired void crown, halo, glowing core, rune circle */
 function sealerSVG(w){
   const k='fs'+(w?'w':'b');if(svgCache[k])return svgCache[k];
@@ -225,7 +228,7 @@ const UNITS={
   c:{name:'เนโครแมนเซอร์',price:220,cap:1,move:'เดินทแยงซ้ายบน ขวาบน 1 ถึง 2 ช่อง หรือถอยทแยง 1 ช่อง ถึงแถวสุดท้ายของศัตรูจะวาปไปจุดที่มีการตายล่าสุด',
     skill:'กินศัตรูแล้วตัวนั้นลุกเป็นฝั่งเราถาวร หรือใช้ 1 ตาปลุกศพหมาก (ฝ่ายไหนก็ได้) ที่อยู่ห่างไม่เกิน 2 ช่องมาเป็นฝั่งเรา 3 ตา หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวแต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ',flaw:'หมากที่ปลุกจากการกินกินหมากที่แต้มสูงกว่าตัวเองไม่ได้ (จึงรุกคิงไม่ได้) ศพปลุกได้ครั้งเดียว'},
   s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้ กินได้เฉพาะหมากแต้มต่ำกว่า 4',
-    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก นักรบ บาบาเลี่ยน) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ พาลาดิน แอสซาซินไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
+    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก นักรบ บาบาเลี่ยน นักวางกับดัก สไลม์) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ พาลาดิน แอสซาซินไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
   w:{name:'นักรบ',price:100,cap:2,front:true,move:'เดินหน้า 1 หรือ 2 ช่องได้ทุกเมื่อ ถอยหลังตรง 1 ช่อง ไปซ้ายขวาไม่ได้',
     skill:'กินได้ทั้งทแยงหน้า 1 ช่องแบบเบี้ย และตรงหน้า 1 ช่อง ยืนแทนเบี้ยในแถวหน้า',flaw:'ถึงแถวสุดท้ายแล้วไม่เลื่อนขั้น'},
   y:{name:'บาบาเลี่ยน',price:140,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
@@ -234,6 +237,10 @@ const UNITS={
     skill:'ออร่าคุ้มกัน: หมากฝั่งเราที่ยืนด้านหลังพาลาดิน 1 ช่อง (ฝั่งบ้านเรา) จะไม่ถูกกินด้วยวิธีใดเลย',flaw:'คุ้มกันได้ช่องเดียว คิงที่ยืนด้านหลังยังโดนรุกได้'},
   i:{name:'แอสซาซิน',price:300,cap:1,move:'กระโดดทแยง 2 ช่อง (ข้ามหมากได้) หรือเดินตรง 1 ช่อง กินด้วยท่าเดินนี้ได้',
     skill:'ใช้ 1 ตาเพื่อล่องหน จะซ่อนที่เดิมหรือแอบขยับไปช่องว่างติดตัวในตาเดียวกันก็ได้: ศัตรูเห็นแค่จุดที่หายตัวไป ระหว่างล่องหนเดินได้ 1 ช่องรอบตัว และแทงศัตรูที่อยู่ติดกัน (ยกเว้นคิง) แล้วปรากฏตัวทันที',flaw:'ศัตรูเดินมาทับช่องที่ซ่อนอยู่จะตาย ล่องหนได้นานสุด 5 ตา ใช้ได้ครั้งเดียวจนกว่าจะกินหมากได้อีก'},
+  t:{name:'นักวางกับดัก',price:160,cap:2,move:'เดินและกิน 1 ช่องแบบ + (หน้า หลัง ซ้าย ขวา)',
+    skill:'ใช้ 1 ตาวางกับดักบนช่องว่างติดตัว (8 ช่อง) มีได้ครั้งละ 2 อัน ศัตรูมองไม่เห็นตำแหน่ง รู้แค่ว่าวางแล้วกี่อัน ศัตรูที่เดินมาเหยียบหรือวิ่งผ่านจะหยุดตรงนั้นและติดอยู่ 2 ตา ตัวที่เคยติดแล้วมาโดนอีกครั้งตายทันที',flaw:'กับดักใช้ได้ครั้งเดียวต่ออัน ม้าและตัวที่กระโดดข้ามไปได้ คิงเหยียบแล้วกับดักพังโดยคิงไม่ติด'},
+  m:{name:'สไลม์',price:140,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
+    skill:'ถูกกินแล้วแตกเป็นสไลม์จิ๋ว 2 ตัวบนช่องว่างข้างๆ สไลม์จิ๋วเดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า และเดินมาทับกันเพื่อรวมร่างเป็นสไลม์ตัวใหญ่ได้',flaw:'สไลม์จิ๋วตายแล้วตายเลย ถอยไม่ได้ และไม่เลื่อนขั้น ถ้ารอบตัวไม่มีช่องว่างจะไม่แตกตัว'},
 };
 /* king upgrades: bought once in My Kingdom, chosen per board for "ทัพของฉัน" */
 const VOID_LORE="They ripped me from the fabric of their world and stitched their peace with my absence. They thought they'd sealed me away, but merely gave me time to sharpen my hatred. One day, they'll remember why they once knelt at my feet.";
@@ -264,7 +271,7 @@ const KINGS={
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
     flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
-const TYPE_NAME={p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:'Void Knight'};
+const TYPE_NAME={t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:'Void Knight'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 const KDEF={gold:300,units:{},skins:['classic'],skin:{},army:{...STD_BACK},front:{...STD_FRONT},kings:[],king:{}};
 const K=(()=>{
@@ -370,11 +377,16 @@ function newGame(o=settings){
 const seeHid=c=>G.mode!=='bot'||c===G.human;
 const hidAt=sq=>{const st=G.st;if(!G.v.kd)return null;for(const c of['w','b']){const H=st.hid[c];if(H&&H.sq===sq&&seeHid(c))return c==='w'?'I':'i'}return null};
 const pcAt=sq=>G.st.board[sq]||hidAt(sq);
+/* a side's traps: its owner sees them, people watching two bots see all, two players on one device see theirs on their own turn */
+const seeTr=c=>G.mode==='bvb'||(G.mode==='2p'?G.st.turn===c||!!G.over:c===(G.mode==='team'?myColor():G.human));
+/* run fn on the position after m as the mover expects it: a trap it does not know of must not show in a hint */
+function peek(st,m,fn){st.noT=1;const u=C.make(st,m);let r;try{r=fn()}finally{C.unmake(st,m,u);st.noT=0}return r}
 function play(m,animate=true,score=null){
   if(G.mode==='tut'&&!Tut.gate(m))return;
   if(G.v.kd&&!Net.applying&&!isBot(G.st.turn)&&flowOn(G.st.turn)&&!G.flowCommit){trial(m);return} /* Flow Mode: the move is tried on the ghost board */
   if(G.v.kd&&flowOn(G.st.turn)){if(isBot(G.st.turn))botFlowSpend(G.st.turn,performance.now()-(G.botStart||performance.now()));else stopFlow(G.st.turn,true)}
   G.ghost=null;
+  const cut=G.v.kd&&C.sprung(G.st,m);if(cut)m=cut; /* a trap on the way stops the piece there */
   const san=C.san(G.st,m,G.legal);
   const mover=G.st.turn,prev=G.hist.length?G.hist[G.hist.length-1].move:null,foeHid=G.v.kd?G.st.hid[mover==='w'?'b':'w']:null;
   tickClock();
@@ -386,6 +398,7 @@ function play(m,animate=true,score=null){
   const u=C.make(G.st,m);
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
+  G.trap=u&&u.trap||null;const sp=u&&u.sp||[],drop=!animate&&!cut&&!!(G.trap||sp.length);
   const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
   if(!streak&&G.flow&&G.flow[G.st.turn]&&G.flow[G.st.turn].cd>0)G.flow[G.st.turn].cd--; /* Flow Mode's wait counts the side's turns */
   if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
@@ -397,14 +410,20 @@ function play(m,animate=true,score=null){
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score);
   const ph=phaseChanges(kx0,G.st.kx);
-  const plan=animate?Show.plan(m,ev,ph):null;
-  if(plan){plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null}
+  const plan=animate||cut||drop?Show.plan(m,ev,ph,G.trap,sp):null;
+  if(plan){plan.drop=drop;plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null}
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
   for(const[c,,l]of ph){
     fx[l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
   if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')fx.bind=true;
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb')toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
+  fx.trap=G.trap;fx.sp=sp.length>0;
+  if(G.mode!=='bvb'){
+    const T=G.trap;
+    if(T)toast(T.dead?`${TYPE_NAME[C.typ(T.piece)]}โดนกับดักซ้ำ ตายทันที!`:C.typ(T.piece)==='v'&&G.st.board[T.sq]&&C.typ(G.st.board[T.sq])!=='v'?'Void Knight โดนกับดักซ้ำ เสียร่างไป 1 ชีวิต':`${TYPE_NAME[C.typ(T.piece)]}ติดกับดัก! ขยับไม่ได้ 2 ตา`);
+    else if(m.flag==='T'&&(G.mode==='2p'||!seeTr(mover)))toast(`${G.mode==='2p'?'ฝ่าย'+(mover==='w'?'ขาว':'ดำ'):'อีกฝ่าย'}วางกับดักแล้ว ตอนนี้มี ${G.st.tr[mover].length} อัน`);
+  }
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);
   Sfx.onMove(m,ev,plan,fx);
@@ -560,7 +579,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222n');
+    worker=new Worker('engine.js?v=20261222o');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -580,10 +599,27 @@ function botOptions(boost){
 /* the bot does not see the other side's vanished assassin; from the middle level up it knows what a person would:
    where it vanished and how many turns ago, and is wary of it (more so the harder the level) */
 const WARY=[0,0,.3,.6,1];
+/* for each trap of c's still out, the squares it may lie on as the other side can work out: free ones beside the trapper when it
+   was laid, less those that side's pieces have stood on since */
+function trapGuess(c){
+  const seen=new Set(),left=new Set(G.st.tr[c]),out=[];
+  for(let i=G.hist.length-1;i>=0&&left.size;i--){
+    const h=G.hist[i],m=h.move;
+    if(h.mover!==c){seen.add(m.to);continue}
+    if(m.flag!=='T'||!left.delete(m.to))continue;
+    const s=C.fromFEN(h.fen,G.v),L=around(m.from).filter(q=>!s.board[q]&&!s.wl[q]&&!seen.has(q));if(L.length)out.push(L);
+  }
+  return out;
+}
 function botMsg(id){
   const us=G.st.turn,foe=us==='w'?'b':'w',opt=botOptions(botFlow(us)),H=G.v.kd&&G.st.hid[foe],lv=G.levels[us];
   if(H&&WARY[lv-1]){opt.ghost={sq:H.seen,age:5-H.n};opt.wary=WARY[lv-1]}
-  return{id,fen:C.toFEN(G.st,foe),history:G.hist.map(h=>h.fen),opt};
+  let history=G.hist.map(h=>h.fen);
+  if(G.v.kd&&G.st.tr[foe].length){
+    history=history.map(f=>/\d[wb]/.test(f.split(' ')[6]||'')?C.toFEN(C.fromFEN(f,G.v),foe):f); /* the bot's own view, so that it still sees a repetition */
+    if(WARY[lv-1]){opt.snare=trapGuess(foe);opt.wary=WARY[lv-1]}
+  }
+  return{id,fen:C.toFEN(G.st,foe),history,opt};
 }
 function maybeBot(){
   if(G.mode==='tut')return; /* a lesson moves the other side itself */
@@ -656,7 +692,7 @@ function renderBoard0(plan){
     const sr=(sq/W)|0,sf=sq%W;
     let cls='sq';
     if((sr+sf)&1)cls+=' d';
-    if(last&&(sq===last.from||sq===last.to)&&(seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
+    if(last&&(sq===last.from||sq===last.to)&&(last.flag==='T'?sq===last.from||seeTr(C.isW(last.piece)?'w':'b'):seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
     if(sq===G.sel)cls+=' sel';
     if(sq===chk)cls+=' check';
     if(vwarn.includes(sq))cls+=' vwarn';
@@ -674,6 +710,8 @@ function renderBoard0(plan){
     const wl=v.kd&&st.wl?st.wl[sq]:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
     if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb')+(p&&C.isW(p)!==(c==='w')?' held':'');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา ตัวที่อยู่ข้างในขยับไม่ได้">${CRYSTAL}</i>`}
+    if(v.kd)for(const c of['w','b'])if(st.tr[c].includes(sq)&&seeTr(c)){cls+=' trapped';extra+=`<i class="trap t${c}" title="กับดักของฝ่าย${c==='w'?'ขาว':'ดำ'} อีกฝ่ายมองไม่เห็น">${TRAP}</i>`}
+    if(p&&v.kd&&st.tk[sq])extra+=`<i class="tkm${st.fz[sq]?' on':''}" title="เคยติดกับดักแล้ว โดนอีกครั้งตายทันที">${TRAP}</i>`;
     if(v.kd&&!p){
       const hp=hidAt(sq);
       if(hp){const n=st.hid[C.isW(hp)?'w':'b'].n;hid=`<div class="pc shadow">${pieceSVG(hp)}</div>`;extra=`<b class="life hidn">${n}</b>`;if(mine&&C.isW(hp)===(mine==='w'))cls+=' own'}
@@ -699,6 +737,8 @@ function renderBoard0(plan){
   if(plan)Show.run(plan);
 }
 const cheb=(a,b)=>Math.max(Math.abs(a%G.v.W-b%G.v.W),Math.abs(((a/G.v.W)|0)-((b/G.v.W)|0)));
+/* an open jaw trap; when it snaps (.shut) the two halves close */
+const TRAP='<svg viewBox="0 0 40 40"><g class="ja"><path d="M37.0 20.0A17 14.5 0 0 0 3.0 20.0L5.8 20.0L12.0 18.1L8.5 13.1L15.1 15.0L15.6 8.8L20.0 13.8L24.4 8.8L24.9 15.0L31.5 13.1L28.0 18.1L34.2 20.0z"/></g><g class="jb"><path d="M37.0 20.0A17 14.5 0 0 1 3.0 20.0L5.8 20.0L12.0 21.9L8.5 26.9L15.1 25.0L15.6 31.2L20.0 26.2L24.4 31.2L24.9 25.0L31.5 26.9L28.0 21.9L34.2 20.0z"/></g><circle cx="20" cy="20" r="3.4"/></svg>';
 const CRYSTAL='<svg viewBox="0 0 40 40"><path class="a" d="M7 38l-4-9 4-8 5 7-1 10z"/><path class="b" d="M33 38l4-11-4-9-5 9 1 11z"/><path class="c" d="M15 39l-3-12 5-10 5 10-2 12z"/></svg>';
 /* Luminosity's skills: how each is aimed (G.mode2) and the flag of its move */
 const LUM={lW:'W',lP:'P',lL:'L',lR:'R',lN:'N'};
@@ -750,7 +790,7 @@ function boardMarks(){
   if(G.mode2==='hide'){for(const m of G.legal)if(m.from===sel&&m.flag==='i')out.set(m.to,'tgt warp');return out}
   if(G.mode2==='void'){for(const m of G.legal)if(m.from===sel&&m.flag==='z')out.set(m.to,'tgt bind');return out}
   if(G.mode2==='flagD'||G.mode2==='flagA'){const F=G.mode2==='flagD'?'D':'A';for(const m of G.legal)if(m.from===sel&&m.flag===F)out.set(m.to,'tgt bind');return out}
-  if(G.mode2==='wall'){for(const m of G.legal)if(m.from===sel&&m.flag==='f')out.set(m.to,'tgt spot');return out}
+  if(G.mode2==='wall'||G.mode2==='trap'){const F=G.mode2==='trap'?'T':'f';for(const m of G.legal)if(m.from===sel&&m.flag===F)out.set(m.to,'tgt spot');return out}
   if(LUM[G.mode2]){
     const F=LUM[G.mode2],ms=G.legal.filter(m=>m.from===sel&&m.flag===F);
     if(F==='P'){
@@ -779,9 +819,9 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRN'.includes(m.flag))continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRNT'.includes(m.flag))continue;
     const f=m.flag;
-    out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
+    out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'||f==='M'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
     if(f==='o')out.set(m.to,'stabnear');
   }
@@ -791,7 +831,7 @@ function boardMarks(){
     for(const m of G.legal){
       if(m.from!==sel||C.SPEC[m.flag]&&m.flag!=='x')continue;const to=tgtOf(m);if(!out.has(to))continue;
       const gold=m.captured&&C.PTS[C.typ(m.captured)]>=3;
-      const u=C.make(st,m);const chk=st.turn!==us&&C.inCheck(st),die=st.board[m.to]&&threatened(st,them,[m.to]).size>0;C.unmake(st,m,u);
+      const[chk,die]=peek(st,m,()=>[st.turn!==us&&C.inCheck(st),st.board[m.to]&&threatened(st,them,[m.to]).size>0]);
       if(die)out.set(to,out.get(to)+' fdie');else if(gold||chk)out.set(to,out.get(to)+' fgold');
     }
   }
@@ -801,7 +841,7 @@ function boardMarks(){
     const them=us==='w'?'b':'w';
     for(const m of G.legal){
       if(m.from!==sel||!out.has(m.to)||C.SPEC[m.flag])continue;
-      const u=C.make(st,m),hit=threatened(st,them,[m.to]).size>0;C.unmake(st,m,u);
+      const hit=peek(st,m,()=>threatened(st,them,[m.to]).size>0);
       if(hit)out.set(m.to,out.get(m.to)+' vdie');
     }
   }
@@ -811,19 +851,19 @@ function around(sq){const v=G.v,W=v.W,c=sq%W,r=(sq/W)|0,o=[];for(let dr=-1;dr<=1
 const startCount={};
 function startPieces(){ /* piece counts per colour at the start of this variant */
   if(startCount[G.start])return startCount[G.start];
-  const s=C.fromFEN(G.start,G.v),z=()=>({p:0,n:0,b:0,r:0,q:0,a:0,c:0,z:0,s:0,u:0,w:0,y:0,l:0,i:0,v:0}),out={w:z(),b:z()};
+  const s=C.fromFEN(G.start,G.v),z=()=>Object.fromEntries([...'pnbrqaczsuwylivtmj'].map(t=>[t,0])),out={w:z(),b:z()};
   for(const p of s.board)if(p&&C.typ(p)!=='k')out[C.isW(p)?'w':'b'][C.typ(p)]++;
   return startCount[G.start]=out;
 }
 function captured(color){ /* pieces of `color` taken by the other side */
-  const start=startPieces()[color],left={p:0,n:0,b:0,r:0,q:0,a:0,c:0,z:0,s:0,u:0,w:0,y:0,l:0,i:0,v:0};
+  const start=startPieces()[color],left=Object.fromEntries([...'pnbrqaczsuwylivtmj'].map(t=>[t,0]));
   G.st.board.forEach((p,q)=>{if(p&&C.isW(p)===(color==='w')&&C.typ(p)!=='k')left[C.typ(p)==='v'?C.OGT[G.st.og[q]]||'p':C.typ(p)]++}); /* a Void Knight counts as what it was */
   if(G.v.kd&&G.st.hid[color])left.i++;
   const out=[];
-  for(const t of['p','w','n','b','y','r','l','q','a','c','z','s','i']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
+  for(const t of['p','w','n','b','y','t','m','r','l','q','a','c','z','s','i']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
   return out;
 }
-const VAL={p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6};
+const VAL={p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1};
 function material(c){let s=G.v.kd&&G.st.hid[c]?VAL.i:0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
@@ -843,7 +883,7 @@ function renderPlayers(){
     const capHTML=caps.map(([t,n])=>`<span class="grp">${n>3?pieceSVG(opp==='w'?t.toUpperCase():t)+`<em>${n}</em>`:Array(n).fill(pieceSVG(opp==='w'?t.toUpperCase():t)).join('')}</span>`).join('');
     const think=G.thinking&&G.st.turn===c?'<span class="thinking">กำลังคิด<i></i><i></i><i></i></span>':'';
     el.innerHTML=`<div class="avatar ${c}">${pieceSVG(c==='w'?'K':'k')}</div>
-      <div class="pinfo"><div class="pname">${playerName(c)}${think}</div><div class="caps">${capHTML}${adv>0?`<b>+${adv}</b>`:''}</div></div>
+      <div class="pinfo"><div class="pname">${playerName(c)}${think}</div><div class="caps">${capHTML}${adv>0?`<b>+${adv}</b>`:''}${G.v.kd&&G.st.tr[c].length?`<span class="trn" title="กับดักที่วางอยู่บนกระดาน">${TRAP}กับดัก ${G.st.tr[c].length}</span>`:''}</div></div>
       ${G.tc?`<div class="clock" data-c="${c}"></div>`:''}`;
   }
   renderClocks();
@@ -892,7 +932,7 @@ function renderSkill(){
   const lf=G.v.kd&&p?st.life[sel]:0;
   const kup=t==='k'&&G.v.kd&&st.kx[st.turn].t!=='k';
   const vdp=G.v.kd&&p&&st.vd[sel],fzn=G.v.kd&&p?st.fz[sel]:0,hld=G.v.kd&&p&&st.pz[C.isW(p)?'b':'w']>=0&&cheb(st.pz[C.isW(p)?'b':'w'],sel)<=1,flg=G.v.kd&&p&&st.fl?st.fl[sel]:0,ext=G.v.kd&&st.ext>=0&&st.ext===sel;
-  if(!G.v.kd||!p||!canAct()||!('aczsuwyliv'.includes(t)||lf||kup||vdp||fzn||hld||flg||ext)){el.hidden=true;return}
+  if(!G.v.kd||!p||!canAct()||!('aczsuwylivtmj'.includes(t)||st.tk[sel]||lf||kup||vdp||fzn||hld||flg||ext)){el.hidden=true;return}
   el.hidden=false;
   const mv=f=>G.legal.some(m=>m.from===sel&&m.flag===f),nm=s=>C.sqName(G.v,s);
   let body='',btns='';
@@ -912,6 +952,13 @@ function renderSkill(){
   }else if(t==='z')body=`${UNITS.z.skill} (แตะเป้าเพื่อแทง ลากตัวไปเพื่อเดินกิน)`;
   else if(t==='c'){const n=G.legal.filter(m=>m.from===sel&&m.flag==='g').length;body=`${UNITS.c.skill}`+(n?` (ปลุกศพได้ ${n} ช่อง: แตะศพเพื่อปลุก ลากตัวไปเพื่อเดิน)`:'')}
   else if(t==='u')body=`ทหารคืนชีพ เดินแบบเบี้ย`;
+  else if(t==='t'){
+    const n=st.tr[st.turn].length;
+    if(G.mode2==='trap'){body='แตะช่องว่างติดตัวเพื่อวางกับดัก (ใช้ 1 ตา) ศัตรูจะรู้แค่ว่าวางแล้ว';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+    else{body=`เดินและกิน 1 ช่องแบบ + กับดักที่วางอยู่ <b>${n} จาก 2</b> ศัตรูที่เหยียบหรือวิ่งผ่านติด 2 ตา โดนซ้ำตายทันที`;
+      btns=`<button class="btn primary" data-sk="trap"${mv('T')?'':' disabled'}>วางกับดัก</button>`}
+  }
+  else if(t==='j')body='เดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า เดินไปทับสไลม์จิ๋วอีกตัวเพื่อรวมร่าง'+(mv('M')?' <b>ตานี้รวมร่างได้</b>':'');
   else if(t==='y'&&st.chain===sel){
     body=`คลั่งระดับ <b>${st.rage}</b>! พุ่งได้ไกล ${Math.min(3,st.rage+1)} ช่อง: กินศัตรูที่ไม่มีพวกคุ้มกันเพื่อคลั่งต่อ ถอยไปช่องว่าง หรือหยุด (จบคอมโบแล้วตาหน้าหมดแรง)`
       +(G.legal.some(m=>m.flag==='o')?' แตะคิงศัตรู: คิงไม่ตาย แต่หมากที่อยู่ใกล้คิงที่สุด (ช่องที่มีกรอบ) ตายแทน':'');
@@ -977,6 +1024,7 @@ function renderSkill(){
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   if(hld)body='<b>ถูกขังใน Prism</b> ตานี้ขยับ กิน หรือใช้สกิลไม่ได้';
   else if(fzn)body=`<b>ถูกตรึง</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
+  if(st.tk[sel])body+=(body?' ':'')+'<b>เคยติดกับดักแล้ว</b> โดนอีกครั้งตายทันที';
   el.classList.toggle('lum',!!kup&&st.kx[st.turn].t==='l');
   el.innerHTML=`<div class="sk-ic">${pieceSVG(p)}</div><div class="sk-txt"><b>${kup?KINGS[st.kx[st.turn].t].name:TYPE_NAME[t]}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
@@ -989,7 +1037,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='go'){commitSummon();return}
   else if(k==='hide'){G.mode2='hide'}
   else if(k==='void'){G.mode2='void'}
-  else if(k==='wall'){G.mode2='wall'}
+  else if(k==='wall'||k==='trap'){G.mode2=k}
   else if(LUM[k]){G.mode2=k;G.sum=[]}
   else if(k==='lgo'){lumGo();return}
   else if(k==='flagD'||k==='flagA'){G.mode2=k}
@@ -1029,8 +1077,8 @@ function skillTap(sq){
     else{play(hit);return}
     render();return;
   }
-  if(G.mode2==='wall'){
-    const m=G.legal.find(x=>x.from===G.sel&&x.flag==='f'&&x.to===sq);
+  if(G.mode2==='wall'||G.mode2==='trap'){
+    const F=G.mode2==='trap'?'T':'f',m=G.legal.find(x=>x.from===G.sel&&x.flag===F&&x.to===sq);
     if(m){play(m);return}
     clearSkill();render();return;
   }
@@ -1151,6 +1199,8 @@ function describe(m,mover,san,prev,score){
     else if(sp==='B')add(`${pc}พุ่งใส่${TH[C.typ(m.captured)]}${O} แต่ธงรับป้องกันไว้! เด้งกลับที่เดิม`,2);
     else if(sp==='f')add(pick([`ราชา${S}ยกกำแพงขึ้นที่ ${SQ(m.to)}!`,`ครืน! กำแพง${S}ผุดขึ้นที่ ${SQ(m.to)}`]),1);
     else if(sp==='z')add(`${KINGS[G.st.kx[m.piece===m.piece.toUpperCase()?'w':'b'].t].name}${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
+    else if(sp==='T')add(pick([`นักวางกับดัก${S}ก้มลงวางอะไรบางอย่าง... ฝ่าย${O}ระวังเท้า!`,`กับดักของ${S}ถูกซ่อนไว้ที่ ${SQ(m.to)} แล้ว!`]),1);
+    else if(sp==='M')add(`สไลม์จิ๋ว${S}สองตัวรวมร่างกลับเป็นสไลม์ตัวใหญ่!`,2);
     else if(sp==='o')add(`คิง${O}รอด แต่${TH[capT]}${O}ที่อยู่ใกล้คิงที่สุดตายแทน! บาบาเลี่ยน${S}ปิดคอมโบ`,3);
     else if(sp==='x')add(pick([`แอสซาซิน${S}โผล่มาแทง${TH[capT]}${O}!`,`ฉึก! แอสซาซิน${S}ปรากฏตัวพร้อมเก็บ${TH[capT]}${O}`]),capV>=5?3:2);
     else if(capT==='q')add(pick([`ควีน${O}ล่วงแล้ว! ${pc}เก็บไปได้!`,`โอ้โห! ${pc}กินควีน${O}ไปแล้ว!`,`ช็อกทั้งสนาม! ควีน${O}โดนกิน!`]),3);
@@ -1165,6 +1215,8 @@ function describe(m,mover,san,prev,score){
     if(G.st.chain>=0&&G.st.turn===mover)add(pick([`บาบาเลี่ยน${S}คลั่งแล้ว! ระดับ ${G.st.rage}`,`คอมโบ! บาบาเลี่ยน${S}ยังไม่หยุด`,`เลือดขึ้นหน้า! บาบาเลี่ยน${S}พุ่งต่อ`]),2);
     else if(m.captured&&C.typ(m.piece)==='y'&&G.v.kd&&G.st.tired[mover]>=0)add(pick([`บาบาเลี่ยน${S}หมดแรงแล้ว นี่คือจังหวะสวน!`,`คอมโบจบ บาบาเลี่ยน${S}หอบหนัก`]),1);
     if(sp==='p')add(pick([`บาบาเลี่ยน${S}หยุดคลั่ง พักหายใจ`,`บาบาเลี่ยน${S}ยั้งมือไว้ก่อน`]),1);
+    if(G.trap){const X=TH[C.typ(G.trap.piece)]+S;add(G.trap.dead?`${X}โดนกับดักซ้ำสอง! ตายคาที่!`:pick([`แกร๊ก! ${X}ติดกับดักที่ ${SQ(G.trap.sq)}! ขยับไม่ได้ 2 ตา`,`${X}เหยียบกับดักเข้าเต็มๆ!`]),3)}
+    if(capT==='m'&&G.st.board.some(p=>p===(mover==='w'?'j':'J')))add(`สไลม์${O}ไม่ตาย! แตกตัวเป็นสไลม์จิ๋ว`,1);
     if(G.bump>=0)add(pick([`${pc}เดินทับแอสซาซิน${O}ที่ซ่อนอยู่! ตายคาที่!`,`โชคช่วย! ${pc}เหยียบเจอแอสซาซิน${O}พอดี`]),3);
     if(m.flag==='k'||m.flag==='q')add(pick([`${S}เข้าป้อม เก็บคิงไว้ในที่ปลอดภัย`,`เข้าป้อมเรียบร้อย ${S}พร้อมบุกแล้ว`]),1);
     if(swing>=250&&!mateIn){
@@ -1194,6 +1246,7 @@ function describe(m,mover,san,prev,score){
           r:[`เรือ${S}เคลื่อนเข้าแนวรบ`,`เรือ${S}เตรียมบุก`],
           q:[`ควีน${S}ออกมาลุยเองแล้ว!`,`ควีน${S}ขยับไป ${SQ(m.to)}`],
           k:Caster.flags.eg?[`คิง${S}ออกมาช่วยรบ`]:[`คิง${S}ขยับหลบภัย`],
+          t:[`นักวางกับดัก${S}มองหาทำเลดีๆ`],m:[`สไลม์${S}กระดึ๊บไป ${SQ(m.to)}`],j:[`สไลม์จิ๋ว${S}เด้งดึ๋งไป ${SQ(m.to)}`],
           w:[`นักรบ${S}บุกขึ้นหน้า`,`นักรบ${S}ดันแนวรบ`],y:[`บาบาเลี่ยน${S}ย่างสามขุมหาเหยื่อ`],l:[`พาลาดิน${S}ตั้งแนวคุ้มกัน`],i:[`แอสซาซิน${S}กระโดดหาจังหวะ`],
           a:[`นักธนู${S}ขยับขึ้นหาตำแหน่งยิง`],c:[`เนโครแมนเซอร์${S}ย่องเข้าหาเหยื่อ`],z:[`พลหอก${S}ตั้งหอกรอ`],s:[`ซัมมอนเนอร์${S}กระโดดเปลี่ยนตำแหน่ง`],u:[`ทหารคืนชีพ${S}เดินหน้าก่อนจะล้ม`],
           p:m.flag==='b'&&steps===3?[`เบี้ย${S}พุ่งไป 3 ช่องรวด!`]:G.v.W>8?[`กองทัพเบี้ย${S}เดินหน้า!`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`]:[`เบี้ย${S}ยึดพื้นที่เพิ่ม`,`เบี้ย${S}ดันขึ้นไปที่ ${SQ(m.to)}`],
@@ -1254,7 +1307,7 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
       :`ยินดีต้อนรับสู่ศึกหมากรุก! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b} ใครจะชนะ ไปลุ้นกัน!`;
     if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
     else if(G.botRand)t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
-    else if(G.army&&/[ACZSWYLI]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
+    else if(G.army&&/[ACZSWYLITM]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
   },
   end(){
@@ -1279,7 +1332,7 @@ const phaseTime=(ph,land)=>ph.length?land+(ph.length>1?PH.gap:0)+(ph.at(-1)[2]==
 const Show={timers:[],lastZoom:-99,
   reset(){this.timers.forEach(clearTimeout);this.timers=[];this.endPhase();camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
   later(fn,ms){this.timers.push(setTimeout(fn,ms))},
-  plan(m,ev,ph=[]){
+  plan(m,ev,ph=[],trap=null,sp=[]){
     if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
     const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
     const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
@@ -1288,7 +1341,7 @@ const Show={timers:[],lastZoom:-99,
     if(zoom)this.lastZoom=G.hist.length;
     const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
     const banner=bvb&&ev.prio>=2&&settings.speed!=='fast';
-    return{m,ev,dur,delay,hold,zoom,banner,ph,total:Math.max(delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86),delay+skillTail(m.flag,dur))};
+    return{m,ev,dur,delay,hold,zoom,banner,ph,trap,sp,total:Math.max(trap?delay+dur*.86+(trap.dead?900:650):0,sp.length?delay+dur*.86+480:0,delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86),delay+skillTail(m.flag,dur))};
   },
   run(p){
     const{m,ev,dur,delay}=p;
@@ -1298,7 +1351,12 @@ const Show={timers:[],lastZoom:-99,
     (p.ph||[]).forEach((x,i)=>this.phase(x,delay+dur*.86+(i?PH.gap:0)));
     for(const d of p.dec||[])this.vanish(d[0],d[2][1],delay+dur+150,false);
     if(p.bump>=0){const a=m.piece===m.piece.toUpperCase()?'i':'I';this.vanish(p.bump,a,delay+dur*.85,true);this.ring(p.bump,delay+dur*.86,'cap')}
+    if(p.trap)this.snap(p.trap,m,dur,delay);
+    for(let i=0;i<(p.sp||[]).length;i+=2){const q=p.sp[i],o=[m.to,m.capSq,m.via].find(x=>x>=0&&cheb(x,q)===1);if(!i&&o>=0)this.ring(o,delay+dur*.84,'slime');this.spawn(o>=0?o:q,q,delay+dur*.86+i*35)}
     const f=m.flag;
+    if(p.trap&&p.trap.dead&&!m.captured)return;
+    if(f==='T'){this.ring(m.from,delay,'pr');if(seeTr(C.isW(m.piece)?'w':'b')){const e=sqEl(m.to)&&sqEl(m.to).querySelector('.trap');if(e)e.animate([{opacity:0,transform:'translateY(-60%) scale(1.5)'},{opacity:1,transform:'none',offset:.6},{opacity:1,transform:'scale(1.15,.8)',offset:.75},{opacity:1,transform:'none'}],{duration:dur*1.2,delay:delay+120,easing:'ease-in',fill:'backwards'})}return}
+    if(f==='M'){this.vanish(m.to,m.piece,delay+dur*.7,false);this.slide(m.from,m.to,dur,delay,true);this.pop(m.to,delay+dur);this.ring(m.to,delay+dur*.86,'slime');return}
     if(f==='i'){this.ring(m.from,delay,'warp');this.vanish(m.from,m.piece,delay+80,false);if(m.to!==m.from&&seeHid(C.isW(m.piece)?'w':'b'))this.blink(m.to,delay+dur*.5);return}
     if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.slide(m.from,m.to,dur,delay,false);return}
     if(f==='j'){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'warp');return}
@@ -1331,7 +1389,7 @@ const Show={timers:[],lastZoom:-99,
       return;
     }
     if(f==='h'||f==='w'){this.ring(m.from,delay,'warp');this.blink(m.to,delay+dur*.45);this.ring(m.to,delay+dur*.45,'warp');return}
-    this.slide(m.from,m.to,dur,delay,C.typ(m.piece)==='n');
+    if(!p.drop&&!(p.trap&&p.trap.dead))this.slide(m.from,m.to,dur,delay,C.typ(m.piece)==='n');
     if(m.flag==='k')this.slide(m.to+1,m.to-1,dur,delay,false);
     if(m.flag==='q')this.slide(m.to-2,m.to+1,dur,delay,false);
     if(m.captured)this.vanish(m.flag==='e'?m.capSq:m.to,m.captured,delay+dur*.8,G.mode==='bvb'||VAL[C.typ(m.captured)]>=3);
@@ -1497,6 +1555,22 @@ const Show={timers:[],lastZoom:-99,
     host.appendChild(el);
     el.animate([{opacity:0,transform:`translate(0,0) rotate(${ang}deg)`},{opacity:1,transform:`translate(${dx*10}%,${dy*10}%) rotate(${ang}deg)`,offset:.1},{opacity:1,transform:`translate(${dx*100}%,${dy*100}%) rotate(${ang}deg)`}],{duration:dur,delay,easing:'cubic-bezier(.4,.1,.7,1)',fill:'backwards'}).onfinish=()=>el.remove();
   },
+  /* a trap goes off: the jaws spring up round the piece; a piece caught twice walks in as a ghost (it has left the board) and falls */
+  snap(T,m,dur,delay){
+    const host=sqEl(T.sq);if(!host)return;const at=delay+dur*.86,e=document.createElement('i');e.className='snap';e.innerHTML=TRAP;host.appendChild(e);
+    const end=T.dead?820:620,o=(t,k)=>({duration:end,delay:at-60,easing:t||'ease-out',fill:'both'});
+    e.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.12)',offset:.1},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,transform:'scale(1)',offset:.75},{opacity:0,transform:'scale(.9)'}],o()).onfinish=()=>e.remove();
+    for(const[g,y]of[['.ja',7],['.jb',-7]])e.querySelector(g).animate([{transform:`translateY(${-y}px)`},{transform:`translateY(${-y}px)`,offset:.1},{transform:`translateY(${y}px)`,offset:.2},{transform:`translateY(${y*.7}px)`,offset:.28},{transform:`translateY(${y}px)`,offset:.36},{transform:`translateY(${y}px)`}],o('linear'));
+    this.ring(T.sq,at,'cap');
+    if(!T.dead){const el=pieceEl(T.sq);if(el)this.later(()=>el.isConnected&&el.animate([0,-7,6,-5,4,-2,0].map(x=>({transform:`translateX(${x}%)`})),{duration:360}),at+20);return}
+    const W=G.v.W,a=disp(m.from),b=disp(T.sq),x=(a%W-b%W)*100,y=(((a/W)|0)-((b/W)|0))*100,g=document.createElement('div'),t=at+420;g.className='capghost';g.innerHTML=pieceSVG(T.piece);host.appendChild(g);
+    g.animate([{transform:`translate(${x}%,${y}%)`,opacity:1},{transform:`translate(${x}%,${y}%)`,opacity:1,offset:delay/t,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:'none',opacity:1,offset:at/t},{transform:'none',opacity:1,filter:'none',offset:(at+180)/t},{transform:'translateY(18%) scale(1.1,.55)',opacity:0,filter:'saturate(0) brightness(.7)'}],{duration:t,fill:'forwards'}).onfinish=()=>g.remove();
+  },
+  /* a small slime jumps out of the square o where the big one was taken */
+  spawn(o,q,at){
+    const el=pieceEl(q);if(!el)return;const W=G.v.W,a=disp(o),b=disp(q),x=(a%W-b%W)*100,y=(((a/W)|0)-((b/W)|0))*100;
+    el.animate([{opacity:0,transform:`translate(${x}%,${y}%) scale(.5)`},{opacity:1,transform:`translate(${x*.5}%,${y*.5-45}%) scale(.95,1.15)`,offset:.45},{opacity:1,transform:'translate(0,8%) scale(1.25,.72)',offset:.75},{opacity:1,transform:'none'}],{duration:430,delay:at,easing:'ease-out',fill:'backwards'});
+  },
   lunge(from,toward,dur,delay){
     const el=pieceEl(from);if(!el)return;
     const W=G.v.W,a=disp(from),b=disp(toward),dx=(b%W-a%W)*45,dy=(((b/W)|0)-((a/W)|0))*45;
@@ -1561,7 +1635,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222n`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222o`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -1628,6 +1702,15 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(1760,t+.26);o.frequency.exponentialRampToValueAtTime(220,t+.75);f.type='lowpass';f.frequency.value=3200;
     this.env(t+.26,g,.13,.5,.01);o.connect(f);f.connect(g);g.connect(this.out);o.start(t+.26);o.stop(t+.8);
   },
+  /* the trap's jaws: a spring's twang, then iron on iron */
+  jaws(ms){if(!this.ensure())return;const t=this.at(ms);this.tone(t-.0,1480,.05,{type:'square',gain:.05,attack:.001});this.knock(t+.03,{freq:3400,q:3,dur:.06,gain:1,body:240,bodyGain:.6,bodyDur:.09});this.tone(t+.03,2217,.3,{type:'triangle',gain:.09,attack:.001});this.tone(t+.03,3136,.2,{type:'triangle',gain:.06,attack:.001});this.knock(t+.1,{freq:2600,q:4,dur:.04,gain:.45,body:0})},
+  /* setting one: two soft clicks and a scrape of earth */
+  lay(ms){if(!this.ensure())return;const t=this.at(ms);this.knock(t,{freq:900,q:.7,dur:.16,gain:.4,body:0});this.knock(t+.13,{freq:2700,q:5,dur:.03,gain:.6,body:0});this.knock(t+.22,{freq:2100,q:5,dur:.03,gain:.7,body:160,bodyGain:.25})},
+  /* a slime: a wet blob, its pitch falling when it splits (down) and rising when two merge */
+  blob(ms,down,n=2){
+    if(!this.ensure())return;const c=this.ctx;
+    for(let i=0;i<n;i++){const t=this.at(ms+i*95),o=c.createOscillator(),g=c.createGain(),a=(down?560:240)*(1+i*.18),b=down?a*.36:a*2.3;o.type='sine';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.13);this.env(t,g,.32,.17,.008);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.2);this.knock(t,{freq:700,q:1.2,dur:.07,gain:.28,type:'lowpass',body:0})}
+  },
   glass(ms,n=3){if(!this.ensure())return;const t=this.at(ms);for(let i=0;i<n;i++)this.tone(t+i*.055,1318.5*Math.pow(1.122,i*2),.35,{type:'triangle',gain:.07})},
   /* fx: what the move did to a Void Monarch's side (bind, forge, unseal, spent) */
   onMove(m,ev,plan,fx={}){
@@ -1635,6 +1718,8 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     const when=k=>plan&&plan.dur?plan.delay+plan.dur*k:0,land=when(.86); /* sound lands with the piece */
     const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
     if(f==='a')this.chime(land);
+    else if(f==='T')this.lay(land-160);
+    else if(f==='M')this.blob(land-60,false);
     else if(f==='W'){if(!this.file('witness',when(.75))){this.beam(land-420);this.capture(land,val);if(m.cap1)this.capture(land+80,VAL[C.typ(m.cap1)])}}
     else if(f==='R'){if(!this.file('brilliance',when(.8))){this.beam(land-420);this.capture(land,val)}}
     else if(f==='N'){if(!this.file('annihilate',when(.55))){this.whoosh(land-560);this.capture(land-320,val);this.glass(land-300)}}
@@ -1659,6 +1744,8 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     else if(m.flag==='k'||m.flag==='q')this.castle(land);
     else if(m.captured)this.capture(land,VAL[C.typ(m.captured)]);
     else this.move(land);
+    if(fx.trap){this.jaws(land);if(fx.trap.dead)this.capture(land+230,VAL[C.typ(fx.trap.piece)])}
+    if(fx.sp)this.blob(land+40,true);
     if(fx.bind)this.file('bind',land+260);
     if(fx.forge)this.file('forge',land+60);
     if(fx.unseal)this.file('unseal',land+PH.burst);
@@ -1686,7 +1773,7 @@ function sqFromPoint(x,y){
 }
 const ownPiece=sq=>{const p=pcAt(sq);return p&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 function tryMove(from,to,dragged){
-  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRN'.includes(m.flag));
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRNT'.includes(m.flag));
   if(!ms.length)return false;
   /* a zapata next to a target can stab it (tap) or step onto it (drag) */
   for(const sp of['t','g'])if(ms.some(m=>m.flag===sp)&&ms.some(m=>m.flag!==sp))ms=ms.filter(m=>dragged?m.flag!==sp:m.flag===sp);
@@ -1699,7 +1786,7 @@ boardEl.addEventListener('pointerdown',e=>{
   if(G.ghost){toast('กำลังดูกระดานจำลอง: กด "ลองใหม่" หรือ "เดินท่านี้จริง"');return}
   const sq=sqFromPoint(e.clientX,e.clientY);if(sq<0)return;
   if(G.mode2){skillTap(sq);e.preventDefault();return}
-  if(G.sel>=0&&sq!==G.sel&&!ownPiece(sq)){
+  if(G.sel>=0&&sq!==G.sel&&(!ownPiece(sq)||G.legal.some(m=>m.from===G.sel&&m.to===sq&&m.flag==='M'))){
     if(!tryMove(G.sel,sq,false)){setSel(-1);render()}
     return;
   }
@@ -1830,7 +1917,7 @@ $('#dlgNew').addEventListener('close',()=>{
 
 /* ---------- Pick Lock: each side bans two kinds (black first), then the sides take turns filling four free back-rank squares
    and swapping two front-rank pawns of their choice ---------- */
-const PK_POOL=['n','b','a','z','c','s','y','l','i','w'],PK_BACK=[1,2,5,6],PK_CAP={n:2,b:2},PK_FRONT=2;
+const PK_POOL=['n','b','a','z','c','s','y','l','i','t','m','w'],PK_BACK=[1,2,5,6],PK_CAP={n:2,b:2},PK_FRONT=2;
 const PK_META={i:40}; /* from bot matches: the assassin wins more than its engine value says */
 const PK_STEPS=['ban b','ban w','ban b','ban w',...Array.from({length:12},(_,i)=>'pick '+(i%2?'b':'w'))];
 const PK={o:null,step:0,ban:[],sq:null,fr:null,bot:{},sel:'',log:[],timer:0,last:''};
@@ -2380,6 +2467,10 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:26,date:'22 ธ.ค. 2026',title:'ทหารใหม่: นักวางกับดัก และสไลม์',go:'kingdom:hire',notes:[
+    'นักวางกับดัก (160): วางกับดักที่ศัตรูมองไม่เห็น รู้แค่ว่าวางแล้วกี่อัน เหยียบหรือวิ่งผ่านแล้วติด 2 ตา ตัวที่เคยติดแล้วโดนซ้ำตายทันที',
+    'สไลม์ (140): ถูกกินแล้วแตกเป็นสไลม์จิ๋ว 2 ตัว เดินมาทับกันเพื่อรวมร่างเป็นตัวใหญ่ได้',
+    'ทั้งสองตัวมีด่านสอน คลิปสกิล เสียง และใช้ใน Pick Lock กับทัพบอทสุ่มได้']},
   {v:25,date:'22 ธ.ค. 2026',title:'Luminosity: Prism ขังศัตรูได้',go:'kingdom:hire',notes:[
     'Prism: ศัตรูที่อยู่ในคริสตัลถูกขัง 1 ตา ขยับ กิน ใช้สกิล และรุกคิงไม่ได้ (คิงไม่โดนขัง) ศัตรูข้างนอกเข้าหรือผ่านไม่ได้เหมือนเดิม',
     'Prism: เสียงและอนิเมชันใหม่ ผลึกยักษ์พุ่งลงมาปักทีละก้อน',
@@ -2661,11 +2752,11 @@ async function clipRun(c){
       clipAim(c,sel,x);clipDraw(c);
       await wait(x.hold||(!act?1500:x.sel||mine?1250:650));
       if(!act)continue;
-      const m=sceneMove(C,c.st,x);if(!m)break;
+      let m=sceneMove(C,c.st,x);if(!m)break;m=C.sprung(c.st,m)||m;
       if(x.mark)c.marks=[[m.from,x.mark],[m.to,x.mark]];
       const k0={w:{...c.st.kx.w},b:{...c.st.kx.b}},u=C.make(c.st,m),ph=phaseChanges(k0,c.st.kx);c.last=m;clipAim(c);
       const ms=reducedMotion()?0:SKILL_MS[m.flag]||520;
-      clipDraw(c,{m,ev:{},dur:ms,delay:0,hold:0,zoom:false,banner:false,ph,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
+      clipDraw(c,{m,ev:{},dur:ms,delay:0,hold:0,zoom:false,banner:false,ph,trap:u&&u.trap,sp:u&&u.sp||[],dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
       await wait(ph.length&&ms?2300:Math.max(1150,skillTail(m.flag,ms)+350));
     }
     await wait(900);
@@ -2726,7 +2817,7 @@ function buyItem(d){
    The game in progress is set aside in keep and put back on the way out. */
 const TUT_GOLD=50,tutDone=id=>K.tut.includes(id),tutIds=()=>Object.keys(HEROES).filter(id=>id!=='Kf'||K.kings.includes('f'));
 const heroName=id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name,heroIcon=id=>id[0]==='K'?kingIcon(id[1]):sk(id[1].toUpperCase());
-const SK_BTN={a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
+const SK_BTN={T:'trap',a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
 const Tut={
   on:false,id:'',from:'lobby',keep:null,run:0,part:0,step:0,parts:[],wait:'',m:null,st0:'',msg:'',bad:false,help:0,gold:0,
   start(id,from){
@@ -2900,7 +2991,7 @@ function skinHTML(){
     const own=K.skins.includes(id);
     return`<div class="skin"><div class="sw">${rawSVG('N',id)}${rawSVG('n',id)}</div><b>${s.name}</b>${own?'<small>มีแล้ว</small>':`<button class="btn primary sm" data-buy="${id}"${K.gold<s.price?' disabled':''}>${COIN}${s.price}</button>`}</div>`;
   }).join('');
-  const rows=['k','q','r','b','n','p','a','z','c','s','w','y','l','i'].map(t=>{
+  const rows=['k','q','r','b','n','p','a','z','c','s','w','y','l','i','t','m'].map(t=>{
     const cur=K.skin[t]||'classic';
     return`<div class="srow"><div class="s-ic">${rawSVG(t.toUpperCase(),cur)}${rawSVG(t,cur)}</div><span>${TYPE_NAME[t]}</span><div class="chips">${K.skins.map(id=>`<button class="chip${id===cur?' on':''}" data-skin="${t}:${id}" style="--f:${SKINS[id].w.fill};--l:${SKINS[id].b.fill}" aria-label="${TYPE_NAME[t]} สกิน${SKINS[id].name}" title="${SKINS[id].name}"></button>`).join('')}</div></div>`;
   }).join('');

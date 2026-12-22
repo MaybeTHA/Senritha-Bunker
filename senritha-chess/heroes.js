@@ -1,7 +1,7 @@
 /* Character pages: short facts, a move grid and skill clips. A clip is a scene the real engine plays, so it always
    follows the rules (every step must be a legal move).
    grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance.
-   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field; view [top-left square, size];
+   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before); view [top-left square, size];
    steps: {t caption, sel square shown selected, mode skill being aimed, mv "d2f3", f move flag, sum pairs of a summon,
    and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
@@ -162,12 +162,28 @@ Ui:{tag:'หายตัว แล้วแทงจากเงา',grid:['x...
     {n:'แทงจากเงา',d:'ระหว่างล่องหน แทงศัตรูที่อยู่ติดกันได้ทุกทิศ (ยกเว้นคิง) แล้วปรากฏตัว',
       s:{pos:K+'qe5 pc6',hid:'I=d4:3:c3',view:['b6',5],steps:[{t:'ควีนไม่รู้ตัวว่ามีคนอยู่ข้างๆ',mv:'d4e5',f:'x'},{t:'แทงแล้วปรากฏตัว',hold:1400}]}},
   ]},
+Ut:{tag:'กับดักที่ศัตรูมองไม่เห็น',grid:['.....','..x..','.x@x.','..x..','.....'],sym:'+ 1 ช่อง',
+  pros:['ศัตรูรู้ว่าวางแล้ว แต่ไม่รู้ว่าตรงไหน','จับตัวใหญ่ที่วิ่งไกลได้กลางทาง','ตัวที่ติดซ้ำตายทันที'],cons:['มีกับดักได้ครั้งละ 2 อัน','ม้าและตัวที่กระโดดข้ามไปได้','คิงเหยียบแล้วกับดักพัง คิงไม่ติด'],
+  skills:[
+    {n:'วางกับดัก',d:'ใช้ 1 ตาวางบนช่องว่างติดตัว ศัตรูที่เหยียบหรือวิ่งผ่านจะหยุดตรงนั้นและขยับไม่ได้ 2 ตา',
+      s:{pos:K+'Td3 rd7',view:['b7',5],steps:[{t:'เรือเล็งอยู่ วางกับดักขวางทาง',mode:'trap',mv:'d3d4',f:'T'},{t:'เรือมองไม่เห็น วิ่งเข้ามากิน',mv:'d7d3'},{t:'ติดกับดักกลางทาง กินได้เลย',mv:'d3d4'}]}},
+    {n:'โดนซ้ำตายทันที',d:'ตัวที่เคยติดกับดักจะมีรอยกับดักติดตัว ถ้ามาโดนอีกครั้งจะตายทันที',
+      s:{pos:K+'Tc3 bf6',tr:'d4w',tk:'f6',view:['b7',5],steps:[{t:'บิชอปเคยติดแล้ว ดูรอยที่มุมล่าง',hold:1700},{pass:1,t:'พุ่งมากินโดยไม่รู้ว่ามีกับดัก',mv:'f6c3'},{t:'ตายทันที',hold:1500}]}},
+  ]},
+Um:{tag:'ถูกกินแล้วแตกเป็น 2 ตัว',grid:['.....','.xxx.','.x@x.','.xxx.','.....'],sym:'แบบคิง',
+  pros:['กินทีเดียวไม่หมด ได้สไลม์จิ๋วเพิ่ม','แลกหมากแล้วยังมีตัวเหลือ'],cons:['สไลม์จิ๋วตายแล้วตายเลย ถอยไม่ได้','ไม่มีช่องว่างข้างๆ จะไม่แตกตัว','เดินช้า'],
+  skills:[
+    {n:'แตกตัว',d:'ถูกกินแล้วแตกเป็นสไลม์จิ๋ว 2 ตัวบนช่องว่างข้างๆ สไลม์จิ๋วเดินหน้าหรือไปข้างๆ 1 ช่อง และกินทแยงหน้า',
+      s:{pos:K+'Md4 nb5 pd5',view:['b6',5],steps:[{pass:1,t:'ม้ากินสไลม์',mv:'b5d4'},{t:'แตกเป็นสไลม์จิ๋ว 2 ตัว กินต่อได้เลย',mv:'c4d5'}]}},
+    {n:'รวมร่าง',d:'เดินสไลม์จิ๋วไปทับอีกตัว จะรวมกลับเป็นสไลม์ตัวใหญ่ที่แตกตัวได้อีก',
+      s:{pos:K+'Jc4 Je4',view:['b6',5],steps:[{t:'ขยับมาอยู่ข้างกัน',mv:'c4d4'},{pass:1,t:'เดินทับอีกตัวเพื่อรวมร่าง',mv:'e4d4',f:'M'},{t:'กลับมาเป็นตัวใหญ่แล้ว',hold:1500}]}},
+  ]},
 };
 /* ---------- Training levels ----------
    A level plays the character's skill scenes with the person making white's moves, then ends with a puzzle.
    LESSONS replaces the scenes where the clip's steps do not fit (Flow Mode has its own buttons: fl start, reset, commit; try = a trial move).
    A puzzle is one white turn; goal: take a type, kills n pieces, safe the piece that moved cannot be taken, keep a type of ours safe,
-   mate, aim a type we can shoot next turn, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
+   mate, aim a type we can shoot next turn, trap a type that a trap would kill on its way next turn, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
 const LESSONS={Ko:[
   {n:'กระดานจำลอง',s:{pos:'Nc3 pd5 pe6 Kb2 kh8',kx:'wo',steps:[{t:'ญาณทัศน์ลองเดินก่อนได้',fl:'start'},{t:'ลองกินเบี้ยดู',try:'c3d5'},{t:'เห็นคำตอบแล้ว: ม้าจะโดนกินคืน',fl:'reset'},{t:'ลองท่าอื่นที่ปลอดภัย',try:'c3b5'},{t:'พอใจแล้วเดินจริงได้เลย',fl:'commit',mv:'c3b5'}]}},
   {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
@@ -189,11 +205,13 @@ Uw:{q:'กินให้คุ้มที่สุดโดยไม่โด�
 Uy:{q:'กินให้หมดทั้ง 4 ตัวในตาเดียว',h:'กินครบ 1 ตัวพุ่งได้ 2 ช่อง ครบ 2 ตัวพุ่งได้ 3 ช่อง เก็บตัวไกลไว้ท้ายสุด',pos:K+'Yd2 pc3 pe3 ne5 bb5',goal:{kills:4},sol:[{mv:'d2c3'},{mv:'c3e3'},{mv:'e3e5'},{mv:'e5b5'},{mv:'b5b5',f:'p'}]},
 Ul:{q:'บิชอปกำลังเล็งม้า กินเบี้ยให้ได้ และม้าต้องปลอดภัย',h:'พาลาดินคุ้มกันตัวที่อยู่ข้างหลัง 1 ช่อง',pos:K+'Ld4 Nf3 pf4 pd6 bb7',goal:{kills:1,keep:'N'},sol:[{mv:'d4f4'}]},
 Ui:{q:'แอสซาซินซ่อนอยู่ แทงตัวใหญ่ที่ไม่มีใครคุ้มกัน',h:'แทงแล้วจะปรากฏตัว ระวังโดนกินคืน',pos:K+'qe5 pd6 rc4 pc5 pb6',hid:'I=d4:3:b2',goal:{take:'r',safe:1},sol:[{mv:'d4c4',f:'x'}]},
+Ut:{q:'เรือเคยติดกับดักมาแล้ว และกำลังเล็งควีน ทำให้มันตายตอนมากินควีน',h:'วางกับดักบนทางที่เรือต้องวิ่งผ่าน',pos:K+'Qd1 Tc3 Pa2 Pg2 rd8 be7 pa6 ph7',tk:'d8',goal:{trap:'r',keep:'Q'},multi:1,sol:[{mv:'c3d4',f:'T'}]},
+Um:{q:'รุกฆาตในตาเดียวด้วยการรวมร่าง',h:'สไลม์ตัวใหญ่กินได้รอบตัว 8 ช่อง และบิชอปคุ้มกันช่องที่รวมร่างอยู่',pos:'Kh1 Jb7 Jc7 Bg2 ka7 re8 pg7',goal:{mate:1},sol:[{mv:'c7b7',f:'M'}]},
 };
 /* can black take the white piece on square q next turn? returns the taker's square or -1 */
 function takenBy(C,st,q){
   const p=st.board[q];if(!p||!C.isW(p)||st.turn!=='b')return-1;
-  for(const m of C.legalMoves(st)){const u=C.make(st,m),x=st.board[q],gone=x!==p||(m.to===q&&!!m.captured);C.unmake(st,m,u);if(gone)return m.from}
+  for(const a of C.legalMoves(st)){const m=C.sprung(st,a)||a,u=C.make(st,m),x=st.board[q],gone=x!==p||(m.to===q&&!!m.captured);C.unmake(st,m,u);if(gone)return m.from}
   return-1;
 }
 /* did the turn from st0 to st (white moved, black to play) reach the goal? "" when it did, else why not */
@@ -206,6 +224,7 @@ function goalMiss(C,st0,st,m,g){
   const chk=[];if(g.safe)chk.push(m.to);
   if(g.keep)st.board.forEach((p,q)=>{if(p&&g.keep.includes(p))chk.push(q)});
   for(const q of chk){const by=takenBy(C,st,q);if(by>=0)return{by,q}}
+  if(g.trap){let hit=false;for(const x of C.legalMoves(st)){if(C.typ(x.piece)!==g.trap)continue;const u=C.make(st,x);hit=hit||!!(u.trap&&u.trap.dead);C.unmake(st,x,u)}return hit?'':'กับดักยังไม่ได้อยู่บนทางของมัน'}
   if(g.aim||g.void6){
     const n=passTurn(C,st);
     if(g.aim)return C.legalMoves(n).some(x=>x.flag==='s'&&C.typ(n.board[x.to])===g.aim)?'':'ตาหน้ายังยิงไม่ถึง';
@@ -219,7 +238,7 @@ function sceneFEN(s){
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||''];
+  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
