@@ -68,8 +68,8 @@ function sealerSVG(w){
 /* Void Monarch: a crown for each phase: chained and cracked (sealed), haloed and blazing (power back), dull (spent) */
 function crownSVG(w,ph){
   const k='cr'+(w?'w':'b')+ph;if(svgCache[k])return svgCache[k];
-  const dim=ph===3,f=w?(dim?'#DCD7E6':'#D9CCF7'):(dim?'#2D2938':'#22172F'),o=w?'#2B1D4A':'#0C0816',d=w?'#6E4BC8':'#B99BFF',
-    g=dim?(w?'#9A90B5':'#6C6488'):(w?'#A46BFF':'#C08BFF'),e=w?'#F3EAFF':'#E9DBFF',ch=w?'#8C84A6':'#5E5677';
+  const dim=ph===3,f=w?(dim?'#D3D1D6':'#D9CCF7'):(dim?'#34323A':'#22172F'),o=w?(dim?'#3B3842':'#2B1D4A'):'#0C0816',d=dim?'#8E8A96':w?'#6E4BC8':'#B99BFF',
+    g=dim?(w?'#A3A0AA':'#6B6872'):(w?'#A46BFF':'#C08BFF'),e=w?'#F3EAFF':'#E9DBFF',ch=w?'#8C84A6':'#5E5677';
   const gem=(x,y,r,fill)=>`<path d="M${x} ${y-r*1.6}l${r} ${r*1.6}-${r} ${r*1.6}-${r}-${r*1.6}z" fill="${fill}" stroke="${o}" stroke-width=".7"/>`;
   let h=`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><radialGradient id="${k}a" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${g}" stop-opacity="${ph===2?.6:.3}"/><stop offset=".6" stop-color="${g}" stop-opacity="${ph===2?.2:.1}"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient></defs>`;
   if(!dim)h+=`<circle cx="22.5" cy="24" r="21" fill="url(#${k}a)"/>`;
@@ -381,6 +381,7 @@ function play(m,animate=true,score=null){
   if(G.over)return;
   if(G.mode==='team'){teamPre(m);if(!Net.applying)Net.sendMove(m,G.hist.length)}
   G.hist.push({fen:C.toFEN(G.st),move:m,san,mover:G.st.turn,clocks:{...G.clocks}});
+  Show.endPhase();
   const kx0=G.v.kd?{w:{...G.st.kx.w},b:{...G.st.kx.b}}:null;
   const u=C.make(G.st,m);
   G.bump=u&&u.bump?u.bump.sq:-1;
@@ -395,11 +396,12 @@ function play(m,animate=true,score=null){
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score);
-  const plan=animate?Show.plan(m,ev):null;
+  const ph=phaseChanges(kx0,G.st.kx);
+  const plan=animate?Show.plan(m,ev,ph):null;
   if(plan){plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null}
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
-  if(kx0)for(const c of['w','b']){const a=kx0[c],b=G.st.kx[c];if(a.t!=='v'||a.l===b.l)continue;
-    fx[b.l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${b.l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
+  for(const[c,,l]of ph){
+    fx[l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
   if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')fx.bind=true;
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb')toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
@@ -410,6 +412,10 @@ function play(m,animate=true,score=null){
   if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
   else if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
   else maybeBot();
+}
+/* Void Monarchs whose phase a move changed, unsealing first: [side, phase before, phase after] */
+function phaseChanges(a,b){
+  return a?['w','b'].filter(c=>a[c].t==='v'&&a[c].l!==b[c].l).map(c=>[c,a[c].l,b[c].l]).sort((x,y)=>x[2]-y[2]):[];
 }
 function checkEnd(){
   if(G.mode==='tut')return; /* a lesson's position may be a bare or lost one */
@@ -428,7 +434,7 @@ function finish(winner,reason){G.over={winner,reason};cancelBot()}
 const humanHasMoved=()=>G.mode==='bot'?G.hist.some(h=>C.fromFEN(h.fen,G.v).turn===G.human):G.hist.length>0;
 function undo(){
   if(G.mode==='tut'||!G.hist.length||G.promoPending||G.mode==='bvb'||!humanHasMoved())return;
-  cancelBot();
+  cancelBot();Show.endPhase();
   const pop=()=>{const h=G.hist.pop();G.keys.pop();G.st=C.fromFEN(h.fen,G.v);G.clocks={...h.clocks}};
   pop();
   if(G.mode==='bot')while(G.hist.length&&G.st.turn!==G.human)pop();
@@ -554,7 +560,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222k');
+    worker=new Worker('engine.js?v=20261222l');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1262,25 +1268,29 @@ const camEl=$('#cam'),bannerEl=$('#banner'),wrapEl=$('#boardWrap');
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pieceEl=sq=>boardEl.querySelector(`[data-sq="${sq}"] .pc`);
 const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
+/* a Void Monarch's change of phase, in ms after the piece lands: the chains burst, the colour starts to go, and how long a second one waits */
+const PH={burst:550,fade:200,gap:900};
+const phaseTime=(ph,land)=>ph.length?land+(ph.length>1?PH.gap:0)+(ph.at(-1)[2]===2?PH.burst+850:PH.fade+1500):0;
 const Show={timers:[],lastZoom:-99,
-  reset(){this.timers.forEach(clearTimeout);this.timers=[];camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
+  reset(){this.timers.forEach(clearTimeout);this.timers=[];this.endPhase();camEl.style.transform='';wrapEl.classList.remove('zoomed');bannerEl.classList.remove('show');this.lastZoom=-99},
   later(fn,ms){this.timers.push(setTimeout(fn,ms))},
-  plan(m,ev){
+  plan(m,ev,ph=[]){
     if(reducedMotion())return{m,ev,dur:0,delay:0,hold:0,zoom:false,banner:false,total:0};
     const bvb=G.mode==='bvb',f=bvb?({slow:1.5,normal:1.2,fast:.6}[settings.speed]||1.2):1;
     const W=G.v.W,dist=Math.max(Math.abs(m.from%W-m.to%W),Math.abs(((m.from/W)|0)-((m.to/W)|0)));
     const dur=Math.round(({W:760,R:760,P:520,N:720,L:460}[m.flag]||240+Math.min(dist,8)*22)*f); /* Luminosity's skills take their time */
-    const zoom=bvb&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
+    const zoom=bvb&&!ph.length&&settings.cam&&settings.speed!=='fast'&&ev.prio>=2&&(ev.prio>=3||G.hist.length-this.lastZoom>=4);
     if(zoom)this.lastZoom=G.hist.length;
     const delay=zoom?560:0,hold=zoom?(settings.speed==='slow'?1900:1400):0;
     const banner=bvb&&ev.prio>=2&&settings.speed!=='fast';
-    return{m,ev,dur,delay,hold,zoom,banner,total:delay+dur+hold+(zoom?560:0)+(ev.mate?900:0)};
+    return{m,ev,dur,delay,hold,zoom,banner,ph,total:Math.max(delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86))};
   },
   run(p){
     const{m,ev,dur,delay}=p;
     if(p.zoom){this.zoomTo(m.from,m.to);this.later(()=>this.zoomOut(),delay+dur+p.hold)}
     if(p.banner&&ev.lines.length){const top=ev.lines.slice().sort((a,b)=>b.p-a.p)[0].t;this.banner(top,delay+dur*.5,dur*.5+p.hold+600)}
     if(!dur)return;
+    (p.ph||[]).forEach((x,i)=>this.phase(x,delay+dur*.86+(i?PH.gap:0)));
     for(const d of p.dec||[])this.vanish(d[0],d[2][1],delay+dur+150,false);
     if(p.bump>=0){const a=m.piece===m.piece.toUpperCase()?'i':'I';this.vanish(p.bump,a,delay+dur*.85,true);this.ring(p.bump,delay+dur*.86,'cap')}
     const f=m.flag;
@@ -1367,6 +1377,58 @@ const Show={timers:[],lastZoom:-99,
       let i=0;for(let q=0;q<G.v.N;q++)if(cheb(q,m.to)<=1){const e=boardEl.querySelector(`[data-sq="${q}"] .prism svg`);if(e)e.animate([{opacity:0,transform:'translateY(60%) scaleY(.1)'},{opacity:1,transform:'translateY(-6%) scaleY(1.15)',offset:.7},{opacity:1,transform:'none'}],{duration:380,delay:delay+dur*.4+(i++)*45,easing:'ease-out',fill:'backwards'})}
     }
     setTimeout(()=>{el.remove();low.remove()},delay+dur*2.2+200);
+  },
+  /* drawn in the camera layer, so a tap that redraws the board does not cut it short; the next move does */
+  endPhase(){for(const e of document.querySelectorAll('#cam>.phfx'))e.remove()},
+  phase([c,was,l],at){
+    const W=G.v.W,H=G.v.H,sq=G.st.board.indexOf(c==='w'?'K':'k');if(sq<0)return;
+    const d=disp(sq),x=d%W+.5,y=((d/W)|0)+.5,w=c==='w',NS='http://www.w3.org/2000/svg',end=at+(l===2?PH.burst+1150:PH.fade+2000);
+    const box=document.createElement('div');box.className='phfx';box.setAttribute('aria-hidden','true');(boardEl.id==='board'?camEl:boardEl).appendChild(box);
+    const layer=()=>{const e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',`0 0 ${W} ${H}`);box.appendChild(e);return e};
+    const add=(p,t,o,cls)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(cls)e.setAttribute('class',cls);p.appendChild(e);return e};
+    const go=(e,k,dur,t,ez)=>e.animate(k,{duration:dur,delay:t,easing:ez||'ease-out',fill:'both'});
+    const crown=ph=>{const e=document.createElement('div');e.className='phk';e.style.cssText=`left:${(x-.5)/W*100}%;top:${(y-.5)/H*100}%;width:${100/W}%;height:${100/H}%`;e.innerHTML=crownSVG(w,ph);box.appendChild(e);return e};
+    /* the real king waits underneath, its new crown already on */
+    const real=[pieceEl(sq),sqEl(sq)&&sqEl(sq).querySelector('.kt')],hide=t=>{for(const e of real)if(e)e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'})};
+    if(l===2){
+      const t=at+PH.burst,back=layer(),mid=layer();hide(end-60);
+      go(add(back,'rect',{x:0,y:0,width:W,height:H},'pdim'),[{opacity:0},{opacity:1,offset:.32},{opacity:1,offset:.5},{opacity:0}],end-at,at);
+      go(add(back,'circle',{cx:x,cy:y,r:1.5},'pglow'),[{opacity:0,transform:'scale(.2)'},{opacity:.9,transform:'scale(.75)',offset:.62},{opacity:1,transform:'scale(1.5)',offset:.72},{opacity:0,transform:'scale(1.9)'}],PH.burst+450,at);
+      /* four chains pull the king to the board; the ones that would leave it run along the edge */
+      const fit=(v,m)=>Math.max(.25,Math.min(m-.25,v));
+      for(const[i,[ax,ay]]of[[-2.3,-1.7],[2.3,-1.7],[-2.3,1.7],[2.3,1.7]].entries()){
+        const ex=fit(x+ax,W),ey=fit(y+ay,H),dx=ex-x,dy=ey-y,len=Math.hypot(dx,dy);if(len<1.1)continue;
+        const ux=dx/len,uy=dy/len,a=Math.atan2(dy,dx)*180/Math.PI,n=Math.floor((len-.3)/.21);
+        go(add(mid,'circle',{cx:ex,cy:ey,r:.17},'anchor'),[{opacity:0,transform:'scale(2)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(1)',offset:.85},{opacity:0,transform:'scale(2.2)'}],PH.burst+120,at-60);
+        for(let k=0;k<n;k++){
+          const r=.36+k*.21,g=add(mid,'g',{transform:`translate(${x+ux*r} ${y+uy*r}) rotate(${a})`}),e=add(g,'rect',k%2?{x:-.15,y:-.035,width:.3,height:.07,rx:.035}:{x:-.15,y:-.085,width:.3,height:.17,rx:.085},k%2?'lk e':'lk');
+          const j=(i+k)%2?.05:-.05,s=Math.random,fx=(ux*(1.1+s()*1.9)+(s()-.5)*1.4),fy=(uy*(1.1+s()*1.9)+(s()-.5)*1.4),q=-a*Math.PI/180,rot=(p,o)=>`translate(${(p*Math.cos(q)-o*Math.sin(q)).toFixed(2)}px,${(p*Math.sin(q)+o*Math.cos(q)).toFixed(2)}px)`,sp=(s()-.5)*900;
+          /* shoot in from the anchor, strain, then fly off and fall */
+          go(e,[{opacity:0,transform:'translate(.8px,0)'},{opacity:1,transform:'none',offset:.3},{opacity:1,transform:`translate(0,${j*.4}px)`,offset:.5},{opacity:1,transform:`translate(0,${-j*.7}px)`,offset:.65},{opacity:1,transform:`translate(0,${j}px)`,offset:.8},{opacity:1,transform:`translate(0,${-j*1.2}px)`,offset:.9},{opacity:1,transform:'none'}],PH.burst,at,'linear');
+          e.animate([{transform:'none',opacity:1},{transform:`${rot(fx,fy)} rotate(${sp*.6}deg)`,opacity:1,offset:.45},{transform:`${rot(fx*1.35,fy*1.2+.9)} rotate(${sp}deg)`,opacity:0}],{duration:760+s()*300,delay:t,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'});
+        }
+      }
+      const old=crown(was),neu=crown(2),top=layer();
+      go(old,[0,1,-1,1.6,-1.6,2.4,-2.4,3.4,-3.4,4.6,-4.6,0].map((q,i)=>({transform:`translate(${q}%,0) scale(${1+i*.008})`,filter:`brightness(${1+i*.05})`})),PH.burst,at,'linear');
+      old.animate([{opacity:1},{opacity:0}],{duration:50,delay:t,fill:'forwards'});
+      go(neu,[{opacity:0,transform:'scale(1.9)',filter:'brightness(3)'},{opacity:1,transform:'scale(1.7)',filter:'brightness(2.2)',offset:.12},{opacity:1,transform:'scale(1.45) translateY(-8%)',filter:'brightness(1.3)',offset:.5},{opacity:1,transform:'none',filter:'brightness(1)'}],1000,t);
+      for(let i=0;i<5;i++){const a=(i*72-90)*Math.PI/180;go(add(top,'line',{x1:x,y1:y,x2:x+Math.cos(a)*.75,y2:y+Math.sin(a)*.75,pathLength:1},'leak'),[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.3,opacity:1,offset:.7},{strokeDashoffset:0,opacity:1,offset:.9},{strokeDashoffset:0,opacity:0}],260,t-200+i*12)}
+      go(add(top,'circle',{cx:x,cy:y,r:1.15},'pflash'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(.9)',offset:.2},{opacity:0,transform:'scale(1.5)'}],420,t-20);
+      for(const[i,r]of[[0,2.4],[1,3.4]])go(add(top,'circle',{cx:x,cy:y,r},'wave'),[{opacity:0,transform:'scale(.08)'},{opacity:1,transform:'scale(.3)',offset:.15},{opacity:0,transform:'scale(1)'}],720,t+i*110);
+      for(let i=0;i<12;i++){const a=i*30+8,g=add(top,'g',{transform:`translate(${x} ${y}) rotate(${a})`});go(add(g,'path',{d:'M.2 0L.42-.09 1.05 0 .42.09z'},'vsh'),[{opacity:0,transform:'translate(0,0) scale(.3)'},{opacity:1,transform:'translate(.35px,0) scale(1)',offset:.25},{opacity:0,transform:`translate(${1.4+i%3*.5}px,0) scale(.6)`}],700,t)}
+      this.later(()=>this.shake(),t);
+    }else{
+      const t=at+PH.fade,back=layer(),old=crown(was),top=layer(),D=1500;
+      /* the colour leaves the board for a moment, and the crown for good */
+      if(boardEl.id==='board')boardEl.animate([{filter:'saturate(1)'},{filter:'saturate(.12) brightness(.86)',offset:.4},{filter:'saturate(.12) brightness(.86)',offset:.6},{filter:'saturate(1)'}],{duration:1900,delay:t-100,easing:'ease-in-out'});
+      real.forEach(e=>e&&e.animate([{opacity:0},{opacity:0,offset:(t+150)/(t+D)},{opacity:1}],{duration:t+D}));
+      go(old,[{opacity:1,filter:'saturate(1) brightness(1.25)'},{opacity:1,filter:'saturate(1) brightness(1)',offset:.12},{opacity:.95,filter:'saturate(.25) brightness(.95)',offset:.6},{opacity:0,filter:'saturate(0) brightness(.9)'}],D,t,'linear');
+      for(const[i,g]of[.95,.7,.45,.25].entries())go(add(back,'circle',{cx:x,cy:y,r:.95},'pglow'),[{opacity:0,transform:'scale(.5)'},{opacity:g,transform:`scale(${1.15-i*.12})`,offset:.25},{opacity:0,transform:'scale(.45)'}],460,t+i*460); /* the last heartbeats, on the sound's beats */
+      go(add(top,'ellipse',{cx:x,cy:y-.35,rx:.3,ry:.07},'wring'),[{opacity:0,transform:'none'},{opacity:1,transform:'none',offset:.1},{opacity:.8,transform:'translate(0,.35px) scale(1.3)',offset:.6},{opacity:0,transform:'translate(0,.78px) scale(2)'}],1150,t);
+      for(let i=0;i<22;i++){const s=Math.random,px=x+(s()-.5)*.62,py=y+.3-s()*.6,m=.035+s()*.045,dx=(s()-.5)*1.1,up=1.1+s()*1.3;
+        go(add(top,'path',{d:`M${px} ${py-m*1.6}l${m} ${m*1.6}-${m} ${m*1.6}-${m}-${m*1.6}z`},'mote'),[{opacity:0,transform:'none',fill:'#A46BFF'},{opacity:1,transform:`translate(${dx*.2}px,${-up*.2}px)`,fill:'#A46BFF',offset:.2},{opacity:.9,transform:`translate(${dx*.7}px,${-up*.7}px)`,fill:'#8E86A0',offset:.65},{opacity:0,transform:`translate(${dx}px,${-up}px) scale(.4)`,fill:'#77727F'}],900+s()*500,t+i*45)}
+    }
+    setTimeout(()=>box.remove(),end);
   },
   slide(from,to,dur,delay,hop){
     const el=pieceEl(to);if(!el)return;
@@ -1469,7 +1531,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222k`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222l`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -1569,8 +1631,8 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     else this.move(land);
     if(fx.bind)this.file('bind',land+260);
     if(fx.forge)this.file('forge',land+60);
-    if(fx.unseal)this.file('unseal',land+550);
-    if(fx.spent)this.file('spent',land+200);
+    if(fx.unseal)this.file('unseal',land+PH.burst);
+    if(fx.spent)this.file('spent',land+PH.fade+(fx.unseal?PH.gap:0));
     if(m.promo)this.promote(land+90);
     if(G.bump>=0)this.capture(land+60,VAL.i);
     if(ev.check&&!ev.mate)this.check(land+130);
@@ -1880,7 +1942,7 @@ $('#dlgPick').addEventListener('close',()=>{clearTimeout(PK.timer);if($('#dlgPic
 
 /* ---------- Actions ---------- */
 $('#btnUndo').addEventListener('click',undo);
-$('#btnFlip').addEventListener('click',()=>{G.flipped=!G.flipped;render()});
+$('#btnFlip').addEventListener('click',()=>{Show.endPhase();G.flipped=!G.flipped;render()});
 $('#btnPause').addEventListener('click',togglePause);
 $('#btnCam').addEventListener('click',()=>{settings.cam=!settings.cam;saveSettings();if(!settings.cam)Show.zoomOut();renderButtons()});
 $('#btnVoice').addEventListener('click',()=>{settings.voice=!settings.voice;saveSettings();if(!settings.voice)Voice.stop();renderButtons()});
@@ -1909,7 +1971,7 @@ $('#btnDraw').addEventListener('click',async()=>{
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||document.body.dataset.view!=='game'||!G.st)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
-  else if(e.key==='f'&&!e.ctrlKey&&!e.metaKey){G.flipped=!G.flipped;render()}
+  else if(e.key==='f'&&!e.ctrlKey&&!e.metaKey){Show.endPhase();G.flipped=!G.flipped;render()}
   else if(e.key==='m'&&!e.ctrlKey&&!e.metaKey)toggleSfx();
   else if(e.key===' '&&G.mode==='bvb'){e.preventDefault();togglePause()}
   else if(e.key==='Escape'&&G.mode2){clearSkill();render()}
@@ -2288,10 +2350,12 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
-  {v:24,date:'22 ธ.ค. 2026',title:'เสียงใหม่ของ Luminosity และ Void Monarch',notes:[
+  {v:24,date:'22 ธ.ค. 2026',title:'เสียงใหม่และอนิเมชันเปลี่ยนเฟส',notes:[
     'Luminosity: เสียงใหม่ครบ 5 สกิล ตรงจังหวะกับแสงและดาบ',
     'Void Monarch: เสียงใหม่ตอนเสก Void ตอนเรียก Void Knight ตอน Void Knight เสียเกราะ และตอนตัวที่กินราชาถูกตรึง',
-    'เพิ่มเสียงให้จังหวะที่เคยเงียบ: กำเนิด Void Knight ปลดผนึกเข้าเฟส 2 และหมดพลัง']},
+    'Void Monarch ปลดผนึกเข้าเฟส 2: โซ่ที่ตรึงราชาตึงแล้วระเบิดขาด พร้อมเสียง',
+    'Void Monarch หมดพลังเข้าเฟส 3: สีของราชาค่อยๆ จางหาย พร้อมเสียง',
+    'กำเนิด Void Knight มีเสียงของตัวเองแล้ว']},
   {v:23,date:'22 ธ.ค. 2026',title:'เอาคัตซีนออก',notes:[
     'เอาคัตซีนของ Void Monarch และ Luminosity ออก เกมเล่นต่อเนื่องเหมือนเดิม']},
   {v:22,date:'22 ธ.ค. 2026',title:'นาฬิกาแม่นขึ้น',notes:[
@@ -2563,9 +2627,9 @@ async function clipRun(c){
       if(!act)continue;
       const m=sceneMove(C,c.st,x);if(!m)break;
       if(x.mark)c.marks=[[m.from,x.mark],[m.to,x.mark]];
-      const u=C.make(c.st,m);c.last=m;clipAim(c);
-      clipDraw(c,{m,ev:{},dur:reducedMotion()?0:520,delay:0,hold:0,zoom:false,banner:false,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
-      await wait(1150);
+      const k0={w:{...c.st.kx.w},b:{...c.st.kx.b}},u=C.make(c.st,m),ph=phaseChanges(k0,c.st.kx);c.last=m;clipAim(c);
+      clipDraw(c,{m,ev:{},dur:reducedMotion()?0:520,delay:0,hold:0,zoom:false,banner:false,ph,dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null});
+      await wait(ph.length&&!reducedMotion()?2300:1150);
     }
     await wait(900);
   }
