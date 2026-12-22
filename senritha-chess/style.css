@@ -856,3 +856,45 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .sq.frozen.law::before{content:"";position:absolute;left:3%;right:3%;top:56%;height:17%;z-index:5;transform:rotate(-13deg);pointer-events:none;background:linear-gradient(#A8281E 0 14%,#F6E8C2 14% 86%,#A8281E 86%);box-shadow:0 1px 2px rgba(0,0,0,.45);border-radius:1px}
 .sq .frz.law{background:#A8281E;box-shadow:0 0 0 1.5px #F2CF6B,0 0 0 3px rgba(80,14,8,.85)}
 .gk::after{background:none;box-shadow:inset 0 0 0 2.5px #2B66B8}
+
+/* ---------- Siege: a board 8 wide and 10 deep (--bs is its width), castle walls, thrones ---------- */
+body[data-variant="siege"]{--bs:min(calc((100dvh - 196px)*.8),calc(100vw - 420px),620px)}
+body[data-variant="siege"] .board-wrap{height:calc(var(--bs)*1.25)}
+body[data-variant="siege"] .side{height:calc(var(--bs)*1.25)}
+@media (max-width:900px){
+  body[data-variant="siege"]{--bs:min(calc(100vw - 20px),calc((100dvh - 300px)*.8),560px)}
+  body[data-variant="siege"] .side{height:auto}
+}
+.sq.cwall .pc{inset:0;cursor:default}
+.cwall .pc svg,.cw svg{width:100%;height:100%}
+.sq.cwall .ck,.cw .ck{display:none}
+.sq.cwall.crk .ck,.cw.crk .ck{display:inline}
+.sq.thr{background:#E9CF8B}
+.sq.thr.d{background:#CDA24B}
+.sq.thr.hot{animation:thr 1s ease-in-out infinite alternate}
+.sq .thrn{position:absolute;inset:8%;z-index:0;pointer-events:none;opacity:.9}
+.sq .thrn svg{display:block;width:100%;height:100%}
+.sq.thr:has(>.pc) .thrn{opacity:.28}
+@keyframes thr{from{box-shadow:inset 0 0 0 3px rgba(216,52,31,.35)}to{box-shadow:inset 0 0 0 5px rgba(216,52,31,.95)}}
+@media (prefers-reduced-motion:reduce){.sq.thr.hot{animation:none;box-shadow:inset 0 0 0 4px rgba(216,52,31,.95)}}
+.siege-bar{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+.siege-bar[hidden]{display:none}
+.sg-head{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px}
+.sg-head b{font-size:20px;font-variant-numeric:tabular-nums;line-height:1}
+.sg-head .btn{margin-left:auto}
+.sg-ic{width:26px;height:26px;flex:none}
+.sg-ic svg{display:block;width:100%;height:100%}
+.sg-track{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.sg-track i{display:block;height:100%;background:#B98A2C;border-radius:99px;transition:width .3s var(--ease)}
+.siege-bar p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.siege-bar.late b{color:var(--danger)}
+.siege-bar.hot{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.siege-bar.hot p{color:var(--danger);font-weight:600}
+.pname .role{border:1px solid var(--line-2);border-radius:99px;padding:1px 7px}
+.sg-rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.sg-rules li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.sg-rules span{display:flex;justify-content:center;gap:2px}
+.sg-rules i{width:40px;height:40px;flex:none}
+.sg-rules span:has(i+i) i{width:31px;height:31px}
+.sg-rules i svg{display:block;width:100%;height:100%}
+.sg-rules p{margin:0;font-size:14px;line-height:1.5}

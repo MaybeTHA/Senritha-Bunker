@@ -60,7 +60,11 @@ const SKINS={
 };
 const ZOMBIE={w:{fill:'#CFE3BC',line:'#2F4A26'},b:{fill:'#3E5A33',line:'#CFE3BC'}};
 const svgCache={};
+/* a castle wall (siege): a block of stone with a crenellated top that fills its square; its crack shows once it has been hit (.crk) */
+const WALL_SVG=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M3 42V8h9v5h6V8h9v5h6V8h9v34z" fill="#8E8779" stroke="#2A2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 9h7v5h8V9h7v5h8V9h7v4H4z" fill="#ABA495"/><path d="M4 41h37v-5H4z" fill="#6F695E"/><path d="M3 20h39M3 28h39M3 35.500h39M15 20v8M30 20v8M9 28v7.500M23 28v7.500M36 28v7.500M16 35.500V42M31 35.500V42" stroke="#4A453D" stroke-width="1.3" fill="none"/><g class="ck"><path d="M25 8l-4 9 5 5-7 7 4 5-5 8 7-7-3-6 7-7-5-5 3-9z" fill="#1E1A16"/><path d="M20 23l-9 4M22 29l10 4M23 17l8-2" stroke="#1E1A16" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>`;
+const THRONE_SVG='<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#E3B341" stroke="#6B4A12" stroke-width="1.5" stroke-linejoin="round"><path d="M13 27V9l4.5 4L22.5 6l5 7L32 9v18z"/><path d="M8.5 22.500h5V28h18v-5.500h5V40h-5v-4h-18v4h-5z"/></g><path d="M17 17h11v9H17z" fill="#A8281E" stroke="#6B4A12" stroke-width="1"/><path d="M14.5 30h16v4h-16z" fill="#A8281E"/></svg>';
 function rawSVG(p,skin){
+  if(p==='x'||p==='X')return WALL_SVG;
   const t=C.typ(p),k=p+(t==='u'?'':skin||'classic');
   if(t==='v')return vknightSVG(C.isW(p));
   if(svgCache[k])return svgCache[k];
@@ -252,6 +256,7 @@ const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,K.skin['K'+t]):sk('K');
 /* ---------- Settings ---------- */
 const VARIANTS={
   classic:{name:'คลาสสิก',hint:'กระดาน 8x8 กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น'},
+  siege:{name:'ชิงบัลลังก์',hint:'กระดาน 8x10 ขาวบุก 39 แต้ม ดำป้องกัน 21 แต้มกับกำแพง 8 ก้อน ฝ่ายบุกต้องส่งหมากขึ้นบัลลังก์ (d9 e9) แล้วรอดการตอบโต้ 1 ตา หรือรุกจน ฝ่ายป้องกันชนะเมื่อต้านครบ '+C.VARIANTS.siege.siege.N+' ตา ไม่มีเสมอ'},
   war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
 };
 const LEVELS=[
@@ -266,6 +271,7 @@ const LEVELS=[
   {name:'เซียน',hint:'คิดราว 3 วินาทีต่อตา',classic:{depth:30,timeMs:3000},
     war:{depth:30,timeMs:8000},warHint:'คิดราว 8 วินาทีต่อตา เต็มกำลัง'},
 ];
+for(const l of LEVELS)l.siege=l.classic;
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEF={variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
@@ -343,7 +349,7 @@ const KINGS={
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
     flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
-const TYPE_NAME={f:'ทั่งฟ้า',o:'ดาวเสาร์',g:'แม่เหล็ก',d:'ถังดินปืน',e:'ตัวเลียนแบบ',t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:'Void Knight'};
+const TYPE_NAME={x:'กำแพง',f:'ทั่งฟ้า',o:'ดาวเสาร์',g:'แม่เหล็ก',d:'ถังดินปืน',e:'ตัวเลียนแบบ',t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:'Void Knight'};
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 const KDEF={gold:300,units:{},skins:['classic'],skin:{},army:{...STD_BACK},front:{...STD_FRONT},kings:[],king:{}};
 const K=(()=>{
@@ -402,7 +408,12 @@ const G={
   army:false,pick:false,botRand:false,start:'',skinSides:null,rewarded:false,away:false,
   mode2:null,sum:[],sumPick:-1,bump:-1, /* skill input: 'bind' or 'summon', chosen summon pairs, piece being placed */
 };
-const colorName=c=>c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
+/* the siege: white storms the castle, black holds it */
+const siege=()=>G.v&&G.v.siege||null;
+const roleName=c=>c==='w'?'ฝ่ายบุก':'ฝ่ายป้องกัน';
+const siegeLeft=()=>Math.max(0,siege().N-G.st.full+1); /* moves the defenders still have to make */
+const onThrone=()=>siege()?siege().T.find(q=>{const p=G.st.board[q];return p&&C.isW(p)}):undefined;
+const colorName=c=>siege()?roleName(c):c==='w'?'ฝ่ายขาว':'ฝ่ายดำ';
 const isBot=c=>G.mode==='bvb'||(G.mode==='tut'&&c!=='w')||(G.mode==='bot'&&c!==G.human)||(G.mode==='team'&&!!G.st&&c===G.st.turn&&!!T.bots[teamCtrl()]);
 const isBotTurn=()=>isBot(G.st.turn);
 const canAct=()=>!G.over&&!G.thinking&&!isBotTurn()&&!G.promoPending&&(G.mode!=='team'||teamCtrl()===T.me);
@@ -415,12 +426,13 @@ function newGame(o=settings){
   if(o.army==='pick'&&!o.start&&o.mode!=='team'){openPick(o);return} /* Pick Lock: the draft comes first */
   G.mode=o.mode;G.tc=parseTC(o.tc);
   G.human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):o.mode==='team'?myColor():'w';
-  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k';G.pick=o.army==='pick'&&!!o.start;
+  const sg=o.variant==='siege'&&o.army!=='pick'; /* the siege has armies of its own */
+  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k'&&!sg;G.pick=o.army==='pick'&&!!o.start;
   const bots=o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
-  G.botRand=o.botArmy==='rand'&&!G.pick&&bots.length>0;if(G.botRand&&G.mode==='bvb')G.army=false; /* both bots bring their own */
+  G.botRand=o.botArmy==='rand'&&!G.pick&&!sg&&bots.length>0;if(G.botRand&&G.mode==='bvb')G.army=false; /* both bots bring their own */
   G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
   if(G.pick)G.start=o.start;
-  else if(!G.v.kd)G.start=G.v.start;
+  else if(sg||!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
     const mine={back:G.army?K.army[G.variant]:STD_BACK[G.variant],front:G.army?K.front[G.variant]:STD_FRONT[G.variant],king:G.army?K.king[G.variant]:'k'};
     /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
@@ -441,6 +453,7 @@ function newGame(o=settings){
   G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
   render();
   if(G.mode==='bvb')Caster.intro();
+  else if(sg&&!store.get('chess.siegeSeen',false)&&document.body.dataset.view==='game')siegeRules();
   maybeBot();
 }
 
@@ -501,6 +514,13 @@ function play(m,animate=true,score=null){
     else if(m.flag==='S'&&!G.over)toast(isBot(mover)?`ทั่งฟ้าศัตรูจะตกที่ ${C.sqName(G.v,m.to)} หลังคุณเดินตานี้ แล้วศัตรูเดินอีก 1 ตา`:`ทั่งฟ้าจะตกที่ ${C.sqName(G.v,m.to)} หลังฝ่าย${mover==='w'?'ขาว':'ดำ'}เดินตาถัดไป`);
     else if(m.flag==='E'){const t=C.typ(G.st.board[m.to]);toast(`กฎใหม่: ห้าม${TYPE_NAME[t]}เดินทั้งสองฝ่าย ฝ่ายละ ${t==='q'?1:2} ตา`)}
     else if(m.flag==='p'&&m.from===m.to&&C.typ(m.piece)==='k'&&!streak&&G.waited===m)toast('ไม่มีตาให้เดินเพราะถูกกฎห้ามอยู่ ข้ามตานี้ไป');
+    else if(siege()&&!G.over){
+      const q=C.sqName(G.v,m.to),left=siegeLeft(),wx=m.captured==='x';
+      if(onThrone()>=0&&mover==='w')toast(G.mode==='bot'?(G.human==='w'?'ขึ้นบัลลังก์แล้ว! ถ้ารอดตานี้ คุณชนะ':'ผู้บุกรุกขึ้นบัลลังก์แล้ว! ต้องกินให้ได้ในตานี้'):'ฝ่ายบุกขึ้นบัลลังก์แล้ว! ฝ่ายป้องกันเหลือตาเดียว');
+      else if(mover==='b'&&m.captured&&siege().T.includes(m.to))toast('ไล่ผู้บุกรุกลงจากบัลลังก์ได้แล้ว');
+      else if(wx)toast(m.flag==='B'?`กำแพงที่ ${q} ร้าวแล้ว ตีอีกครั้งจะพัง`:`กำแพงที่ ${q} แตกแล้ว!`);
+      else if(mover==='b'&&(left===10||left===5||left===3||left===1))toast(`เหลืออีก ${left} ตา ปราสาทก็จะรอด`);
+    }
     else if(m.flag==='F'&&!G.over)toast(isBot(G.st.turn)?'จุดชนวนแล้ว! จะระเบิดหลังอีกฝ่ายเดิน 1 ตา':`ถังดินปืนที่ ${C.sqName(G.v,m.from)} ติดไฟแล้ว! จะระเบิดหลังคุณเดินตานี้`+(ev.check?' และจะเปิดทางรุกคิง ต้องแก้ตอนนี้':''));
   }
   G.busyUntil=performance.now()+(plan?plan.total:0);
@@ -520,6 +540,12 @@ function phaseChanges(a,b){
 function checkEnd(){
   if(G.mode==='tut')return; /* a lesson's position may be a bare or lost one */
   const st=G.st;
+  if(siege()){ /* no draws here */
+    if(!G.legal.length)return finish(st.turn==='w'?'b':'w',C.inCheck(st)?'mate':'nomove');
+    const e=C.siegeEnd(st);if(e)return finish(e.winner,e.reason);
+    const k=G.keys[G.keys.length-1];if(C.inCheck(st)&&G.keys.filter(x=>x===k).length>=3)return finish(st.turn,'perp');
+    return;
+  }
   if(!G.legal.length){
     if(C.inCheck(st))return finish(st.turn==='w'?'b':'w','mate');
     return finish(null,'stalemate');
@@ -637,7 +663,7 @@ function tickClock(){
   const c=G.st.turn;G.clocks[c]=Math.max(0,G.clocks[c]-dt*(flowOn(c)?.5:1)); /* Flow Mode: the main clock runs at half speed */
   if(G.clocks[c]<=0){
     const opp=c==='w'?'b':'w';
-    finish(C.canMate(G.st,opp)?opp:null,'timeout');
+    finish(siege()||C.canMate(G.st,opp)?opp:null,'timeout');
     if(G.mode==='bvb')Caster.end();
     render();setTimeout(showEnd,250);
   }
@@ -660,7 +686,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222q');
+    worker=new Worker('engine.js?v=20261222r');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -755,7 +781,7 @@ function togglePause(){
 let boardEl=$('#board'); /* a skill clip borrows it while it draws (see onStage) */
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
 function render(plan){renderBoard(plan);renderPanels();if(G.mode==='tut')Tut.paint()}
-function renderPanels(){renderPlayers();renderStatus();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
+function renderPanels(){renderPlayers();renderStatus();renderSiege();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
   const fl=!!(G.v.kd&&flowOn(G.st.turn));boardEl.classList.toggle('flowing',fl);document.documentElement.classList.toggle('flowdark',fl);
   if(!G.ghost){boardEl.classList.remove('gboard');renderBoard0(plan);return}
@@ -783,7 +809,8 @@ function renderBoard0(plan){
     if(sq===chk)cls+=' check';
     if(vwarn.includes(sq))cls+=' vwarn';
     if(targets.has(sq))cls+=' '+targets.get(sq);
-    if(p&&mine&&(C.isW(p)===(mine==='w'))&&teamMine(sq))cls+=' own';
+    if(p&&mine&&(C.isW(p)===(mine==='w'))&&teamMine(sq)&&p!=='x')cls+=' own';
+    if(p==='x')cls+=' cwall'+(st.fl[sq]?'':' crk');
     if(G.mode==='team'&&T.me!=='S'&&p&&T.own[sq]===SIDE_N[T.me])cls+=' half';
     let co='';
     if(f===0)co+=`<span class="co r">${v.H-sr}</span>`;
@@ -793,6 +820,7 @@ function renderBoard0(plan){
     const corpse=!p&&v.kd&&st.grave[sq]?`<div class="corpse">${pieceSVG(st.grave[sq])}</div>`:'';
     const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):G.mode2==='lW'?G.sum.indexOf(sq):-1;
     let hid='',extra='';
+    if(v.siege&&v.siege.T.includes(sq)){cls+=' thr'+(p&&C.isW(p)?' hot':'');extra+=`<i class="thrn" title="บัลลังก์: หมากฝ่ายบุกอยู่ที่นี่จนถึงตาหน้าของตัวเอง ฝ่ายบุกชนะ">${THRONE_SVG}</i>`}
     const wl=v.kd&&st.wl?st.wl[sq]:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
     if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb')+(p&&C.isW(p)!==(c==='w')?' held':'');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา ตัวที่อยู่ข้างในขยับไม่ได้">${CRYSTAL}</i>`}
@@ -813,7 +841,7 @@ function renderBoard0(plan){
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
     if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
-    if(p&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
+    if(p&&p!=='x'&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
     if(p&&v.kd&&st.ext===sq)cls+=' extmv';
     if(p&&v.kd&&C.typ(p)==='k'&&(flowOn(C.isW(p)?'w':'b')||G.flowSeen[C.isW(p)?'w':'b']))cls+=' flowk';
     if(p&&v.kd&&st.fz[sq]){const law=lawHeld(sq);cls+=' frozen'+(law?' law':'');extra+=law?`<b class="frz law" title="ถูกกฎห้าม เดินไม่ได้อีก ${st.fz[sq]} ตา">${st.fz[sq]}</b>`:`<b class="frz" title="ถูกตรึง เดินไม่ได้อีก ${st.fz[sq]} ตา">${st.fz[sq]}</b>`}
@@ -953,20 +981,20 @@ function around(sq){const v=G.v,W=v.W,c=sq%W,r=(sq/W)|0,o=[];for(let dr=-1;dr<=1
 const startCount={};
 function startPieces(){ /* piece counts per colour at the start of this variant */
   if(startCount[G.start])return startCount[G.start];
-  const s=C.fromFEN(G.start,G.v),z=()=>Object.fromEntries([...'pnbrqaczsuwylivtmjgdefo'].map(t=>[t,0])),out={w:z(),b:z()};
+  const s=C.fromFEN(G.start,G.v),z=()=>Object.fromEntries([...'pnbrqaczsuwylivtmjgdefox'].map(t=>[t,0])),out={w:z(),b:z()};
   for(const p of s.board)if(p&&C.typ(p)!=='k')out[C.isW(p)?'w':'b'][C.typ(p)]++;
   return startCount[G.start]=out;
 }
 function captured(color){ /* pieces of `color` taken by the other side */
-  const start=startPieces()[color],left=Object.fromEntries([...'pnbrqaczsuwylivtmjgdefo'].map(t=>[t,0]));
+  const start=startPieces()[color],left=Object.fromEntries([...'pnbrqaczsuwylivtmjgdefox'].map(t=>[t,0]));
   G.st.board.forEach((p,q)=>{if(p&&C.isW(p)===(color==='w')&&C.typ(p)!=='k')left[C.typ(p)==='v'?C.OGT[G.st.og[q]]||'p':C.typ(p)]++}); /* a Void Knight counts as what it was */
   if(G.v.kd&&G.st.hid[color])left.i++;
   if(G.v.kd&&G.st.sky[color])left.f++;
   const out=[];
-  for(const t of['p','w','n','b','y','t','m','d','r','l','g','f','o','q','a','c','z','s','i','e']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
+  for(const t of['x','p','w','n','b','y','t','m','d','r','l','g','f','o','q','a','c','z','s','i','e']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
   return out;
 }
-const VAL={p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4};
+const VAL={p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,x:1};
 function material(c){let s=G.v.kd?(G.st.hid[c]?VAL.i:0)+(G.st.sky[c]?VAL.f:0):0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
@@ -976,13 +1004,14 @@ function playerName(c){
     return`${nm('L')} + ${nm('R')}`;
   }
   if(G.mode==='2p')return colorName(c);
-  if(G.mode==='bvb')return`บอท${c==='w'?'ขาว':'ดำ'} ${lvName(c)}`;
-  return c===G.human?myName:`บอท ${lvName(c)}`;
+  const role=siege()?` <small class="role ${c}">${roleName(c)}</small>`:'';
+  if(G.mode==='bvb')return`บอท${c==='w'?'ขาว':'ดำ'} ${lvName(c)}${role}`;
+  return(c===G.human?myName:`บอท ${lvName(c)}`)+role;
 }
 function renderPlayers(){
   const top=G.flipped?'w':'b',bot=G.flipped?'b':'w';
   for(const[el,c]of[[$('#pTop'),top],[$('#pBot'),bot]]){
-    const opp=c==='w'?'b':'w',caps=captured(opp),adv=material(c)-material(opp);
+    const opp=c==='w'?'b':'w',caps=captured(opp),adv=siege()?0:material(c)-material(opp); /* a siege starts uneven: no lead to show */
     const cap=t=>{const p=opp==='w'?t.toUpperCase():t;return t==='e'?rawSVG(p,skinOf(p)):pieceSVG(p)},capHTML=caps.map(([t,n])=>`<span class="grp">${n>3?cap(t)+`<em>${n}</em>`:Array(n).fill(cap(t)).join('')}</span>`).join('');
     const think=G.thinking&&G.st.turn===c?'<span class="thinking">กำลังคิด<i></i><i></i><i></i></span>':'';
     el.innerHTML=`<div class="avatar ${c}">${pieceSVG(c==='w'?'K':'k')}</div>
@@ -999,11 +1028,12 @@ function renderClocks(){
     el.classList.toggle('low',ms<20000);
   }
 }
-const REASON={mate:'รุกจน',stalemate:'อับ: ฝ่ายที่ต้องเดินไม่มีตาเดิน แต่ไม่ได้ถูกรุก',insufficient:'หมากเหลือไม่พอจะรุกจน',fifty:'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย',repetition:'ตำแหน่งเดิมซ้ำ 3 ครั้ง',timeout:'หมดเวลา',resign:'ยอมแพ้',agreed:'ตกลงเสมอกัน'};
+const REASON={mate:'รุกจน',stalemate:'อับ: ฝ่ายที่ต้องเดินไม่มีตาเดิน แต่ไม่ได้ถูกรุก',insufficient:'หมากเหลือไม่พอจะรุกจน',fifty:'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย',repetition:'ตำแหน่งเดิมซ้ำ 3 ครั้ง',timeout:'หมดเวลา',resign:'ยอมแพ้',agreed:'ตกลงเสมอกัน',
+  throne:'ฝ่ายบุกยึดบัลลังก์ได้',held:'ฝ่ายป้องกันต้านได้ครบเวลา',nomove:'ฝ่ายที่ต้องเดินไม่มีตาเดิน โหมดนี้นับเป็นแพ้',perp:'รุกวนจนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้'};
 function resultTitle(){
   const o=G.over;if(o.reason==='left')return'เกมจบ';if(!o.winner)return'เสมอ';
   if(G.mode==='bot')return o.winner===G.human?'คุณชนะ!':'บอทชนะ';
-  if(G.mode==='bvb')return`บอท${o.winner==='w'?'ขาว':'ดำ'}ชนะ`;
+  if(G.mode==='bvb')return siege()?`บอท${roleName(o.winner)}ชนะ`:`บอท${o.winner==='w'?'ขาว':'ดำ'}ชนะ`;
   if(G.mode==='team')return o.winner===myColor()?(T.me==='S'?'คุณชนะ!':'ทีมคุณชนะ!'):(T.me==='S'?'คุณแพ้':'ทีมคุณแพ้');
   return`${colorName(o.winner)}ชนะ`;
 }
@@ -1025,8 +1055,28 @@ function renderStatus(){
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
   const vw=voidWarn().length;if(vw&&!chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&(flowOn(G.st.turn)||G.flowSeen[G.st.turn])?': Flow Mode':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}${skyTxt()}${lawTxt()}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?': ถูกรุก!':''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&(flowOn(G.st.turn)||G.flowSeen[G.st.turn])?': Flow Mode':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}${skyTxt()}${lawTxt()}${onThrone()>=0&&t==='b'?`: ผู้บุกรุกอยู่บนบัลลังก์ที่ ${C.sqName(G.v,onThrone())}!`:''}`;
+  if(onThrone()>=0&&t==='b')el.classList.add('check');
 }
+/* the siege: how long the castle must still hold, and what the side at the bottom of the board is after */
+function renderSiege(){
+  const el=$('#siegeBar'),S=siege();el.hidden=!S||G.mode==='tut';if(el.hidden)return;
+  const left=siegeLeft(),q=onThrone(),me=G.mode==='bot'?G.human:'';
+  const goal=G.over?'':q>=0?'ต้องกินผู้บุกรุกบนบัลลังก์ในตานี้ ไม่งั้นฝ่ายบุกชนะ':me==='w'?'ส่งหมากขึ้นบัลลังก์แล้วรอด 1 ตา หรือรุกจน':me==='b'?'ต้านให้ครบ อย่าให้ใครค้างบนบัลลังก์':'บุก: ยึดบัลลังก์หรือรุกจน | ป้องกัน: ต้านให้ครบ';
+  el.className='siege-bar'+(q>=0&&!G.over?' hot':left<=5?' late':'');
+  el.innerHTML=`<div class="sg-head"><i class="sg-ic">${THRONE_SVG}</i><span>ปราสาทต้องต้านอีก</span><b>${left}</b><span>ตา</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div><div class="sg-track"><i style="width:${(100*(S.N-left)/S.N).toFixed(1)}%"></i></div>${goal?`<p>${goal}</p>`:''}`;
+}
+function siegeRules(){
+  const w=c=>`<i class="cw${c?' crk':''}">${WALL_SVG}</i>`,ic=p=>`<i>${rawSVG(p,'classic')}</i>`,d=$('#dlgSiege'),N=C.VARIANTS.siege.siege.N;
+  $('#siegeText').innerHTML=`<li><span>${ic('Q')}</span><p><b>ฝ่ายบุก (ขาว เดินก่อน)</b> ชนะเมื่อหมากตัวใดก็ได้ขึ้นบัลลังก์ที่ d9 หรือ e9 แล้วยังอยู่จนถึงตาหน้าของตัวเอง หรือรุกจนคิงดำ</p></li>
+    <li><span>${ic('k')}</span><p><b>ฝ่ายป้องกัน (ดำ)</b> ชนะเมื่อต้านครบ ${N} ตา หรือรุกจนคิงขาว</p></li>
+    <li><span>${w(0)}${w(1)}</span><p><b>กำแพง</b> ต้องตี 2 ครั้ง ครั้งแรกร้าว ตัวที่ตีอยู่ที่เดิม ครั้งที่สองพังและเข้าไปยืนแทน กำแพงบังทั้งสองฝ่าย ม้าข้ามได้</p></li>
+    <li><span><i>${THRONE_SVG}</i></span><p><b>บัลลังก์</b> หมากฝ่ายป้องกันขึ้นได้ตอนกินผู้บุกรุกเท่านั้น ยกเว้นคิงที่ขึ้นได้เสมอ</p></li>
+    <li><span>${ic('p')}</span><p><b>อื่น ๆ</b> เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ใครไม่มีตาเดินแพ้ รุกวนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้</p></li>`;
+  if(!d.open)d.showModal();
+}
+$('#dlgSiege').addEventListener('close',()=>store.set('chess.siegeSeen',true));
+$('#siegeBar').addEventListener('click',e=>{if(e.target.closest('[data-sg="rules"]'))siegeRules()});
 /* the status line's word on anvils in the sky, and on the type a decree holds */
 const skyTxt=()=>G.v.kd?['w','b'].filter(c=>G.st.sky[c]).map(c=>`: ทั่งฟ้า${c==='w'?'ขาว':'ดำ'}จะตกที่ ${C.sqName(G.v,G.st.sky[c].sq)}${c===G.st.turn?' หลังตานี้':''}`).join(''):'';
 const lawTxt=()=>{if(!G.v.kd||!lawOn())return'';const q=G.st.board.findIndex((p,i)=>p&&lawHeld(i));return q<0?'':`: กฎห้าม${TYPE_NAME[C.typ(G.st.board[q])]}เดิน`};
@@ -1271,7 +1321,7 @@ const MUTE_ICON='<svg viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/
 const PAUSE_ICON='<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>',PLAY_ICON='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>';
 function renderButtons(){
   const bvb=G.mode==='bvb';
-  const team=G.mode==='team',show={btnPause:bvb,btnSpeed:bvb,btnCam:bvb,btnVoice:bvb,btnUndo:!bvb&&!team&&G.mode!=='tut',btnFlip:G.mode!=='tut',btnDraw:G.mode==='2p',btnResign:!bvb&&G.mode!=='tut'};
+  const team=G.mode==='team',show={btnPause:bvb,btnSpeed:bvb,btnCam:bvb,btnVoice:bvb,btnUndo:!bvb&&!team&&G.mode!=='tut',btnFlip:G.mode!=='tut',btnDraw:G.mode==='2p'&&!siege(),btnResign:!bvb&&G.mode!=='tut'};
   for(const id in show)$('#'+id).hidden=!show[id];
   $('#btnPause').innerHTML=G.paused?`${PLAY_ICON}เล่นต่อ`:`${PAUSE_ICON}หยุดชั่วคราว`;
   $('#btnPause').disabled=!!G.over;
@@ -1307,6 +1357,7 @@ function describe(m,mover,san,prev,score){
     G.evalW=newW;
   }
   if(mate)G.evalW=mover==='w'?MATE_SCORE:-MATE_SCORE;
+  else if(siege()&&G.over)G.evalW=G.over.winner==='w'?MATE_SCORE:-MATE_SCORE;
   const L=[],add=(t,p)=>L.push({t,p});
   if(G.mode!=='bvb')return{m,mover,san,check,mate,capT,prio:mate?3:capV>=5?2:check?1:0,lines:L};
   if(mate){
@@ -1338,6 +1389,8 @@ function describe(m,mover,san,prev,score){
     else if(sp==='P')add(`Prism! คริสตัลของ Luminosity${S}ขึ้นปิดพื้นที่รอบ ${SQ(m.to)}`,2);
     else if(sp==='G')add(pick([`จอมบัญชา${S}ออกคำสั่ง! หมาก 2 ตัวจะเดินในตานี้`,`จอมบัญชา${S}ชูคทาสั่งทัพ!`]),1);
     else if(sp==='D'||sp==='A')add(`จอมทัพ${S}ปักธง${sp==='D'?'รับ':'รุก'}ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
+    else if(sp==='B'&&capT==='x')add(pick([`${pc}กระแทกกำแพงที่ ${SQ(m.to)} จนร้าว! อีกทีเดียวพัง!`,`ปึง! กำแพงที่ ${SQ(m.to)} ร้าวแล้ว!`]),1);
+    else if(capT==='x')add(pick([`โครม! กำแพงที่ ${SQ(m.to)} แตกแล้ว! ${pc}บุกเข้าไปยืนแทน!`,`กำแพงพัง! ${pc}เปิดทางเข้าปราสาทที่ ${SQ(m.to)}!`]),2);
     else if(sp==='B')add(`${pc}พุ่งใส่${TH[C.typ(m.captured)]}${O} แต่ธงรับป้องกันไว้! เด้งกลับที่เดิม`,2);
     else if(sp==='f')add(pick([`ราชา${S}ยกกำแพงขึ้นที่ ${SQ(m.to)}!`,`ครืน! กำแพง${S}ผุดขึ้นที่ ${SQ(m.to)}`]),1);
     else if(sp==='z')add(`${KINGS[G.st.kx[m.piece===m.piece.toUpperCase()?'w':'b'].t].name}${S}ประทับตรา Void ให้${TH[C.typ(G.st.board[m.to])]}ที่ ${SQ(m.to)}`,1);
@@ -1368,26 +1421,32 @@ function describe(m,mover,san,prev,score){
     if(G.boom){const n=G.boom.dead.filter(x=>C.typ(x[1])!=='d').length;add(n?pick([`ตูม! ถังดินปืนระเบิด หมากหายไป ${n} ตัว!`,`ระเบิดกลางกระดาน! กวาดไป ${n} ตัว!`]):'ตูม! ระเบิดแต่ไม่โดนใครเลย',n?3:1)}
     if(capT==='m'&&G.st.board.some(p=>p===(mover==='w'?'j':'J')))add(`สไลม์${O}ไม่ตาย! แตกตัวเป็นสไลม์จิ๋ว`,1);
     if(G.bump>=0)add(pick([`${pc}เดินทับแอสซาซิน${O}ที่ซ่อนอยู่! ตายคาที่!`,`โชคช่วย! ${pc}เหยียบเจอแอสซาซิน${O}พอดี`]),3);
+    if(siege()&&!G.over){
+      const left=siegeLeft();
+      if(mover==='w'&&onThrone()>=0)add(pick([`${pc}ขึ้นบัลลังก์แล้ว! ฝ่ายป้องกันมีเวลาตาเดียว!`,`บัลลังก์ถูกยึด! ถ้าไล่${pc}ไม่ได้ในตานี้ ปราสาทแตก!`]),3);
+      else if(mover==='b'&&capT&&siege().T.includes(m.to))add(pick([`ไล่ทัน! ${pc}กวาดผู้บุกรุกลงจากบัลลังก์!`,`บัลลังก์ยังปลอดภัย! ${pc}มาทันเวลา!`]),3);
+      if(mover==='b'&&(left===10||left===5||left===3||left===1))add(`ปราสาทต้องต้านอีก ${left} ตาเท่านั้น!`,left<=5?2:1);
+    }
     if(m.flag==='k'||m.flag==='q')add(pick([`${S}เข้าป้อม เก็บคิงไว้ในที่ปลอดภัย`,`เข้าป้อมเรียบร้อย ${S}พร้อมบุกแล้ว`]),1);
     if(swing>=250&&!mateIn){
       const top=L.find(l=>l.p>=1);
       if(top){top.t+=' เกมพลิกแล้ว!';top.p=Math.max(top.p,2)}
       else add(pick([`เกมพลิกแล้ว! บอท${S}เจอช่องโหว่!`,`จังหวะสำคัญ! ตานี้เปลี่ยนเกมเลย!`,`บอท${S}ฉวยโอกาสได้เฉียบขาด!`]),2);
     }
-    if(mateIn&&score>0&&G.mateW!==mover){G.mateW=mover;add(`บอท${S}มองเห็นทางรุกจนแล้ว! อีก ${mateIn} ตาเท่านั้น!`,2)}
+    if(mateIn&&score>0&&G.mateW!==mover){G.mateW=mover;add(siege()?`บอท${S}มองเห็นทางชนะแล้ว!`:`บอท${S}มองเห็นทางรุกจนแล้ว! อีก ${mateIn} ตาเท่านั้น!`,2)}
     if(score!=null&&!mateIn){
       const w=G.evalW,lead=side(w>0?'w':'b'),flipSide=Math.sign(prevW)!==Math.sign(w);
       if(Math.abs(w)>=800&&(Math.abs(prevW)<800||flipSide))add(`${lead}นำห่างแล้ว! อีกฝั่งต้องหาทางสู้ด่วน`,1);
       else if(Math.abs(w)>=300&&(Math.abs(prevW)<300||flipSide))add(`${lead}เริ่มได้เปรียบแล้ว`,1);
     }
-    let minors=0;for(const p of G.st.board)if(p&&!/[pPkK]/.test(p))minors++;
+    let minors=0;for(const p of G.st.board)if(p&&!/[pPkKx]/.test(p))minors++;
     if(!Caster.flags.eg&&minors<=(G.v.W>8?8:4)){Caster.flags.eg=true;add('เข้าสู่ช่วงท้ายเกมแล้ว หมากเหลือน้อยลงทุกที',1)}
     /* quiet moves: a line now and then, so the commentary breathes */
     const gap=settings.speed==='fast'?7:3;
     if(!L.length&&ply-Caster.lastPly>=gap&&Math.random()<.7){
       if(ply-Caster.lastSum>=14){
         Caster.lastSum=ply;const d=material('w')-material('b');
-        add(d?`ตอนนี้${side(d>0?'w':'b')}นำแต้มหมากอยู่ ${Math.abs(d)} แต้ม`:'แต้มหมากยังสูสี ไม่มีใครยอมใคร',0);
+        add(siege()?`เหลือเวลาบุกอีก ${siegeLeft()} ตา`:d?`ตอนนี้${side(d>0?'w':'b')}นำแต้มหมากอยู่ ${Math.abs(d)} แต้ม`:'แต้มหมากยังสูสี ไม่มีใครยอมใคร',0);
       }else{
         const W=G.v.W,steps=Math.abs(((m.to/W)|0)-((m.from/W)|0));
         const lines={
@@ -1456,7 +1515,8 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
     const war=G.variant==='war',w=LEVELS[G.levels.w-1].name,b=LEVELS[G.levels.b-1].name;
     let t=war?`ยินดีต้อนรับสู่สนาม Totally War! กระดาน 16 คูณ 16 กองทัพสองเท่า! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b}`
       :`ยินดีต้อนรับสู่ศึกหมากรุก! บอทขาวระดับ${w} ปะทะบอทดำระดับ${b} ใครจะชนะ ไปลุ้นกัน!`;
-    if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
+    if(siege())t=`ศึกชิงบัลลังก์เริ่มแล้ว! บอทขาวระดับ${w}ยกทัพใหญ่มาตีปราสาทของบอทดำระดับ${b} ถ้าต้านครบ ${siege().N} ตา ปราสาทรอด!`;
+    else if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
     else if(G.botRand)t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
     else if(G.army&&/[ACZSWYLITMGDEFO]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
@@ -1464,7 +1524,7 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
   end(){
     const o=G.over;if(!o||o.reason==='mate')return;
     const t=o.reason==='timeout'?(o.winner?`หมดเวลา! บอท${side(o.winner)}ชนะไป!`:'หมดเวลา แต่หมากไม่พอจะรุกจน เกมนี้เสมอ'):
-      {stalemate:'อับ! ไม่มีตาเดินแต่ไม่ได้ถูกรุก เกมนี้เสมอ!',insufficient:'หมากเหลือไม่พอจะรุกจน เสมอกันไป',fifty:'ครบ 50 ตาไม่มีใครกินหรือเดินเบี้ย เสมอ!',repetition:'ตำแหน่งซ้ำ 3 ครั้ง ต่างฝ่ายต่างไม่ยอม เสมอ!'}[o.reason]||'จบเกมแล้ว';
+      {throne:'บัลลังก์แตกแล้ว! ฝ่ายบุกยึดปราสาทได้สำเร็จ!',held:'หมดเวลาบุก! ปราสาทยังยืนหยัด ฝ่ายป้องกันชนะ!',nomove:`ไม่มีตาให้เดินแล้ว! บอท${o.winner?side(o.winner):''}ชนะไป!`,perp:`รุกวนครบ 3 ครั้ง ฝ่ายที่รุกแพ้! บอท${o.winner?side(o.winner):''}ชนะ!`,stalemate:'อับ! ไม่มีตาเดินแต่ไม่ได้ถูกรุก เกมนี้เสมอ!',insufficient:'หมากเหลือไม่พอจะรุกจน เสมอกันไป',fifty:'ครบ 50 ตาไม่มีใครกินหรือเดินเบี้ย เสมอ!',repetition:'ตำแหน่งซ้ำ 3 ครั้ง ต่างฝ่ายต่างไม่ยอม เสมอ!'}[o.reason]||'จบเกมแล้ว';
     this.say([{t,p:3}]);
   },
 };
@@ -1543,7 +1603,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='L'){this.lum(m,dur,delay);this.ring(m.from,delay,'lum');this.slide(m.from,m.to,dur*.55,delay+dur*.2,false);this.ring(m.to,delay+dur*.7,'lum');return}
     if(f==='G'){this.ring(m.from,delay,'pr');return}
     if(f==='D'||f==='A'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'pr');return}
-    if(f==='B'){this.lunge(m.from,m.to,dur*.7,delay);this.ring(m.to,delay+dur*.45,'pr');return}
+    if(f==='B'){this.lunge(m.from,m.to,dur*.7,delay);if(m.captured==='x'){this.ring(m.to,delay+dur*.45,'cap');this.dust(m.to,delay+dur*.45);this.crack(m.to,delay+dur*.45)}else this.ring(m.to,delay+dur*.45,'pr');return}
     if(f==='f'){this.ring(m.from,delay,'pr');this.ring(m.to,delay+140,'raise');return}
     if(f==='o'){this.lunge(m.from,m.via,dur*.7,delay);this.vanish(m.to,m.captured,delay+dur*.45,true);this.ring(m.to,delay+dur*.45,'cap');return}
     if(f==='x'){this.blink(m.to,delay+dur*.25);this.vanish(m.to,m.captured,delay+dur*.3,true);this.ring(m.to,delay+dur*.4,'cap');return}
@@ -1565,6 +1625,8 @@ const Show={timers:[],lastZoom:-99,
     if(m.flag==='q')this.slide(m.to-2,m.to+1,dur,delay,false);
     if(m.captured)this.vanish(m.flag==='e'?m.capSq:m.to,m.captured,delay+dur*.8,G.mode==='bvb'||VAL[C.typ(m.captured)]>=3);
     this.ring(m.to,delay+dur*.84,m.captured?'cap':m.promo?'pr':'land');
+    if(m.captured==='x')this.dust(m.to,delay+dur*.84);
+    if(siege()&&C.isW(m.piece)&&siege().T.includes(m.to))this.ring(m.to,delay+dur+120,'pr');
     if(m.promo)this.pop(m.to,delay+dur);
     if(G.mode==='bvb'&&(ev.capT==='q'||ev.mate))this.later(()=>this.shake(),delay+dur*.84);
     if(ev.mate)this.topple(delay+dur+350);
@@ -1811,6 +1873,12 @@ const Show={timers:[],lastZoom:-99,
     this.ring(L.to,at,L.hit?'cap':'land');this.dust(L.to,at);this.later(()=>this.shake(),at);
     if(L.hit&&C.typ(L.hit)==='m')(p.spb||[]).forEach((q,i)=>{if(i%2===0&&cheb(q,L.to)<=1)this.spawn(L.to,q,at+80+i*35)});
   },
+  /* a castle wall takes its first hit: it shakes, and only then shows its crack */
+  crack(sq,at){
+    const el=pieceEl(sq),k=el&&el.querySelector('.ck');if(!el)return;
+    el.animate([{transform:'none'},{transform:'translate(5%,2%)'},{transform:'translate(-5%,0)'},{transform:'translate(3%,1%)'},{transform:'none'}],{duration:260,delay:at});
+    if(k)k.animate([{opacity:0},{opacity:1}],{duration:90,delay:at,fill:'backwards'});
+  },
   /* chips of the board thrown out sideways */
   dust(sq,at){
     const host=sqEl(sq);if(!host)return;
@@ -1866,7 +1934,7 @@ function renderEval(){
   const w=G.evalW,mate=Math.abs(w)>MATE_SCORE-2000;
   const pct=mate?(w>0?97:3):50+46*Math.tanh(w/700);
   $('#evFill').style.width=pct.toFixed(1)+'%';
-  $('#evText').textContent=G.over&&G.over.reason==='mate'?'รุกจน':mate?`${side(w>0?'w':'b')}รุกจนใน ${Math.ceil((MATE_SCORE-Math.abs(w))/2)}`:Math.abs(w)<20?'สูสี':`${side(w>0?'w':'b')} +${(Math.abs(w)/100).toFixed(1)}`;
+  $('#evText').textContent=G.over&&G.over.reason==='mate'?'รุกจน':siege()&&mate?(G.over?`${side(w>0?'w':'b')}ชนะ`:`${side(w>0?'w':'b')}ใกล้ชนะ`):mate?`${side(w>0?'w':'b')}รุกจนใน ${Math.ceil((MATE_SCORE-Math.abs(w))/2)}`:Math.abs(w)<20?'สูสี':`${side(w>0?'w':'b')} +${(Math.abs(w)/100).toFixed(1)}`;
 }
 
 /* ---------- Sound effects: synthesised with Web Audio, no audio files ---------- */
@@ -1894,7 +1962,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222q`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222r`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -1992,6 +2060,13 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     this.knock(t,{freq:260,q:.6,dur:.22,gain:1,type:'lowpass',body:70,bodyGain:.9,bodyDur:.24});this.knock(t,{freq:4200,q:2,dur:.04,gain:.9,body:0});
     [[587,.13,1.1],[1213,.1,.9],[1874,.075,.7],[2763,.05,.5],[3921,.03,.3]].forEach(([f,g,d])=>this.tone(t+.004,f,d,{type:'triangle',gain:g*(hit?1.1:.75),attack:.001}));
   },
+  /* stone struck: a dull hit and a few falling bits; when the wall comes down, a long low rumble too */
+  crumble(ms,down){
+    if(!this.ensure())return;const t=this.at(ms);
+    this.knock(t,{freq:700,q:.7,dur:.1,gain:1,body:95,bodyGain:.8,bodyDur:.14});
+    if(down){this.knock(t+.03,{freq:300,q:.5,dur:.7,gain:.9,type:'lowpass',body:0});this.tone(t,58,.5,{gain:.4,attack:.004})}
+    for(let i=0;i<(down?9:4);i++)this.knock(t+.09+i*.055+Math.random()*.04,{freq:1200+Math.random()*1600,q:2.5,dur:.03,gain:.34-i*.03,body:0});
+  },
   /* the decree: a gavel, twice, then a low bell */
   gavel(ms){if(!this.ensure())return;const t=this.at(ms);for(const[d,g]of[[0,1],[.17,.7]])this.knock(t+d,{freq:1100,q:1.6,dur:.05,gain:g,body:190,bodyGain:.8*g,bodyDur:.1});this.tone(t+.2,196,1.1,{type:'triangle',gain:.14,attack:.004});this.tone(t+.2,392.9,.8,{type:'sine',gain:.07,attack:.004})},
   /* a mimic turning: two glassy notes, one the other's mirror */
@@ -2029,6 +2104,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     else if(f==='z'){if(!this.file('bind',plan&&plan.dur?plan.delay+140:0))this.eerie(land-60)}
     else if(f==='f')this.move(land);
     else if(f==='D'||f==='A'||f==='G')this.chime(land);
+    else if(m.captured==='x')this.crumble(f==='B'?land-60:land,f!=='B');
     else if(f==='B')this.capture(land-60,1);
     else if(f==='d'){if(!this.file('pin',when(.45))){this.capture(land-80,5);this.eerie(land+40)}}
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
@@ -2070,7 +2146,7 @@ function sqFromPoint(x,y){
   if(c<0||c>=v.W||w<0||w>=v.H)return-1;
   const i=w*v.W+c;return G.flipped?v.N-1-i:i;
 }
-const ownPiece=sq=>{const p=pcAt(sq);return p&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
+const ownPiece=sq=>{const p=pcAt(sq);return p&&p!=='x'&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 function tryMove(from,to,dragged){
   let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRNTHFSE'.includes(m.flag));
   if(!ms.length)return false;
@@ -2185,11 +2261,15 @@ for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
 function syncForm(){
   for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
-  if(draft.army==='pick')$('#fieldBotArmy').hidden=true;
+  const sg=draft.variant==='siege';
+  if(draft.army==='pick'||sg)$('#fieldBotArmy').hidden=true;
+  $('#fieldArmy').hidden=sg;
+  for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
   $('#botArmyHint').textContent=draft.botArmy!=='rand'?'บอทใช้ทัพเดียวกับคุณ':draft.mode==='bvb'?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
   $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
+  if(sg)return;
   const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
@@ -2766,6 +2846,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:29,date:'22 ธ.ค. 2026',title:'โหมดใหม่: ศึกชิงบัลลังก์',go:'siege',notes:[
+    'กระดาน 8x10 ฝ่ายบุก (ขาว) ยกทัพใหญ่ตีปราสาท ฝ่ายป้องกัน (ดำ) มีทัพเล็กกับกำแพง 8 ก้อน',
+    'ฝ่ายบุกชนะเมื่อหมากขึ้นบัลลังก์แล้วรอดการตอบโต้ 1 ตา หรือรุกจน ฝ่ายป้องกันชนะเมื่อต้านครบ '+C.VARIANTS.siege.siege.N+' ตา',
+    'กำแพงต้องตี 2 ครั้ง ครั้งแรกร้าว ครั้งที่สองพัง ม้ากระโดดข้ามได้',
+    'เล่นได้กับบอท 2 คนเครื่องเดียว และบอท vs บอท ได้เหรียญเท่าโหมดปกติ เลือกได้ในหน้าเกมใหม่']},
   {v:28,date:'22 ธ.ค. 2026',title:'ทั่งฟ้า ดาวเสาร์ และราชาผู้ตรากฎ',go:'kingdom:hire',notes:[
     'ทั่งฟ้า (210): ลอยขึ้นฟ้าแล้วตกลงมาทับช่องที่เล็งไว้ ศัตรูมีเวลาหนี 1 ตา ใครยืนอยู่ตรงนั้นตาย',
     'ดาวเสาร์ (190): เดินออกขอบซ้ายแล้วโผล่ขอบขวาได้ กินและรุกคิงข้ามขอบได้',
@@ -2924,6 +3009,7 @@ $('#news').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
   const go=PATCHES[+b.dataset.n].go;if(!go)return;
   if(go==='online'){openRoom();return}
+  if(go==='siege'){openNew();draft.variant='siege';if(draft.army==='pick')draft.army='std';syncForm();return}
   if(go==='pick'){openNew();draft.army='pick';draft.variant='classic';syncForm();return}
   const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
 });
@@ -2937,7 +3023,7 @@ $('#tBack').addEventListener('click',()=>showView('lobby'));
 $('#kBack').addEventListener('click',()=>showView('lobby'));
 
 /* ---------- My Kingdom ---------- */
-let ktab='army',kvar=settings.variant,kslot=-1;
+let ktab='army',kvar=settings.variant==='war'?'war':'classic',kslot=-1;
 function sceneSVG(){
   const house=(x,w,h,wall,roof,win)=>{
     const y=318-h,peak=y-w*.42;

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261222q">
+<link rel="stylesheet" href="style.css?v=20261222r">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -100,6 +100,7 @@
     <aside class="side">
       <div class="tut-card" id="tutCard" aria-live="polite" hidden></div>
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="siege-bar" id="siegeBar" hidden></div>
       <div class="skill-card" id="skillCard" hidden></div>
       <div class="flow-bar" id="flowBar" hidden></div>
       <div class="evalbar" id="evalbar" hidden>
@@ -135,11 +136,12 @@
       <div class="seg" data-name="variant">
         <button type="button" data-v="classic">คลาสสิก</button>
         <button type="button" data-v="war">Totally War</button>
+        <button type="button" data-v="siege">ชิงบัลลังก์</button>
       </div>
       <small class="hint" id="variantHint"></small>
     </div>
 
-    <div class="field"><span class="lbl">กองทัพ</span>
+    <div class="field" id="fieldArmy"><span class="lbl">กองทัพ</span>
       <div class="seg" data-name="army">
         <button type="button" data-v="std">มาตรฐาน</button>
         <button type="button" data-v="k">ทัพของฉัน</button>
@@ -167,9 +169,9 @@
 
     <div class="field" data-show="bot"><span class="lbl">คุณเล่นฝ่าย</span>
       <div class="seg" data-name="side">
-        <button type="button" data-v="w"><i class="dot w"></i>ขาว</button>
+        <button type="button" data-v="w"><i class="dot w"></i><span data-role="w">ขาว</span></button>
         <button type="button" data-v="r">สุ่ม</button>
-        <button type="button" data-v="b"><i class="dot b"></i>ดำ</button>
+        <button type="button" data-v="b"><i class="dot b"></i><span data-role="b">ดำ</span></button>
       </div>
     </div>
 
@@ -178,10 +180,10 @@
       <small class="hint" id="levelHint"></small>
     </div>
 
-    <div class="field" data-show="bvb"><span class="lbl"><i class="dot w"></i> บอทฝ่ายขาว</span>
+    <div class="field" data-show="bvb"><span class="lbl"><i class="dot w"></i> บอทฝ่าย<span data-role="w">ขาว</span></span>
       <div class="seg levels" data-name="levelW"></div>
     </div>
-    <div class="field" data-show="bvb"><span class="lbl"><i class="dot b"></i> บอทฝ่ายดำ</span>
+    <div class="field" data-show="bvb"><span class="lbl"><i class="dot b"></i> บอทฝ่าย<span data-role="b">ดำ</span></span>
       <div class="seg levels" data-name="levelB"></div>
     </div>
 
@@ -248,6 +250,14 @@
   </form>
 </dialog>
 
+<dialog class="dlg" id="dlgSiege" aria-labelledby="siegeTitle">
+  <form method="dialog" class="dlg-body">
+    <h2 id="siegeTitle">ศึกชิงบัลลังก์</h2>
+    <ul class="sg-rules" id="siegeText"></ul>
+    <div class="dlg-actions"><button class="btn primary" value="ok" type="submit">เข้าใจแล้ว</button></div>
+  </form>
+</dialog>
+
 <dialog class="dlg hero-dlg" id="dlgHero" aria-labelledby="heroTitle"></dialog>
 
 <dialog class="dlg" id="dlgCode" aria-labelledby="codeTitle">
@@ -290,8 +300,8 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261222q"></script>
-<script src="heroes.js?v=20261222q"></script>
-<script src="app.js?v=20261222q"></script>
+<script src="engine.js?v=20261222r"></script>
+<script src="heroes.js?v=20261222r"></script>
+<script src="app.js?v=20261222r"></script>
 </body>
 </html>
