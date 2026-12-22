@@ -219,6 +219,23 @@ function cardSVG(w){
     +`<g fill="${g}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"><g>${half}${gem}</g><g transform="rotate(180 22.5 18.7)">${half}${gem}</g></g>`
     +`<path d="M13.2 16.100h18.600v5.200H13.200z" fill="${f}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"/><path d="M13.9 20.600l5-3.800h3.600l-5 3.800zM22.5 20.600l5-3.800h3.600l-5 3.800z" fill="${r}"/><path d="M14.5 36.700h16" stroke="${l}" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 }
+/* Pincer King: a turned king whose crown is a vice: two flat gold plates closing on a red orb */
+function pincerSVG(w){
+  const k='pn'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const g='#E2B53E',f=w?'#FBF8F1':'#2A2622',o='#2A2622',l=w?'#2A2622':'#D9CFBF',r='#B3261E';
+  const jaw='<path d="M2.600 9.800h6.400v5.400H2.600z"/><path d="M8.600 1.800h6v21H8.600z" /><path d="M14.600 8.300l2.600 1.500v5.800l-2.600 1.500z"/>';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"><path d="M14.500 34.500c2.300-2.600 3.300-5.200 3.500-8h9c.2 2.800 1.200 5.400 3.500 8z"/><path d="M10.500 39c.4-2.200 1.500-3.700 3.300-4.500h17.400c1.800.8 2.900 2.300 3.300 4.500z"/><rect x="8.500" y="38.600" width="28" height="3" rx="1"/><path d="M18.600 23.500l1.600-5h4.600l1.600 5z"/><rect x="13" y="23.200" width="19" height="3.600" rx="1.800"/></g>`
+    +`<circle cx="22.500" cy="12.600" r="5.900" fill="${r}" stroke="${o}" stroke-width="1.300"/><path d="M19.800 11.200a3.200 3.200 0 0 1 2.400-1.900" fill="none" stroke="#FFD9CF" stroke-width="1.200" stroke-linecap="round"/><g fill="${g}" stroke="${o}" stroke-width="1.300" stroke-linejoin="round">${jaw}<g transform="matrix(-1 0 0 1 45 0)">${jaw}</g></g>`
+    +`<path d="M14.500 34.700h16" stroke="${l}" stroke-width="1.100" stroke-linecap="round"/></svg>`;
+}
+/* Jailer: a turned king whose crown is a birdcage with a small piece shut in it */
+function jailerSVG(w){
+  const k='jl'+(w?'w':'b');if(svgCache[k])return svgCache[k];
+  const g='#E2B53E',f=w?'#FBF8F1':'#2A2622',o='#2A2622',l=w?'#2A2622':'#D9CFBF',bars='M22.500 4.600V22.500M17.300 22.500V11c0-3 2-5.400 5.200-6.400 3.200 1 5.200 3.400 5.200 6.400V22.500M12.400 22.500V13.600c0-5.400 4.200-9 10.100-9s10.100 3.600 10.100 9V22.500M12.600 13.800h19.800';
+  return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M12.400 22.500V13.600c0-5.400 4.200-9 10.100-9s10.100 3.600 10.100 9V22.500z" fill="${w?'#D8CDB6':'#5A5148'}"/><g fill="${w?'#2A2622':'#EFE6D4'}"><circle cx="22.500" cy="13.600" r="2.700"/><path d="M18.800 22.500c.4-3 1.700-4.900 2.500-6.200h2.400c.8 1.300 2.100 3.200 2.500 6.200z"/></g>`
+    +`<path d="${bars}" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="${bars}" fill="none" stroke="${g}" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.500" cy="3.200" r="1.900" fill="${g}" stroke="${o}" stroke-width="1.100"/>`
+    +`<g fill="${f}" stroke="${o}" stroke-width="1.400" stroke-linejoin="round"><path d="M14.500 34.500c2.300-2.600 3.300-5.200 3.500-8h9c.2 2.800 1.200 5.400 3.500 8z"/><path d="M10.500 39c.4-2.200 1.500-3.700 3.300-4.500h17.400c1.800.8 2.900 2.300 3.300 4.500z"/><rect x="8.500" y="38.600" width="28" height="3" rx="1"/><rect x="10.800" y="22.400" width="23.400" height="4.200" rx="1.600"/></g><path d="M14.500 34.700h16" stroke="${l}" stroke-width="1.100" stroke-linecap="round"/></svg>`;
+}
 /* Foresight: a sharp, minimal king in a see-through frame, a time ring floating over its head (it spins and glows in Flow Mode) */
 function foresightSVG(w){
   const k='fo'+(w?'w':'b');if(svgCache[k])return svgCache[k];
@@ -264,7 +281,7 @@ const LUM_SEAL=(()=>{
 /* the blade of light that falls on a target: point at the origin, 100 units long, straight up */
 const LUM_SWORD='<path class="sb" d="M0 0L-4.2-13-2.8-18.8-4.8-21-2.8-24V-44L-3.9-51-7.2-57.4-7.5-61.5-2.5-62-7.7-65-6.5-68-7.7-68.6-10-79 -7-76.5-5.6-73-4.8-75-1.8-76.2V-94.4L-3-96-3.8-99.6-1.2-98 0-100 1.2-98 3.8-99.6 3-96 1.8-94.4V-76.2L4.8-75 5.6-73 7-76.5 10-79 7.7-68.6 6.5-68 7.7-65 2.5-62 7.5-61.5 7.2-57.4 3.9-51 2.8-44V-24L4.8-21 2.8-18.8 4.2-13z"/><path class="sl" d="M0-3L-2.4-13 0-19 2.4-13zM-1.5-24H1.5V-32H-1.5zM-1.8-37H1.8V-46L3-53H-3L-1.8-46z"/><path class="sf" d="M0-84L1.4-73.4 14-72 1.4-70.6 0-60-1.4-70.6-14-72-1.4-73.4z"/>';
 const monOf=p=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.kx[C.isW(p)?'w':'b']:null;
-const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,e:lawSVG,s:cardSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
+const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,e:lawSVG,s:cardSVG,n:pincerSVG,j:jailerSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
 const kingSVG=(t,w,l,skin)=>(skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
 /* an upgraded king's skin is kept under K and its letter (Kc): only the OG one, for the three that have it */
 const pieceSVG=p=>{const x=monOf(p),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
@@ -370,6 +387,12 @@ const KINGS={
   s:{name:'ราชาไพ่สลับ',price:400,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
     skill:'ใช้ 1 ตาสลับที่กับหมากของเราตัวไหนก็ได้บนกระดาน (ยกเว้นเบี้ยและหมากคืนชีพ) ใช้หนีการรุกได้ ใช้ได้ 2 ครั้งต่อเกม ห่างกัน 3 ตา',
     flaw:'เข้าป้อมไม่ได้ สลับใช้ทั้งตา ครบ 2 ครั้งแล้วเป็นคิงธรรมดา สลับกับเบี้ยหรือตัวที่ถูกตรึงไม่ได้ และหมากที่สลับไปอาจโดนกินแทน'},
+  n:{name:'ราชาหมากหนีบ',price:500,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
+    skill:'ติดตัวตลอด: เมื่อหมากของเราเดินหรือกินเสร็จ ศัตรูที่อยู่ติดกันและมีหมากของเราอีกตัวปิดอีกฝั่งในแนวตรง (แนวนอนหรือแนวตั้ง) ตายทันที หนีบได้หลายตัวในตาเดียว ราชาเป็นตัวหนีบได้ด้วย',
+    flaw:'เข้าป้อมไม่ได้ หนีบคิงกับควีนไม่ได้ แนวทแยงไม่นับ ขอบกระดานกับกำแพงไม่นับเป็นตัวหนีบ การใช้สกิลไม่นับเป็นการเดิน และศัตรูที่เดินเข้ามาอยู่ตรงกลางเองไม่ตาย'},
+  j:{name:'ราชาผู้คุมเชลย',price:500,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง เข้าป้อมไม่ได้',
+    skill:'ศัตรูที่แต้มไม่เกิน 3 ถูกหมากของเราตัวไหนเดินไปกินก็ได้จะเข้าคุก คุกขังได้ 2 ตัว ใช้ 1 ตาปล่อยเชลย 1 ตัวลงช่องว่างติดราชา มาเป็นหมากของเรา ปล่อยได้ 3 ครั้งต่อเกม',
+    flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ปล่อยใช้ทั้งตา ปล่อยแล้วรุกคิงทันทีไม่ได้ ปล่อยตอนโดนรุกไม่ได้ และจับสไลม์หรือหมากคืนชีพไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
     skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
@@ -423,7 +446,7 @@ function randArmy(v,not){
       const t=ok[R(ok.length)];n[t]=(n[t]||0)+1;a[i]=t.toUpperCase();
     }
     const f=[...STD_FRONT[v]];for(const t of FRONT_U)for(let k=R(UNITS[t].cap+1);k>0;k--)f[R(f.length)]=t.toUpperCase();
-    const out={back:a.join(''),front:f.join(''),king:'kpvmhcoles'[R(10)]};
+    const out={back:a.join(''),front:f.join(''),king:'kpvmhcolesnj'[R(12)]};
     if(out.back!==not.back||out.front!==not.front)return out;
   }
   return{back:base,front:STD_FRONT[v],king:'k'};
@@ -517,7 +540,7 @@ function play(m,animate=true,score=null){
   const ln0=G.v.kd&&G.st.cn?C.chainsOf(G.st):null,u=C.make(G.st,m);
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
-  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.burnt=u&&u.burnt||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||G.trap||sp.length||G.boom||G.burnt||G.land||G.sunk);
+  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.burnt=u&&u.burnt||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||u&&(u.pinch||u.jail)||G.trap||sp.length||G.boom||G.burnt||G.land||G.sunk);
   const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
   if(!streak&&G.flow&&G.flow[G.st.turn]&&G.flow[G.st.turn].cd>0)G.flow[G.st.turn].cd--; /* Flow Mode's wait counts the side's turns */
   if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
@@ -527,21 +550,24 @@ function play(m,animate=true,score=null){
   if(streak&&!isBot(mover))G.sel=G.st.ext>=0?G.st.ext:G.st.chain;
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
-  const ev=describe(m,mover,san,prev,score,{drag,free,crown:u&&u.crown});
+  const ev=describe(m,mover,san,prev,score,{drag,free,crown:u&&u.crown,pinch:u&&u.pinch,jail:u&&u.jail});
   const ph=phaseChanges(kx0,G.st.kx);
   const plan=animate||cut||drop?Show.plan(m,ev,ph,G.trap,sp,G.boom,G.burnt):null;
-  if(plan){plan.drop=drop;plan.sunk=G.sunk;if(plan.dur&&(G.sunk||G.over&&G.over.reason==='drown'))plan.total=Math.max(plan.total,plan.delay+plan.dur+SINK_MS);plan.land=G.land;if(G.land)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+LAND_AT+(G.boom?BOOM_AT+300:0)+750);plan.drag=drag;plan.free=free;plan.crown=u&&u.crown;if(drag&&plan.dur)plan.total=Math.max(plan.total,dragAt(plan)+950);plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null;plan.spb=u&&u.spb||[];plan.morph=morphs(mi0,G.st)}
+  if(plan){plan.drop=drop;plan.sunk=G.sunk;if(plan.dur&&(G.sunk||G.over&&G.over.reason==='drown'))plan.total=Math.max(plan.total,plan.delay+plan.dur+SINK_MS);plan.land=G.land;if(G.land)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+LAND_AT+(G.boom?BOOM_AT+300:0)+750);plan.pinch=u&&u.pinch;plan.jail=u&&u.jail;if(plan.pinch&&plan.dur)plan.total=Math.max(plan.total,pinAt(plan)+640);if(plan.jail&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+JAIL_MS);plan.drag=drag;plan.free=free;plan.crown=u&&u.crown;if(drag&&plan.dur)plan.total=Math.max(plan.total,dragAt(plan)+950);plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null;plan.spb=u&&u.spb||[];plan.morph=morphs(mi0,G.st)}
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
   for(const[c,,l]of ph){
     fx[l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
   if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')fx.bind=true;
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb'&&!(G.land&&G.land.sq===G.bump))toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
-  fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.burnt=G.burnt;fx.land=G.land;
+  fx.pinch=u&&u.pinch;fx.jail=u&&u.jail;fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.burnt=G.burnt;fx.land=G.land;
   if(G.mode!=='bvb'){
     const T=G.trap;
     if(T)toast(T.dead?`${TYPE_NAME[C.typ(T.piece)]}โดนกับดักซ้ำ ตายทันที!`:C.typ(T.piece)==='v'&&G.st.board[T.sq]&&C.typ(G.st.board[T.sq])!=='v'?'Void Knight โดนกับดักซ้ำ เสียร่างไป 1 ชีวิต':`${TYPE_NAME[C.typ(T.piece)]}ติดกับดัก! ขยับไม่ได้ 2 ตา`);
     else if(drag)toast(drag.map(d=>d.dead?`โซ่วิญญาณตาย ลาก${TYPE_NAME[C.typ(d.piece)]}ตายตามไปด้วย!`:`โซ่วิญญาณตาย แต่${TYPE_NAME[C.typ(d.piece)]}รอดมาได้`)[0]);
+    else if(u&&u.pinch){const D=u.pinch.filter(x=>x.dead),x=u.pinch[0];toast(D.length>1?`หนีบทีเดียวตาย ${D.length} ตัว!`:D.length?`หนีบ! ${TYPE_NAME[C.typ(D[0].piece)]}ที่ ${C.sqName(G.v,D[0].sq)} ตายทันที`:`${TYPE_NAME[C.typ(x.piece)]}ที่ ${C.sqName(G.v,x.sq)} โดนหนีบ แต่รอดมาได้`)}
+    else if(u&&u.jail)toast(`จับ${TYPE_NAME[C.typ(u.jail[u.jail.length-1].piece)]}เข้าคุก${isBot(mover)?'ของศัตรู':''} ตอนนี้มีเชลย ${G.st.jl[mover].length} จาก 2 ตัว`);
+    else if(m.flag==='U')toast(`ปล่อย${TYPE_NAME[C.typ(m.put)]}ออกจากคุกที่ ${C.sqName(G.v,m.to)} มาเป็นหมาก${isBot(mover)?'ศัตรู':G.mode==='2p'?`ฝ่าย${mover==='w'?'ขาว':'ดำ'}`:'ของเรา'} ปล่อยได้อีก ${3-G.st.kx[mover].r} ครั้ง`);
     else if(m.flag==='C')toast(`โซ่วิญญาณผูก${TYPE_NAME[C.typ(G.st.board[m.to])]}ที่ ${C.sqName(G.v,m.to)} แล้ว ถ้าโซ่ตาย มันตายด้วย`);
     else if(m.flag==='T'&&(G.mode==='2p'||!seeTr(mover)))toast(`${G.mode==='2p'?'ฝ่าย'+(mover==='w'?'ขาว':'ดำ'):'อีกฝ่าย'}วางกับดักแล้ว ตอนนี้มี ${G.st.tr[mover].length} อัน`);
     if(G.boom){const n=G.boom.dead.filter(x=>C.typ(x[1])!=='d').length;toast(`ตูม! ถังดินปืนระเบิด ${n?`หมากตายไปด้วย ${n} ตัว`:'ไม่โดนใครเลย'}`)}
@@ -738,7 +764,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222u');
+    worker=new Worker('engine.js?v=20261222v');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -892,6 +918,7 @@ function renderBoard0(plan){
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
     if(p&&v.kd&&C.typ(p)==='k'){const x=st.kx[C.isW(p)?'w':'b'];
+      if(x.t==='j'&&st.jl[C.isW(p)?'w':'b'])extra+=`<b class="kt jc" title="เชลยในคุก">${st.jl[C.isW(p)?'w':'b'].length}</b>`;
       if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
@@ -921,6 +948,8 @@ const lawOn=()=>{const k=G.st.kx;return !!k&&['w','b'].some(c=>k[c].t==='e'&&k[c
 function lawHeld(q){const st=G.st,p=st.board[q];if(!p||!st.fz[q]||!lawOn())return false;return!st.tk[q]||st.board.some((x,i)=>x&&i!==q&&C.typ(x)===C.typ(p)&&st.fz[i]&&!st.tk[i])}
 /* where an anvil will come down: a ring of ticks round a small anvil */
 const skyMark=c=>`<svg viewBox="0 0 40 40"><g class="rg"><circle cx="20" cy="20" r="16.5"/><path d="M20 .8v7M20 32.2v7M.8 20h7M32.2 20h7"/></g><path class="an" d="M15.3 14.8h12.2v3c-2 .1-3.3.7-3.7 1.8-.2 1.3.5 2.2 1.8 2.6v2.3H15.4v-2.3c1.3-.4 2-1.3 1.8-2.6-.3-.9-1-1.4-2.3-1.5-2.6-.1-4.7-1.1-5.7-2.9z"/></svg>`;
+/* the Jailer's cage */
+const CAGE='<svg viewBox="0 0 40 44"><path class="b" d="M5 38V19C5 10 11 5 20 5s15 5 15 14v19z"/><g class="o"><path d="M5 38V19C5 10 11 5 20 5s15 5 15 14v19M20 5v33M12.500 38V18c0-6 3-11 7.500-13 4.500 2 7.500 7 7.500 13v20M5 21h30"/><path d="M3 39h34"/></g><g class="i"><path d="M5 38V19C5 10 11 5 20 5s15 5 15 14v19M20 5v33M12.500 38V18c0-6 3-11 7.500-13 4.500 2 7.500 7 7.500 13v20M5 21h30"/><path d="M3 39h34"/></g></svg>';
 /* an open jaw trap; when it snaps (.shut) the two halves close */
 const TRAP='<svg viewBox="0 0 40 40"><g class="ja"><path d="M37.0 20.0A17 14.5 0 0 0 3.0 20.0L5.8 20.0L12.0 18.1L8.5 13.1L15.1 15.0L15.6 8.8L20.0 13.8L24.4 8.8L24.9 15.0L31.5 13.1L28.0 18.1L34.2 20.0z"/></g><g class="jb"><path d="M37.0 20.0A17 14.5 0 0 1 3.0 20.0L5.8 20.0L12.0 21.9L8.5 26.9L15.1 25.0L15.6 31.2L20.0 26.2L24.4 31.2L24.9 25.0L31.5 26.9L28.0 21.9L34.2 20.0z"/></g><circle cx="20" cy="20" r="3.4"/></svg>';
 /* three tongues of flame, an outer and an inner one each */
@@ -993,6 +1022,7 @@ function boardMarks(){
   if(G.mode2==='sky'){for(const m of G.legal)if(m.from===sel&&m.flag==='S')out.set(m.to,st.board[m.to]?'tgt stab':'tgt spot');return out}
   if(G.mode2==='law'){const T=new Set(G.legal.filter(m=>m.from===sel&&m.flag==='E').map(m=>C.typ(st.board[m.to])));for(let q=0;q<v.N;q++)if(st.board[q]&&T.has(C.typ(st.board[q])))out.set(q,'tgt bind');return out}
   if(G.mode2==='swap'){for(const m of G.legal)if(m.from===sel&&m.flag==='X')out.set(m.to,'tgt bind');return out}
+  if(G.mode2==='free'){for(const m of G.legal)if(m.from===sel&&m.flag==='U'&&m.slot===G.callK)out.set(m.to,'tgt spot');return out}
   if(G.mode2==='chain'){for(const m of G.legal)if(m.from===sel&&m.flag==='C')out.set(m.to,'tgt bind');return out}
   if(G.mode2==='wall'||G.mode2==='trap'){const F=G.mode2==='trap'?'T':'f';for(const m of G.legal)if(m.from===sel&&m.flag===F)out.set(m.to,'tgt spot');return out}
   if(LUM[G.mode2]){
@@ -1023,12 +1053,13 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRNTHFSEXC'.includes(m.flag))continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRNTHFSEXCU'.includes(m.flag))continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'||f==='M'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0&&!out.has(m.capSq))out.set(m.capSq,'stabnear');
     if(f==='o')out.set(m.to,'stabnear');
     if(f==='J')for(const q of m.caps)if(!out.has(q))out.set(q,'stabnear');
+    if(m.pin){out.set(tgtOf(m),out.get(tgtOf(m))+' pinq');for(const q of C.pinned(st,m.to,us,m.caps?[m.from,...m.caps]:[m.from,m.capSq]))if(!out.has(q))out.set(q,'pinv');else if(!/pinv/.test(out.get(q)))out.set(q,out.get(q)+' pinv')} /* Pincer King: this square closes on someone */
   }
   /* Flow Mode: red where the piece would be taken, gold where it takes a piece worth 3 or more, or gives check */
   if(v.kd&&flowOn(us)&&!G.ghost){
@@ -1090,7 +1121,7 @@ function renderPlayers(){
     const cap=t=>{const p=opp==='w'?t.toUpperCase():t;return t==='e'?rawSVG(p,skinOf(p)):pieceSVG(p)},capHTML=caps.map(([t,n])=>`<span class="grp">${n>3?cap(t)+`<em>${n}</em>`:Array(n).fill(cap(t)).join('')}</span>`).join('');
     const think=G.thinking&&G.st.turn===c?'<span class="thinking">กำลังคิด<i></i><i></i><i></i></span>':'';
     el.innerHTML=`<div class="avatar ${c}">${pieceSVG(c==='w'?'K':'k')}</div>
-      <div class="pinfo"><div class="pname">${playerName(c)}${think}</div><div class="caps">${capHTML}${adv>0?`<b>+${adv}</b>`:''}${G.v.kd&&G.st.tr[c].length?`<span class="trn" title="กับดักที่วางอยู่บนกระดาน">${TRAP}กับดัก ${G.st.tr[c].length}</span>`:''}</div></div>
+      <div class="pinfo"><div class="pname">${playerName(c)}${think}</div><div class="caps">${capHTML}${adv>0?`<b>+${adv}</b>`:''}${G.v.kd&&G.st.tr[c].length?`<span class="trn" title="กับดักที่วางอยู่บนกระดาน">${TRAP}กับดัก ${G.st.tr[c].length}</span>`:''}${G.v.kd&&G.st.jl&&G.st.jl[c]?`<span class="jlb" title="เชลยในคุก">${CAGE}${[...G.st.jl[c]].map(t=>pieceSVG(opp==='w'?t.toUpperCase():t)).join('')}</span>`:''}</div></div>
       ${G.tc?`<div class="clock" data-c="${c}"></div>`:''}`;
   }
   renderClocks();
@@ -1276,6 +1307,13 @@ function renderSkill(){
       else{body='ราชาไพ่สลับ: เดินแบบคิง หรือใช้ตานี้สลับที่กับหมากของเราตัวไหนก็ได้ (ยกเว้นเบี้ยและหมากคืนชีพ) ใช้หนีการรุกได้ '+(x.n?`<b>เหลือ ${x.n} จาก 2 ครั้ง</b>`+(x.r?` <b>ใช้ได้อีกใน ${x.r} ตา</b>`:''):'<b>ใช้ครบ 2 ครั้งแล้ว</b>');
         btns=`<button class="btn primary" data-sk="swap"${mv('X')?'':' disabled'}>สลับที่</button>`}
     }
+    else if(x.t==='n')body='ราชาหมากหนีบ: เดินแบบคิง หมากของเราเดินหรือกินแล้วขนาบศัตรูกับพวกเราอีกตัวในแนวตรง ศัตรูตรงกลางตายทันที (ยกเว้นคิงกับควีน) แตะหมากดูได้: ช่องที่มีแถบทองสองข้างคือเดินไปแล้วหนีบได้';
+    else if(x.t==='j'){
+      const J=st.jl[st.turn],left=Math.max(0,3-x.r);
+      if(G.mode2==='free'){body=`แตะช่องว่างติดราชาที่จะปล่อย${TYPE_NAME[J[G.callK]]||'เชลย'}ออกมา (ใช้ 1 ตา)`;btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+      else{body='ราชาผู้คุมเชลย: ศัตรูแต้มไม่เกิน 3 ที่หมากเราเดินไปกินจะเข้าคุก ใช้ตานี้ปล่อยออกมาเป็นพวกเราข้างราชาได้ '+(left?`<b>คุก ${J.length}/2 ปล่อยได้อีก ${left} ครั้ง</b>`:'<b>ปล่อยครบ 3 ครั้งแล้ว</b>')+(J&&left?C.inCheck(st)?' <b>โดนรุกอยู่ ปล่อยไม่ได้</b>':'':'');
+        btns=!left?'':J?[...J].map((t,i)=>i&&J[i-1]===t?'':`<button class="btn primary" data-sk="free${i}"${G.legal.some(m=>m.from===sel&&m.flag==='U'&&m.slot===i)?'':' disabled'}>ปล่อย${TYPE_NAME[t]}</button>`).join(''):'<button class="btn primary" data-sk="free0" disabled>ปล่อยเชลย</button>'}
+    }
     else if(x.t==='c'){
       if(st.cmd!==-1){body=st.cmd===-2?'สั่งการอยู่: แตะหมากฝั่งเราตัวแรกที่จะเดิน (กินได้)':'สั่งการอยู่: แตะหมากอีกตัวที่จะเดิน (ห้ามกิน ห้ามรุก)';btns=`<button class="btn" data-sk="rest">หยุดคำสั่ง</button>`}
       else{body='จอมบัญชา: เดินแบบคิงแต่กินไม่ได้ ใช้ตานี้สั่งหมาก 2 ตัวเดินแทน ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก'+(x.r?` <b>สั่งได้อีกใน ${x.r} ตา</b>`:'');
@@ -1330,6 +1368,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(k==='hide'){G.mode2='hide'}
   else if(k==='void'){G.mode2='void'}
   else if(k==='wall'||k==='trap'||k==='sky'||k==='law'||k==='swap'||k==='chain'){G.mode2=k}
+  else if(k.startsWith('free')){G.mode2='free';G.callK=+k[4]}
   else if(k==='mag'){G.mode2='mag';G.callK=-1}
   else if(k==='fuse'){const m=G.legal.find(x=>x.flag==='F'&&x.from===G.sel);if(m){play(m);return}}
   else if(LUM[k]){G.mode2=k;G.sum=[]}
@@ -1378,6 +1417,11 @@ function skillTap(sq){
   }
   if(G.mode2==='wall'||G.mode2==='trap'||G.mode2==='sky'||G.mode2==='swap'||G.mode2==='chain'){
     const F={trap:'T',wall:'f',sky:'S',swap:'X',chain:'C'}[G.mode2],m=G.legal.find(x=>x.from===G.sel&&x.flag===F&&x.to===sq);
+    if(m){play(m);return}
+    clearSkill();render();return;
+  }
+  if(G.mode2==='free'){
+    const m=G.legal.find(x=>x.from===G.sel&&x.flag==='U'&&x.slot===G.callK&&x.to===sq);
     if(m){play(m);return}
     clearSkill();render();return;
   }
@@ -1512,6 +1556,7 @@ function describe(m,mover,san,prev,score,ev0){
     else if(sp==='S')add(pick([`ทั่งฟ้า${S}ลอยขึ้นไปแล้ว! เงามืดทาบลงที่ ${SQ(m.to)}!`,`เงยหน้ามองให้ดี! ทั่งฟ้า${S}เล็งไว้ที่ ${SQ(m.to)}`]),2);
     else if(sp==='E'){const x=TH[C.typ(G.st.board[m.to])];add(pick([`ปัง! ราชา${S}ตรากฎใหม่ ห้าม${x}เดินทั้งสองฝ่าย!`,`คำสั่งศักดิ์สิทธิ์จากราชา${S}! ${x}ทุกตัวหยุดนิ่ง!`]),3)}
     else if(sp==='X'){const x=TH[C.typ(G.st.board[m.from])];add(pick([`พลิกไพ่! ราชา${S}กับ${x}สลับที่กันแล้ว!`,`มายากลหรือเปล่า! ราชา${S}ไปโผล่ที่ ${SQ(m.to)} ${x}มายืนแทน!`]),3)}
+    else if(sp==='U')add(pick([`ประตูคุกเปิดแล้ว! ${TH[C.typ(m.put)]}ย้ายมาอยู่ฝั่ง${S}ที่ ${SQ(m.to)}!`,`เชลยเปลี่ยนข้าง! ${TH[C.typ(m.put)]}ลงสนามให้${S}ที่ ${SQ(m.to)}`]),3);
     else if(sp==='C'){const x=TH[C.typ(G.st.board[m.to])];add(pick([`โซ่วิญญาณ${S}ผูก${x}${O}ที่ ${SQ(m.to)} ไว้แล้ว! ใครกล้ากินโซ่!`,`ชะตาผูกกันแล้ว! โซ่${S}ตายเมื่อไร ${x}${O}ตายด้วย!`]),2)}
     else if(sp==='J'){const n=m.caps.length;add(n>2?pick([`กระโดดสามตัวรวด! ${pc}กวาดเรียบ!`,`หนึ่ง สอง สาม! ${pc}เก็บสามตัวในตาเดียว!`]):n>1?pick([`${pc}กระโดดข้ามสองตัวซ้อน! ${TH[capT]}กับ${TH[C.typ(m.cap1)]}${O}ล่วง!`,`ต่อเนื่อง! ${pc}เก็บสองตัวในตาเดียว!`]):pick([`${pc}กระโดดข้าม${TH[capT]}${O}ไปลง ${SQ(m.to)}!`,`${pc}ข้ามหัว${TH[capT]}${O}แล้วเก็บไปเลย!`]),n>1||capV>=5?3:capV>=3?2:1)}
     else if(shot(m))add(pick([`ปืนใหญ่${S}ยิงข้ามหัวพวกเดียวกันโดน${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`ตูม! ${TH[capT]}${O}ที่ ${SQ(m.to)} โดนปืนใหญ่เต็มๆ!`]),capV>=5?3:2);
@@ -1538,6 +1583,8 @@ function describe(m,mover,san,prev,score,ev0){
     if(G.trap){const X=TH[C.typ(G.trap.piece)]+S;add(G.trap.dead?`${X}โดนกับดักซ้ำสอง! ตายคาที่!`:pick([`แกร๊ก! ${X}ติดกับดักที่ ${SQ(G.trap.sq)}! ขยับไม่ได้ 2 ตา`,`${X}เหยียบกับดักเข้าเต็มๆ!`]),3)}
     if(ev0&&ev0.crown)add(pick([`ถึงแถวสุดท้ายแล้ว! หมากฮอส${S}กลายเป็นฮอส!`,`ซ้อนสองชั้น! ฮอสตัวใหม่ของ${S}วิ่งทแยงได้ทั้งกระดานแล้ว!`]),3);
     for(const d of ev0&&ev0.drag||[]){const x=TH[C.typ(d.piece)]+side(d.side);add(d.dead?pick([`โซ่วิญญาณตาย ลาก${x}ลงไปด้วย!`,`ตายคู่! ${x}ถูกโซ่ดึงลงไปต่อหน้าต่อตา!`]):`โซ่วิญญาณตาย แต่${x}รอดมาได้!`,3)}
+    if(ev0&&ev0.pinch){const D=ev0.pinch.filter(x=>x.dead),x=TH[C.typ(ev0.pinch[0].piece)];add(D.length>1?pick([`หนีบทีเดียว ${D.length} ตัว! ${pc}ปิดประตูตายหมด!`,`${D.length} ตัวรวด! ${S}ขนาบทุกด้าน!`]):D.length?pick([`หนีบ! ${TH[C.typ(D[0].piece)]}${O}โดนขนาบสองข้าง ตายคาที่ ${SQ(D[0].sq)}!`,`ปิดทั้งสองฝั่ง! ${TH[C.typ(D[0].piece)]}${O}ไม่มีที่ไป!`]):`${x}${O}โดนหนีบ แต่ยังรอด!`,3)}
+    if(ev0&&ev0.jail)add(pick([`จับเป็น! ${TH[C.typ(ev0.jail[0].piece)]}${O}เข้าคุกของราชา${S}!`,`กรงปิด! ${TH[C.typ(ev0.jail[0].piece)]}${O}กลายเป็นเชลยแล้ว`]),2);
     if(ev0&&ev0.free&&ev0.free.length)add(`โซ่ขาด! ${TH[C.typ(G.st.board[ev0.free[0].b])]}หลุดออกมาได้แล้ว`,1);
     if(G.burnt&&G.burnt.dead)add(`${pc}กินถังที่ติดไฟอยู่! ระเบิดตายไปด้วยกัน!`,3);
     if(G.land){const D=G.land;add(D.hit?pick([`ตูม! ทั่งฟ้า${S}ตกใส่${TH[C.typ(D.hit)]}${O}ที่ ${SQ(D.to)}!`,`หนีไม่ทัน! ${TH[C.typ(D.hit)]}${O}โดนทั่งฟ้าทับที่ ${SQ(D.to)}!`]):D.back?`ทั่งฟ้า${S}ลงที่ ${SQ(D.to)} ไม่ได้ เด้งกลับไป!`:`ทั่งฟ้า${S}ลงจอดที่ ${SQ(D.to)}`,D.hit?3:1)}
@@ -1668,11 +1715,12 @@ const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
 /* a Void Monarch's change of phase, in ms after the piece lands: the chains burst, the colour starts to go, and how long a second one waits */
 const PH={burst:550,fade:200,gap:900};
 /* Luminosity's skills take their time (ms). Prism's crystals land PZ.step apart, the great one PZ.last after the first, at any speed, as in its sound */
-const SKILL_MS={C:900,X:980,S:760,E:760,H:680,W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
+const SKILL_MS={U:880,C:900,X:980,S:760,E:760,H:680,W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
 const skillTail=(f,dur)=>f==='P'?dur*.4+PZ.last+420:f==='W'?dur*1.6:SKILL_MS[f]?dur*1.3:0;
 const SHOT_MS=900,shot=m=>m.flag==='c'&&C.typ(m.piece)==='h'&&!!m.captured; /* a cannon taking: the ball flies first, then the cannon follows */
 const jumpMs=m=>210+270*m.caps.length; /* a draughtsman: one hop after another */
-const DRAG_AT=130,dragAt=p=>p.delay+p.dur*.86+DRAG_AT+(p.boom?BOOM_AT+120:p.land?LAND_AT:0); /* when a dead chain pulls down what it held */
+const PIN_AT=90,pinAt=p=>p.delay+p.dur*.86+PIN_AT,JAIL_MS=1000; /* the plates close on a flanked piece; a caged one is carried off to its king */
+const DRAG_AT=130,dragAt=p=>p.delay+p.dur*.86+DRAG_AT+(p.pinch?330:0)+(p.boom?BOOM_AT+120:p.land?LAND_AT:0); /* when a dead chain pulls down what it held */
 const SINK_AT=120,SINK_MS=1900; /* ms from the piece landing to the first square going under, and until the water is still */
 const LAND_AT=170; /* ms from the side's own piece landing to the anvil striking */
 const BOOM_AT=180; /* ms from the last piece landing to the blast */
@@ -1699,7 +1747,7 @@ const Show={timers:[],lastZoom:-99,
     return{m,ev,dur,delay,hold,zoom,banner,ph,trap,sp,boom,burnt,total:Math.max(boom?delay+dur*.86+BOOM_AT+950:0,burnt?delay+dur*.86+650:0,trap?delay+dur*.86+(trap.dead?900:650):0,sp.length?delay+dur*.86+480:0,delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86),delay+skillTail(m.flag,dur))};
   },
   run(p){
-    const{m,ev,dur,delay}=p;if(p.ln0)p.free=unbound(p.ln0);
+    const{m,ev,dur,delay}=p;this.caged=p.jail&&dur?p.jail.map(x=>x.sq):[];if(p.ln0)p.free=unbound(p.ln0);
     if(p.zoom){this.zoomTo(m.from,m.to);this.later(()=>this.zoomOut(),delay+dur+p.hold)}
     if(p.banner&&ev.lines.length){const top=ev.lines.slice().sort((a,b)=>b.p-a.p)[0].t;this.banner(top,delay+dur*.5,dur*.5+p.hold+600)}
     if(!dur)return;
@@ -1711,10 +1759,11 @@ const Show={timers:[],lastZoom:-99,
     const fall=LAND_AT+(p.boom?BOOM_AT+300:0);
     if(p.trap)this.snap(p.trap,m,dur,delay+(p.land&&p.trap.sq===p.land.sq?fall+90:0));
     if(p.land)this.fall(p,delay+dur*.86+fall);
-    for(let i=0;i<(p.sp||[]).length;i+=2){const q=p.sp[i],o=[m.to,m.capSq,m.via].find(x=>x>=0&&cheb(x,q)===1);if(!i&&o>=0)this.ring(o,delay+dur*.84,'slime');this.spawn(o>=0?o:q,q,delay+dur*.86+i*35)}
+    for(let i=0;i<(p.sp||[]).length;i+=2){const q=p.sp[i],pk=p.pinch&&p.pinch.find(x=>C.typ(x.piece)==='m'&&cheb(x.sq,q)<=1);if(pk){this.spawn(pk.sq,q,pinAt(p)+230+i*35);continue}const o=[m.to,m.capSq,m.via].find(x=>x>=0&&cheb(x,q)===1);if(!i&&o>=0)this.ring(o,delay+dur*.84,'slime');this.spawn(o>=0?o:q,q,delay+dur*.86+i*35)}
     const f=m.flag;
     for(const[q,t]of p.morph||[])this.morph(q,t,delay+dur*.86);
     if(p.boom)this.blast(p,delay+dur*.86+BOOM_AT);
+    if(p.pinch)this.pinched(p);
     if(p.drag)this.dragged(p);
     for(const x of p.free||[])this.unlink(x,delay+dur*.8);
     for(const e of boardEl.querySelectorAll('.chl'))if(f==='C'?+e.dataset.a===m.from:[+e.dataset.a,+e.dataset.b].includes(m.to)){if(f==='C')this.bindc(e,p);else e.animate([{opacity:0},{opacity:0,offset:.86},{}],{duration:delay+dur})}
@@ -1722,6 +1771,7 @@ const Show={timers:[],lastZoom:-99,
     if(f==='S'){this.rocket(m,dur,delay);return}
     if(f==='E'){this.law(m,dur,delay);return}
     if(f==='X'){this.deal(m,dur,delay);return}
+    if(f==='U'){this.release(m,dur,delay);return}
     if(f==='C'){this.ring(m.from,delay,'pr');this.pop(m.from,delay);return}
     if(f==='J'){this.hops(p);if(ev.mate)this.topple(delay+dur+350);return}
     if(shot(m)){this.shell(p);return}
@@ -1909,7 +1959,7 @@ const Show={timers:[],lastZoom:-99,
     ],{duration:dur,delay,easing:'cubic-bezier(.45,.05,.3,1)',fill:'backwards'}).onfinish=()=>el.classList.remove('anim');
   },
   vanish(sq,p,at,sparks){
-    const host=sqEl(sq);if(!host)return;
+    const host=sqEl(sq);if(!host)return;const ci=(this.caged||[]).indexOf(sq);if(ci>=0){this.caged.splice(ci,1);this.jail(sq,p,at);return}
     const g=document.createElement('div');g.className='capghost';g.innerHTML=pieceSVG(p);host.appendChild(g);
     const total=at+440;
     g.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:at/total},{opacity:0,transform:'translateY(-22%) scale(1.4) rotate(16deg)'}],{duration:total,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();
@@ -2101,6 +2151,37 @@ const Show={timers:[],lastZoom:-99,
   },
   /* a loose copy of a chain over the board, for its last moment */
   loose(a,b,w,cls){const t=document.createElement('div');t.innerHTML=chainSVG(a,b,w,'fly '+(cls||''));const e=t.firstChild;boardEl.appendChild(e);return e},
+  /* two gold plates close on every piece caught between two of the Pincer King's */
+  pinched(p){
+    const{m}=p,W=G.v.W,at=pinAt(p);
+    p.pinch.forEach((x,i)=>{
+      const host=sqEl(x.sq);if(!host)return;const a=disp(x.sq),b=disp(m.to),flat=((a/W)|0)===((b/W)|0),t=at+i*70,T=t+440,ax=v=>flat?`translateX(${v}%)`:`translateY(${v}%)`;
+      if(x.dead){const g=document.createElement('div');g.className='capghost';g.innerHTML=pieceSVG(x.piece);host.appendChild(g);
+        g.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:(t+110)/T,easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,transform:flat?'scale(.34,1.16)':'scale(1.16,.34)',offset:(t+190)/T},{opacity:1,transform:flat?'scale(.24,1.1)':'scale(1.1,.24)',offset:(t+300)/T},{opacity:0,transform:flat?'scale(.02,1.2)':'scale(1.2,.02)'}],{duration:T,fill:'forwards'}).onfinish=()=>g.remove()}
+      else{const el=pieceEl(x.sq);if(el)el.animate([{transform:'none'},{transform:flat?'scale(.72,1.1)':'scale(1.1,.72)',offset:.35},{transform:flat?'scale(1.1,.95)':'scale(.95,1.1)',offset:.65},{transform:'none'}],{duration:420,delay:t+110})}
+      for(const s of[-1,1]){const c=document.createElement('i');c.className='clamp'+(flat?'':' v')+(s>0?' r':'');host.appendChild(c);const far=s*260,near=x.dead?s*-105:s*-20;
+        c.animate([{opacity:0,transform:ax(far)},{opacity:1,transform:ax(far*.7),offset:.18,easing:'cubic-bezier(.7,0,.9,.5)'},{opacity:1,transform:ax(near),offset:.4},{opacity:1,transform:ax(near*.9),offset:.62},{opacity:0,transform:ax(far*.6)}],{duration:560,delay:t-30,fill:'both'}).onfinish=()=>c.remove()}
+      this.ring(x.sq,t+190,x.dead?'cap':'pr');
+    });
+    if(G.mode==='bvb'||p.pinch.some(x=>x.dead&&VAL[C.typ(x.piece)]>=3))this.later(()=>this.shake(),at+190);
+  },
+  /* a cage drops on the taken piece and is carried off to the Jailer */
+  jail(sq,p,at){
+    const host=sqEl(sq);if(!host)return;const W=G.v.W,k=C.isW(p)?G.st.kb:G.st.kw,a=disp(sq),b=disp(k),x=(b%W-a%W)*100,y=(((b/W)|0)-((a/W)|0))*100,g=document.createElement('div'),n=100/Math.max(100,Math.hypot(x,y)),t=Math.max(1,at-60),T=t+920;
+    g.className='capghost jailed';g.innerHTML=pieceSVG(p)+`<i class="cage">${CAGE}</i>`;host.appendChild(g);
+    g.animate([{transform:'none',opacity:1},{transform:'none',opacity:1,offset:t/T},{transform:'translateY(-46%) scale(1.04)',opacity:1,offset:(t+210)/T},{transform:'translateY(-50%) scale(1.04)',opacity:1,offset:(t+400)/T,easing:'cubic-bezier(.5,0,.6,1)'},{transform:`translate(${x*(1-.12*n)}%,${y*(1-.12*n)-18}%) scale(.55)`,opacity:1,offset:(t+800)/T},{transform:`translate(${x}%,${y}%) scale(.2)`,opacity:0}],{duration:T,fill:'forwards'}).onfinish=()=>g.remove();
+    const c=g.lastChild;c.animate([{opacity:0,transform:'translateY(-110%)'},{opacity:1,transform:'translateY(-70%)',offset:.3,easing:'cubic-bezier(.6,0,1,.6)'},{opacity:1,transform:'translateY(4%)',offset:.8},{opacity:1,transform:'none'}],{duration:260,delay:t,fill:'both'});
+    this.ring(k,t+830,'pr');
+  },
+  /* the cage opens over the king and the prisoner hops out, turned */
+  release(m,dur,delay){
+    const W=G.v.W,a=disp(m.from),b=disp(m.to),x=(a%W-b%W)*100,y=(((a/W)|0)-((b/W)|0))*100,el=pieceEl(m.to),host=sqEl(m.from),w=C.isW(m.put),was=pieceSVG(w?m.put.toLowerCase():m.put.toUpperCase());this.ring(m.from,delay,'pr');
+    if(host){const c=document.createElement('i');c.className='cage up';c.innerHTML=CAGE;host.appendChild(c);
+      c.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'translateY(-14%) scale(.9)',offset:.22},{opacity:1,transform:'translateY(-14%) scale(.9)',offset:.36},{opacity:1,transform:'translateY(-70%) scale(.92)',offset:.55},{opacity:0,transform:'translateY(-110%) scale(.9)'}],{duration:dur,delay,fill:'both'}).onfinish=()=>c.remove()}
+    if(!el)return;const own=el.innerHTML;el.innerHTML=was;this.later(()=>{if(el.isConnected)el.innerHTML=own},delay+dur*.66);
+    el.classList.add('anim');el.animate([{opacity:0,transform:`translate(${x}%,${y}%) scale(.3)`},{opacity:0,transform:`translate(${x}%,${y-14}%) scale(.42)`,offset:.2},{opacity:1,transform:`translate(${x}%,${y-14}%) scale(.5)`,offset:.3},{opacity:1,transform:`translate(${x}%,${y-14}%) scale(.5)`,offset:.4,easing:'cubic-bezier(.3,.1,.6,1)'},{transform:`translate(${x*.5}%,${y*.5-60}%) scale(.95,1)`,offset:.56,easing:'cubic-bezier(.5,0,.8,.6)'},{transform:'scale(.06,1.08)',offset:.66},{transform:'scale(1.1,.9)',offset:.8},{opacity:1,transform:'none'}],{duration:dur,delay,fill:'backwards'}).onfinish=()=>el.classList.remove('anim');
+    this.ring(m.to,delay+dur*.7,'raise');
+  },
   /* a chain stretched too far: it glows, snaps in the middle and its links fall */
   unlink(x,at){
     const e=this.loose(x.a,x.b,x.w,'taut'),L=[...e.querySelectorAll('.l')],n=L.length,T=at+620;
@@ -2214,7 +2295,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261222u`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261222v`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -2334,6 +2415,14 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     if(low){const c=this.ctx,o=c.createOscillator(),g=c.createGain(),k=t+L;o.type='triangle';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(38,k+.25);this.env(t,g,.5,L+.4,.05);o.connect(g);g.connect(this.out);o.start(t);o.stop(k+.5);this.knock(k+.08,{freq:420,q:.6,dur:.16,gain:.9,body:62,bodyGain:1,bodyDur:.28})}
     else this.knock(t+L+.02,{freq:1700,q:3,dur:.07,gain:.8,body:210,bodyGain:.5});
   },
+  /* the Pincer King's plates: two pieces of metal meet, and a dull crunch */
+  clampS(ms,n=1){if(!this.ensure())return;for(let i=0;i<n;i++){const t=this.at(ms+i*70);this.knock(t,{freq:1650,q:7,dur:.09,gain:1,body:150,bodyGain:.8,bodyDur:.14});this.knock(t+.012,{freq:2900,q:9,dur:.12,gain:.5,body:0});this.knock(t+.09,{freq:520,q:.8,dur:.12,gain:.7,body:78,bodyGain:.6})}},
+  /* the Jailer's cage: it falls shut, or (open) a key turns and the door swings */
+  cage(ms,open){
+    if(!this.ensure())return;const t=this.at(ms);
+    if(open){for(const[d,f]of[[0,3300],[.06,3900],[.13,3500]])this.knock(t+d,{freq:f,q:8,dur:.03,gain:.4,body:0});this.knock(t+.24,{freq:1200,q:5,dur:.07,gain:.8,body:230,bodyGain:.4});this.tone(t+.34,523.3,.35,{type:'triangle',gain:.09});this.tone(t+.44,784,.45,{type:'triangle',gain:.09});return}
+    for(let i=0;i<4;i++)this.knock(t+i*.016,{freq:1500+i*520,q:11,dur:.16-.02*i,gain:.6,body:i?0:125,bodyGain:.8,bodyDur:.2});this.knock(t+.2,{freq:3100,q:8,dur:.03,gain:.35,body:0});this.knock(t+.27,{freq:2300,q:7,dur:.04,gain:.35,body:0});
+  },
   /* one disc set down on another */
   stack(ms){if(!this.ensure())return;const t=this.at(ms);this.knock(t,{freq:1500,q:1.6,dur:.05,gain:1,body:260,bodyGain:.7});this.tone(t+.03,784,.35,{type:'triangle',gain:.11});this.tone(t+.12,1174.7,.45,{type:'triangle',gain:.11});this.tone(t+.21,1568,.5,{type:'triangle',gain:.09})},
   /* the cannon: a heavy report, the ball's falling whistle, and the hit at `to` */
@@ -2380,6 +2469,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     else if(f==='E')this.gavel(when(.42));
     else if(f==='C')this.links(when(.06),plan&&plan.dur?plan.dur*.45:260,12);
     else if(f==='J')m.caps.forEach((q,i)=>{const n=m.caps.length,k=.86*(i+.72)/n;this.capture(when(k),VAL[C.typ([m.captured,m.cap1,m.cap2][i])]);if(i<n-1)this.move(when(.86*(i+1)/n))});
+    else if(f==='U'){this.cage(when(.12),true);this.move(when(.8))}
     else if(f==='X')this.cards(when(.05),plan&&plan.dur||300);
     else if(shot(m))this.cannon(when(.1),when(.5));
     else if(f==='p'&&m.from===m.to){}
@@ -2417,6 +2507,8 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     if(plan&&plan.morph&&plan.morph.length&&!fx.boom)this.mirror(land+180);
     if(fx.sp)this.blob(land+40,true);
     if(fx.bind)this.file('bind',land+260);
+    if(fx.pinch)this.clampS(plan&&plan.dur?pinAt(plan)+190:0,fx.pinch.length);
+    if(fx.jail)this.cage(plan&&plan.dur?land+110:60);
     if(fx.drag)this.links(plan&&plan.dur?dragAt(plan):0,380,9,true);
     if(fx.free&&!fx.drag){this.knock(this.ensure()?this.at(land):0,{freq:2100,q:2,dur:.09,gain:1,body:300,bodyGain:.5});this.links(land+40,220,5)}
     if(fx.crown)this.stack(land+80);
@@ -3146,6 +3238,10 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:33,date:'22 ธ.ค. 2026',title:'ราชาหมากหนีบ และราชาผู้คุมเชลย',go:'kingdom:hire',notes:[
+    'ราชาหมากหนีบ (500): เดินไปขนาบศัตรูกับพวกเราอีกตัวในแนวตรง ตัวที่อยู่ตรงกลางตายทันที ยกเว้นคิงกับควีน',
+    'ราชาผู้คุมเชลย (500): ศัตรูแต้มไม่เกิน 3 ที่เรากินจะเข้าคุก ปล่อยออกมาเป็นหมากของเราได้ 3 ครั้งต่อเกม',
+    'ทั้งสองตัวมีด่านสอน คลิปสกิล เสียง และใช้ในทัพของฉันกับทัพบอทสุ่มได้']},
   {v:32,date:'22 ธ.ค. 2026',title:'โซ่วิญญาณ หมากฮอส และปืนใหญ่ยิงไกลขึ้น',go:'kingdom:hire',notes:[
     'โซ่วิญญาณ (170): ผูกศัตรูไว้ 1 ตัว ถ้าโซ่ตาย ตัวที่ผูกไว้ตายตาม เดินหนีห่างเกิน 4 ช่องโซ่ขาด',
     'หมากฮอส (140): ทหารแถวหน้า เดินทแยง กระโดดกินต่อกันได้ 3 ตัวในตาเดียว ถึงแถวสุดท้ายกลายเป็นฮอส',
@@ -3448,7 +3544,7 @@ function clipDraw(c,plan){
   for(const[q,cls]of c.marks){const e=c.board.querySelector(`[data-sq="${q}"]`);if(e)e.classList.add(cls)}
 }
 function clipAim(c,sel,x){
-  c.legal=C.legalMoves(c.st);c.sel=sel?kq(sel):-1;c.mode2=x&&x.mode||null;c.sum=x&&x.sum?x.sum.map(([a,b])=>[kq(a),kq(b)]):x&&(x.f==='W'||x.f==='P')?[kq(x.mv.slice(2,4)),...(x.and?[kq(x.and)]:[])]:[];c.callK=x&&x.mode==='call'?kq(x.mv.slice(0,2)):x&&x.mode==='mag'&&x.via?kq(x.via):-1;
+  c.legal=C.legalMoves(c.st);c.sel=sel?kq(sel):-1;c.mode2=x&&x.mode||null;c.sum=x&&x.sum?x.sum.map(([a,b])=>[kq(a),kq(b)]):x&&(x.f==='W'||x.f==='P')?[kq(x.mv.slice(2,4)),...(x.and?[kq(x.and)]:[])]:[];c.callK=x&&x.mode==='call'?kq(x.mv.slice(0,2)):x&&x.mode==='mag'&&x.via?kq(x.via):x&&x.mode==='free'?x.slot||0:-1;
 }
 function clipReset(c){c.st=C.fromFEN(sceneFEN(c.s),KV);c.last=null;c.marks=[];clipAim(c)}
 async function clipRun(c){
@@ -3470,8 +3566,8 @@ async function clipRun(c){
       if(x.mark)c.marks=[[m.from,x.mark],[m.to,x.mark]];
       const k0={w:{...c.st.kx.w},b:{...c.st.kx.b}},mi0={...c.st.mi},ln0=c.st.cn?C.chainsOf(c.st):null,u=C.make(c.st,m),ph=phaseChanges(k0,c.st.kx);c.last=m;clipAim(c);
       const ms=reducedMotion()?0:shot(m)?SHOT_MS:m.flag==='J'?jumpMs(m)*1.25:SKILL_MS[m.flag]||520;
-      clipDraw(c,{m,ev:{},dur:ms,delay:0,hold:0,zoom:false,banner:false,ph,trap:u&&u.trap,sp:u&&u.sp||[],boom:u&&u.boom,burnt:u&&u.burnt,land:u&&u.land,spb:u&&u.spb||[],morph:morphs(mi0,c.st),dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null,drag:u&&u.drag,crown:u&&u.crown,ln0});
-      await wait(ph.length&&ms?2300:Math.max(u&&u.drag&&ms?1900:u&&u.boom&&ms?1900:u&&u.land&&ms?1500:1150,skillTail(m.flag,ms)+350));
+      clipDraw(c,{m,ev:{},dur:ms,delay:0,hold:0,zoom:false,banner:false,ph,trap:u&&u.trap,sp:u&&u.sp||[],boom:u&&u.boom,burnt:u&&u.burnt,land:u&&u.land,spb:u&&u.spb||[],morph:morphs(mi0,c.st),dec:u&&u.dec?u.dec.filter(d=>d[2]):[],bump:-1,sac:u&&u.sac?[u.sac[0],u.sac[1]]:null,drag:u&&u.drag,crown:u&&u.crown,pinch:u&&u.pinch,jail:u&&u.jail,ln0});
+      await wait(ph.length&&ms?2300:Math.max(u&&(u.jail||u.pinch)&&ms?1700:0,u&&u.drag&&ms?1900:u&&u.boom&&ms?1900:u&&u.land&&ms?1500:1150,skillTail(m.flag,ms)+350));
     }
     await wait(900);
   }
@@ -3531,7 +3627,7 @@ function buyItem(d){
    The game in progress is set aside in keep and put back on the way out. */
 const TUT_GOLD=50,tutDone=id=>K.tut.includes(id),tutIds=()=>Object.keys(HEROES).filter(id=>id!=='Kf'||K.kings.includes('f'));
 const heroName=id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name,heroIcon=id=>id[0]==='K'?kingIcon(id[1]):sk(id[1].toUpperCase());
-const SK_BTN={C:'chain',X:'swap',S:'sky',E:'law',H:'mag',F:'fuse',T:'trap',a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
+const SK_BTN={U:'free',C:'chain',X:'swap',S:'sky',E:'law',H:'mag',F:'fuse',T:'trap',a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
 const Tut={
   on:false,id:'',from:'lobby',keep:null,run:0,part:0,step:0,parts:[],wait:'',m:null,st0:'',msg:'',bad:false,help:0,gold:0,
   start(id,from){
@@ -3633,6 +3729,7 @@ const Tut={
     const tap=(q,t)=>{this.mark(q,'tgo');return t};
     const press=e=>{e.classList.add('tgo-b');return`กดปุ่ม "${(e.firstChild?e.firstChild.textContent:'').replace(/\(.*\)/,'').trim()}"`};
     if(G.sel!==from)return tap(from,`แตะ${this.nm(pcAt(from))} ที่ช่อง ${at(from)}`);
+    if(f==='U'&&!(G.mode2==='free'&&G.callK===m.slot)){const b=$(`#skillCard [data-sk="${G.mode2?'cancel':'free'+m.slot}"]`);if(b)return press(b)}
     if(k&&(f==='G'||f==='p'||f==='F'||G.mode2!==k)){
       const b=$(`#skillCard [data-sk="${G.mode2?'cancel':k}"]`);if(b)return press(b);
     }
