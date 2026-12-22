@@ -837,3 +837,22 @@ body[data-mode="tut"] :is(.player,.moves-card,.actions,.status,#btnNew){display:
 .pfall{position:absolute;inset:0;z-index:8;pointer-events:none;transform-origin:50% 100%}
 .pfall svg{width:100%;height:100%;display:block;overflow:visible;stroke:#2C5C9C;stroke-width:1;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(120,190,255,.9))}
 .pfall .a{fill:#AAD8FF}.pfall .b{fill:#CEC2FF}.pfall .c{fill:#F0FAFF}
+/* Sky Anvil: the square it will strike (red when an enemy stands there), and chips thrown out as it lands */
+.sq .skyt{position:absolute;inset:3%;z-index:4;pointer-events:none}
+.skyt svg{display:block;width:100%;height:100%;overflow:visible}
+.skyt .rg{fill:none;stroke:#2B66B8;stroke-width:3;stroke-dasharray:5 3.64;filter:drop-shadow(0 0 1px #fff);transform-origin:20px 20px;animation:skyt 5s linear infinite}
+.skyt .an{fill:#FBF8F1;stroke:#2A2622;stroke-width:1.4;stroke-linejoin:round}
+.skyt.sb .an{fill:#2A2622;stroke:#FBF8F1}
+.skyt.sb .rg{stroke:#8A3FB8}
+.sq .skyt.hot .rg{stroke:#D8341F}
+.sq:has(>.pc) .skyt .an{transform:translate(19px,-3px) scale(.62)}
+.sq.skym{box-shadow:inset 0 0 0 999px rgba(43,102,184,.16)}
+.sq.skym:has(.hot){box-shadow:inset 0 0 0 999px rgba(216,52,31,.24)}
+@keyframes skyt{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.skyt .rg{animation:none}}
+.skchip{position:absolute;left:50%;top:62%;width:11%;height:8%;background:#7A5A3C;box-shadow:0 0 0 1px rgba(40,26,14,.5);border-radius:20%;z-index:7;pointer-events:none}
+/* Lawgiver: a piece held by a decree is greyed, taped over, and carries a red wax seal with the turns left */
+.sq.frozen.law .pc{filter:grayscale(.85) drop-shadow(0 0 2px #C9962E);opacity:.72}
+.sq.frozen.law::before{content:"";position:absolute;left:3%;right:3%;top:56%;height:17%;z-index:5;transform:rotate(-13deg);pointer-events:none;background:linear-gradient(#A8281E 0 14%,#F6E8C2 14% 86%,#A8281E 86%);box-shadow:0 1px 2px rgba(0,0,0,.45);border-radius:1px}
+.sq .frz.law{background:#A8281E;box-shadow:0 0 0 1.5px #F2CF6B,0 0 0 3px rgba(80,14,8,.85)}
+.gk::after{background:none;box-shadow:inset 0 0 0 2.5px #2B66B8}
