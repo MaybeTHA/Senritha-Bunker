@@ -397,13 +397,15 @@ function play(m,animate=true,score=null){
   const ev=describe(m,mover,san,prev,score);
   const plan=animate?Show.plan(m,ev):null;
   if(plan){plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null}
-  if(kx0&&G.mode!=='bvb')for(const c of['w','b']){const a=kx0[c],b=G.st.kx[c];if(a.t!=='v'||a.l===b.l)continue;
-    toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${b.l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
-  if(kx0&&G.mode!=='bvb'&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
+  const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
+  if(kx0)for(const c of['w','b']){const a=kx0[c],b=G.st.kx[c];if(a.t!=='v'||a.l===b.l)continue;
+    fx[b.l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${b.l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
+  if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&G.st.kx[mover].r&&m.flag!=='z')fx.bind=true;
+  if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb')toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);
-  Sfx.onMove(m,ev,plan&&plan.dur?plan.delay+plan.dur*.86:0); /* sound lands with the piece */
+  Sfx.onMove(m,ev,plan,fx);
   if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
   if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
   else if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
@@ -552,7 +554,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261222j');
+    worker=new Worker('engine.js?v=20261222k');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1443,7 +1445,10 @@ function renderEval(){
 }
 
 /* ---------- Sound effects: synthesised with Web Audio, no audio files ---------- */
-const Sfx={ctx:null,out:null,noise:null,
+/* recorded files for Luminosity (l) and Void Monarch (v), made by sfx/make: [second of the hit, length, volume]. Any that has not loaded falls back to the synthesised sound */
+const SMP={l:{witness:[.57,2.3,.45],brilliance:[.6,2.7,.5],annihilate:[.4,1.7,.38],lightspeed:[.3,.85,.26],prism:[.21,1.4,.26]},
+  v:{bind:[.14,1.7,.3],forge:[.26,1.8,.34],shell:[.14,1,.36],call:[.14,.95,.26],pin:[.14,2,.42],unseal:[.55,3,.52],spent:[.05,2.3,.36]}};
+const Sfx={ctx:null,out:null,noise:null,buf:{},
   ensure(){
     if(!settings.sfx)return null;
     if(!this.ctx){
@@ -1457,7 +1462,23 @@ const Sfx={ctx:null,out:null,noise:null,
       this.noise=b;
     }
     if(this.ctx.state==='suspended')this.ctx.resume();
+    if(G.st&&G.v.kd)for(const c of['w','b']){const t=G.st.kx[c].t;if(t==='l')this.load('l');else if(t==='v'||t==='f')this.load('v')}
     return this.ctx;
+  },
+  /* fetched once, only when a king that needs them is on the board */
+  load(set){
+    for(const n in SMP[set]){
+      if(n in this.buf)continue;this.buf[n]=null;
+      fetch(`sfx/${n}.mp3?v=20261222k`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+    }
+  },
+  /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
+  file(n,ms){
+    if(!this.ensure())return true;const b=this.buf[n];if(!b)return false;
+    const c=this.ctx,[hit,len,gain]=SMP.l[n]||SMP.v[n],now=c.currentTime+.01,t=now+ms/1000-hit,skip=Math.max(0,now-t),at=Math.max(now,t);
+    const pad=b.duration-len>.02?1105/44100:0; /* some browsers leave the MP3 encoder's delay in */
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.setValueAtTime(skip?.0001:gain,at);if(skip)g.gain.linearRampToValueAtTime(gain,at+.008);
+    s.connect(g);g.connect(this.out);s.start(at,skip+pad);return true;
   },
   at(ms){return this.ctx.currentTime+.01+Math.max(0,ms)/1000},
   env(t,g,peak,dur,attack=.002){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur)},
@@ -1516,26 +1537,28 @@ const Sfx={ctx:null,out:null,noise:null,
     this.env(t+.26,g,.13,.5,.01);o.connect(f);f.connect(g);g.connect(this.out);o.start(t+.26);o.stop(t+.8);
   },
   glass(ms,n=3){if(!this.ensure())return;const t=this.at(ms);for(let i=0;i<n;i++)this.tone(t+i*.055,1318.5*Math.pow(1.122,i*2),.35,{type:'triangle',gain:.07})},
-  onMove(m,ev,land){
+  /* fx: what the move did to a Void Monarch's side (bind, forge, unseal, spent) */
+  onMove(m,ev,plan,fx={}){
     if(!settings.sfx)return;
+    const when=k=>plan&&plan.dur?plan.delay+plan.dur*k:0,land=when(.86); /* sound lands with the piece */
     const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
     if(f==='a')this.chime(land);
-    else if(f==='W'){this.beam(land-420);this.capture(land,val);if(m.cap1)this.capture(land+80,VAL[C.typ(m.cap1)])}
-    else if(f==='R'){this.beam(land-420);this.capture(land,val)}
-    else if(f==='N'){this.whoosh(land-560);this.capture(land-320,val);this.glass(land-300)}
-    else if(f==='L'){this.warp(land-260);this.move(land)}
-    else if(f==='P')this.glass(land-160,5);
+    else if(f==='W'){if(!this.file('witness',when(.75))){this.beam(land-420);this.capture(land,val);if(m.cap1)this.capture(land+80,VAL[C.typ(m.cap1)])}}
+    else if(f==='R'){if(!this.file('brilliance',when(.8))){this.beam(land-420);this.capture(land,val)}}
+    else if(f==='N'){if(!this.file('annihilate',when(.55))){this.whoosh(land-560);this.capture(land-320,val);this.glass(land-300)}}
+    else if(f==='L'){if(!this.file('lightspeed',when(.7)))this.warp(land-260);this.move(land)}
+    else if(f==='P'){if(!this.file('prism',when(.4)))this.glass(land-160,5)}
     else if(f==='i')this.whoosh(land-200);
     else if(f==='v'){if(seeHid(C.isW(m.piece)?'w':'b'))this.move(land)}
     else if(f==='x'){this.whoosh(land-200);this.capture(land,val)}
     else if(f==='o')this.capture(land,val);
-    else if(f==='j'){this.capture(land-60,3);this.eerie(land+40)}
-    else if(f==='u'){this.whoosh(land-200);this.eerie(land)}
-    else if(f==='z')this.eerie(land-60);
+    else if(f==='j'){this.capture(land-60,3);if(!this.file('shell',when(.45)))this.eerie(land+40)}
+    else if(f==='u'){if(!this.file('call',when(.4))){this.whoosh(land-200);this.eerie(land)}}
+    else if(f==='z'){if(!this.file('bind',plan&&plan.dur?plan.delay+140:0))this.eerie(land-60)}
     else if(f==='f')this.move(land);
     else if(f==='D'||f==='A'||f==='G')this.chime(land);
     else if(f==='B')this.capture(land-60,1);
-    else if(f==='d'){this.capture(land-80,5);this.eerie(land+40)}
+    else if(f==='d'){if(!this.file('pin',when(.45))){this.capture(land-80,5);this.eerie(land+40)}}
     else if(f==='s'){this.whoosh(land-260);this.capture(land,val)}
     else if(f==='r'){this.capture(land-120,val);this.eerie(land+60)}
     else if(f==='g')this.eerie(land-60);
@@ -1544,6 +1567,10 @@ const Sfx={ctx:null,out:null,noise:null,
     else if(m.flag==='k'||m.flag==='q')this.castle(land);
     else if(m.captured)this.capture(land,VAL[C.typ(m.captured)]);
     else this.move(land);
+    if(fx.bind)this.file('bind',land+260);
+    if(fx.forge)this.file('forge',land+60);
+    if(fx.unseal)this.file('unseal',land+550);
+    if(fx.spent)this.file('spent',land+200);
     if(m.promo)this.promote(land+90);
     if(G.bump>=0)this.capture(land+60,VAL.i);
     if(ev.check&&!ev.mate)this.check(land+130);
@@ -2261,6 +2288,10 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:24,date:'22 ธ.ค. 2026',title:'เสียงใหม่ของ Luminosity และ Void Monarch',notes:[
+    'Luminosity: เสียงใหม่ครบ 5 สกิล ตรงจังหวะกับแสงและดาบ',
+    'Void Monarch: เสียงใหม่ตอนเสก Void ตอนเรียก Void Knight ตอน Void Knight เสียเกราะ และตอนตัวที่กินราชาถูกตรึง',
+    'เพิ่มเสียงให้จังหวะที่เคยเงียบ: กำเนิด Void Knight ปลดผนึกเข้าเฟส 2 และหมดพลัง']},
   {v:23,date:'22 ธ.ค. 2026',title:'เอาคัตซีนออก',notes:[
     'เอาคัตซีนของ Void Monarch และ Luminosity ออก เกมเล่นต่อเนื่องเหมือนเดิม']},
   {v:22,date:'22 ธ.ค. 2026',title:'นาฬิกาแม่นขึ้น',notes:[
