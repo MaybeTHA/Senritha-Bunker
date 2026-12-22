@@ -248,6 +248,7 @@ function hit(v,b,sq,by,lf){
     for(const ray of v.R2[sq])for(const s of ray){const p=b[s];if(p){if(p===L&&(!lf||ok(s)))return true;break}}
     for(const s of v.KG[sq])if(b[s]===Y&&!(b.tired&&b.tired[by]===s)&&(!lf||ok(s)))return true;
     for(const ray of v.CA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Cn&&(!lf||ok(s)))return true;break}}
+    for(const s of v.KG[sq])if(b[s]===Zp&&(!lf||ok(s)))return true; /* a spearman stabs all eight squares around it */
     for(const ray of v.ZA[by][sq])for(const s of ray){const p=b[s];if(p){if(p===Zp&&(!lf||ok(s)))return true;break}}
     /* spearman stab through a blocker: a king with one of its own pawns between it and a spearman, in a line, is in check */
     const t=b[sq];
