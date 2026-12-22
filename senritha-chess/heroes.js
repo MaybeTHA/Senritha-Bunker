@@ -1,8 +1,8 @@
 /* Character pages: short facts, a move grid and skill clips. A clip is a scene the real engine plays, so it always
    follows the rules (every step must be a legal move).
    grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance.
-   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before); view [top-left square, size];
-   steps: {t caption, sel square shown selected, mode skill being aimed, mv "d2f3", f move flag, sum pairs of a summon,
+   scene: pos "Kd2 re5" pieces by square; turn; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before, fu lit barrels, mi what the mimics copy); view [top-left square, size];
+   steps: {t caption, sel square shown selected, mode skill being aimed (via the piece a magnet drags), mv "d2f3", f move flag, sum pairs of a summon,
    and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
 'use strict';
@@ -178,12 +178,41 @@ Um:{tag:'ถูกกินแล้วแตกเป็น 2 ตัว',grid:[
     {n:'รวมร่าง',d:'เดินสไลม์จิ๋วไปทับอีกตัว จะรวมกลับเป็นสไลม์ตัวใหญ่ที่แตกตัวได้อีก',
       s:{pos:K+'Jc4 Je4',view:['b6',5],steps:[{t:'ขยับมาอยู่ข้างกัน',mv:'c4d4'},{pass:1,t:'เดินทับอีกตัวเพื่อรวมร่าง',mv:'e4d4',f:'M'},{t:'กลับมาเป็นตัวใหญ่แล้ว',hold:1500}]}},
   ]},
+Ud:{tag:'จุดชนวน แล้วระเบิด 3x3',grid:['.....','..m..','.m@m.','.....','.....'],sym:'หน้าหรือข้าง 1 ช่อง',
+  pros:['ได้หลายตัวในครั้งเดียว','ศัตรูไม่กล้ายืนติดกัน','จุดแล้วใครมากินก็ตายด้วย'],cons:['กินไม่ได้และรุกคิงเองไม่ได้','ศัตรูมีเวลาหนี 1 ตา','ระเบิดโดนพวกเดียวกันด้วย','คิงไม่ตาย และคิงกินถังที่จุดแล้วได้'],
+  skills:[
+    {n:'จุดชนวน',d:'ใช้ 1 ตาจุดไฟ พอศัตรูเดินครบ 1 ตาจะระเบิดเอง ทุกตัวใน 3x3 ตาย ทั้งสองฝ่าย ยกเว้นคิง',
+      s:{pos:K+'Dd4 re5 nc5',view:['b7',6],steps:[{t:'ศัตรูติดถังอยู่ 2 ตัว',hold:1100},{t:'จุดชนวน ใช้ 1 ตา',mv:'d4d4',f:'F'},{t:'ศัตรูพาหนีได้แค่ตัวเดียว',mv:'e5e7'},{t:'ตัวที่เหลือโดนระเบิด',hold:1500}]}},
+    {n:'กินถังที่จุดแล้วตายไปด้วย',d:'ใครเดินมากินถังที่จุดแล้วจะตายไปพร้อมกัน ถังที่ยังไม่จุดโดนกินได้ตามปกติ',
+      s:{pos:K+'Dd4 bg7 ne4',turn:'b',fu:'d4',view:['c7',5],steps:[{t:'ถังติดไฟอยู่ ม้ากำลังจะโดน',hold:1400},{t:'บิชอปมากินเพื่อหยุดระเบิด',mv:'g7d4'},{t:'บิชอปตายไปด้วย',hold:1500}]}},
+  ]},
+Ug:{tag:'ดูดเข้า ผลักออก ได้ทุกตัว',grid:['.....','.mmm.','.m@m.','.mmm.','.....'],sym:'แบบคิง (กินไม่ได้)',
+  pros:['ลากศัตรูออกจากที่ยืนดีๆ ได้','ช่วยพวกเราหนีหรือดันไปข้างหน้า','ใช้ได้ทุกตาจากระยะ 4 ช่อง'],cons:['กินไม่ได้และรุกคิงเองไม่ได้','ลากคิงไม่ได้ และลากข้ามตัวอื่นไม่ได้','ตัวที่โดนลากยังเดินได้ปกติ'],
+  skills:[
+    {n:'ดูดเข้า',d:'เลือกหมากตัวแรกในแนวตรงหรือทแยงที่ห่างไม่เกิน 4 ช่อง แล้วดูดเข้ามา 1 ถึง 2 ช่อง',
+      s:{pos:K+'Rc8 Gf4 Pg5 bf8',view:['c8',6],steps:[{t:'บิชอปบังคิงอยู่',hold:1100},{t:'ดูดบิชอปออกมา เรือรุกคิงทันที',mode:'mag',via:'f8',mv:'f4f6',f:'H'},{t:'คิงต้องหนีก่อน',mv:'h8h7'},{t:'เบี้ยเก็บบิชอปได้เลย',mv:'g5f6'}]}},
+    {n:'ผลักออก',d:'ดันหมากออกไป 1 ถึง 2 ช่องในแนวเดิม หยุดเมื่อเจอตัวอื่นหรือกำแพง',
+      s:{pos:'Ke1 Ra1 Gc1 nc2 kh8',view:['a5',5],steps:[{t:'ม้ารุกคิงและเล็งเรือพร้อมกัน',hold:1300},{t:'ผลักม้าออกไป 2 ช่อง',mode:'mag',via:'c2',mv:'c1c4',f:'H'},{t:'พ้นทั้งคิงและเรือ',hold:1500}]}},
+    {n:'ใช้กับพวกเราได้',d:'ดูดพวกเรากลับมาหลบ หรือดันไปข้างหน้าก็ได้ เบี้ยลากถึงแถวสุดท้ายไม่ได้',
+      s:{pos:K+'Gd4 Pd5',view:['b8',6],steps:[{t:'ดันเบี้ยไปข้างหน้า 2 ช่อง',mode:'mag',via:'d5',mv:'d4d7',f:'H'},{t:'ศัตรูกันไม่ทัน',mv:'h8g7'},{t:'ตาหน้าเลื่อนขั้นได้เลย',mv:'d7d8'}]}},
+  ]},
+Ue:{tag:'เดินแบบตัวที่ศัตรูเพิ่งใช้',grid:['.....','.cmc.','..@..','.....','.....'],sym:'เปลี่ยนไปเรื่อยๆ',
+  pros:['ศัตรูใช้ตัวเก่ง เราก็เก่งตาม','ศัตรูต้องคิดก่อนเดินทุกตา','รุกคิงได้'],cons:['ศัตรูเลือกได้ว่าจะให้เราเป็นตัวอะไร','ตัววิ่งไกลไปได้แค่ 30% ของกระดาน','ไม่ได้สกิล และไม่เลื่อนขั้น','ศัตรูแก้รุกได้ด้วยการเดินหมากแบบอื่น เราจะเปลี่ยนร่างทันที'],
+  skills:[
+    {n:'เลียนแบบ',d:'ได้ท่าเดินและท่ากินของหมากที่ศัตรูเพิ่งใช้ รูปร่างเปลี่ยนตาม เริ่มเกมเป็นเบี้ย',
+      s:{pos:K+'Ed4 nf6 pc6 pb7',view:['b7',6],steps:[{t:'ตอนนี้เป็นเบี้ย',sel:'d4',hold:1300},{pass:1,t:'ศัตรูเดินม้า',mv:'f6g4'},{t:'กลายเป็นม้า กระโดดกินได้เลย',mv:'d4c6'}]}},
+    {n:'วิ่งไกลได้แค่ 30%',d:'ถ้าเป็นบิชอป เรือ หรือควีน จะไปได้ 2 ช่องบนกระดานเล็ก และ 4 ช่องบนกระดานใหญ่',
+      s:{pos:K+'Ed4 rg7 pd6',view:['b7',6],steps:[{pass:1,t:'ศัตรูเดินเรือ',mv:'g7g5'},{t:'กลายเป็นเรือที่ไปได้ 2 ช่อง',sel:'d4',hold:1700},{t:'กินในระยะได้',mv:'d4d6'}]}},
+    {n:'รุกคิงได้',d:'คิงที่อยู่ในระยะของร่างปัจจุบันถือว่าโดนรุก ศัตรูแก้ได้ด้วยการหนี กิน หรือเดินหมากแบบอื่นให้เราเปลี่ยนร่าง',
+      s:{pos:'Kh1 Eb4 ke6 qg7',view:['b7',6],steps:[{pass:1,t:'ศัตรูเดินควีน',mv:'g7g6'},{t:'เป็นควีนระยะ 2 ช่อง เดินไปรุกคิง',mv:'b4c4'},{t:'คิงหนี เราก็กลายเป็นคิงตาม',mv:'e6d7'},{t:'ศัตรูเดินอะไร เราเป็นตัวนั้น',hold:1500}]}},
+  ]},
 };
 /* ---------- Training levels ----------
    A level plays the character's skill scenes with the person making white's moves, then ends with a puzzle.
    LESSONS replaces the scenes where the clip's steps do not fit (Flow Mode has its own buttons: fl start, reset, commit; try = a trial move).
    A puzzle is one white turn; goal: take a type, kills n pieces, safe the piece that moved cannot be taken, keep a type of ours safe,
-   mate, aim a type we can shoot next turn, trap a type that a trap would kill on its way next turn, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
+   mate, aim a type we can shoot next turn, trap a type that a trap would kill on its way next turn,
+   boom points black must lose to a blast whatever it plays, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
 const LESSONS={Ko:[
   {n:'กระดานจำลอง',s:{pos:'Nc3 pd5 pe6 Kb2 kh8',kx:'wo',steps:[{t:'ญาณทัศน์ลองเดินก่อนได้',fl:'start'},{t:'ลองกินเบี้ยดู',try:'c3d5'},{t:'เห็นคำตอบแล้ว: ม้าจะโดนกินคืน',fl:'reset'},{t:'ลองท่าอื่นที่ปลอดภัย',try:'c3b5'},{t:'พอใจแล้วเดินจริงได้เลย',fl:'commit',mv:'c3b5'}]}},
   {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
@@ -207,6 +236,9 @@ Ul:{q:'บิชอปกำลังเล็งม้า กินเบี้
 Ui:{q:'แอสซาซินซ่อนอยู่ แทงตัวใหญ่ที่ไม่มีใครคุ้มกัน',h:'แทงแล้วจะปรากฏตัว ระวังโดนกินคืน',pos:K+'qe5 pd6 rc4 pc5 pb6',hid:'I=d4:3:b2',goal:{take:'r',safe:1},sol:[{mv:'d4c4',f:'x'}]},
 Ut:{q:'เรือเคยติดกับดักมาแล้ว และกำลังเล็งควีน ทำให้มันตายตอนมากินควีน',h:'วางกับดักบนทางที่เรือต้องวิ่งผ่าน',pos:K+'Qd1 Tc3 Pa2 Pg2 rd8 be7 pa6 ph7',tk:'d8',goal:{trap:'r',keep:'Q'},multi:1,sol:[{mv:'c3d4',f:'T'}]},
 Um:{q:'รุกฆาตในตาเดียวด้วยการรวมร่าง',h:'สไลม์ตัวใหญ่กินได้รอบตัว 8 ช่อง และบิชอปคุ้มกันช่องที่รวมร่างอยู่',pos:'Kh1 Jb7 Jc7 Bg2 ka7 re8 pg7',goal:{mate:1},sol:[{mv:'c7b7',f:'M'}]},
+Ud:{q:'จุดถังใบที่ศัตรูจะเสียเรือหรือแพงกว่านั้นแน่นอน ไม่ว่าจะหนียังไง',h:'ศัตรูพาหนีได้ตาละตัว ถังใบไหนติดตัวใหญ่ 2 ตัว',pos:'Kh2 De4 Dc4 Dg4 qf5 re5 bc5 nb5 pb4 bh5 pd6 pa6 kh8',goal:{boom:5},sol:[{mv:'e4e4',f:'F'}]},
+Ug:{q:'รุกฆาตในตาเดียวด้วยแม่เหล็ก',h:'นักรบบังแนวเรืออยู่ ลากออกไปให้ไกลพอจะกลับมาบังไม่ได้',pos:'Kh1 Ra8 Gc5 wf8 pf7 pg7 ph7 kg8',goal:{mate:1},sol:[{mv:'c5d6',f:'H'}]},
+Ue:{q:'ศัตรูเพิ่งเดินเรือ กินตัวที่ไม่มีใครคุ้มกัน',h:'ตอนนี้เป็นเรือที่ไปได้ 2 ช่อง ดูว่าตัวไหนไม่มีเบี้ยคุ้ม',pos:K+'Ed4 rd6 pc7 bf4 pg5 nb4 pg7',mi:'wr',goal:{kills:1,safe:1},sol:[{mv:'d4b4'}]},
 };
 /* can black take the white piece on square q next turn? returns the taker's square or -1 */
 function takenBy(C,st,q){
@@ -225,6 +257,12 @@ function goalMiss(C,st0,st,m,g){
   if(g.keep)st.board.forEach((p,q)=>{if(p&&g.keep.includes(p))chk.push(q)});
   for(const q of chk){const by=takenBy(C,st,q);if(by>=0)return{by,q}}
   if(g.trap){let hit=false;for(const x of C.legalMoves(st)){if(C.typ(x.piece)!==g.trap)continue;const u=C.make(st,x);hit=hit||!!(u.trap&&u.trap.dead);C.unmake(st,x,u)}return hit?'':'กับดักยังไม่ได้อยู่บนทางของมัน'}
+  if(g.boom){ /* whatever black plays, it loses at least this much to the fire */
+    const val=s=>s.board.reduce((n,p)=>n+(p&&!C.isW(p)&&C.typ(p)!=='k'?C.PTS[C.typ(p)]:0),0),v0=val(st);let low=99;
+    if(m.flag!=='F')return'ยังไม่ได้จุดชนวน';
+    for(const x of C.legalMoves(st)){const u=C.make(st,x);low=Math.min(low,v0-val(st));C.unmake(st,x,u)}
+    return low>=g.boom?'':`ศัตรูหนีได้ จะเสียแค่ ${low} แต้ม`;
+  }
   if(g.aim||g.void6){
     const n=passTurn(C,st);
     if(g.aim)return C.legalMoves(n).some(x=>x.flag==='s'&&C.typ(n.board[x.to])===g.aim)?'':'ตาหน้ายังยิงไม่ถึง';
@@ -238,7 +276,7 @@ function sceneFEN(s){
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||''];
+  const x=['','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
