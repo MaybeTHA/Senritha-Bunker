@@ -898,3 +898,31 @@ body[data-variant="siege"] .side{height:calc(var(--bs)*1.25)}
 .sg-rules span:has(i+i) i{width:31px;height:31px}
 .sg-rules i svg{display:block;width:100%;height:100%}
 .sg-rules p{margin:0;font-size:14px;line-height:1.5}
+
+/* ---------- Sinking island: water, the cracked ring that goes under next, the foam at the shore ---------- */
+.seg.wrap{flex-wrap:wrap}
+@media (max-width:480px){.seg.wrap button{flex:1 0 calc(50% - 4px)}}
+.sq.wet,.flood{background:#2F7F9F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23BFE6F0' stroke-opacity='.4' stroke-width='1.6'%3E%3Cpath d='M0 12c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4M0 32c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4'/%3E%3Cpath d='M0 22c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4' stroke-opacity='.18'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%}
+.sq.wet.d{background-color:#2A7493}
+.sq.wet::before{display:none}
+.sq.wet .co{color:rgba(225,244,250,.75)}
+.flood{position:absolute;inset:0;z-index:1}
+.shore{position:absolute;z-index:1;pointer-events:none;border-radius:3px;box-shadow:0 0 0 calc(var(--bs)*.0045) rgba(240,251,255,.9),0 0 0 calc(var(--bs)*.012) rgba(190,232,243,.45);animation:foam 2.4s ease-in-out infinite alternate}
+@keyframes foam{from{opacity:.55}to{opacity:1}}
+.rimc{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.rimc svg,.dryc svg,.rimd svg{display:block;width:100%;height:100%;fill:none;stroke:#3B2A1C;stroke-width:1.5;stroke-linejoin:round}
+.rimc.k1{transform:rotate(90deg)}.rimc.k2{transform:rotate(180deg)}.rimc.k3{transform:rotate(270deg)}
+.board.tide .rimc{opacity:.85}
+.board.tide .rimc svg{stroke-width:2}
+.board.tide2 .sq.rim .rimc{animation:rim .7s ease-in-out infinite alternate}
+@keyframes rim{from{background:rgba(47,127,159,.15)}to{background:rgba(47,127,159,.6)}}
+.dryc{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--light)}
+.dryc.d{background:var(--dark)}
+.dryc svg{stroke-width:2.2}
+.ring.foam{inset:-2%;border-width:3px;border-color:rgba(232,248,252,.9)}
+.bub{position:absolute;top:52%;width:13%;height:13%;border-radius:50%;border:1.5px solid rgba(235,250,255,.95);background:rgba(200,236,246,.35);z-index:3;pointer-events:none;opacity:0}
+.siege-bar.tide .sg-track i{background:#2F7F9F}
+.sg-rules .rimd{background:var(--light);border-radius:6px;overflow:hidden}
+.sg-rules .rimd svg{stroke-width:2.2}
+@media (prefers-reduced-motion:reduce){.shore{animation:none}.board.tide2 .sq.rim .rimc{animation:none;background:rgba(47,127,159,.45)}}
+html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}

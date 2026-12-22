@@ -21,6 +21,9 @@
 (function(root){
 'use strict';
 
+/* the sinking island: moves between two rises of the water, and the move after which the pieces are counted */
+const TIDE=17,TIDE_END=85;
+const isleLevel=pn=>Math.min(4,Math.floor(pn/TIDE));
 const FILES='abcdefghijklmnopqrstuvwxyz';
 const isW=p=>p<'a';
 const typ=p=>p.toLowerCase();
@@ -163,6 +166,10 @@ function fromFEN(fen,v){
   const pl2={w:[],b:[]},pos=new Int16Array(v.N).fill(-1);
   for(let s=0;s<v.N;s++){const p=board[s];if(p){const L=pl2[isW(p)?'w':'b'];pos[s]=L.length;L.push(s)}}
   const st={v,board,turn,castle,ep,epPawn,half:+h||0,full:+fu||1,kw:board.indexOf('K'),kb:board.indexOf('k'),pl:pl2,pos,hl:0,hh:0,epHashed:false};
+  if(v.isle){ /* how far the water is up follows from the number of moves made */
+    st.pn=2*(st.full-1)+(turn==='b'?1:0);st.v=v.isle.lv[isleLevel(st.pn)];if(st.v.isle.n)st.castle=0;
+    for(let s=0;s<v.N;s++)if(board[s]&&typ(board[s])!=='k'&&v.isle.at[s]<=st.v.isle.n){plRemove(st,isW(board[s])?'w':'b',s);board[s]=null}
+  }
   if(v.kd)readExtra(st,x);
   rehash(st);
   return st;
@@ -362,9 +369,15 @@ function fuseCheck(st){
   const us=st.turn;if(!st.v.kd||!st.fun[other(us)])return false;
   const nt=st.noT;st.noT=1;const ks=kingSq(st,us),m=mv(ks,ks,st.board[ks],null,'p'),u=makeK0(st,m),r=st.turn!==us&&exposed(st,us);unmakeK(st,m,u);st.noT=nt;return r;
 }
-function inCheck(st){return exposed(st,st.turn)||fuseCheck(st)}
+/* the sinking island: is a side's king lost to the water? Under it already, or on a square that goes down before that side can move away again
+   (c to move: this move is its last before the water rises; c has just moved: the next move brings the water) */
+function awash(st,c){
+  const I=st.v.isle;if(!I)return false;
+  const a=I.at[kingSq(st,c)];return a<=I.n||a===I.n+1&&TIDE-st.pn%TIDE<=(c===st.turn?2:1);
+}
+function inCheck(st){return exposed(st,st.turn)||fuseCheck(st)||awash(st,st.turn)}
 /* after a move of ours: is our king in check? In the middle of a turn, stopping there must be safe as well */
-const unsafe=(st,us)=>exposed(st,us)||st.turn===us&&fuseCheck(st);
+const unsafe=(st,us)=>exposed(st,us)||st.turn===us&&fuseCheck(st)||awash(st,us);
 /* the row of a side's most advanced piece other than its king, -1 if it has none */
 function princeFront(v,b,c){
   const w=c==='w',K=w?'K':'k';let f=-1;
@@ -594,7 +607,7 @@ function gen(st,capsOnly,bot){
     if(t==='x')continue; /* a castle wall (siege) never moves */
     if(v.kd&&st.fz[s])continue; /* frozen */
     if(t==='p'){
-      const dir=w?-W:W,promoRow=w?0:v.H-1,one=s+dir;
+      const dir=w?-W:W,shore=v.isle?v.isle.shore:0,promoRow=w?shore:v.H-1-shore,one=s+dir; /* on the island: the last dry row */
       if(((s/W)|0)===promoRow)continue; /* a Void Knight turned back into a pawn on the far rank stays there */
       const vp=v.kd&&st.vd[s]===1,PQ=v.kd&&st.kx[us].t==='v'?(capsOnly?'r':'rbn'):(capsOnly?'q':'qrbn'); /* a Void pawn becomes a Void Knight instead of promoting; a Void Monarch's side never gets a queen */
       const push=(to,cap,flag)=>{if(((to/W)|0)===promoRow){if(vp)out.push(mv(s,to,p,cap,flag,w?'V':'v'));else for(const q of PQ)out.push(mv(s,to,p,cap,flag,w?q.toUpperCase():q))}else out.push(mv(s,to,p,cap,flag))};
@@ -1218,6 +1231,13 @@ function make(st,m){
   st.half=(m.piece==='P'||m.piece==='p'||m.captured)?0:st.half+1;
   if(us==='b')st.full++;
   st.turn=them;a^=Z.lo[Z.side];h^=Z.hi[Z.side];
+  if(v.isle&&++st.pn%TIDE===0&&v.isle.n<4){ /* the water rises: the next ring goes under with what stands on it (a king there makes the move illegal) */
+    u.v=v;u.sunk=[];
+    for(const q of v.isle.ring){const p=b[q];if(!p||p==='K'||p==='k')continue;u.sunk.push([q,p]);plRemove(st,isW(p)?'w':'b',q);b[q]=null;i=PI[p]*N+q;a^=Z.lo[i];h^=Z.hi[i]}
+    if(st.castle){a^=Z.lo[Z.castle+st.castle]^Z.lo[Z.castle];h^=Z.hi[Z.castle+st.castle]^Z.hi[Z.castle];st.castle=0}
+    if(st.epPawn>=0&&!b[st.epPawn]){st.ep=NONE;st.epPawn=-1}
+    st.v=v.isle.lv[v.isle.n+1];
+  }
   st.epHashed=st.ep.length>0&&epCapturable(st);
   if(st.epHashed)for(const s of st.ep){a^=Z.lo[Z.ep+s];h^=Z.hi[Z.ep+s]}
   st.hl=a;st.hh=h;
@@ -1226,6 +1246,7 @@ function make(st,m){
 function unmake(st,m,u){
   if(st.v.kd)return unmakeK(st,m,u);
   const b=st.board;
+  if(st.v.isle){st.pn--;if(u.sunk){st.v=u.v;for(let j=u.sunk.length-1;j>=0;j--){const[q,p]=u.sunk[j];b[q]=p;plAdd(st,isW(p)?'w':'b',q)}}}
   st.turn=other(st.turn);if(st.turn==='b')st.full--;
   const us=st.turn,them=other(us);
   st.castle=u.castle;st.ep=u.ep;st.epPawn=u.epPawn;st.half=u.half;st.hl=u.hl;st.hh=u.hh;st.epHashed=u.epHashed;
@@ -1246,9 +1267,10 @@ function makeNull(st){
   st.ep=NONE;st.epPawn=-1;st.epHashed=false;
   st.turn=other(st.turn);a^=Z.lo[Z.side];h^=Z.hi[Z.side];
   st.hl=a;st.hh=h;
+  if(st.v.isle)st.pn++;
   return u;
 }
-function unmakeNull(st,u){st.turn=other(st.turn);st.ep=u.ep;st.epPawn=u.epPawn;st.hl=u.hl;st.hh=u.hh;st.epHashed=u.epHashed}
+function unmakeNull(st,u){if(st.v.isle)st.pn--;st.turn=other(st.turn);st.ep=u.ep;st.epPawn=u.epPawn;st.hl=u.hl;st.hh=u.hh;st.epHashed=u.epHashed}
 function legalMoves(st,bot){
   const us=st.turn,out=[];
   const nt=st.noT;st.noT=1; /* the other side's traps are unknown to the mover: the list must not tell of them */
@@ -1462,6 +1484,10 @@ function evaluate(st){
     for(const q of T){if(attacked(v,b,q,'w',st.life))sc+=30;if(!attacked(v,b,q,'b',st.life))sc+=60}
     for(const s of st.pl.w){const t=typ(b[s]);if(t!=='k'&&t!=='p')sc+=3*(H-Math.min(cheb(v,s,T[0]),cheb(v,s,T[1])))}
   }
+  if(v.isle&&v.isle.n<4){ /* what stands on a cracked square is worth less the nearer the water is; a king there should be on its way out */
+    const near=TIDE-st.pn%TIDE,left=near+1>>1,f=near<=2?.8:left<=2?.45:left<=4?.2:.06;
+    for(const q of v.isle.ring){const p=b[q];if(!p)continue;const t=typ(p),x=t==='k'?25*Math.max(1,9-left):Math.round(PV[t]*f);sc+=isW(p)?-x:x}
+  }
   if(st.ghost)sc+=ghostTerm(st);
   return(st.turn==='w'?sc:-sc)+10; /* small bonus for having the move */
 }
@@ -1510,6 +1536,24 @@ function siegeScore(st,ply){
   return e.winner===st.turn?MATE-ply:-MATE+ply;
 }
 
+/* ---------- The sinking island ----------
+   The plain 8x8 armies on a board that goes under from the edges: every TIDE moves (both sides' counted together) the next ring sinks with all
+   that stands on it: files a h, ranks 1 8, files b g, ranks 2 7, which leaves 4x4. v.isle.lv holds one board per water level, with the wet squares
+   taken out of all its lines (v.KN, v.RR and so on), so water blocks lines and nothing ever lands on it; st.v is the one for now, st.pn the moves made.
+   A king must be off a cracked square with its side's last move before the water (awash). A pawn promotes on the last dry row; one that stands
+   there already when the water comes stays where it is. No move loses, checked or not. After TIDE_END moves the pieces left are counted (PTS).
+   No repetition, 50 moves or bare kings: the water ends the game. */
+function points(st,c){let n=0;for(const s of st.pl[c]){const t=typ(st.board[s]);if(t!=='k')n+=PTS[t]}return n}
+function isleEnd(st){
+  if(!st.v.isle||st.pn<TIDE_END)return null;
+  const d=points(st,'w')-points(st,'b');return{winner:d>0?'w':d<0?'b':null,reason:'points'};
+}
+function isleScore(st,ply){
+  const e=isleEnd(st);if(!e)return null;
+  if(!legalMoves(st).length)return-MATE+ply;
+  return e.winner?e.winner===st.turn?MATE-ply:-MATE+ply:0;
+}
+
 /* ---------- Search ---------- */
 const MATE=100000,INF=1e9,EXACT=0,LOWER=1,UPPER=2;
 const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,z:15,d:16,j:17,u:18,f:19,D:20,A:21,B:22,G:23,L:24,N:25,R:26,W:27,P:29,T:30,M:31,F:14,H:32,S:33,E:34};
@@ -1551,6 +1595,7 @@ function think(fen,opt){
   function qs(alpha,beta,qd=0){
     if(tick())return 0;
     if(v.siege){const e=siegeScore(st,50);if(e!==null)return e}
+    if(v.isle){const e=isleScore(st,50);if(e!==null)return e}
     const stand=evaluate(st);
     if(stand>=beta||qd>=12)return stand; /* raises keep the material count, so captures alone may not end */
     if(stand>alpha)alpha=stand;
@@ -1568,8 +1613,9 @@ function think(fen,opt){
   }
   function ab(depth,alpha,beta,ply,allowNull){
     if(tick())return 0;
-    const h=v.siege?((st.hh^Math.imul(st.full,0x9E3779B1))&0xFFFFF)*4294967296+(st.hl>>>0):hval(st); /* in a siege the turn number matters, and nothing is a draw */
+    const h=v.siege||v.isle?((st.hh^Math.imul(v.isle?st.pn:st.full,0x9E3779B1))&0xFFFFF)*4294967296+(st.hl>>>0):hval(st); /* in a siege and on the island the turn number matters, and nothing repeated is a draw */
     if(v.siege){const e=ply>0?siegeScore(st,ply):null;if(e!==null)return e}
+    else if(v.isle){const e=ply>0?isleScore(st,ply):null;if(e!==null)return e}
     else if(ply>0&&(st.half>=100||seen.has(h)||path.includes(h)))return 0;
     const us=st.turn,them=other(us),chk=inCheck(st);
     if(chk&&ply<60)depth++;
@@ -1582,7 +1628,7 @@ function think(fen,opt){
         if(e.f===EXACT||(e.f===LOWER&&s>=beta)||(e.f===UPPER&&s<=alpha))return s}}
     const stat=chk?-INF:evaluate(st);
     /* null move: if passing still beats beta, this position is good enough to cut */
-    if(allowNull&&!pv&&!chk&&depth>=3&&!(st.chain>=0)&&!(st.ext>=0)&&st.cmd===-1&&!(v.kd&&(st.pz[them]>=0||st.fun[them]||st.sky[us]))&&stat>=beta&&Math.abs(beta)<MATE-1000&&hasPieces(st,us)){
+    if(allowNull&&!pv&&!chk&&depth>=3&&!(st.chain>=0)&&!(st.ext>=0)&&st.cmd===-1&&!(v.kd&&(st.pz[them]>=0||st.fun[them]||st.sky[us]))&&!(v.isle&&TIDE-st.pn%TIDE<3)&&stat>=beta&&Math.abs(beta)<MATE-1000&&hasPieces(st,us)){
       const R=depth>=7?3:2,u=makeNull(st);path.push(h);
       const sc=-ab(depth-1-R,-beta,-beta+1,ply+1,false);
       path.pop();unmakeNull(st,u);
@@ -1623,7 +1669,7 @@ function think(fen,opt){
     }
     if(!legal&&v.kd){const m=waits(st);if(m){legal=1;const u=make(st,m);best=-ab(depth-1,-beta,-a0,ply+1,false);unmake(st,m,u);if(stop){path.pop();return 0}bestKey=mkey(m)}}
     path.pop();
-    if(!legal)return chk||v.siege?-MATE+ply:0;
+    if(!legal)return chk||v.siege||v.isle?-MATE+ply:0;
     const s=best>MATE-1000?best+ply:best<-MATE+1000?best-ply:best;
     if(tt.size>1500000)tt.clear();
     tt.set(h,{d:depth,s,f:best<=a0?UPPER:best>=beta?LOWER:EXACT,m:bestKey});
@@ -1667,6 +1713,21 @@ VARIANTS.kwar=makeVariant('kwar',16,16,VARIANTS.war.start,{pawnMax:3,castling:fa
 /* the siege: 8 wide, 10 deep, thrones on d9 e9, a wall with a gate on d7 e7; every wall starts whole (flag 1) */
 VARIANTS.siege=makeVariant('siege',8,10,'r3k2r/1n4n1/2xb1x2/xxxppxxx/8/8/8/PPPPPPPP/1N1BB1N1/R2QK2R w - - 0 1 ;;;;;;;;;;;;;;;c8:1,f8:1,a7:1,b7:1,c7:1,f7:1,g7:1,h7:1',{pawnMax:1,castling:false,kd:true});
 VARIANTS.siege.siege={T:[11,12],N:36};
+/* the sinking island: one board per water level, 0 (all dry) to 4 (4x4 left) */
+{
+  const v=VARIANTS.isle=makeVariant('isle',8,8,VARIANTS.classic.start,{pawnMax:2,castling:true}),lv=[],at=[];zobrist(v);
+  for(let q=0;q<64;q++){const f=Math.min(q%8,7-q%8),r=Math.min(q>>3,7-(q>>3));at.push(f===0?1:r===0?2:f===1?3:r===1?4:9)} /* the rise that takes the square */
+  const mid=Array.from({length:64},(_,q)=>Math.round(30-22*Math.max(Math.abs(q%8-3.5),Math.abs((q>>3)-3.5))));
+  for(let n=0;n<5;n++){
+    const x=lv[n]=Object.create(v),dry=q=>at[q]>n,shore=n>=4?2:n>=2?1:0;
+    x.isle={n,lv,at,shore,ring:at.map((_,q)=>q).filter(q=>at[q]===n+1)};
+    if(!n)continue;
+    const cut=t=>t.map((l,s)=>dry(s)?l.filter(dry):[]),ray=t=>t.map((l,s)=>{if(!dry(s))return[];const o=[];for(const a of l){let k=0;while(k<a.length&&dry(a[k]))k++;if(k)o.push(a.slice(0,k))}return o});
+    x.KN=cut(v.KN);x.KG=cut(v.KG);x.PA={w:cut(v.PA.w),b:cut(v.PA.b)};x.RR=ray(v.RR);x.BR=ray(v.BR);x.QR=x.RR.map((l,i)=>l.concat(x.BR[i]));
+    if(shore){x.passed=adv=>v.passed(Math.min(6,adv+shore));x.pst={...v.pst,kmid:mid,kend:mid}}
+  }
+  v.isle=lv[0].isle;
+}
 /* a start position from a back rank and a front rank (white's, left to right, upper case);
    black mirrors white's unless it is given its own (bBack, bFront, also upper case, files a to h) */
 /* kings: upgraded kings on kingdom boards, e.g. {w:'p',b:'v'} (only a plain king, the Wall King, the Commander and the Lawgiver castle) */
@@ -1691,7 +1752,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
   return`${bBack.toLowerCase()}/${bFront.toLowerCase()}/${mid}/${front}/${back} w ${c||'-'} - 0 1`+(kx?' '+';'.repeat(10)+kx:'');
 }
 
-const Chess={siegeEnd,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
+const Chess={siegeEnd,isleEnd,awash,exposed,points,TIDE,TIDE_END,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
   uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT};
 root.Chess=Chess;
 
