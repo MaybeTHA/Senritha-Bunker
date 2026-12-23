@@ -341,8 +341,8 @@ const LEVELS=[
 ];
 for(const l of LEVELS)l.siege=l.isle=l.trio=l.classic;
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={trioPick:'rand',trioK:'',variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:3,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
+const store={del(k){try{localStorage.removeItem(k)}catch(e){}},get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={trioPick:'rand',trioK:'',variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:1,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
@@ -509,7 +509,7 @@ const G={
   clocks:{w:0,b:0},lastTick:0,over:null,flipped:false,paused:false,
   sel:-1,legal:[],thinking:0,promoPending:null,
   busyUntil:0,evalW:0,mateW:0,
-  army:false,pick:false,botRand:false,start:'',skinSides:null,rewarded:false,away:false,
+  army:false,pick:false,botRand:false,start:'',skinSides:null,undos:0,paid:0,replies:{},away:false,
   mode2:null,sum:[],sumPick:-1,bump:-1, /* skill input: 'bind' or 'summon', chosen summon pairs, piece being placed */
 };
 /* the siege: white storms the castle, black holds it */
@@ -548,7 +548,7 @@ function newGame(o=settings){
   const bots=o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
   G.botRand=o.botArmy==='rand'&&!G.pick&&!sg&&bots.length>0;if(G.botRand&&G.mode==='bvb')G.army=false; /* both bots bring their own */
   G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
-  G.kings='';G.lure=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;
+  G.kings='';G.lure=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
   if(G.pick)G.start=o.start;
   else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings])}
   else if(sg||!G.v.kd)G.start=G.v.start;
@@ -561,20 +561,47 @@ function newGame(o=settings){
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
   G.st=C.fromFEN(G.start,G.v);G.hist=[];G.keys=[C.key(G.st)];G.flow=null;G.ghost=null;G.flowSeen={};
   if(G.mode==='team'){T.own=teamOwners(G.st);T.next='L'}
-  G.skinSides=G.mode==='bot'||G.mode==='team'?[G.human]:['w','b'];G.rewarded=false;G.away=false;clearSkill();
+  G.skinSides=G.mode==='bot'||G.mode==='team'?[G.human]:['w','b'];G.away=false;clearSkill();
   G.clocks={w:G.tc?G.tc.base:0,b:G.tc?G.tc.base:0};G.lastTick=performance.now();
   G.over=null;G.sel=-1;G.promoPending=null;G.paused=false;$('#promo').hidden=true;
   G.flipped=G.mode==='bot'||G.mode==='team'?G.human==='b':false;
   G.legal=C.legalMoves(G.st);
   $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':armyTag();
-  const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
-  document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
-  G.busyUntil=0;G.evalW=0;G.mateW=0;Show.reset();Caster.reset();
-  render();
+  G.busyUntil=0;G.evalW=0;G.mateW=0;mountBoard();
+  render();saveGame();
   if(G.mode==='bvb')Caster.intro();
   else if(sg&&!store.get(rulesKey(),false)&&document.body.dataset.view==='game')modeRules();
   maybeBot();
 }
+
+/* the page set up for the game in G */
+function mountBoard(){
+  const v=G.v;boardEl.style.setProperty('--w',v.W);boardEl.style.setProperty('--h',v.H);
+  document.body.dataset.variant=G.variant;document.body.dataset.mode=G.mode;
+  Show.reset();Caster.reset();
+}
+
+/* ---------- The running game is kept on this device, so a refresh does not lose it (online games and lessons are not) ---------- */
+const SAVE='chess.game',SAVED=['mode','human','variant','army','pick','botRand','kings','start','levels','tc','clocks','skinSides','flipped','askAt','lead','evalW','mateW','undos','paid','replies','flowSeen'];
+function saveGame(){
+  if(Tut.on||G.mode==='team'||!G.st)return;
+  if(G.over||!G.hist.length){store.del(SAVE);return}
+  const g={},flow={};for(const k of SAVED)g[k]=G[k];
+  for(const c in G.flow||{}){const f=G.flow[c];flow[c]={pool:flowLeft(c),on:false,since:0,cd:f.on?2:f.cd}} /* an open Flow is closed by leaving */
+  store.set(SAVE,{v:1,id:G.v.id,g,flow,st:C.toFEN(G.st),hist:G.hist});
+}
+function loadGame(){
+  const s=store.get(SAVE,null);if(!s)return false;
+  try{
+    const v=C.VARIANTS[s.id],st=C.fromFEN(s.st,v),keys=[...s.hist.map(h=>C.key(C.fromFEN(h.fen,v))),C.key(st)],legal=C.legalMoves(st);
+    if(s.v!==1||!legal.length)throw 0;
+    Object.assign(G,{replies:{},undos:0,paid:0},s.g,{v,st,keys,legal,hist:s.hist,flow:s.flow,flowSeen:s.g.flowSeen||{},ghost:null,lure:null,lostK:null,asking:false,over:null,promoPending:null,paused:false,thinking:0,endPending:false,busyUntil:0,away:true,lastTick:performance.now()});
+  }catch(e){store.del(SAVE);return false}
+  clearSkill();G.sel=isBot(G.st.turn)?-1:G.st.ext>=0?G.st.ext:G.st.chain>=0?G.st.chain:-1;
+  $('#modeTag').textContent=armyTag();mountBoard();return true;
+}
+addEventListener('pagehide',()=>{if(G.st&&!G.over&&!G.away)tickClock();saveGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 
 /* ---------- Moves ---------- */
 /* a vanished assassin: its owner sees a shadow (both players share one device: both do); a bot's is hidden from the person */
@@ -688,7 +715,7 @@ function play(m,animate=true,score=null){
   if(G.mode!=='bvb'&&u&&u.crown)toast('หมากฮอสถึงแถวสุดท้าย กลายเป็นฮอสแล้ว!');
   if(eq)eqTell(eq,plan);
   G.busyUntil=performance.now()+(plan?plan.total:0);
-  render(plan);
+  render(plan);saveGame();
   Sfx.onMove(m,ev,plan,fx);
   if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
   if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
@@ -752,7 +779,7 @@ function askShare(wait){
   };
   setTimeout(open,wait+350);return true;
 }
-function finish(winner,reason){G.over={winner,reason};cancelBot()}
+function finish(winner,reason){G.over={winner,reason};cancelBot();saveGame()}
 
 const humanHasMoved=()=>G.mode==='bot'?G.hist.some(h=>C.fromFEN(h.fen,G.v).turn===G.human):G.hist.length>0;
 function undo(){
@@ -764,8 +791,9 @@ function undo(){
   G.over=null;G.sel=-1;G.lure=null;G.lostK=null;G.asking=false;if(trio()&&G.st.full<=G.askAt-TRIO_ASK+1)G.askAt=G.askAt-TRIO_ASK>trio().N?G.askAt-TRIO_ASK:0;clearSkill();G.lastTick=performance.now();
   G.legal=C.legalMoves(G.st);
   if(G.mode==='2p'&&settings.autoFlip)G.flipped=G.st.turn==='b';
+  if(G.mode==='bot')G.undos=(G.undos|0)+1;
   closeDialog('#dlgEnd');
-  render();
+  render();saveGame();
   maybeBot();
 }
 
@@ -884,7 +912,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261223b');
+    worker=new Worker('engine.js?v=20261223c');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -928,6 +956,7 @@ function botMsg(id){
   return{id,fen:C.toFEN(G.st,foe),history,opt};
 }
 /* the only move left is the king's pass, and it ends nothing else */
+const replyKey=()=>G.mode==='bot'?G.hist.length+'|'+C.toFEN(G.st):''; /* taking a move back and playing it again gets the same answer: no rerolling for a blunder */
 const waitMove=()=>G.v.kd&&G.legal.length===1&&G.legal[0].flag==='p'&&G.st.chain<0&&!(G.st.ext>=0)&&G.st.cmd===-1?G.legal[0]:null;
 function maybeBot(){
   if(G.mode==='tut')return; /* a lesson moves the other side itself */
@@ -937,6 +966,7 @@ function maybeBot(){
   if(G.over||G.paused||G.away||G.asking||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
+  const old=G.replies&&G.replies[replyKey()];if(old){setTimeout(()=>onBotMove({...old,id}),30);return}
   const msg=botMsg(id),w=getWorker();
   if(w)w.postMessage(msg);else setTimeout(()=>runBotSync(id,msg),30);
 }
@@ -962,7 +992,7 @@ function onBotMove(d){
     let m=dm&&G.legal.find(x=>C.uid(x)===dm.uid);
     /* the bot may summon two pieces at once: those moves are built rather than listed */
     if(!m&&dm&&dm.flag==='m'&&dm.sum)m=C.summonMove(G.st,dm.from,dm.sum[2]>=0?[[dm.sum[0],dm.sum[1]],[dm.sum[2],dm.sum[3]]]:[[dm.sum[0],dm.sum[1]]]);
-    if(m)play(m,true,typeof d.score==='number'?d.score:null);else render();
+    if(m){const k=replyKey();if(k)(G.replies=G.replies||{})[k]={move:dm,score:d.score};play(m,true,typeof d.score==='number'?d.score:null)}else render();
   };
   go();
 }
@@ -979,10 +1009,10 @@ function togglePause(){
 /* ---------- Rendering ---------- */
 let boardEl=$('#board'); /* a skill clip borrows it while it draws (see onStage) */
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
-function render(plan){renderBoard(plan);renderPanels();if(G.mode==='tut')Tut.paint()}
+function render(plan){renderBoard(plan);renderPanels();if(G.mode==='tut'){Tut.paint();fitSkill()}}
 function renderPanels(){renderPlayers();renderStatus();renderSiege();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
-  const fl=!!(G.v.kd&&flowOn(G.st.turn));boardEl.classList.toggle('flowing',fl);document.documentElement.classList.toggle('flowdark',fl);
+  const fl=!!(G.v.kd&&!G.over&&!isBot(G.st.turn)&&flowOn(G.st.turn)); /* a bot's Flow shows on its king only: the page must not flash dark on every other turn */boardEl.classList.toggle('flowing',fl);document.documentElement.classList.toggle('flowdark',fl);
   if(!G.ghost){boardEl.classList.remove('gboard');renderBoard0(plan);return}
   const s0=G.st,l0=G.legal,sel=G.sel,m2=G.mode2;G.st=G.ghost.st;G.legal=[];G.sel=-1;G.mode2=null;
   try{renderBoard0(null)}finally{G.st=s0;G.legal=l0;G.sel=sel;G.mode2=m2}
@@ -1390,7 +1420,18 @@ function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1;G.callK=-1}
 function setSel(sq){G.sel=sq;clearSkill()}
 /* the card's words in the three-kings mode: no check there, and a skill is one of the turn's two moves */
 const trioSay=s=>[[' ใช้หนีการรุกได้',''],['ถูกรุกได้ ',''],['ไม่ถูกรุก ',''],[' ถูกรุกจนแล้วแพ้',''],['ห้ามกินและห้ามรุก','ห้ามกิน'],['(ห้ามกิน ห้ามรุก)','(ห้ามกิน)'],['ไกล 4 ช่องรุกคิงศัตรูได้','ไกล 4 ช่อง'],['ใช้แก้การรุกได้ ',''],['ใช้หนีการรุกได้ ',''],['หนีการรุกได้หลายทาง','หลบได้หลายทาง'],['เดิน กิน และรุกไม่ได้','เดินและกินไม่ได้'],[' และรุกคิงได้ตราบใดที่ยังไม่ใช้',''],['กำแพงบังการรุกได้ ',''],['(กินหมากสำคัญหรือรุกได้)','(กินหมากสำคัญ)'],[': ไม่ถูกรุก ',': '],['ต้องรอ 4 ตาจึงปักใหม่','ต้องรอ 6 ตาจึงปักใหม่'],['ใช้ 1 ตา','ใช้ 1 ครั้งเดิน'],['ใช้ตานี้','ใช้ 1 ครั้งเดิน'],['ตั้งแต่แถว 6','ตั้งแต่แถว '+(C.VARIANTS.trio.H-2)]].reduce((a,[x,y])=>a.split(x).join(y),s);
-function renderSkill(){
+function renderSkill(){skillHTML();fitSkill()}
+/* phones: the card is fixed to the bottom, so the page moves up when it would cover the board (or a lesson's text), as far as the board's top edge;
+   a board too tall for that keeps the chosen piece in sight */
+function fitSkill(){
+  const el=$('#skillCard');if(el.hidden||!matchMedia('(max-width:900px)').matches||document.body.dataset.view!=='game')return;
+  const h=el.offsetHeight,lim=innerHeight-h-6,bd=boardEl.getBoundingClientRect(),low=(G.mode==='tut'?$('#tutCard'):boardEl).getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--skh',h+'px');
+  let by=low-lim;if(by<=0)return;
+  const e=boardEl.querySelector(`.sq[data-sq="${G.sel}"]`),need=e?e.getBoundingClientRect().bottom-lim:0;
+  by=Math.max(Math.min(by,bd.top-4),need);if(by>1)scrollBy({top:by,behavior:'instant'});
+}
+function skillHTML(){
   const el=$('#skillCard'),st=G.st,sel=G.sel,p=sel>=0&&pcAt(sel),t=p&&C.typ(p);
   const lf=G.v.kd&&p?st.life[sel]:0;
   const kg=t==='k'&&G.v.kd?monOf(p,sel):null,kup=!!kg&&kg.t!=='k',rst=!!st.sb&&st.sb.q===sel; /* rst: it has moved this turn already */
@@ -1709,7 +1750,9 @@ function skillTap(sq){
   if(sq===G.sel){clearSkill();render()}
 }
 let toastT=0;
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
+function toast(t){const el=$('#toast');el.textContent=t;
+  if(el.showPopover){el.popover='manual';if(el.matches(':popover-open'))el.hidePopover();el.showPopover()} /* the top layer: over an open dialog too */
+  el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderMoves(){
   const ol=$('#moves'),H=G.hist;
   $('#moveCount').textContent=H.length?`${Math.ceil(H.filter((x,i)=>!i||x.mover!==H[i-1].mover).length/2)} ตา`:'';
@@ -2730,7 +2773,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261223b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261223c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3089,20 +3132,37 @@ function showEnd(){
   {const k=o.winner==='b'?'k':'K';$('#endIcon').innerHTML=trio()?rawSVG(k,skinOf(k)):pieceSVG(k)}
   if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
   $('#dlgEnd button[value="again"]').hidden=G.mode==='team'&&!Net.host;
-  const g=award();
+  const{g,note}=award(),lv=G.mode==='bot'?G.levels[G.human]:0,easy=lv>1&&o.winner&&o.winner!==G.human;
   $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
+  $('#endNote').hidden=!note;$('#endNote').textContent=note;
+  $('#endEasy').hidden=!easy;if(easy)$('#endEasy').textContent=`ลองบอทระดับ ${lv-1} ${LEVELS[lv-2].name}`;
   d.returnValue='';if(!d.open)d.showModal();
 }
-$('#dlgEnd').addEventListener('close',()=>{if($('#dlgEnd').returnValue!=='again')return;if(G.mode==='team')Net.start();else newGame()});
-/* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board */
+$('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='easier'){settings.level=Math.max(1,G.levels[G.human]-1);saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
+/* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board. {g, note}: note says why it is less or none.
+   Quick wins and games of two on one device pay a few times a day, giving up early pays nothing, and each move taken back lowers the prize */
+const DAY_MAX={quick:3,two:3},QUICK=10,GIVE_UP=40;
+const dayLog=()=>{const d=store.get('chess.daily',{}),k=new Date().toDateString();return d&&d.day===k?d:{day:k}};
+const dayTake=k=>{const d=dayLog(),n=d[k]|0;if(n>=DAY_MAX[k])return false;d[k]=n+1;store.set('chess.daily',d);return true};
+const bigPay=v=>v==='war'||v==='trio'?1.5:1,winGold=(lv,v)=>Math.round((25+lv*20)*bigPay(v));
 function award(){
-  if(G.rewarded||!G.over||G.mode==='bvb')return 0;
-  G.rewarded=true;
-  if(G.hist.length<10)return 0;
-  const o=G.over,lv=G.levels[G.human];
-  let g=G.mode==='bot'?(!o.winner?10+lv*5:o.winner===G.human?25+lv*20:8):15;
-  if(G.variant==='war'||G.variant==='trio')g=Math.round(g*1.5);
-  K.gold+=g;saveK();return g;
+  const o=G.over;if(!o||G.mode==='bvb'||G.mode==='tut')return{g:0,note:''};
+  if(o.earn)return o.earn;
+  const n=G.hist.length,bot=G.mode==='bot',won=bot&&o.winner===G.human,quit=o.reason==='resign'||o.reason==='agreed'||o.reason==='left',lv=G.levels[G.human];
+  if(bot)store.set('chess.played',true);
+  let g=0,note='';
+  if(!won&&n<QUICK)note=quit?'ยังไม่ได้เหรียญ: ต้องเล่นจนจบเกม':`จบเร็วเกินไป ยังไม่ได้เหรียญ (ต้องเดินรวมกันอย่างน้อย ${QUICK} ครั้ง)`;
+  else if(G.mode==='2p'&&quit)note='โหมด 2 คนได้เหรียญเมื่อเล่นจนรู้ผล ไม่นับยอมแพ้หรือตกลงเสมอ';
+  else if(!won&&quit&&n<GIVE_UP)note=`ยอมแพ้ก่อนเดินครบ ${GIVE_UP/2} ตา ไม่ได้เหรียญ`;
+  else if(G.mode==='2p'&&!dayTake('two'))note=`วันนี้ได้เหรียญจากโหมด 2 คนครบ ${DAY_MAX.two} เกมแล้ว`;
+  else if(won&&n<QUICK&&!dayTake('quick'))note=`วันนี้ได้เหรียญจากการชนะเร็วครบ ${DAY_MAX.quick} เกมแล้ว ลองระดับที่ยากขึ้นดู`;
+  else{
+    g=won?winGold(lv,G.variant):Math.round((bot?o.winner?8:10+lv*5:15)*bigPay(G.variant));
+    if(bot&&G.undos&&(won||!o.winner)){const full=g;g=Math.max(10,full-G.undos*5);note=`เต็ม ${full} ย้อนตา ${G.undos} ครั้ง ลดไป ${full-g}`}
+    if(G.paid){g=Math.max(0,g-G.paid);note=g?`หักส่วนที่รับไปแล้ว ${G.paid}`:'เกมนี้รับเหรียญไปแล้ว'}
+    if(g){G.paid=(G.paid|0)+g;K.gold+=g;saveK()}
+  }
+  return o.earn={g,note};
 }
 
 /* New game form: segmented controls bound to a draft of the settings */
@@ -3118,7 +3178,7 @@ function syncForm(){
   $('#fieldArmy').hidden=own;
   for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:tr?{w:'ขาว 3 ราชา',b:'ดำ กองทัพ'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
   $('#botArmyHint').textContent=draft.botArmy!=='rand'?'บอทใช้ทัพเดียวกับคุณ':draft.mode==='bvb'?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
-  $('#levelHint').textContent=LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint'];
+  $('#levelHint').textContent=`${LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint']} | ชนะได้ ${winGold(draft.level,draft.variant)} เหรียญ`;
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
   if(own)return;
@@ -3126,7 +3186,7 @@ function syncForm(){
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]?' class="hired"':''}>${rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
-  $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ทหารจ้างต้องจ้างไว้ก่อนที่ My Kingdom (บอทเลือกได้ทุกแบบ)'
+  $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ใช้ทหารจ้างได้ทุกแบบ ไม่ต้องจ้างก่อน'
     :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length?`ทัพของคุณ มีทหารจ้าง ${hired.length} ตัว`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
 }
 /* three kings: pick them one by one, or leave it to chance */
@@ -3148,7 +3208,7 @@ $('#formNew').addEventListener('click',e=>{
   syncForm();
 });
 $('#optAutoFlip').addEventListener('change',e=>{draft.autoFlip=e.target.checked});
-function openNew(){draft={...settings,trioLast:''};syncForm();const d=$('#dlgNew');d.returnValue='';d.showModal()}
+function openNew(){draft={...settings,trioLast:''};syncForm();$('#newWarn').hidden=!liveGame();const d=$('#dlgNew');d.returnValue='';d.showModal()}
 $('#btnNew').addEventListener('click',openNew);
 $('#dlgNew').addEventListener('close',()=>{
   if($('#dlgNew').returnValue!=='start')return;
@@ -3173,8 +3233,8 @@ const pkTaken=(c,t)=>PK.sq[pkOpp(c)].includes(t);
 /* how many more of a kind a side may take: bots any kind, people only the units they have hired */
 function pkLeft(c,t){
   if(PK.ban.includes(t)||pkTaken(c,t))return 0;
-  const cap=PK_CAP[t]||UNITS[t].cap,lim=PK.bot[c]||PK_CAP[t]?cap:Math.min(cap,K.units[t]||0);
-  return Math.max(0,lim-PK.sq[c].filter(x=>x===t).length);
+  const cap=PK_CAP[t]||UNITS[t].cap,used=PK.sq[c].filter(x=>x===t).length; /* every soldier is on offer here, hired or not */
+  return Math.max(0,cap-used);
 }
 /* where a kind may go: a free back-rank square (not warriors, draughtsmen and lightning rods: they stand in the front rank), or a front-rank pawn while
    the side has swapped fewer than two */
@@ -3277,7 +3337,7 @@ function renderPick(){
   $('#pkPool').innerHTML=PK_POOL.map(t=>{
     const banned=PK.ban.includes(t),left=cur?pkLeft(cur.c,t):0,can=hum&&(cur.act==='ban'?!banned:pkCan(cur.c,t));
     const lock=!banned&&(pkTaken('w',t)||pkTaken('b',t)),owner=pkTaken('w',t)?'b':'w';
-    const note=banned?'แบนแล้ว':!cur?'':cur.act==='ban'?`${C.PTS[t]} แต้ม`:lock&&owner!==cur.c?`${pkName(owner)}ล็อกแล้ว`:!PK.bot[cur.c]&&UNITS[t]&&!K.units[t]?'ยังไม่ได้จ้าง':`เหลือ ${left}`;
+    const note=banned?'แบนแล้ว':!cur?'':cur.act==='ban'?`${C.PTS[t]} แต้ม`:lock&&owner!==cur.c?`${pkName(owner)}ล็อกแล้ว`:`เหลือ ${left}`;
     return`<button type="button" class="pk-t${banned?' ban':''}${lock?' lock '+owner:''}${PK.sel===t?' on':''}" data-t="${t}"${can?'':' disabled'}>${rawSVG(t.toUpperCase(),K.skin[t])}<span>${TYPE_NAME[t]}</span><small>${note}</small></button>`;
   }).join('');
   $('#pkLog').innerHTML=PK.log.length?PK.log.slice(0,8).map(l=>`<li><i class="dot ${l.c}"></i><span>${l.t}</span></li>`).join('')
@@ -3667,30 +3727,49 @@ function showView(v){
   if(v==='kingdom')renderKingdom();
   if(v==='tut')renderTut();
   if(v==='game'&&prev!=='game'&&G.st)enterGame();
-  history.replaceState(null,'',v==='lobby'?location.pathname+location.search:'#'+(v==='game'?'play':v));
+  toPage(v);
   window.scrollTo(0,0);
 }
+/* the browser's back button: the lobby is the first page, any other view is one page after it, so back leads to the lobby instead of out of the site.
+   leaving is on while our own step back to the lobby is under way */
+let leaving=false;
+const viewURL=v=>v==='lobby'?location.pathname+location.search:'#'+(v!=='game'?v:Tut.on?'tut':'play'),deep=()=>!!(history.state&&history.state.deep);
+function toPage(v){
+  if(leaving)return;
+  if(v!=='lobby')history[deep()?'replaceState':'pushState']({deep:1},'',viewURL(v));
+  else if(deep()){leaving=true;history.back()}
+  else history.replaceState(null,'',viewURL(v));
+}
+addEventListener('popstate',()=>{
+  const v=document.body.dataset.view;
+  if(leaving){leaving=false;if(!deep())toPage(v);return} /* v is a new view if the person was quick */
+  if(deep()){const h=location.hash.slice(1),to={play:'game',kingdom:'kingdom',tut:'tut'}[h];if(to&&(to!=='game'||G.st))showView(to);return} /* the forward button */
+  if(v==='lobby')return;
+  const d=[...$$('dialog[open]')].pop();
+  if(d){d.close();toPage(v);return} /* back closes an open window first */
+  if(Tut.on)Tut.exit();else showView('lobby');
+});
 /* leaving a game parks it: the clock stops and the bot waits */
-function leaveGame(){tickClock();G.away=true;if(G.thinking)cancelBot();Voice.stop();Show.reset();setSel(-1)}
+function leaveGame(){tickClock();saveGame();G.away=true;if(G.thinking)cancelBot();Voice.stop();Show.reset();setSel(-1)}
 function enterGame(){
   G.away=false;G.lastTick=performance.now();render();maybeBot();
   if(G.endPending){G.endPending=false;setTimeout(showEnd,200)}
 }
-/* ---------- Redeem codes: reusable codes can be redeemed any number of times ---------- */
-const CODES={XD:{gold:100,reuse:true},'RULER OF THE VOID KINGDOM':{king:'f'}};
+/* ---------- Redeem codes: each works once on a device ---------- */
+const CODES={XD:{gold:100},'RULER OF THE VOID KINGDOM':{king:'f'}};
 function redeem(raw){
   const c=String(raw||'').trim().replace(/\s+/g,' ').toUpperCase(),r=CODES[c];
   if(!c)return{ok:false,msg:'กรอกโค้ดก่อน'};
   if(!r)return{ok:false,msg:'ไม่พบโค้ดนี้'};
   K.used=K.used||[];
-  if(!r.reuse&&K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
+  if(K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
   if(r.king){
     if(K.kings.includes(r.king))return{ok:false,msg:`มี ${KINGS[r.king].name} แล้ว`};
-    if(!K.used.includes(c))K.used.push(c);
+    K.used.push(c);
     K.kings.push(r.king);saveK();Sfx.promote(0);
     return{ok:true,msg:`ปลดล็อค ${KINGS[r.king].name} แล้ว! เลือกได้ในแท็บจัดทัพ`};
   }
-  if(!K.used.includes(c))K.used.push(c);
+  K.used.push(c);
   K.gold+=r.gold;saveK();renderGold();Sfx.promote(0);
   return{ok:true,msg:`ได้ +${r.gold} เหรียญทอง`};
 }
@@ -3709,6 +3788,14 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:37,date:'23 ธ.ค. 2026',title:'เล่นง่ายขึ้น เกมไม่หาย',notes:[
+    'รีเฟรชหน้าแล้วเกมที่เล่นค้างไว้ยังอยู่ และปุ่มย้อนกลับพากลับล็อบบี้ ไม่ออกจากเว็บ',
+    'มือถือ: ปุ่มสกิลติดขอบล่างจอ กดได้ทุกตัวไม่ต้องเลื่อน',
+    'Pick Lock: เลือกทหารจ้างได้ทุกแบบ ไม่ต้องจ้างก่อน',
+    'มือใหม่: มีด่านพื้นฐานหมากรุก และการ์ด "เริ่มที่นี่" ในล็อบบี้ แพ้แล้วกดลองระดับที่ง่ายลงได้',
+    'ชนะเร็วก็ได้เหรียญแล้ว (วันละ 3 เกม) และบอกเหตุผลทุกครั้งที่ไม่ได้',
+    'ย้อนตาแล้วบอทตอบท่าเดิม ลดเหรียญครั้งละ 5 ส่วนโค้ด XD ใช้ได้ครั้งเดียว',
+    'แก้ข้อความอ่านไม่ออกในธีมมืด และจอไม่กะพริบมืดตอนบอทใช้ Flow']},
   {v:36,date:'23 ธ.ค. 2026',title:'ทหารใหม่ 3 ตัว: เครื่องเหวี่ยง สายล่อฟ้า ประตูหมุน',go:'kingdom:hire',notes:[
     'เครื่องเหวี่ยง (230): เหวี่ยงพวกเราที่ติดกันข้ามหัวไปลงไกล 2 ถึง 4 ช่อง ตกใส่ศัตรูตายทั้งคู่',
     'สายล่อฟ้า (150 ยืนแทนเบี้ย): ศัตรูที่กินมันได้ จะกินตัวอื่นไม่ได้',
@@ -3893,6 +3980,25 @@ const PATCHES=[
     'ดูบอทสู้กันเองได้']},
 ];
 const MODE_NAME={bot:'คน vs บอท','2p':'2 คน',bvb:'บอท vs บอท',team:'ออนไลน์ 2v1'};
+const liveGame=()=>!!G.st&&!G.over&&G.hist.length>0;
+/* three first steps for a new player; the card stays until they are done or it is put away. Someone who has been here before never sees it */
+if(store.get('chess.guide',null)===null)store.set('chess.guide',store.get('chess.kingdom',null)||store.get('chess.settings',null)?'off':'on');
+function renderGuide(left){
+  const el=$('#guide');if(store.get('chess.guide','off')!=='on'){el.hidden=true;return}
+  const S=[['tut','เรียนเดินหมาก',`5 บทสั้นๆ จบแล้วได้ ${TUT_GOLD} เหรียญ`,tutDone(BASIC)],
+    ['play','เกมแรกกับบอทมือใหม่',`ชนะได้ ${winGold(1,'classic')} เหรียญ เดินพลาดกดย้อนตาได้`,!!store.get('chess.played',false)],
+    ['hire','จ้างทหารตัวแรก',`มี ${K.gold.toLocaleString('th-TH')} เหรียญแล้ว${Object.values(UNITS).some(u=>u.price<=K.gold)?' จ้างได้เลย':''}`,Object.values(K.units).some(n=>n>0)||K.kings.length>0]];
+  const now=S.findIndex(x=>!x[3]);if(now<0){store.set('chess.guide','off');el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<div class="g-head"><h2>เริ่มที่นี่</h2><button type="button" data-g="hide">ซ่อน</button></div><ol>${S.map(([k,t,sub,ok],i)=>`<li><button type="button" class="${ok?'done':i===now?'now':''}" data-g="${k}"><i>${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':i+1}</i><span><b>${t}</b><small>${ok?'ทำแล้ว':sub}</small></span></button></li>`).join('')}</ol>${left>TUT_GOLD?`<p>ด่านฝึกสอนทุกตัวแจกรวมอีก ${left.toLocaleString('th-TH')} เหรียญ</p>`:''}`;
+}
+$('#guide').addEventListener('click',e=>{
+  const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g;
+  if(k==='hide'){store.set('chess.guide','off');renderLobby()}
+  else if(k==='tut')Tut.start(BASIC,'lobby');
+  else if(k==='hire'){ktab='hire';showView('kingdom')}
+  else{Object.assign(settings,{variant:'classic',army:'std',botArmy:'same',mode:'bot',side:'w',level:1,tc:'0'});saveSettings();showView('game');newGame()}
+});
 function renderLobby(){
   renderGold();
   if(!$('#heroArt').innerHTML){
@@ -3900,7 +4006,10 @@ function renderLobby(){
     $('#heroArt').innerHTML=`<div class="tiles"></div><div class="row">${row}</div>`;
   }
   $('#news').innerHTML=PATCHES.map((p,i)=>`<li><details class="pn"${i?'':' open'}><summary><span class="ntag">อัปเดต ${p.v}</span><b>${p.title}</b><time>${p.date}</time></summary><ul>${p.notes.map(x=>`<li>${x}</li>`).join('')}</ul>${p.go?`<button class="pn-go" data-n="${i}">ไปดู<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:''}</details></li>`).join('');
-  const live=G.st&&!G.over&&G.hist.length>0;
+  if(!liveGame()&&!G.endPending&&G.mode!=='tut')loadGame(); /* a game from an earlier visit, or the one set aside for an online game */
+  const live=liveGame(),left=tutIds().filter(id=>!tutDone(id)).length*TUT_GOLD;
+  $('#tutLeft').hidden=!left;$('#tutLeft').innerHTML=`${COIN}${left.toLocaleString('th-TH')}`;$('#tutLeft').title='เหรียญที่เหลือให้เก็บในด่านฝึกสอน';
+  renderGuide(left);
   $('#btnResume').hidden=!live;
   if(live)$('#resumeText').textContent=`${armyTag()} | ${MODE_NAME[G.mode]} | ตาที่ ${trio()?G.st.full:Math.ceil(G.hist.length/2)}`;
 }
@@ -3915,7 +4024,7 @@ $('#news').addEventListener('click',e=>{
 $('#btnPlay').addEventListener('click',openNew);
 $('#btnKingdom').addEventListener('click',()=>showView('kingdom'));
 $('#btnOnline').addEventListener('click',openRoom);
-$('#btnResume').addEventListener('click',()=>showView('game'));
+$('#btnResume').addEventListener('click',()=>{if(liveGame())showView('game')});
 $('#btnHome').addEventListener('click',()=>{if(Tut.on)Tut.exit();else showView('lobby')});
 $('#btnTut').addEventListener('click',()=>showView('tut'));
 $('#tBack').addEventListener('click',()=>showView('lobby'));
@@ -4083,7 +4192,14 @@ function heroHTML(id){
     <div class="h-txt"><h4>${k.g?eqSign(k.g):''}${k.n}</h4>${k.q?`<q>${k.q}</q>`:''}<p>${k.d}</p></div></section>`).join('')}
   ${hush?`<section class="h-row"><div class="h-hush">${eqSign('wu')}</div><div class="h-txt"><h4>無 : ???</h4><p>สกิลลับ จะเผยเมื่อ Equinox ตื่นครั้งแรกในเกม</p></div></section>`:''}
   ${u.lore?`<blockquote class="lore">${u.lore}</blockquote>`:''}${u.hist?`<p class="hist">${u.hist}</p>`:''}
-  </div><footer class="h-foot"><button class="btn" data-try="${id}">ลองเล่น${tutDone(id)?'':` ${COIN}+${TUT_GOLD}`}</button><span class="h-buy">${buyBtn(id)}</span></footer>`;
+  </div><footer class="h-foot">${heroFoot(id)}</footer>`;
+}
+/* got: what was just hired or bought, said right here because the page covers the kingdom behind it */
+function heroFoot(id,got){
+  const t=id[1],u=(id[0]==='K'?KINGS:UNITS)[t];
+  if(!got)return`<button class="btn" data-try="${id}">ลองเล่น${tutDone(id)?'':` ${COIN}+${TUT_GOLD}`}</button><span class="h-buy">${buyBtn(id)}</span>`;
+  const more=id[0]==='U'&&K.units[t]<u.cap;
+  return`<p class="h-msg" role="status">${id[0]==='K'?`ได้${u.name}แล้ว`:`จ้าง${u.name}แล้ว มี ${K.units[t]} จาก ${u.cap} ตัว`} เหลือ ${COIN}${K.gold.toLocaleString('th-TH')}</p>${more?`<button class="btn" data-hire="${t}"${K.gold<u.price?' disabled':''}>จ้างอีก ${COIN}${u.price}</button>`:`<button class="btn" data-try="${id}">ลองเล่น${tutDone(id)?'':` ${COIN}+${TUT_GOLD}`}</button>`}<button class="btn primary" data-place="1">${id[0]==='K'?'ไปเลือกใช้':'ไปวางในทัพ'}</button>`;
 }
 function openHero(id){
   if(!HEROES[id])return;
@@ -4101,24 +4217,28 @@ $('#dlgHero').addEventListener('click',e=>{
   const cv=e.target.closest('.cv');if(cv){clipToggle(cv);return}
   const b=e.target.closest('.h-foot button');if(!b||b.disabled)return;
   if(b.dataset.try){const id=b.dataset.try;e.currentTarget.close();Tut.start(id,'kingdom');return}
-  if(buyItem(b.dataset)){renderKingdom();e.currentTarget.querySelector('.h-buy').innerHTML=buyBtn(heroId)}
+  if(performance.now()-boughtAt<600)return; /* the second half of a double tap */
+  if(b.dataset.place){e.currentTarget.close();ktab='army';kslot=-1;renderKingdom();$('#ktabs').scrollIntoView({block:'start'});return}
+  if(buyItem(b.dataset)){boughtAt=performance.now();renderKingdom();e.currentTarget.querySelector('.h-foot').innerHTML=heroFoot(heroId,true)}
 });
 $('#dlgHero').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('cv')){e.preventDefault();clipToggle(e.target)}});
 $('#dlgHero').addEventListener('close',stopClips);
+let boughtAt=-1e9;
 /* hire a piece or buy a king; true when it went through */
 function buyItem(d){
+  const here=$('#dlgHero').open; /* its own foot tells it */
   if(d.kbuy){
     const t=d.kbuy,u=KINGS[t];if(!u||u.code||K.kings.includes(t)||K.gold<u.price)return false;
-    K.gold-=u.price;K.kings.push(t);saveK();Sfx.promote(0);toast(`ได้${u.name}แล้ว ไปเลือกในแท็บจัดทัพได้เลย`);return true;
+    K.gold-=u.price;K.kings.push(t);saveK();Sfx.promote(0);if(!here)toast(`ได้${u.name}แล้ว ไปเลือกในแท็บจัดทัพได้เลย`);return true;
   }
   const t=d.hire,u=UNITS[t];if(!u||K.units[t]>=u.cap||K.gold<u.price)return false;
-  K.gold-=u.price;K.units[t]++;saveK();Sfx.promote(0);toast(`จ้าง${u.name}แล้ว ไปวางในแท็บกองทัพได้เลย`);return true;
+  K.gold-=u.price;K.units[t]++;saveK();Sfx.promote(0);if(!here)toast(`จ้าง${u.name}แล้ว ไปวางในแท็บกองทัพได้เลย`);return true;
 }
 /* ---------- Training: one level per character, played on the real board with the real skill buttons ----------
    A level is the character's skill scenes (the person makes white's moves, guided square by square) and then a puzzle.
    The game in progress is set aside in keep and put back on the way out. */
-const TUT_GOLD=50,tutDone=id=>K.tut.includes(id),tutIds=()=>Object.keys(HEROES).filter(id=>id!=='Kf'||K.kings.includes('f'));
-const heroName=id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name,heroIcon=id=>id[0]==='K'?kingIcon(id[1]):sk(id[1].toUpperCase());
+const TUT_GOLD=50,BASIC='B0',tutDone=id=>K.tut.includes(id),tutIds=()=>[BASIC,...Object.keys(HEROES).filter(id=>id!=='Kf'||K.kings.includes('f'))]; /* BASIC: how the ordinary pieces move */
+const heroName=id=>id===BASIC?'พื้นฐานหมากรุก':(id[0]==='K'?KINGS:UNITS)[id[1]].name,heroIcon=id=>id===BASIC?sk('P'):id[0]==='K'?kingIcon(id[1]):sk(id[1].toUpperCase());
 const SK_BTN={l:'thr',Q:'trn',Y:'eqP',V:'eqV',O:'eqN',Z:'eqZ',U:'free',C:'chain',X:'swap',S:'sky',E:'law',H:'mag',F:'fuse',T:'trap',a:'bind',z:'void',f:'wall',D:'flagD',A:'flagA',u:'call',i:'hide',m:'summon',G:'order',p:'rest',W:'lW',P:'lP',L:'lL',R:'lR',N:'lN'};
 const Tut={
   on:false,id:'',from:'lobby',keep:null,run:0,part:0,step:0,parts:[],wait:'',m:null,st0:'',msg:'',bad:false,help:0,gold:0,
@@ -4129,7 +4249,7 @@ const Tut={
     cancelBot();this.on=true;this.id=id;this.gold=0;
     this.parts=[...(LESSONS[id]||heroSkills(id)),{n:'โจทย์ท้ายด่าน',d:PUZZLES[id].q,s:PUZZLES[id],puz:true}];
     Object.assign(G,{mode:'tut',human:'w',v:KV,variant:'classic',army:false,pick:false,botRand:false,tc:null,clocks:{w:0,b:0},levels:{w:3,b:3},over:null,flipped:false,paused:false,away:false,
-      skinSides:['w'],rewarded:true,promoPending:null,thinking:0,endPending:false});
+      skinSides:['w'],promoPending:null,thinking:0,endPending:false});
     boardEl.style.setProperty('--w',8);boardEl.style.setProperty('--h',8);
     document.body.dataset.variant='classic';document.body.dataset.mode='tut';$('#modeTag').textContent=`ฝึกสอน: ${heroName(id)}`;$('#promo').hidden=true;
     Show.reset();Caster.reset();this.load(0);
@@ -4149,7 +4269,7 @@ const Tut={
       $('#modeTag').textContent=k.tag;
     }
   },
-  exit(){const to=this.from,id=this.id;showView(to==='kingdom'?'kingdom':'tut');if(to==='kingdom')openHero(id)},
+  exit(){const to=this.from,id=this.id;showView(to);if(to==='kingdom'&&HEROES[id])openHero(id)},
   later(fn,ms){const r=++this.run;setTimeout(()=>{if(this.on&&r===this.run)fn()},ms)},
   setPos(st){Show.reset();G.st=st;G.hist=[];G.keys=[C.key(st)];G.ghost=null;G.bump=-1;G.sel=-1;clearSkill();G.legal=C.legalMoves(st);G.busyUntil=0},
   load(i){
@@ -4271,11 +4391,11 @@ const Tut={
       if(w==='act'){if(x.fl){const b=$(`#flowBar [data-fl="${x.fl}"]`);if(b){b.classList.add('tgo-b');todo=`กดปุ่ม "${b.textContent}"`}}else if(this.m)todo=this.guide(this.m)}
       else if(w==='auto')todo='ตาของอีกฝ่าย';
       else if(w==='info'||w==='done'){const last=w==='done'||this.step===P.s.steps.length-1;
-        btns=`<button class="btn primary" data-tu="${last?'part':'step'}">${!last?'ต่อไป':this.parts[this.part+1].puz?'ไปทำโจทย์':'สกิลถัดไป'}</button>`}
+        btns=`<button class="btn primary" data-tu="${last?'part':'step'}">${!last?'ต่อไป':this.parts[this.part+1].puz?'ไปทำโจทย์':this.id===BASIC?'บทถัดไป':'สกิลถัดไป'}</button>`}
     }
     el.className='tut-card '+cls;
     el.innerHTML=`<div class="tu-dots" aria-hidden="true">${this.parts.map((q,i)=>`<i class="${i<this.part||w==='win'?'ok':i===this.part?'now':''}"></i>`).join('')}</div>
-      <p class="tu-n">${P.puz?P.n:`สกิลที่ ${this.part+1} จาก ${n-1}: ${P.n}`}</p><p class="tu-say">${say}</p><p class="tu-do">${todo}</p>${btns?`<div class="tu-btns">${btns}</div>`:''}`;
+      <p class="tu-n">${P.puz?P.n:`${this.id===BASIC?'บท':'สกิล'}ที่ ${this.part+1} จาก ${n-1}: ${P.n}`}</p><p class="tu-say">${say}</p><p class="tu-do">${todo}</p>${btns?`<div class="tu-btns">${btns}</div>`:''}`;
   },
 };
 $('#tutCard').addEventListener('click',e=>{
@@ -4290,8 +4410,8 @@ $('#tutCard').addEventListener('click',e=>{
 function renderTut(){
   renderGold();
   const ids=tutIds(),n=ids.filter(tutDone).length;
-  const row=(t,p)=>`<h2>${t}</h2><div class="tl">${ids.filter(id=>id[0]===p).map(id=>`<button class="tl-i${tutDone(id)?' done':''}" data-lv="${id}"><span class="u-ic">${heroIcon(id)}</span><span class="tl-t"><b>${heroName(id)}</b><small>${HEROES[id].tag}</small></span><span class="tl-r">${tutDone(id)?'ผ่านแล้ว':`${COIN}${TUT_GOLD}`}</span></button>`).join('')}</div>`;
-  $('#tutList').innerHTML=`<p class="tl-sum">ผ่านแล้ว <b>${n}</b> จาก ${ids.length} ด่าน${n<ids.length?` เก็บได้อีก ${(ids.length-n)*TUT_GOLD} เหรียญ`:''}</p>${row('ทหารจ้าง','U')}${row('ราชา','K')}`;
+  const row=(t,p)=>`<h2>${t}</h2><div class="tl">${ids.filter(id=>id[0]===p).map(id=>`<button class="tl-i${tutDone(id)?' done':''}" data-lv="${id}"><span class="u-ic">${heroIcon(id)}</span><span class="tl-t"><b>${heroName(id)}</b><small>${id===BASIC?'หมากธรรมดาเดินยังไง และชนะยังไง':HEROES[id].tag}</small></span><span class="tl-r">${tutDone(id)?'ผ่านแล้ว':`${COIN}${TUT_GOLD}`}</span></button>`).join('')}</div>`;
+  $('#tutList').innerHTML=`<p class="tl-sum">ผ่านแล้ว <b>${n}</b> จาก ${ids.length} ด่าน${n<ids.length?` เก็บได้อีก ${(ids.length-n)*TUT_GOLD} เหรียญ`:''}</p>${row('เพิ่งเคยเล่น','B')}${row('ทหารจ้าง','U')}${row('ราชา','K')}`;
 }
 $('#tutList').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)Tut.start(b.dataset.lv,'tut')});
 
@@ -4342,5 +4462,5 @@ function applyTheme(){const t=curTheme();document.documentElement.dataset.theme=
 $('#btnTheme').addEventListener('click',()=>{settings.theme=curTheme()==='dark'?'light':'dark';saveSettings();applyTheme()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!settings.theme)applyTheme()});
 applyTheme();
-showView(location.hash==='#kingdom'?'kingdom':'lobby');
+loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();
