@@ -350,11 +350,18 @@ Uü:{tag:'หมุนทุกตัวที่อยู่รอบตัว'
    A puzzle is one white turn; goal: take a type, kills n pieces, safe the piece that moved cannot be taken, keep a type of ours safe,
    mate, aim a type we can shoot next turn, trap a type that a trap would kill on its way next turn,
    boom points black must lose to a blast whatever it plays, fall the same for an anvil's fall, void6 the marked piece can reach rank 6 next turn. sol is one answer, used by "เฉลย". */
-const LESSONS={Ko:[
+const LESSONS={B0:[ /* the ordinary pieces, for someone who has never played */
+  {n:'เบี้ย',s:{pos:'Pe2 pd5 Kg1 kg8',steps:[{t:'เบี้ยเดินตรงไปข้างหน้าทีละ 1 ช่อง ครั้งแรกเดิน 2 ช่องได้',mv:'e2e4'},{t:'ศัตรูเดิน',mv:'g8h8'},{t:'เบี้ยเดินตรง แต่กินแนวเฉียง ลองกินดู',mv:'e4d5'},{t:'เบี้ยถอยหลังไม่ได้ แต่ถ้าไปถึงแถวสุดท้ายจะเปลี่ยนเป็นควีนได้'}]}},
+  {n:'เรือกับบิชอป',s:{pos:'Ra1 Bc1 Kg1 pa7 ph6 kg8',steps:[{t:'เรือเดินแนวตรง ไกลเท่าไรก็ได้',mv:'a1a7'},{t:'ศัตรูเดิน',mv:'g8h8'},{t:'บิชอปเดินแนวเฉียง ไกลเท่าไรก็ได้',mv:'c1h6'},{t:'ทั้งคู่กระโดดข้ามหมากตัวอื่นไม่ได้'}]}},
+  {n:'ม้า',s:{pos:'Nb1 Pa2 Pb2 Pc2 pd5 Kg1 kg8',steps:[{t:'ม้าเดินเป็นรูปตัว L และกระโดดข้ามตัวอื่นได้',mv:'b1c3'},{t:'ศัตรูเดิน',mv:'g8h8'},{t:'ม้ากินได้เฉพาะช่องที่มันไปลง',mv:'c3d5'}]}},
+  {n:'ควีนกับคิง',s:{pos:'Qd1 Ke1 pd7 pg5 kg8',steps:[{t:'ควีนเดินได้ทั้งตรงและเฉียง เก่งที่สุดบนกระดาน',mv:'d1h5'},{t:'ศัตรูเดิน',mv:'d7d6'},{t:'ควีนกินเบี้ยได้เลย และเล็งคิงดำอยู่ด้วย แบบนี้เรียกว่ารุก',mv:'h5g5'},{t:'ศัตรูโดนรุก ต้องพาคิงหนีทันที',mv:'g8f7'},{t:'คิงของเราเดินได้รอบตัวทีละ 1 ช่อง รักษาไว้ให้ดี เสียคิงคือแพ้',mv:'e1d2'}]}},
+  {n:'รุกฆาตคือชนะ',s:{pos:'Ra7 Rb1 Kg1 kh8',steps:[{t:'เรือตัวนี้คุมแถว 7 ไว้ คิงดำลงมาไม่ได้',sel:'a7'},{t:'ใช้เรืออีกตัวรุกจากแถวบนสุด',mv:'b1b8'},{t:'คิงดำโดนรุกและไม่มีช่องหนี แบบนี้คือรุกฆาต เราชนะทันที'}]}},
+],Ko:[
   {n:'กระดานจำลอง',s:{pos:'Nc3 pd5 pe6 Kb2 kh8',kx:'wo',steps:[{t:'ญาณทัศน์ลองเดินก่อนได้',fl:'start'},{t:'ลองกินเบี้ยดู',try:'c3d5'},{t:'เห็นคำตอบแล้ว: ม้าจะโดนกินคืน',fl:'reset'},{t:'ลองท่าอื่นที่ปลอดภัย',try:'c3b5'},{t:'พอใจแล้วเดินจริงได้เลย',fl:'commit',mv:'c3b5'}]}},
   {n:'ช่องแดงและช่องทอง',s:{pos:'Nd4 rf5 pd7 pa6 Kg1 kh8',kx:'wo',steps:[{t:'เปิด Flow เพื่อดูสีของช่อง',fl:'start'},{t:'ช่องแดง: ไปแล้วโดนกิน ช่องทอง: ได้กินหมากสำคัญหรือได้รุก',sel:'d4'},{t:'ลองกินเรือที่ช่องทอง',try:'d4f5'},{t:'ได้เรือฟรี เดินจริงเลย',fl:'commit',mv:'d4f5'}]}},
 ]};
 const PUZZLES={
+B0:{q:'รุกฆาตคิงดำในตาเดียว',h:'คิงดำโดนเบี้ยของตัวเองบังทางหนีอยู่ ใช้เรือขึ้นไปแถวบนสุด',pos:'Re1 Kg1 Pf2 Pg2 Ph2 pf7 pg7 ph7 na6 kg8',goal:{mate:1},sol:[{mv:'e1e8'}]},
 Kl:{q:'รุกฆาตในตาเดียวด้วยแนวลำแสง',h:'Brilliance ที่ยังไม่ใช้รุกคิงได้ไกล 4 ช่อง พุ่งไปยืนให้ตรงแนว',pos:'Kf4 kh8 rg8 pg7',kx:'wl',goal:{mate:1},sol:[{mv:'f4h4',f:'L'}]},
 Kp:{q:'เจ้าชายโดนเรือรุก หนีให้พ้นและกินบิชอปในตาเดียว',h:'เจ้าชายกระโดดแบบม้าได้ เพราะมีเบี้ยอยู่ข้างหน้า',pos:'Kd2 Pe4 Pc3 rb2 bf3 pg6 kh8',kx:'wp',goal:{take:'b'},sol:[{mv:'d2f3'}]},
 Ko:{q:'ม้ากินได้ 3 ตัว มีตัวเดียวที่ไม่โดนกินคืน หาให้เจอ',h:'เปิด Flow แล้วแตะม้า ดูว่าช่องไหนเป็นสีทอง',pos:'Nd4 nc6 pb7 bf5 pg6 rb3 Kg1 kh8',kx:'wo',goal:{kills:1,safe:1},sol:[{mv:'d4b3'}]},

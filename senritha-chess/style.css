@@ -1,7 +1,7 @@
 /* Senritha's Chess: warm paper surfaces, a walnut and cream board, one green accent for moves and focus. */
 :root{
   --bg:#F3EFE7; --card:#FFFDF9; --line:#E4DDD0; --line-2:#D6CDBC;
-  --fg:#26221D; --fg-2:#6E665B; --muted:#9A9184;
+  --on-fg:#FBF8F1; --fg:#26221D; --fg-2:#6E665B; --muted:#9A9184;
   --accent:#3F7A5E; --accent-ink:#2F5E48; --accent-soft:rgba(63,122,94,.12);
   --danger:#A23E48;
   --light:#EEE3CF; --dark:#B08962;
@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 .btn:hover:not(:disabled){border-color:var(--line-2);background:#fff}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.42;cursor:default}
-.btn.primary{background:var(--fg);border-color:var(--fg);color:#FBF8F1}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
 .btn.primary:hover:not(:disabled){background:#3A352E}
 .btn.danger{color:var(--danger)}
 
@@ -64,7 +64,7 @@ a{color:inherit;text-decoration:none}
 .thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 .clock{font:700 20px/1 var(--mono);padding:9px 12px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);color:var(--fg-2);min-width:96px;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.clock.on{background:var(--fg);border-color:var(--fg);color:#FBF8F1}
+.clock.on{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
 .clock.low{color:var(--danger)}.clock.on.low{background:var(--danger);border-color:var(--danger);color:#fff}
 
 /* ---------- Board ---------- */
@@ -123,7 +123,7 @@ a{color:inherit;text-decoration:none}
 .status{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:50px}
 .status .dot{flex:none}
 .status.check{color:var(--danger)}
-.status.over{background:var(--fg);color:#FBF8F1;border-color:var(--fg)}
+.status.over{background:var(--fg);color:var(--on-fg);border-color:var(--fg)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #2A2622}
 .dot.w{background:#FBF8F1}.dot.b{background:#2A2622}
 .moves-card{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -194,7 +194,7 @@ body[data-mode="bvb"] .moves-card{flex:0 0 132px}
 .end-icon{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
 .end-icon svg{width:52px;height:52px}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--fg);color:#FBF8F1;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;pointer-events:none;transition:opacity .2s,transform .2s var(--ease);z-index:100;max-width:calc(100vw - 32px)}
+.toast{position:fixed;inset:auto auto calc(24px + env(safe-area-inset-bottom,0px)) 50%;margin:0;border:0;width:max-content;overflow:visible;transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--on-fg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;pointer-events:none;transition:opacity .2s,transform .2s var(--ease);z-index:100;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Narrow screens: board first, then a compact panel ---------- */
@@ -228,7 +228,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .gold{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font:700 14px/1 var(--mono);color:#6B4A0B;flex:none}
 .coin{width:18px;height:18px;flex:none;fill:#E9B949;stroke:#9A6B12;stroke-width:1.6}
 .coin circle+circle{fill:none;stroke:#B9821C;stroke-width:1.3}
-.btn .coin{width:16px;height:16px}
+.btn .coin{width:16px;height:16px;fill:#E9B949}
 .btn.primary .coin{stroke:#F6D98A}
 .btn.big{height:52px;padding:0 24px;font-size:16px;font-weight:600;border-radius:14px}
 .btn.big svg{width:20px;height:20px}
@@ -535,7 +535,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 /* ---------- Dark theme ---------- */
 html[data-theme="dark"]{color-scheme:dark;
   --bg:#16130F; --card:#211D17; --line:#352E25; --line-2:#4A4033;
-  --fg:#EEE7DB; --fg-2:#B4A998; --muted:#887E70;
+  --on-fg:#1C1813; --fg:#EEE7DB; --fg-2:#B4A998; --muted:#887E70;
   --accent:#5E9F7F; --accent-ink:#93D2B2; --accent-soft:rgba(94,159,127,.18);
   --danger:#E0808A;
   --light:#CDBB9C; --dark:#8A6646;
@@ -548,6 +548,7 @@ html[data-theme="dark"] .btn.primary .coin{stroke:#A87A12}
 html[data-theme="dark"] .scene{background:linear-gradient(#1F2440,#3A3550 42%,#5A4A48 70%,#4A3E33 86%)}
 html[data-theme="dark"] .scene>svg{filter:brightness(.72) saturate(.85)}
 html[data-theme="dark"] .slot.hired,html[data-theme="dark"] .lineup i.hired,html[data-theme="dark"] .pk-cell.swap{background:#5A4A26}
+html[data-theme="dark"] .gold{color:#F2D58A}
 html[data-theme="dark"] .earn{background:#3A3018;color:#F2D58A}
 html[data-theme="dark"] .code-btn{background:#33290F;color:#F2D58A;border-color:#8C7020}
 html[data-theme="dark"] .code-btn:active{background:#45381A}
@@ -611,7 +612,7 @@ html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0
 /* Flow Mode: the whole page turns black while a side is in Flow */
 html.flowdark{color-scheme:dark;
   --bg:#050608; --card:#0D1015; --line:#1C2530; --line-2:#2A3644;
-  --fg:#E8F6FF; --fg-2:#9FB8C8; --muted:#6C8494;
+  --on-fg:#04121A; --fg:#E8F6FF; --fg-2:#9FB8C8; --muted:#6C8494;
   --accent:#3FC3F0; --accent-ink:#8FE3FF; --accent-soft:rgba(63,195,240,.16);
   --danger:#FF7A86}
 html.flowdark body{transition:background .4s,color .4s}
@@ -1110,3 +1111,48 @@ html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
 .skill-card.tstile .sk-btns .btn:nth-child(n+5){flex-basis:calc(50% - 6px)}
 .skill-card.tstile .sk-btns .btn.on{background:#2B8FC4;border-color:#2B8FC4;color:#fff}
 @media (prefers-reduced-motion:reduce){.sq .bolt{animation:none}}
+
+/* ---------- Phones: the skill card sits at the bottom of the screen, always within reach ---------- */
+@media (max-width:900px){
+  .skill-card{position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px 10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-width:3px 0 0;border-top-color:#B98A2E;border-radius:16px 16px 0 0;box-shadow:0 -12px 28px -14px rgba(30,20,10,.55);animation:none}
+  .skill-card.lum{border-top-color:#5AA9F5}
+  .skill-card.eqx{border-top-color:#15131F}
+  :root[data-theme=dark] .skill-card.eqx{border-top-color:#AEB6F5}
+  .skill-card .sk-ic{width:36px;height:36px;align-self:flex-start}
+  .skill-card .sk-ic svg{width:32px;height:32px}
+  .skill-card .sk-txt{min-width:0;flex:1 1 0;max-height:80px;overflow-y:auto;overscroll-behavior:contain}
+  .skill-card .sk-btns{flex-wrap:wrap;width:100%;margin-left:0}
+  .skill-card .sk-btns .btn{flex:1 1 auto;height:auto;min-height:44px;padding:6px 10px}
+  .skill-card .sk-btns:empty{display:none}
+  .layout:has(.skill-card:not([hidden])){padding-bottom:calc(var(--skh,170px) + 14px)}
+  body:has(.skill-card:not([hidden])) .toast{inset:calc(10px + env(safe-area-inset-top,0px)) auto auto 50%;transform:translate(-50%,-20px)}
+  body:has(.skill-card:not([hidden])) .toast.show{transform:translate(-50%,0)}
+  .flow-bar{order:-1;margin-top:0}
+}
+/* a message over an open window goes to the top, off its buttons */
+body:has(dialog[open]) .toast{inset:calc(10px + env(safe-area-inset-top,0px)) auto auto 50%;transform:translate(-50%,-20px)}
+body:has(dialog[open]) .toast.show{transform:translate(-50%,0)}
+
+/* ---------- First steps for a new player ---------- */
+.guide{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg)}
+.g-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.g-head h2{margin:0;font-size:16px}
+.g-head button{padding:6px 8px;margin:-6px -4px;font-size:13px;color:var(--fg-2)}
+.guide ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.guide li button{width:100%;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left;color:var(--fg)}
+.guide li button.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.guide li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);font:700 13px/1 var(--mono)}
+.guide li .now i{background:var(--accent);border-color:var(--accent);color:#fff}
+.guide li .done i{color:var(--accent-ink);border-color:currentColor}
+.guide li i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.guide li span{display:flex;flex-direction:column;line-height:1.4;min-width:0}
+.guide li b{font-size:14.5px}.guide li small{font-size:12.5px;color:var(--fg-2)}
+.guide p{margin:8px 0 0;font-size:12.5px;color:var(--fg-2)}
+.b-gold{display:inline-flex;align-items:center;gap:4px;margin-left:2px;font-size:12.5px;font-weight:600;color:var(--fg-2)}
+.b-gold .coin{width:15px;height:15px}
+.h-foot{flex-wrap:wrap}
+.h-msg{flex:1 0 100%;margin:0;font-size:14px;font-weight:600;color:var(--accent-ink)}
+.h-msg .coin{vertical-align:-3px;margin-right:4px}
+.end #endNote{margin:-6px 0 0;font-size:13px;line-height:1.5}
+.end .dlg-actions{flex-wrap:wrap}
+#endEasy{flex:1 0 100%}

@@ -2084,8 +2084,9 @@ function think(fen,opt){
   if(opt.from){const f=new Set(opt.from),r=root.filter(m=>f.has(m.from));if(r.length)root=r}
   if(!root.length)root=legalMoves(st); /* the bot's shorter list can be empty while the full one is not */
   if(!root.length)return null;
-  /* opt.blunder: the chance that a weak level just plays some move */
-  if(opt.blunder&&Math.random()<opt.blunder)return{move:root[Math.floor(Math.random()*root.length)],depth:0,score:0,nodes:0};
+  /* opt.blunder: the chance that a weak level just plays some move (but never while an attacker stands on the throne: that would hand over the siege) */
+  const raid=v.siege&&st.turn==='b'&&v.siege.T.some(q=>st.board[q]&&isW(st.board[q]));
+  if(opt.blunder&&!raid&&Math.random()<opt.blunder)return{move:root[Math.floor(Math.random()*root.length)],depth:0,score:0,nodes:0};
   if(root.length===1)return{move:root[0],depth:0,score:0};
   const deadline=Date.now()+opt.timeMs;
   let nodes=0,stop=false;
