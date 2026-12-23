@@ -31,7 +31,8 @@
      V Great Reversal, once: all enemy pieces are shuffled over the squares they stand on (perm). What comes out follows from the position (reversal), so
        both ends of an online game agree; the list of moves shows only that it can be done. Never mate or stalemate, never our king in check,
        no pawn newly on a first or last rank (some armies start with one there), no kings side by side. The bot does not know the outcome: it judges a few made-up ones
-     O Null Equilibrium, twice: an enemy piece (not a king or a Void Knight) loses its powers for good (st.nu)
+     O Null Equilibrium, twice: an enemy piece (not a king or a Void Knight) loses its powers for good (st.nu); a bishop, rook or queen, with no power
+       to lose, moves, takes and checks half as far (half)
      Once all three were used it is awake; when it has then taken a piece by walking (a), has been attacked at the start of its turn and lived to the next (u), and none of
      its own side stands next to it: Z The Zero, once: a beam two files or ranks wide (to: its first square straight ahead, via: the one beside
      that), to the board's edge, through all, killing all but kings, both sides'.
@@ -353,8 +354,8 @@ function hit(v,b,sq,by,lf){
   for(const s of v.PA[w?'b':'w'][sq])if(b[s]===P&&(!lf||ok(s)))return true;
   for(const s of v.KN[sq])if(b[s]===N&&(!lf||ok(s)))return true;
   if(kHit(v,b,sq,by))return true;
-  for(const ray of v.RR[sq])for(const s of ray){const p=b[s];if(p){if((p===R||p===Q)&&(!lf||ok(s)))return true;break}}
-  for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if((p===B||p===Q)&&(!lf||ok(s)))return true;
+  for(const ray of v.RR[sq])for(const s of ray){const p=b[s];if(p){if((p===R||p===Q)&&(!lf||ok(s))&&(!b.nu||!b.nu[s]||half(v,s,sq)))return true;break}}
+  for(const ray of v.BR[sq])for(const s of ray){const p=b[s];if(p){if((p===B||p===Q)&&(!lf||ok(s))&&(!b.nu||!b.nu[s]||half(v,s,sq)))return true;
     if(p===(w?'Ø':'ø')&&s===ray[0]||p===(w?'Ö':'ö')){const q=behind(v,sq,ray[0]);if(q>=0&&!b[q]&&(!lf||ok(s)))return true} /* a draughtsman, if the square behind is free to land on */
     break}}
   if(v.kd){
@@ -400,6 +401,8 @@ const behind=(v,sq,from)=>{const q=2*sq-from,W=v.W;return q>=0&&q<v.N&&Math.abs(
 /* may the chain on a hold the piece on t? */
 const held=(v,b,a,t)=>isW(b[t])!==isW(b[a])&&typ(b[t])!=='k'&&b[t]!=='{'&&PTS[typ(b[t])]<=5&&cheb(v,a,t)<=4;
 /* do a and b lie as a saturn moves without going round the board's edge? */
+/* a bishop, rook or queen without its power (st.nu) goes half its way: may one on a reach b, in line with it? Half the squares from a to the board's edge that way, rounded up */
+const half=(v,a,b)=>{const W=v.W,x=a%W,y=(a/W)|0,dx=b%W-x,dy=((b/W)|0)-y,n=Math.min(dx>0?W-1-x:dx<0?x:99,dy>0?v.H-1-y:dy<0?y:99);return 2*Math.max(Math.abs(dx),Math.abs(dy))<=n+1};
 const flat=(v,a,b)=>{const x=Math.abs(a%v.W-b%v.W),y=Math.abs(((a/v.W)|0)-((b/v.W)|0));return x===y||x+y===1};
 const kingSq=(st,c)=>c==='w'?st.kw:st.kb;
 /* Upgraded kings (kingdom boards; st.kx[c].t): k the king, p the Prince, v the Void Monarch, f the FATE SEALER (below).
@@ -792,7 +795,8 @@ function gen0(st,capsOnly,bot){
     }else if(v.kd&&'aczsuwylivtmjgdefohxçøöëæïü'.includes(t)){
       genK(st,s,p,t,capsOnly,out,bot);
     }else{
-      for(const ray of(t==='r'?v.RR:t==='b'?v.BR:v.QR)[s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else{if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}}
+      const cut=v.kd&&st.nu[s];
+      for(const ray of(t==='r'?v.RR:t==='b'?v.BR:v.QR)[s])for(const to of ray){if(cut&&!half(v,s,to))break;const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else{if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}}
     }
     if(LF&&LF[s]===FOREVER){ /* raised for good: no captures of pieces worth more than itself */
       const own=PTS[t];let k=n0;
@@ -1048,7 +1052,7 @@ const mayStand=(v,p,q)=>spotOK(v,p,q)&&!(typ(p)==='ø'&&((q/v.W)|0)===(isW(p)?0:
 const tradeOK=(st,a,q)=>{const b=st.board,x=b[a],y=b[q];return a!==q&&!!x&&!!y&&x!==y&&isW(x)===isW(y)&&!'k{'.includes(typ(x))&&!'k{'.includes(typ(y))&&mayStand(st.v,x,q)&&mayStand(st.v,y,a)};
 const nullable=(st,q)=>{const p=st.board[q];return!!p&&!'kv{'.includes(typ(p))&&!st.nu[q]};
 /* what a piece loses with its powers, for the bot */
-const NULLV={a:210,c:150,z:80,s:240,y:80,l:110,i:110,t:110,m:150,g:190,d:140,e:230,f:80,o:60,h:230,x:60,ç:90,ø:60,ö:60,ë:120,æ:120,ï:150,ü:120};
+const NULLV={q:260,r:150,b:80,a:210,c:150,z:80,s:240,y:80,l:110,i:110,t:110,m:150,g:190,d:140,e:230,f:80,o:60,h:230,x:60,ç:90,ø:60,ö:60,ë:120,æ:120,ï:150,ü:120};
 /* the first squares of a beam: straight ahead, and the lane beside it */
 function beamsFrom(v,s){
   const W=v.W,H=v.H,f=s%W,r=(s/W)|0,on=(x,y)=>x>=0&&x<W&&y>=0&&y<H,out=[];
@@ -2281,7 +2285,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
 }
 
 const Chess={kof,trioEnd,trioPct,trioStart,trioPts,POWER,siegeEnd,isleEnd,awash,exposed,points,TIDE,TIDE_END,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth,taunted,ringOf,ringState,stuck,reachOf,past,throwsOf,TURNS};
+  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth,taunted,ringOf,ringState,stuck,reachOf,past,throwsOf,TURNS,half};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */

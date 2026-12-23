@@ -452,7 +452,7 @@ const TYPE_NAME={æ:'เครื่องเหวี่ยง',ï:'สาย�
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 /* Equinox's fourth skill stays a secret until one has awakened in a game on this device */
 const eqSeen=()=>!!store.get('chess.zeroSeen',false);
-const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม (2 ครั้ง) 衡 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
+const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม บิชอป เรือ ควีน เดินได้ครึ่งทาง (2 ครั้ง) 衡 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
 eqText();
 const FRONT_U=Object.keys(UNITS).filter(t=>UNITS[t].front);
 const KDEF={gold:300,units:{},skins:['classic'],skin:{},army:{...STD_BACK},front:{...STD_FRONT},kings:[],king:{}};
@@ -664,7 +664,7 @@ function play(m,animate=true,score=null){
     else if(m.flag==='E'){const t=C.typ(G.st.board[m.to]);toast(`กฎใหม่: ห้าม${TYPE_NAME[t]}เดินทั้งสองฝ่าย ฝ่ายละ ${t==='q'?1:2} ตา`)}
     else if('YVOZ'.includes(m.flag||'-')){
       const at=q=>`${TYPE_NAME[C.typ(G.st.board[q])]}ที่ ${C.sqName(G.v,q)}`,n=m.flag==='V'?C.permMap(m.perm).filter(([x,y])=>x!==y).length:u.zap?u.zap.length:0;
-      const say=m.flag==='Y'?`陽 สลับที่แล้ว: ${at(m.to)} กับ${at(m.via)}`:m.flag==='V'?`衡 หมาก${isBot(mover)&&G.mode==='bot'?'ของคุณ':side(mover==='w'?'b':'w')}สลับตำแหน่งกัน ${n} ตัว!`:m.flag==='O'?`陰 ${at(m.to)} ถูกล้างพลัง ใช้สกิลไม่ได้ตลอดเกม`:n?`無 The Zero! หมากหายไป ${n} ตัว`:'無 The Zero ไม่โดนหมากตัวไหน';
+      const say=m.flag==='Y'?`陽 สลับที่แล้ว: ${at(m.to)} กับ${at(m.via)}`:m.flag==='V'?`衡 หมาก${isBot(mover)&&G.mode==='bot'?'ของคุณ':side(mover==='w'?'b':'w')}สลับตำแหน่งกัน ${n} ตัว!`:m.flag==='O'?`陰 ${at(m.to)} ถูกล้างพลัง ${'brq'.includes(C.typ(G.st.board[m.to]))?'เดินได้แค่ครึ่งทาง':'ใช้สกิลไม่ได้'}ตลอดเกม`:n?`無 The Zero! หมากหายไป ${n} ตัว`:'無 The Zero ไม่โดนหมากตัวไหน';
       if(plan&&plan.dur)Show.later(()=>toast(say),plan.delay+plan.dur*.8);else toast(say); /* told once it has been seen */
     }
     else if(m.flag==='X'){const x=C.kof(G.st,mover,'s');toast(`ราชาไพ่สลับที่กับ${TYPE_NAME[C.typ(G.st.board[m.from])]} ${x.n?`เหลืออีก ${x.n} ครั้ง`:'ใช้ครบแล้ว'}`)}
@@ -1041,7 +1041,7 @@ function renderBoard0(plan){
     if(lit&&lit[sq]&&p){cls+=' lit';extra+=`<i class="fuse" title="จุดชนวนแล้ว: ระเบิด 3x3 หลังฝ่าย${C.isW(p)?'ดำ':'ขาว'}เดิน">${SPARK}</i>`}
     if(p&&baited.has(sq)){cls+=' baited';extra+=`<i class="bolt" title="ถูกสายล่อฟ้าล่อ: ตานี้กินได้แค่สายล่อฟ้า">${BOLT}</i>`}
     if(p&&v.kd&&(C.typ(p)==='æ'||C.typ(p)==='ü')&&!st.nu[sq]){const n=st.cd[C.isW(p)?'w':'b'][C.typ(p)==='æ'?'h':'t'];if(n)extra+=`<b class="wait" title="พักอยู่ ใช้สกิลได้อีกครั้งหลัง ${n} ตา">${n}</b>`}
-    if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('yin')}</i>`}
+    if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ${'brq'.includes(C.typ(p))?'เดินได้แค่ครึ่งทาง':'ใช้สกิลไม่ได้'}ตลอดเกม">${eqSign('yin')}</i>`}
     if(p&&v.kd&&C.typ(p)==='ë'&&!st.nu[sq]&&C.awake(st.qx[C.isW(p)?'w':'b'])&&!st.qx[C.isW(p)?'w':'b'].z)cls+=' eqaw'+(C.zeroReady(st,C.isW(p)?'w':'b',sq)?' eqrd':'');
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
@@ -1461,7 +1461,7 @@ function renderSkill(){
     const x=st.qx[st.turn],seen=eqSeen(),aw=C.awake(x),B=(k,g,f,n,left)=>`<button class="btn${f==='Z'?' zero':' primary'}" data-sk="${k}"${mv(f)?'':' disabled'}>${eqSign(g)}<span>${n}</span><small>${left}</small></button>`,no='<button class="btn" data-sk="cancel">ยกเลิก</button>';
     if(G.mode2==='eqP'){body=G.callK<0?'<b>陽 Polarity Exchange</b>: แตะหมากตัวแรก (ฝ่ายไหนก็ได้ ยกเว้นคิง)':`<b>陽 Polarity Exchange</b>: ${TYPE_NAME[C.typ(st.board[G.callK])]} ${nm(G.callK)} จะสลับที่กับตัวไหน (ฝ่ายเดียวกัน ใช้ 1 ตา)`;btns=no}
     else if(G.mode2==='eqV'){body='<b>衡 Great Reversal</b>: ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ครั้งเดียวและย้อนไม่ได้';btns=no+'<button class="btn primary" data-sk="vgo">พลิกกระดาน</button>'}
-    else if(G.mode2==='eqN'){body='<b>陰 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม (ยกเว้นคิงและ Void Knight ใช้ 1 ตา)';btns=no}
+    else if(G.mode2==='eqN'){body='<b>陰 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม ถ้าเป็นบิชอป เรือ หรือควีนจะเดินได้แค่ครึ่งทาง (ยกเว้นคิงและ Void Knight ใช้ 1 ตา)';btns=no}
     else if(G.mode2==='eqZ'){const on=eqAim(),n=on?C.beam(G.v,on).filter(q=>st.board[q]&&C.typ(st.board[q])!=='k'):[],own=n.filter(q=>C.isW(st.board[q])===(st.turn==='w')).length;
       body=on?`<b>無 The Zero</b>: จะทำลายศัตรู <b>${n.length-own}</b> ตัว${own?` และพวกเรา <b>${own}</b> ตัว`:''} แตะช่องอื่นเพื่อเปลี่ยนทิศหรือเปลี่ยนข้าง`:'<b>無 The Zero</b>: แตะทิศที่จะยิง ลำแสงกว้าง 2 ช่อง ทะลุทุกตัวสุดกระดาน ไม่เว้นพวกเรา ยกเว้นคิง';btns=no+`<button class="btn zero" data-sk="zgo"${on?'':' disabled'}>${eqSign('wu')}<span>ยิง</span></button>`}
     else{
@@ -1558,7 +1558,7 @@ function renderSkill(){
   }
   else if(t==='v')body=`เดิน 1 ช่องรอบตัว หรือตรง 2 ช่อง (ข้ามหมากไม่ได้) ตายครั้งแรกจะกลับเป็น${TYPE_NAME[C.OGT[st.og[sel]]||'p']} (ยังติด Void) และตัวที่กินอยู่กับที่`;
   else if(UNITS[t])body=UNITS[t].skill;
-  if(nul){btns='';body='<b>ถูก Equinox ล้างพลัง</b> '+({p:'หมากธรรมดา เดินและกินได้ตามปกติ',n:'หมากธรรมดา เดินและกินได้ตามปกติ',b:'หมากธรรมดา เดินและกินได้ตามปกติ',r:'หมากธรรมดา เดินและกินได้ตามปกติ',q:'หมากธรรมดา เดินและกินได้ตามปกติ',e:'เดินได้แบบเบี้ยอย่างเดียว',o:'เดินข้ามขอบกระดานไม่ได้แล้ว',ø:'กินได้ทีละ 1 ตัว และไม่กลายเป็นฮอส',ö:'กินได้ทีละ 1 ตัว',h:'ยิงไม่ได้ เหลือแค่เดิน',a:'ยิงไม่ได้ เหลือแค่เดิน',g:'ดูดและผลักไม่ได้ เหลือแค่เดิน',d:'จุดชนวนไม่ได้ เหลือแค่เดิน',ï:'ล่อศัตรูไม่ได้แล้ว เหลือแค่เดิน',æ:'เหวี่ยงไม่ได้ เหลือแค่เดินและกิน',ü:'หมุนไม่ได้ เหลือแค่เดินและกิน',ë:'ใช้สกิลไม่ได้ แต่ความคืบหน้ายังอยู่'}[t]??'ใช้สกิลไม่ได้ตลอดเกม เดินและกินได้ตามปกติ')}
+  if(nul){btns='';body='<b>ถูก Equinox ล้างพลัง</b> '+({p:'หมากธรรมดา เดินและกินได้ตามปกติ',n:'หมากธรรมดา เดินและกินได้ตามปกติ',b:'เดินและกินได้แค่ครึ่งทางของแต่ละทิศ (นับถึงขอบกระดาน)',r:'เดินและกินได้แค่ครึ่งทางของแต่ละทิศ (นับถึงขอบกระดาน)',q:'เดินและกินได้แค่ครึ่งทางของแต่ละทิศ (นับถึงขอบกระดาน)',e:'เดินได้แบบเบี้ยอย่างเดียว',o:'เดินข้ามขอบกระดานไม่ได้แล้ว',ø:'กินได้ทีละ 1 ตัว และไม่กลายเป็นฮอส',ö:'กินได้ทีละ 1 ตัว',h:'ยิงไม่ได้ เหลือแค่เดิน',a:'ยิงไม่ได้ เหลือแค่เดิน',g:'ดูดและผลักไม่ได้ เหลือแค่เดิน',d:'จุดชนวนไม่ได้ เหลือแค่เดิน',ï:'ล่อศัตรูไม่ได้แล้ว เหลือแค่เดิน',æ:'เหวี่ยงไม่ได้ เหลือแค่เดินและกิน',ü:'หมุนไม่ได้ เหลือแค่เดินและกิน',ë:'ใช้สกิลไม่ได้ แต่ความคืบหน้ายังอยู่'}[t]??'ใช้สกิลไม่ได้ตลอดเกม เดินและกินได้ตามปกติ')}
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
   else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
   if(flg&&!ext)body+=(body?' ':'')+(flg&1?'<b>ธงรับ</b>: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ':'')+(flg&2?'<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน)':'');
@@ -1810,7 +1810,7 @@ function describe(m,mover,san,prev,score,ev0){
     else if(sp==='X'){const x=TH[C.typ(G.st.board[m.from])];add(pick([`พลิกไพ่! ราชา${S}กับ${x}สลับที่กันแล้ว!`,`มายากลหรือเปล่า! ราชา${S}ไปโผล่ที่ ${SQ(m.to)} ${x}มายืนแทน!`]),3)}
     else if(sp==='Y'){const A=TH[C.typ(G.st.board[m.to])],B=TH[C.typ(G.st.board[m.via])],X=side(C.isW(G.st.board[m.to])?'w':'b');add(pick([`Equinox ${S}สลับขั้ว! ${A}กับ${B}${X}แลกที่ยืนกัน!`,`ขั้วบวกทำงาน! ${A}ไปโผล่ที่ ${SQ(m.to)} ${B}ไปอยู่ ${SQ(m.via)}!`]),3)}
     else if(sp==='V')add(pick([`Great Reversal! กองทัพ${O}ถูกสลับตำแหน่งทั้งกระดาน!`,`โลกกลับด้านแล้ว! แนวรบของ${O}ถูกรื้อใหม่ในพริบตา!`]),3);
-    else if(sp==='O')add(pick([`Equinox ${S}ล้างพลัง${TH[C.typ(G.st.board[m.to])]}${O}ที่ ${SQ(m.to)} แล้ว!`,`ความว่างเปล่ากลืนพลังไปหมด! ${TH[C.typ(G.st.board[m.to])]}${O}ใช้สกิลไม่ได้อีก!`]),2);
+    else if(sp==='O')add(pick([`Equinox ${S}ล้างพลัง${TH[C.typ(G.st.board[m.to])]}${O}ที่ ${SQ(m.to)} แล้ว!`,`ความว่างเปล่ากลืนพลังไปหมด! ${TH[C.typ(G.st.board[m.to])]}${O}${'brq'.includes(C.typ(G.st.board[m.to]))?'เดินได้แค่ครึ่งทาง':'ใช้สกิลไม่ได้อีก'}!`]),2);
     else if(sp==='Z'){const n=ev0&&ev0.zap?ev0.zap.length:0;add(n?pick([`The Zero! ลำแสงกวาดหมากหายไป ${n} ตัว!`,`บวกกับลบรวมเป็นศูนย์! ${n} ตัวหายไปจากกระดาน!`]):'The Zero ยิงออกไปแล้ว แต่ไม่โดนใครเลย!',3)}
     else if(sp==='U')add(pick([`ประตูคุกเปิดแล้ว! ${TH[C.typ(m.put)]}ย้ายมาอยู่ฝั่ง${S}ที่ ${SQ(m.to)}!`,`เชลยเปลี่ยนข้าง! ${TH[C.typ(m.put)]}ลงสนามให้${S}ที่ ${SQ(m.to)}`]),3);
     else if(sp==='C'){const x=TH[C.typ(G.st.board[m.to])];add(pick([`โซ่วิญญาณ${S}ผูก${x}${O}ที่ ${SQ(m.to)} ไว้แล้ว! ใครกล้ากินโซ่!`,`ชะตาผูกกันแล้ว! โซ่${S}ตายเมื่อไร ${x}${O}ตายด้วย!`]),2)}
@@ -3714,7 +3714,8 @@ const PATCHES=[
     'สายล่อฟ้า (150 ยืนแทนเบี้ย): ศัตรูที่กินมันได้ จะกินตัวอื่นไม่ได้',
     'ประตูหมุน (200): หมุนทุกตัวรอบประตู 1 หรือ 2 ช่อง ทั้งสองฝ่าย มีลูกศรให้ดูก่อนกดหมุน',
     'ทั้งสามตัวมีด่านสอน คลิปสกิล เสียง และใช้ในทัพบอทสุ่มกับ Pick Lock ได้',
-    'Equinox: สลับสัญลักษณ์และตำแหน่งปุ่มของ Null Equilibrium กับ Great Reversal']},
+    'Equinox: สลับสัญลักษณ์และตำแหน่งปุ่มของ Null Equilibrium กับ Great Reversal',
+    'Null Equilibrium: บิชอป เรือ และควีนที่โดนจะเดินและกินได้แค่ครึ่งทาง']},
   {v:35,date:'23 ธ.ค. 2026',title:'ทหารใหม่: Equinox',go:'kingdom:hire',notes:[
     'Equinox (500 มีได้ 1 ตัว): เดินและกินได้ 2 ช่องทั้ง 8 ทิศ คุมกระดานด้วยพลังสองขั้ว',
     '陽 Polarity Exchange สลับที่หมากฝ่ายเดียวกัน 2 ตัว ใช้ได้ 2 ครั้ง',
