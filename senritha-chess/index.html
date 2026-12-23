@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261223c">
+<link rel="stylesheet" href="style.css?v=20261223d">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -94,6 +94,7 @@
         </div>
         <div class="banner" id="banner" aria-hidden="true"></div>
         <div class="promo" id="promo" hidden></div>
+        <button class="btn sm zoom-out" id="zoomOut" type="button" hidden>ดูทั้งกระดาน</button>
       </div>
       <div class="player" id="pBot"></div>
     </section>
@@ -174,7 +175,8 @@
     <div class="field" data-show="bot bvb" id="fieldBotArmy"><span class="lbl">ทัพบอท</span>
       <div class="seg" data-name="botArmy">
         <button type="button" data-v="same">เหมือนเรา</button>
-        <button type="button" data-v="rand">สุ่ม</button>
+        <button type="button" data-v="fair">สุ่มแฟร์</button>
+        <button type="button" data-v="rand">สุ่มปกติ</button>
       </div>
       <small class="hint" id="botArmyHint"></small>
     </div>
@@ -223,15 +225,16 @@
 <dialog class="dlg pk-dlg" id="dlgPick" aria-labelledby="pickTitle">
   <form method="dialog" class="dlg-body pk">
     <h2 id="pickTitle">Pick Lock</h2>
-    <p class="pk-status" id="pkStatus"></p>
+    <div class="pk-top"><p class="pk-status" id="pkStatus"></p>
     <div class="pk-rows">
       <div class="pk-row" id="pkRowB"></div>
       <div class="pk-row" id="pkRowB2"></div>
       <p class="pk-pawns">คิง ควีน และเรือล็อกไว้ แบนไม่ได้ แทนเบี้ยแถวหน้าได้ฝ่ายละ 2 ตัว</p>
       <div class="pk-row" id="pkRowW2"></div>
       <div class="pk-row" id="pkRowW"></div>
-    </div>
+    </div></div>
     <div class="pk-pool" id="pkPool"></div>
+    <div class="pk-info" id="pkInfo" aria-live="polite"></div>
     <ul class="pk-log" id="pkLog"></ul>
     <div class="dlg-actions">
       <button class="btn" value="cancel" type="submit">ยกเลิก</button>
@@ -246,8 +249,11 @@
     <p class="sub" id="endReason"></p>
     <p class="earn" id="endGold" hidden></p>
     <p class="hint" id="endNote" hidden></p>
+    <p class="hint goal" id="endGoal" hidden></p>
     <div class="dlg-actions">
-      <button class="btn" value="easier" type="submit" id="endEasy" hidden></button>
+      <button class="btn" value="shop" type="submit" id="endShop" hidden>ไปร้าน</button>
+      <button class="btn" value="level1" type="submit" id="endLevel" hidden></button>
+      <i class="brk"></i>
       <button class="btn" value="view" type="submit">ดูกระดาน</button>
       <button class="btn primary" value="again" type="submit">เล่นอีกครั้ง</button>
     </div>
@@ -315,8 +321,8 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261223c"></script>
-<script src="heroes.js?v=20261223c"></script>
-<script src="app.js?v=20261223c"></script>
+<script src="engine.js?v=20261223d"></script>
+<script src="heroes.js?v=20261223d"></script>
+<script src="app.js?v=20261223d"></script>
 </body>
 </html>
