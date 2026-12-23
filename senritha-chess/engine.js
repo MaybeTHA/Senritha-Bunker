@@ -11,7 +11,8 @@
    Magnet G: a king's step, never takes; instead it drags the first piece in a line within 4 (either side's, not a king), 1 or 2 squares
    nearer or further (flag H, via: the piece, to: where it goes).
    Powder barrel D: a step ahead or sideways, never takes. It lights its fuse (flag F, st.fu) and then stays put; when the other side's
-   turn ends it blows up all 3x3 round it, both sides, kings aside. Whatever takes a lit one by stepping on it dies too (not a king).
+   turn ends it blows up the other side's pieces in the 3x3 round it, kings aside; its own side is spared. Taken by a piece that steps onto it, lit or not, it
+   goes off at once in the same way (a piece killed from afar, jumped over or robbed of its powers does not).
    Mimic E: moves and takes as the piece the other side used last (st.mi), a bishop, rook or queen only 30% as far; no skills.
    Sky Anvil F: a king's step; or it leaps into the sky (flag S, st.sky) marking a square 2 or 3 away in a line, seen by all, and comes down
    there when its side's next turn ends, killing the enemy on it. Its own side may not step there meanwhile. If it cannot come down it goes back.
@@ -1285,20 +1286,26 @@ function burn(st,u,L,sq){
   if(typ(p)==='v'){L.push(['v',...revertVK(st,c,sq)]);return false}
   const r=kRemove(st,c,sq);L.push(['k',c,r]);bury(st,u,r);setDeath(st,sq);return true;
 }
+/* barrels of side c go off on the squares at: the other side's pieces in each 3x3 die, kings aside. Returns the log to undo it (unblast) */
+function goOff(st,u,c,at){
+  const v=st.v,b=st.board,L=[],hit=new Set(at),mine=c==='w',h=other(c),sl=u.sl,dead=[];
+  for(const s of at)for(const q of v.KG[s])if(!b[q]||isW(b[q])!==mine)hit.add(q);
+  u.sl=[];
+  for(const q of hit){const p=b[q];if(burn(st,u,L,q))dead.push([q,p])}
+  const H=st.hid[h];if(H&&hit.has(H.sq)){setHid(st,h,null);bury(st,u,[H.sq,h==='w'?'I':'i',0,0,0]);setDeath(st,H.sq);if(H.vd)setKx(st,h,'r',st.kx[h].r+1);dead.push([H.sq,h==='w'?'I':'i'])}
+  if(u.sl.length){const n=u.sp.length;splitSlimes(st,u);for(let i=n;i<u.sp.length;i+=2)L.push(['s',u.sp[i],u.sp[i+1]]);u.spb=(u.spb||[]).concat(u.sp.splice(n))}
+  u.sl=sl;
+  for(const x of['w','b']){const t=st.tired[x];if(t>=0&&b[t]!==(x==='w'?'Y':'y')){tg(st,TK(x,t));st.tired[x]=-1}}
+  setCastle(st,dead.map(x=>x[0]));
+  const o=u.boom;u.boom=o?{at:o.at.concat(at),dead:o.dead.concat(dead),eat:o.eat}:{at,dead,eat:-1};
+  return L;
+}
 /* the turn of the side facing them is over: side c's lit barrels go off together */
 function blast(st,u,c){
-  const v=st.v,b=st.board,L=u.bl=[],at=[],hit=new Set();u.bz=u.fzs.length;
-  for(const s of st.pl[c])if(st.fu[s])at.push(s);
-  at.sort((x,y)=>x-y);for(const s of at){hit.add(s);for(const q of v.KG[s])hit.add(q)}
-  u.sl=[];const dead=[];
-  for(const q of hit){const p=b[q];if(burn(st,u,L,q))dead.push([q,p])}
-  for(const h of['w','b']){const H=st.hid[h];if(H&&hit.has(H.sq)){setHid(st,h,null);bury(st,u,[H.sq,h==='w'?'I':'i',0,0,0]);setDeath(st,H.sq);if(H.vd)setKx(st,h,'r',st.kx[h].r+1);if(!u.bump&&h===c)u.bump=H;dead.push([H.sq,h==='w'?'I':'i'])}}
-  if(u.sl.length){const n=u.sp.length;splitSlimes(st,u);for(let i=n;i<u.sp.length;i+=2)L.push(['s',u.sp[i],u.sp[i+1]]);u.spb=u.sp.splice(n)}
-  u.sl=null;
-  for(const h of['w','b']){const t=st.tired[h];if(t>=0&&b[t]!==(h==='w'?'Y':'y')){tg(st,TK(h,t));st.tired[h]=-1}}
-  if(st.epPawn>=0&&!b[st.epPawn]){st.ep=NONE;st.epPawn=-1}
-  setCastle(st,dead.map(x=>x[0]));if(dead.length)st.half=0;
-  u.boom={at,dead};
+  const at=[];u.bz=u.fzs.length;for(const s of st.pl[c])if(st.fu[s])at.push(s);
+  u.bl=goOff(st,u,c,at.sort((x,y)=>x-y));
+  if(st.epPawn>=0&&!st.board[st.epPawn]){st.ep=NONE;st.epPawn=-1}
+  if(u.boom.dead.length)st.half=0;
 }
 /* the chains on the board that hold a piece: whose, its id, the held piece's id, where it stands */
 function chainsOf(st){const L=[];for(const c of['w','b']){const P=c==='w'?'Ç':'ç';for(const s of st.pl[c])if(st.board[s]===P&&st.dat[s])L.push([c,st.id[s],st.dat[s],s])}return L}
@@ -1378,10 +1385,10 @@ function phaseOf(st,c,u){
 function setFl(st,s,x){const o=st.fl[s];if(o===x)return;if(o)tg(st,FLK(s,o));st.fl[s]=x;if(x)tg(st,FLK(s,x))}
 function setWl(st,s,x,u){const o=st.wl[s];if(o===x)return;u.wls.push([s,o]);if(o){tg(st,WLK(s,o));st.wln[o&8?'b':'w']--}st.wl[s]=x;if(x){tg(st,WLK(s,x));st.wln[x&8?'b':'w']++}}
 function setJl(st,c,x){const o=st.jl[c];if(o)tg(st,JLK(c,o));st.jl[c]=x;if(x)tg(st,JLK(c,x))}
-/* a piece just taken (r, from kRemove) goes to the Jailer's jail, if there is room and a release left for it; a raised one and a lit barrel do not */
+/* a piece just taken (r, from kRemove) goes to the Jailer's jail, if there is room and a release left for it; a raised one and a barrel that goes off do not */
 function jailed(st,u,c,r){
   const x=kof(st,c,'j');if(!x)return false;
-  const t=typ(r[1]),J=st.jl[c];if(!JAIL.includes(t)||r[4]||r[10]||J.length>=Math.min(2,3-x.r))return false;
+  const t=typ(r[1]),J=st.jl[c];if(!JAIL.includes(t)||r[4]||t==='d'&&!r[11]||J.length>=Math.min(2,3-x.r))return false;
   setJl(st,c,[...J,t].sort().join(''));(u.jail||(u.jail=[])).push({sq:r[0],piece:r[1]});return true;
 }
 function setPz(st,c,q){const o=st.pz[c];if(o===q)return;if(o>=0)tg(st,PZK(c,o));st.pz[c]=q;if(q>=0)tg(st,PZK(c,q))}
@@ -1396,9 +1403,9 @@ function makeK0(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
   const u={castle:st.castle,ep:st.ep,epPawn:st.epPawn,half:st.half,hl:st.hl,hh:st.hh,epHashed:st.epHashed,death:st.death,nid:st.nid,caps:[],dec:[],odat:0,gr:[],
     hw:st.hid.w,hb:st.hid.b,sw:st.stl.w,sb:st.stl.b,hide:null,rev:-1,bump:null,tw:st.tired.w,tb:st.tired.b,kxw:{...st.kx.w},kxb:{...st.kx.b},own:null,
-    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,la:null,lb:null,lbz:0,laz:0,drag:null,dragged:false,crown:0,pinch:null,jail:null,jw:st.jl.w,jb:st.jl.b,qw:st.qx.w,qb:st.qx.b,cdw:st.cd.w,cdb:st.cd.b,ammo:null,nul:null,zap:null,flc:v.siege||v.trio||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
+    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,kb:null,spb:null,boom:null,la:null,lb:null,lbz:0,laz:0,drag:null,dragged:false,crown:0,pinch:null,jail:null,jw:st.jl.w,jb:st.jl.b,qw:st.qx.w,qb:st.qx.b,cdw:st.cd.w,cdb:st.cd.b,ammo:null,nul:null,zap:null,flc:v.siege||v.trio||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
   const half1=!!st.trio&&us==='w'&&!st.sb&&st.full>1?1:0; /* what counts from our next turn must outlast this turn's second move */
-  let raised=-1;const lit=m.captured&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjdl'.includes(f)&&st.fu[m.to]===1;
+  let raised=-1;const keg=!!m.captured&&typ(m.captured)==='d'&&!!b[m.to]&&typ(b[m.to])==='d'&&!st.nu[m.to]&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjdlJ'.includes(f);
   const kill=sq=>{if(typ(b[sq])==='v'){u.rv.push(revertVK(st,them,sq));return false}const r=kRemove(st,them,sq);u.caps.push(r);bury(st,u,r);setDeath(st,sq);return true};
   let cs=st.cn?chainsOf(st):null;
   if(f==='a'||f==='C'){u.odat=st.dat[m.from];if(u.odat)tg(st,DK(m.from,u.odat));st.dat[m.from]=st.id[m.to];tg(st,DK(m.from,st.dat[m.from]))}
@@ -1485,7 +1492,7 @@ function makeK0(st,m){
     if(v.castling){const c=st.castle&v.CR[m.from]&v.CR[m.to];if(c!==st.castle){st.hl^=Z.lo[Z.castle+st.castle]^Z.lo[Z.castle+c];st.hh^=Z.hi[Z.castle+st.castle]^Z.hi[Z.castle+c];st.castle=c}}
   }
   if(f==='c'&&typ(m.piece)==='ë'){const x=st.qx[us];if(awake(x)&&!x.a)setQx(st,us,{...x,a:1})} /* The Sacrifice */
-  if(lit&&b[m.to]&&isW(b[m.to])===(us==='w')){const L=[],p=b[m.to],gone=burn(st,u,L,m.to);u.burnt={sq:m.to,piece:p,dead:gone};for(const x of L)if(x[0]==='k')u.td.push([x[1],x[2]]);else u.rv.push(x.slice(1))} /* it stepped onto a lit barrel */
+  if(keg&&b[m.to]&&isW(b[m.to])===(us==='w')){u.kb=goOff(st,u,them,[m.to]);u.boom.eat=m.to} /* it stepped onto a barrel */
   if(kof(st,us,'n')&&PINS.includes(f)&&b[m.to]&&isW(b[m.to])===(us==='w')){ /* the Pincer King's side: what now stands between two of its pieces */
     const L=pinned(st,m.to,us);if(L.length){u.pinch=[];for(const q of L){const piece=b[q];let dead=false;
       if(st.fl[q]&1)setFl(st,q,st.fl[q]&~1);else dead=kill(q);u.pinch.push({sq:q,piece,dead})}
@@ -1606,12 +1613,14 @@ function unmakeK(st,m,u){
   for(let j=u.td.length-1;j>=0;j--)kRestore(st,u.td[j][0],u.td[j][1]);
   for(const q of u.tks)st.tk[q]=0;
   for(let j=u.rv.length-1;j>=0;j--){const[sq,V,o]=u.rv[j];b[sq]=V;st.og[sq]=o}
-  unmark(u.bt,0);
   st.tr.w=u.trw;st.tr.b=u.trb;
   for(let j=u.dec.length-1;j>=0;j--){const d=u.dec[j];if(d[2])kRestore(st,us,d[2]);st.life[d[0]]=d[1]}
   thaw(u.dz,0); /* held before the raised ones fell: undone once those stand again */
+  if(u.kb&&f==='x')unblast(st,u.kb); /* a hidden assassin showed itself before the barrel went off, any other after */
   if(u.rev>=0){plRemove(st,us,u.rev);b[u.rev]=null;st.id[u.rev]=0;st.vd[u.rev]=0}
   for(let j=u.sp.length-2;j>=0;j-=2){const q=u.sp[j];plRemove(st,u.sp[j+1],q);b[q]=null;st.id[q]=0}
+  if(u.kb&&f!=='x')unblast(st,u.kb);
+  unmark(u.bt,0);
   if(st.trio){st.sb=u.sb3;for(let i=0;i<u.k3.length;i++)Object.assign(st.trio[i],u.k3[i])}else{Object.assign(st.kx.w,u.kxw);Object.assign(st.kx.b,u.kxb)}
   st.jl.w=u.jw;st.jl.b=u.jb;st.hid.w=u.hw;st.hid.b=u.hb;st.stl.w=u.sw;st.stl.b=u.sb;
   if(f==='a'||f==='C')st.dat[m.from]=u.odat;
@@ -1823,7 +1832,7 @@ function san(st,m,legal){
   if(u.trap)s+=u.trap.dead?'(t)x':'(t)';
   if(u.crown)s+='='+(st.turn==='w'?'Ö':'ö').toUpperCase();
   if(u.drag)s+='(c)x';
-  if(u.burnt||u.boom)s+='(b)';
+  if(u.boom)s+='(b)';
   if(u.land)s+=u.land.back?'(s)':u.land.hit?'(s)x':'(s)';
   return s+(mate?'#':chk?'+':'');
 }
@@ -1881,6 +1890,14 @@ function slotWorth(st,x){
     if(x.l===2&&nk===1)t+=150;return t}
   return KWORTH[x.t]||320;
 }
+/* a side without kings has lost: what the kings it still has are worth beyond their own strength, and how safe each stands: friends beside it, enemies near */
+const TRIO_LEFT={w:[0,-700,-250,0],b:[0,-600,0]};
+function trioGuard(st,own,foe,K,left){
+  const b=st.board,v=st.v;let n=0,t=0;
+  for(const s of own)if(b[s]===K){n++;let f=0;for(const q of v.KG[s])if(b[q]&&isW(b[q])===(K==='K'))f++;
+    t+=9*Math.min(5,f);for(const q of foe){const d=cheb(v,q,s);if(d<4)t-=(b[q]==='p'||b[q]==='P'?6:16)*(4-d)}}
+  return left[Math.min(n,left.length-1)]+(n===1?2*t:t);
+}
 function evalTrio(st){
   const v=st.v,P=v.pst,flip=v.flip,b=st.board;let w=0,k=0,p=0;
   for(const x of st.trio)if(x.q>=0)w+=slotWorth(st,x);
@@ -1888,6 +1905,7 @@ function evalTrio(st){
   for(const s of st.pl.b){const t=typ(b[s]);if(t==='k'){k+=320;p-=P.n[flip[s]]>>1;continue}k+=PV[t];p-=P[t][flip[s]];if(st.fz[s])p+=Math.round(PV[t]*.05*st.fz[s])}
   if(!w)return st.turn==='w'?-30000:30000;if(!k)return st.turn==='w'?30000:-30000;
   let sc=6500*(Math.log((w+250)/5600)-Math.log((k+250)/9350))+p;
+  sc+=trioGuard(st,st.pl.w,st.pl.b,'K',TRIO_LEFT.w)-trioGuard(st,st.pl.b,st.pl.w,'k',TRIO_LEFT.b);
   const hunt=(a,z,sg)=>{if(z.length>7)return;for(const s of a){if(b[s]==='P'||b[s]==='p')continue;let d=99;for(const q of z){const e=cheb(v,s,q);if(e<d)d=e}sc-=sg*4*d}};
   if(w>=k)hunt(st.pl.w,st.pl.b,1);if(k>=w)hunt(st.pl.b,st.pl.w,-1);
   sc=Math.round(sc);
@@ -2053,9 +2071,14 @@ function isleScore(st,ply){
 
 /* ---------- Three kings ----------
    10 wide, 14 deep. White: 18 pieces, three of them special kings, two moves a turn (gen), but one in the first turn: with two White won about 6 of 10 bot games. Black: twice an army, 37 pieces, one move a turn. No check:
-   kings are taken like any piece, and the side with nothing left on the board loses. No en passant, no draws; a side that cannot move passes.
+   kings are taken like any piece, and the side that has lost all its kings (White three, Black two) loses at once. No en passant, no draws; a side that cannot move passes.
    After v.trio.N turns the players may end it: the side that has kept the larger share of its army (trioPct) wins. */
-function trioEnd(st){return!st.v.trio?null:!st.pl.b.length?{winner:'w',reason:'wiped'}:!st.pl.w.length?{winner:'b',reason:'wiped'}:null}
+function trioEnd(st){
+  if(!st.v.trio)return null;
+  if(!st.board.includes('k'))return{winner:'w',reason:'kings'};
+  for(const x of st.trio)if(x.q>=0)return null;
+  return{winner:'b',reason:'kings'};
+}
 const trioPts=(p,w)=>typ(p)==='k'?w?5:4:PTS[typ(p)];
 function trioPct(st,c){
   const w=c==='w',S=st.v.trio;let n=0;for(const s of st.pl[c])n+=trioPts(st.board[s],w);

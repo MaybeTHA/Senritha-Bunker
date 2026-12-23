@@ -477,9 +477,8 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .pk-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pk-t svg{width:30px;height:30px}
 .pk-t small{color:var(--muted);font-size:10.5px}
-.pk-t:not(:disabled):hover{background:var(--card);border-color:var(--line-2)}
+.pk-t:not([aria-disabled]):hover{background:var(--card);border-color:var(--line-2)}
 .pk-t.on{background:var(--card);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.pk-t:disabled{cursor:default;opacity:.6}
 .pk-t.ban{opacity:.4}
 .pk-t.lock{position:relative}
 .pk-t.lock::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;border:1.5px solid #2A2622}
@@ -1155,4 +1154,44 @@ body:has(dialog[open]) .toast.show{transform:translate(-50%,0)}
 .h-msg .coin{vertical-align:-3px;margin-right:4px}
 .end #endNote{margin:-6px 0 0;font-size:13px;line-height:1.5}
 .end .dlg-actions{flex-wrap:wrap}
-#endEasy{flex:1 0 100%}
+.end .brk{flex:1 0 100%;height:0}
+.end .dlg-actions .btn{min-width:0;padding-inline:10px}
+.end .goal{margin:-6px 0 0;font-size:13.5px}.end .goal .coin{vertical-align:-3px;margin-right:4px}
+
+/* ---------- The new game form: its buttons stay in reach at the bottom of the window ---------- */
+#formNew .dlg-actions{position:sticky;bottom:0;z-index:2;margin:0 -22px -22px;padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+#formNew .dlg-actions .btn{flex:1}
+
+/* ---------- Pick Lock: the board stays above the pieces, what a piece does and the button to confirm below ---------- */
+.pk-top{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;gap:14px;margin:0 -22px;padding:10px 22px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.pk-info{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:66px;margin:0 -22px;padding:8px 22px;background:var(--card);border-block:1px solid var(--line)}
+.pk-top,.pk-info{align-self:stretch}
+.pk-info p{text-align:left;margin:0;flex:1;min-width:0;font-size:13.5px;line-height:1.45}
+.pk-info small{color:var(--fg-2);margin-right:4px}
+.pk-info span{display:block;color:var(--fg-2);font-size:12.5px}
+.pk-info .btn{flex:none}
+.pk-t[aria-disabled]{cursor:default;opacity:.6}
+.pk-t.ban[aria-disabled]{opacity:.4}
+.pk-t.look{border-color:var(--line-2);background:var(--card)}
+@media (max-width:480px){.pk-cell svg+em{display:none}.pk-top{padding-top:6px;gap:12px}.pk-pawns{display:none}.pk-rows{gap:3px}}
+
+/* ---------- Totally War on a phone: half the board at twice the size ---------- */
+.zoom-out{position:absolute;right:8px;bottom:8px;z-index:6;box-shadow:0 4px 12px -4px rgba(0,0,0,.5)}
+.zoom-out.up{bottom:auto;top:8px}
+.board-wrap.near .cam{transition-duration:.28s}
+
+/* the player's clock again, on the skill card that covers it */
+.clock.mini{float:right;font-size:14px;min-width:0;padding:4px 8px;font-style:normal;margin-left:8px}
+
+/* ---------- Dark: dark pieces off the board stand on a light square or get a light edge ---------- */
+:is(html[data-theme="dark"],html.flowdark) :is(.avatar,.end-icon){background:var(--light)}
+html.flowdark :is(.avatar,.end-icon){background:#9CC9DC}
+:is(html[data-theme="dark"],html.flowdark) :is(.caps .grp svg,.caps .jlb svg){filter:drop-shadow(0 0 .7px #FFF6E4) drop-shadow(0 0 .7px #FFF6E4)}
+:is(html[data-theme="dark"],html.flowdark) .dot.b{box-shadow:0 0 0 1.5px #B4A998}
+html[data-theme="dark"] .pk-cell.lock{background:#8F7F68}
+html[data-theme="dark"] .pk-cell.open{background:#8FB39E}
+html[data-theme="dark"] .pk-cell.swap{background:#B08A3C}
+.board.flowing .sq .pc{filter:drop-shadow(0 0 .8px #EAFBFF) drop-shadow(0 0 .8px #EAFBFF) drop-shadow(0 0 3px rgba(150,235,255,.7))}
+.fieldgo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.fieldgo span{font-size:14px;color:var(--fg-2)}.fieldgo b{color:var(--fg)}.fieldgo .coin{vertical-align:-4px;margin:0 3px}
+#vGame .brand b{white-space:nowrap}
