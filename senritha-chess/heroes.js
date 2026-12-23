@@ -2,6 +2,7 @@
    follows the rules (every step must be a legal move).
    grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance, k the squares an anvil may aim at.
    scene: pos "Kd2 re5" pieces by square; turn; dat "c3>e5" a chain and what it holds; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before, fu lit barrels, mi what the mimics copy, sky "d5<d2:1w" an anvil in the air, fire "d3w" burning squares); view [top-left square, size];
+   qx what each Equinox has left, nu the nulled squares (as in the FEN's 29th and 30th part);
    steps: {t caption, sel square shown selected, mode skill being aimed (via the piece a magnet drags), mv "d2f3", f move flag, sum pairs of a summon,
    and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
@@ -188,6 +189,18 @@ Uø:{tag:'กระโดดกินต่อกันได้ 3 ตัว',gr
     {n:'กลายเป็นฮอส',d:'หยุดที่แถวสุดท้ายของศัตรูกลายเป็นฮอส เดินทแยงไกลแค่ไหนก็ได้ และกระโดดกินศัตรูตัวแรกในแนวจากระยะไกล ลงช่องถัดจากมันพอดี',
       s:{pos:'Kg1 Øb7 nf5 kh8 ph7',view:['a8',8],steps:[{t:'อีกก้าวเดียวถึงแถวสุดท้าย',mv:'b7c8'},{t:'กลายเป็นฮอสแล้ว',mv:'h7h6'},{t:'กระโดดกินม้าจากอีกฝั่ง',mv:'c8g4',f:'J'}]}},
   ]},
+Uë:{tag:'สมดุลระหว่างบวกกับลบ คุมได้ทั้งกระดาน',grid:['x.x.x','.xxx.','xx@xx','.xxx.','x.x.x'],sym:'8 ทิศ ไกล 2 ช่อง',note:'EQUINOX',
+  pros:['สลับที่หมากได้ทั้งสองฝ่าย','ล้างพลังศัตรูตัวสำคัญได้ตลอดเกม','พลิกแนวรบศัตรูได้ทั้งกระดาน'],cons:['ไม่มีสกิลโจมตีตรง ๆ','ทุกสกิลใช้ทั้งตาและมีจำนวนจำกัด','ถ้าตาย ความคืบหน้าหายหมด'],
+  skills:[
+    {n:'Polarity Exchange',g:'yang',q:'The Positive, that you\'ve taken',d:'สลับที่หมากฝ่ายเดียวกัน 2 ตัว จะเป็นของเราหรือของศัตรูก็ได้ อยู่ตรงไหนของกระดานก็ได้ ยกเว้นคิง ใช้ได้ 2 ครั้งต่อเกม',
+      s:{pos:'Kg1 Ëb2 Ra1 Pa2 Nc8 kf8 pg7 pf7',view:['a8',8],steps:[{t:'เรือติดอยู่มุม ม้าอยู่ลึกในแดนศัตรู',hold:1400},{t:'เลือกเรือกับม้า',mode:'eqP',mv:'b2c8',via:'a1',f:'Y'},{t:'สลับที่แล้วรุกคิงทันที',hold:1900}]}},
+    {n:'Great Reversal',g:'yin',q:'The Negative, that you\'ve granted',d:'ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ 1 ครั้งต่อเกม และรุกฆาตด้วยสกิลนี้ไม่ได้',
+      s:{pos:'Kg1 Ëd2 Rf1 Pf2 Pg2 Ph2 ra8 nb8 qd8 rf8 kg8 pa7 pb7 bc6 pf7 pg7 ph7 ne5',view:['a8',8],steps:[{t:'ศัตรูตั้งแนวไว้แน่นมาก',hold:1400},{t:'พลิกกระดาน',mode:'eqV',mv:'d2d2',f:'V'},{t:'แนวรบพังทั้งหมด',hold:1900}]}},
+    {n:'Null Equilibrium',g:'heng',q:'The Equinox, Everything from everywhere, even from nothing',d:'ล้างพลังศัตรู 1 ตัว สกิลของมันหายไปตลอดเกม เหลือแค่เดินและกินตามปกติ อยู่ไกลแค่ไหนก็ได้ ยกเว้นคิงและ Void Knight ใช้ได้ 2 ครั้งต่อเกม',
+      s:{pos:'Kg1 Ëd2 Rc1 lc5 qc6 kh8 ph7',view:['a8',8],steps:[{pass:1,t:'พาลาดินคุ้มกันควีนที่อยู่ข้างหลัง',mv:'h7h6'},{t:'ล้างพลังพาลาดิน',mode:'eqN',mv:'d2c5',f:'O'},{t:'ออร่าหายไปตลอดเกม',hold:1900}]}},
+    {n:'The Zero',g:'wu',secret:true,q:'And you, now having it all, bring yourself close to The ZERO',d:'ใช้ครบทั้ง 3 สกิลแล้วจะเข้าสู่ EQUINOX AWAKENED จากนั้นผ่านบททดสอบให้ครบ: The Sacrifice เดินไปกินศัตรู 1 ตัว, The Vulnerability ถูกศัตรูเล็งแล้วรอดมาได้, The Isolation ไม่มีพวกเราใน 8 ช่องรอบตัวตอนยิง แล้วยิงลำแสงกว้าง 2 ช่องไปสุดกระดาน ทำลายทุกตัวทั้งสองฝ่ายยกเว้นคิง ใช้ได้ 1 ครั้งต่อเกม',
+      s:{pos:'Kg1 Ëd1 pd4 ne5 rd6 bd7 qe8 kb8 pb7',qx:'w000120',view:['a8',8],steps:[{t:'ผ่านบททดสอบครบแล้ว',hold:1400},{t:'เลือกทิศและข้างที่จะยิง',mode:'eqZ',mv:'d1d2',via:'e2',f:'Z'},{t:'ทุกตัวในลำแสงหายไป',hold:1900}]}},
+  ]},
 Uy:{tag:'ยิ่งกินยิ่งคลั่ง',grid:['.....','.xxx.','.x@x.','.xxx.','.....'],sym:'แบบคิง',
   pros:['กินต่อเนื่องหลายตัวในตาเดียว','พุ่งไกลขึ้นทุกครั้งที่กิน'],cons:['เหยื่อมีพวกคุ้มกัน คอมโบจบทันที','จบคอมโบแล้วหมดแรง 1 ตา','พุ่งข้ามหมากไม่ได้'],
   skills:[
@@ -345,6 +358,7 @@ Kn:{q:'รุกฆาตในตาเดียว',h:'เรือดำท�
 Kj:{q:'เรือเล็งม้า บิชอปเล็งเรือ ช่วยทั้งคู่ให้รอดในตาเดียว',h:'สองแนวตัดกันที่ช่องติดราชา ปล่อยเชลยไปบังตรงนั้น',pos:'Kd3 Ne1 Rh1 re8 bb7 kg8 pg7',kx:'wj',jl:'wp',goal:{keep:'NR'},sol:[{mv:'d3e4',f:'U'}]},
 Uç:{q:'รุกฆาตในตาเดียว',h:'ถ้าคิงกินโซ่ เบี้ยที่ผูกไว้จะหายไป แล้วแนวเรือก็เปิด',pos:'Kb1 Rg1 Çf6 pg5 kh8 pa6 nb6',dat:'f6>g5',goal:{mate:1},sol:[{mv:'f6g7'}]},
 Uø:{q:'กิน 3 ตัวในตาเดียว',h:'ลองไล่ทีละช่องที่ลงได้ บางทางไปต่อได้แค่สองตัว',pos:'Kg1 Ød2 pe3 ng5 bg7 pe5 pc3 rc7 kb8',goal:{kills:3},sol:[{mv:'d2f8',f:'J'}]},
+Uë:{q:'รุกฆาตในตาเดียว',h:'เรือติดเบี้ยของตัวเอง ลองสลับที่กับเพื่อนที่อยู่แถวหลังของศัตรู แต่ช่องหนึ่งมีม้าดำเฝ้าอยู่',pos:'Kg1 Ëc3 Ra1 Pa2 Nc8 Be8 kg8 pf7 pg7 ph7 nb6 pa5',goal:{mate:1},sol:[{mv:'c3e8',via:'a1',f:'Y'}]},
 };
 /* can black take the white piece on square q next turn? returns the taker's square or -1 */
 function takenBy(C,st,q){
@@ -388,7 +402,7 @@ function sceneFEN(s){
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=[s.dat||'','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||'',s.sky||'',s.fire||'',s.jl||''];
+  const x=[s.dat||'','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||'',s.sky||'',s.fire||'',s.jl||'','','',s.qx||'',s.nu||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
@@ -397,6 +411,7 @@ function sceneMove(C,st,x){
   const q=n=>C.sqIndex(st.v,n);
   if(x.sum)return C.summonMove(st,q(x.by),x.sum.map(([a,b])=>[q(a),q(b)]));
   if(x.and){const T=[q(x.mv.slice(2,4)),q(x.and)];return C.legalMoves(st).find(m=>m.flag===x.f&&m.capSq>=0&&T.includes(m.to)&&T.includes(m.capSq))||null} /* two victims at once */
+  if(x.f==='Y'||x.f==='Z'){const T=[q(x.mv.slice(2,4)),q(x.via)];return C.legalMoves(st).find(m=>m.flag===x.f&&m.from===q(x.mv.slice(0,2))&&(m.to===T[0]&&m.via===T[1]||x.f==='Y'&&m.to===T[1]&&m.via===T[0]))||null} /* Equinox: two squares to trade, or the beam's first two */
   const a=q(x.mv.slice(0,2)),b=q(x.mv.slice(2,4)),ms=C.legalMoves(st).filter(m=>m.from===a&&m.to===b);
   return(x.f?ms.find(m=>m.flag===x.f&&(x.slot==null||m.slot===x.slot)):ms.find(m=>!C.SPEC[m.flag]||m.flag==='B')||ms[0])||null;
 }
