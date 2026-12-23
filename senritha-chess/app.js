@@ -443,7 +443,7 @@ const TYPE_NAME={ë:'Equinox','{':'กำแพง',ç:'โซ่วิญญา
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 /* Equinox's fourth skill stays a secret until one has awakened in a game on this device */
 const eqSeen=()=>!!store.get('chess.zeroSeen',false);
-const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) 衡 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม (2 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
+const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม (2 ครั้ง) 衡 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
 eqText();
 const FRONT_U=Object.keys(UNITS).filter(t=>UNITS[t].front);
 const KDEF={gold:300,units:{},skins:['classic'],skin:{},army:{...STD_BACK},front:{...STD_FRONT},kings:[],king:{}};
@@ -652,7 +652,7 @@ function play(m,animate=true,score=null){
     else if(m.flag==='E'){const t=C.typ(G.st.board[m.to]);toast(`กฎใหม่: ห้าม${TYPE_NAME[t]}เดินทั้งสองฝ่าย ฝ่ายละ ${t==='q'?1:2} ตา`)}
     else if('YVOZ'.includes(m.flag||'-')){
       const at=q=>`${TYPE_NAME[C.typ(G.st.board[q])]}ที่ ${C.sqName(G.v,q)}`,n=m.flag==='V'?C.permMap(m.perm).filter(([x,y])=>x!==y).length:u.zap?u.zap.length:0;
-      const say=m.flag==='Y'?`陽 สลับที่แล้ว: ${at(m.to)} กับ${at(m.via)}`:m.flag==='V'?`陰 หมาก${isBot(mover)&&G.mode==='bot'?'ของคุณ':side(mover==='w'?'b':'w')}สลับตำแหน่งกัน ${n} ตัว!`:m.flag==='O'?`衡 ${at(m.to)} ถูกล้างพลัง ใช้สกิลไม่ได้ตลอดเกม`:n?`無 The Zero! หมากหายไป ${n} ตัว`:'無 The Zero ไม่โดนหมากตัวไหน';
+      const say=m.flag==='Y'?`陽 สลับที่แล้ว: ${at(m.to)} กับ${at(m.via)}`:m.flag==='V'?`衡 หมาก${isBot(mover)&&G.mode==='bot'?'ของคุณ':side(mover==='w'?'b':'w')}สลับตำแหน่งกัน ${n} ตัว!`:m.flag==='O'?`陰 ${at(m.to)} ถูกล้างพลัง ใช้สกิลไม่ได้ตลอดเกม`:n?`無 The Zero! หมากหายไป ${n} ตัว`:'無 The Zero ไม่โดนหมากตัวไหน';
       if(plan&&plan.dur)Show.later(()=>toast(say),plan.delay+plan.dur*.8);else toast(say); /* told once it has been seen */
     }
     else if(m.flag==='X'){const x=C.kof(G.st,mover,'s');toast(`ราชาไพ่สลับที่กับ${TYPE_NAME[C.typ(G.st.board[m.from])]} ${x.n?`เหลืออีก ${x.n} ครั้ง`:'ใช้ครบแล้ว'}`)}
@@ -1020,7 +1020,7 @@ function renderBoard0(plan){
     if(v.kd)for(const c of['w','b'])if(st.fr[c].includes(sq)){cls+=' burn';extra+=`<i class="flm" title="ไฟของฝ่าย${c==='w'?'ขาว':'ดำ'}: หมากฝ่าย${c==='w'?'ดำ':'ขาว'}เข้าหรือผ่านไม่ได้ 1 ตา (คิงลุยได้)">${FLAME}</i>`}
     if(fire.has(sq))cls+=' fire';
     if(lit&&lit[sq]&&p){cls+=' lit';extra+=`<i class="fuse" title="จุดชนวนแล้ว: ระเบิด 3x3 หลังฝ่าย${C.isW(p)?'ดำ':'ขาว'}เดิน">${SPARK}</i>`}
-    if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('heng')}</i>`}
+    if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('yin')}</i>`}
     if(p&&v.kd&&C.typ(p)==='ë'&&!st.nu[sq]&&C.awake(st.qx[C.isW(p)?'w':'b'])&&!st.qx[C.isW(p)?'w':'b'].z)cls+=' eqaw'+(C.zeroReady(st,C.isW(p)?'w':'b',sq)?' eqrd':'');
     if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
@@ -1406,8 +1406,8 @@ function renderSkill(){
   else if(t==='ë'){
     const x=st.qx[st.turn],seen=eqSeen(),aw=C.awake(x),B=(k,g,f,n,left)=>`<button class="btn${f==='Z'?' zero':' primary'}" data-sk="${k}"${mv(f)?'':' disabled'}>${eqSign(g)}<span>${n}</span><small>${left}</small></button>`,no='<button class="btn" data-sk="cancel">ยกเลิก</button>';
     if(G.mode2==='eqP'){body=G.callK<0?'<b>陽 Polarity Exchange</b>: แตะหมากตัวแรก (ฝ่ายไหนก็ได้ ยกเว้นคิง)':`<b>陽 Polarity Exchange</b>: ${TYPE_NAME[C.typ(st.board[G.callK])]} ${nm(G.callK)} จะสลับที่กับตัวไหน (ฝ่ายเดียวกัน ใช้ 1 ตา)`;btns=no}
-    else if(G.mode2==='eqV'){body='<b>陰 Great Reversal</b>: ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ครั้งเดียวและย้อนไม่ได้';btns=no+'<button class="btn primary" data-sk="vgo">พลิกกระดาน</button>'}
-    else if(G.mode2==='eqN'){body='<b>衡 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม (ยกเว้นคิงและ Void Knight ใช้ 1 ตา)';btns=no}
+    else if(G.mode2==='eqV'){body='<b>衡 Great Reversal</b>: ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ครั้งเดียวและย้อนไม่ได้';btns=no+'<button class="btn primary" data-sk="vgo">พลิกกระดาน</button>'}
+    else if(G.mode2==='eqN'){body='<b>陰 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม (ยกเว้นคิงและ Void Knight ใช้ 1 ตา)';btns=no}
     else if(G.mode2==='eqZ'){const on=eqAim(),n=on?C.beam(G.v,on).filter(q=>st.board[q]&&C.typ(st.board[q])!=='k'):[],own=n.filter(q=>C.isW(st.board[q])===(st.turn==='w')).length;
       body=on?`<b>無 The Zero</b>: จะทำลายศัตรู <b>${n.length-own}</b> ตัว${own?` และพวกเรา <b>${own}</b> ตัว`:''} แตะช่องอื่นเพื่อเปลี่ยนทิศหรือเปลี่ยนข้าง`:'<b>無 The Zero</b>: แตะทิศที่จะยิง ลำแสงกว้าง 2 ช่อง ทะลุทุกตัวสุดกระดาน ไม่เว้นพวกเรา ยกเว้นคิง';btns=no+`<button class="btn zero" data-sk="zgo"${on?'':' disabled'}>${eqSign('wu')}<span>ยิง</span></button>`}
     else{
@@ -1415,7 +1415,7 @@ function renderSkill(){
       body=x.z?'เดินและกินได้ 2 ช่องรอบทิศ <b>ยิง The Zero ไปแล้ว</b>':!aw?`เดินและกินได้ 2 ช่องรอบทิศ ทุกสกิลใช้ 1 ตา <b>ใช้แล้ว ${done} จาก 3 สกิล</b> ใช้ครบแล้วจะตื่น`
         :'<b>EQUINOX AWAKENED</b> ผ่านบททดสอบให้ครบเพื่อยิง The Zero'+tr(x.a,'The Sacrifice','เดินไปกินศัตรู 1 ตัว')+tr(x.u===2,'The Vulnerability',x.u===1?'กำลังถูกเล็ง รอดตานี้ให้ได้':'ถูกศัตรูเล็งแล้วรอดมาได้')+tr(C.alone(st,sel),'The Isolation','ไม่มีพวกเราใน 8 ช่องรอบตัว');
       const L=n=>n?`เหลือ ${n}`:'ใช้ครบแล้ว';
-      btns=B('eqP','yang','Y','Polarity Exchange',L(x.p))+B('eqV','yin','V','Great Reversal',x.g?mv('V')?'1 ครั้ง':'ยังสลับไม่ได้':'ใช้แล้ว')+B('eqN','heng','O','Null Equilibrium',L(x.n))+(seen||aw?B('eqZ','wu','Z','The Zero',x.z?'ใช้แล้ว':C.zeroReady(st,st.turn,sel)?'พร้อมยิง':'ยังล็อก'):B('eqZ','wu','Z',': ???','ยังไม่เผย'));
+      btns=B('eqP','yang','Y','Polarity Exchange',L(x.p))+B('eqN','yin','O','Null Equilibrium',L(x.n))+B('eqV','heng','V','Great Reversal',x.g?mv('V')?'1 ครั้ง':'ยังสลับไม่ได้':'ใช้แล้ว')+(seen||aw?B('eqZ','wu','Z','The Zero',x.z?'ใช้แล้ว':C.zeroReady(st,st.turn,sel)?'พร้อมยิง':'ยังล็อก'):B('eqZ','wu','Z',': ???','ยังไม่เผย'));
     }
   }
   else if(t==='ø'||t==='ö'){const n=G.legal.reduce((a,m)=>m.from===sel&&m.flag==='J'?Math.max(a,m.caps.length):a,0);
@@ -1908,7 +1908,7 @@ const sqEl=sq=>boardEl.querySelector(`[data-sq="${sq}"]`);
 /* a Void Monarch's change of phase, in ms after the piece lands: the chains burst, the colour starts to go, and how long a second one waits */
 const PH={burst:550,fade:200,gap:900};
 /* Luminosity's skills take their time (ms). Prism's crystals land PZ.step apart, the great one PZ.last after the first, at any speed, as in its sound */
-const EQ_SAY={Y:['yang','THE POSITIVE','The Positive, that you\'ve taken'],V:['yin','THE NEGATIVE','The Negative, that you\'ve granted'],O:['heng','THE EQUINOX','The Equinox, Everything from everywhere, even from nothing'],Z:['wu','THE ZERO','And you, now having it all, bring yourself close to The ZERO'],w:['heng','EQUINOX AWAKENED','THE FINAL TRIAL']};
+const EQ_SAY={Y:['yang','THE POSITIVE','The Positive, that you\'ve taken'],V:['heng','THE EQUINOX','The Equinox, Everything from everywhere, even from nothing'],O:['yin','THE NEGATIVE','The Negative, that you\'ve granted'],Z:['wu','THE ZERO','And you, now having it all, bring yourself close to The ZERO'],w:['heng','EQUINOX AWAKENED','THE FINAL TRIAL']};
 const SKILL_MS={Y:1900,O:1800,V:3500,Z:3500,U:880,C:900,X:980,S:760,E:760,H:680,W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
 const WAKE_MS=2600,wakeAt=p=>p.delay+p.dur*1.12; /* Equinox awakening, after the skill that did it */
 const skillTail=(f,dur)=>f==='V'||f==='Z'?dur*1.2:f==='Y'||f==='O'?dur*1.3:f==='P'?dur*.4+PZ.last+420:f==='W'?dur*1.6:SKILL_MS[f]?dur*1.3:0;
@@ -2086,7 +2086,7 @@ const Show={timers:[],lastZoom:-99,
       const e=pieceEl(m.to),mk=sqEl(m.to)&&sqEl(m.to).querySelector('.nulm'),K=(hit+delay)/(delay+D);
       if(e)e.animate([{filter:'none',transform:'none'},{filter:'none',transform:'none',offset:K*.72},{filter:'none',transform:'scale(.93)',offset:K-.01},{filter:'grayscale(1) brightness(2.6)',transform:'scale(1.1)',offset:Math.min(.98,K+.02)},{}],{duration:delay+D});
       if(mk)mk.animate([{opacity:0},{opacity:0,offset:.97},{opacity:1}],{duration:delay+D});
-      flip(hit,90);wave(a,b,1.7,D*.42,hit);wave(a,b,1.2,D*.36,hit+70,'wv b');bits(a,b,10,D*.45,hit,1.4);sign('heng',a,b,1.25,D*.52,hit,2.6);
+      flip(hit,90);wave(a,b,1.7,D*.42,hit);wave(a,b,1.2,D*.36,hit+70,'wv b');bits(a,b,10,D*.45,hit,1.4);sign('yin',a,b,1.25,D*.52,hit,2.6);
     }else if(f==='V'){
       const X=W/2,Y=H/2,R=Math.min(W,H)*.46,back=D*.4,land=D*.78;
       veil([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.68},{opacity:0}],D*1.15,0);
@@ -3582,8 +3582,8 @@ const PATCHES=[
   {v:35,date:'23 ธ.ค. 2026',title:'ทหารใหม่: Equinox',go:'kingdom:hire',notes:[
     'Equinox (500 มีได้ 1 ตัว): เดินและกินได้ 2 ช่องทั้ง 8 ทิศ คุมกระดานด้วยพลังสองขั้ว',
     '陽 Polarity Exchange สลับที่หมากฝ่ายเดียวกัน 2 ตัว ใช้ได้ 2 ครั้ง',
-    '陰 Great Reversal สลับตำแหน่งศัตรูทั้งกระดาน ใช้ได้ครั้งเดียว',
-    '衡 Null Equilibrium ปิดสกิลศัตรู 1 ตัวตลอดเกม ใช้ได้ 2 ครั้ง',
+    '陰 Null Equilibrium ปิดสกิลศัตรู 1 ตัวตลอดเกม ใช้ได้ 2 ครั้ง',
+    '衡 Great Reversal สลับตำแหน่งศัตรูทั้งกระดาน ใช้ได้ครั้งเดียว',
     '無 : ??? ใช้ครบ 3 สกิลแล้วจะรู้เอง']},
   {v:34,date:'22 ธ.ค. 2026',title:'โหมดใหม่: สามราชา',go:'trio',notes:[
     'กระดาน 10x14 ขาว 18 ตัว มีราชาพิเศษ 3 ตัว สุ่มหรือเลือกเองก่อนเริ่ม ใช้ได้ทุกตัวแม้ยังไม่ได้ซื้อ',
