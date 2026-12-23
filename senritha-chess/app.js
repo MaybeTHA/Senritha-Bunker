@@ -3755,23 +3755,29 @@ function enterGame(){
   G.away=false;G.lastTick=performance.now();render();maybeBot();
   if(G.endPending){G.endPending=false;setTimeout(showEnd,200)}
 }
-/* ---------- Redeem codes: each works once on a device ---------- */
-const CODES={XD:{gold:100},'RULER OF THE VOID KINGDOM':{king:'f'}};
+/* ---------- Redeem codes: each works once on a device, but one with reuse any number of times. A name that starts with # is a code's hash:
+   a code for testing, not written out here because this file can be read by anyone ---------- */
+function codeHash(t){
+  let a=0xDEADBEEF,b=0x41C6CE57;for(const ch of t){const c=ch.codePointAt(0);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^a>>>16,2246822507);a^=Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507);b^=Math.imul(a^a>>>13,3266489909);
+  return'#'+(4294967296*(2097151&b)+(a>>>0)).toString(16);
+}
+const CODES={XD:{gold:100},'#165cf4e4df1115':{gold:1000,reuse:true},'RULER OF THE VOID KINGDOM':{king:'f'}};
 function redeem(raw){
-  const c=String(raw||'').trim().replace(/\s+/g,' ').toUpperCase(),r=CODES[c];
+  const c=String(raw||'').trim().replace(/\s+/g,' ').toUpperCase(),r=c[0]==='#'?null:CODES[c]||CODES[codeHash(c)];
   if(!c)return{ok:false,msg:'กรอกโค้ดก่อน'};
   if(!r)return{ok:false,msg:'ไม่พบโค้ดนี้'};
   K.used=K.used||[];
-  if(K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
+  if(!r.reuse&&K.used.includes(c))return{ok:false,msg:'ใช้โค้ดนี้ไปแล้ว'};
   if(r.king){
     if(K.kings.includes(r.king))return{ok:false,msg:`มี ${KINGS[r.king].name} แล้ว`};
     K.used.push(c);
     K.kings.push(r.king);saveK();Sfx.promote(0);
     return{ok:true,msg:`ปลดล็อค ${KINGS[r.king].name} แล้ว! เลือกได้ในแท็บจัดทัพ`};
   }
-  K.used.push(c);
+  if(!r.reuse)K.used.push(c);
   K.gold+=r.gold;saveK();renderGold();Sfx.promote(0);
-  return{ok:true,msg:`ได้ +${r.gold} เหรียญทอง`};
+  return{ok:true,msg:`ได้ +${r.gold.toLocaleString('th-TH')} เหรียญทอง`};
 }
 function openCode(){const d=$('#dlgCode'),m=$('#codeMsg');$('#codeIn').value='';m.textContent='';m.className='code-msg';d.returnValue='';d.showModal();$('#codeIn').focus()}
 for(const b of $$('[data-redeem]'))b.addEventListener('click',openCode);
