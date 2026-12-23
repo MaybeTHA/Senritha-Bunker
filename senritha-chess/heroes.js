@@ -2,8 +2,8 @@
    follows the rules (every step must be a legal move).
    grid: 5x5 around the piece (@): x moves and takes, m moves only, c takes only, s after switching stance, k the squares an anvil may aim at.
    scene: pos "Kd2 re5" pieces by square; turn; dat "c3>e5" a chain and what it holds; kx/vd/og/... extras as in the FEN's 7th field (tr traps, tk pieces caught before, fu lit barrels, mi what the mimics copy, sky "d5<d2:1w" an anvil in the air, fire "d3w" burning squares); view [top-left square, size];
-   qx what each Equinox has left, nu the nulled squares (as in the FEN's 29th and 30th part);
-   steps: {t caption, sel square shown selected, mode skill being aimed (via the piece a magnet drags), mv "d2f3", f move flag, sum pairs of a summon,
+   qx what each Equinox has left, nu the nulled squares, cd the waits of trebuchet and turnstile (as in the FEN's 29th to 31st part);
+   steps: {t caption, sel square shown selected, mode skill being aimed (via the piece a magnet drags or a trebuchet throws, slot the way a turnstile turns), mv "d2f3", f move flag, sum pairs of a summon,
    and the second victim of a Blinding Witness, by summoner, pass give the turn back without a move, reset back to the start, mark ghost colour, hold ms} */
 (function(){
 'use strict';
@@ -189,15 +189,23 @@ Uø:{tag:'กระโดดกินต่อกันได้ 3 ตัว',gr
     {n:'กลายเป็นฮอส',d:'หยุดที่แถวสุดท้ายของศัตรูกลายเป็นฮอส เดินทแยงไกลแค่ไหนก็ได้ และกระโดดกินศัตรูตัวแรกในแนวจากระยะไกล ลงช่องถัดจากมันพอดี',
       s:{pos:'Kg1 Øb7 nf5 kh8 ph7',view:['a8',8],steps:[{t:'อีกก้าวเดียวถึงแถวสุดท้าย',mv:'b7c8'},{t:'กลายเป็นฮอสแล้ว',mv:'h7h6'},{t:'กระโดดกินม้าจากอีกฝั่ง',mv:'c8g4',f:'J'}]}},
   ]},
+Uï:{tag:'ล่อศัตรูไม่ให้กินตัวอื่น',grid:['.....','.mmm.','.m@m.','.mmm.','.....'],sym:'แบบคิง กินไม่ได้',
+  pros:['ช่วยควีนหรือเรือที่โดนเล็งได้โดยไม่ต้องหนี','ล่อได้หลายตัวพร้อมกัน','ราคาถูก ยืนแทนเบี้ย'],cons:['กินไม่ได้และรุกคิงไม่ได้','ไม่มีใครคุ้มกันก็โดนกินฟรี','ศัตรูที่กินมันไม่ถึงไม่ติดล่อ','คิงไม่ติดล่อ'],
+  skills:[
+    {n:'ล่อฟ้า',d:'ศัตรูตัวไหนกินสายล่อฟ้าได้ในตานี้ ตัวนั้นกินตัวอื่นไม่ได้ แต่ยังเดินไปช่องว่างได้ ตัวที่ติดล่อจะมีรูปสายฟ้า',
+      s:{pos:'Kg1 Ïc3 Rg4 Pe2 qd7 kh8',view:['b8',7],steps:[{t:'ควีนกำลังจะกินเรือ',hold:1200},{t:'เดินไปอยู่ในแนวของควีน',mv:'c3d3'},{t:'กินเรือไม่ได้ กินได้แค่สายล่อฟ้า',mv:'d7d3'},{t:'เบี้ยคุ้มกันอยู่ เก็บควีน',mv:'e2d3'}]}},
+    {n:'จุดอ่อน: ต้องกินถึงจึงติดล่อ',d:'ถ้ามีตัวอื่นขวาง หรือศัตรูอยู่ในท่าที่กินสายล่อฟ้าไม่ได้ มันกินตัวอื่นได้ตามปกติ',
+      s:{pos:'Kg1 Ïd3 Rg4 qd7 pd5 kh8',turn:'b',view:['b8',7],steps:[{t:'เบี้ยขวางอยู่ ควีนไม่ติดล่อ',hold:1400},{t:'กินเรือได้ตามปกติ',mv:'d7g4'}]}},
+  ]},
 Uë:{tag:'สมดุลระหว่างบวกกับลบ คุมได้ทั้งกระดาน',grid:['x.x.x','.xxx.','xx@xx','.xxx.','x.x.x'],sym:'8 ทิศ ไกล 2 ช่อง',note:'EQUINOX',
   pros:['สลับที่หมากได้ทั้งสองฝ่าย','ล้างพลังศัตรูตัวสำคัญได้ตลอดเกม','พลิกแนวรบศัตรูได้ทั้งกระดาน'],cons:['ไม่มีสกิลโจมตีตรง ๆ','ทุกสกิลใช้ทั้งตาและมีจำนวนจำกัด','ถ้าตาย ความคืบหน้าหายหมด'],
   skills:[
     {n:'Polarity Exchange',g:'yang',q:'The Positive, that you\'ve taken',d:'สลับที่หมากฝ่ายเดียวกัน 2 ตัว จะเป็นของเราหรือของศัตรูก็ได้ อยู่ตรงไหนของกระดานก็ได้ ยกเว้นคิง ใช้ได้ 2 ครั้งต่อเกม',
       s:{pos:'Kg1 Ëb2 Ra1 Pa2 Nc8 kf8 pg7 pf7',view:['a8',8],steps:[{t:'เรือติดอยู่มุม ม้าอยู่ลึกในแดนศัตรู',hold:1400},{t:'เลือกเรือกับม้า',mode:'eqP',mv:'b2c8',via:'a1',f:'Y'},{t:'สลับที่แล้วรุกคิงทันที',hold:1900}]}},
-    {n:'Great Reversal',g:'yin',q:'The Negative, that you\'ve granted',d:'ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ 1 ครั้งต่อเกม และรุกฆาตด้วยสกิลนี้ไม่ได้',
-      s:{pos:'Kg1 Ëd2 Rf1 Pf2 Pg2 Ph2 ra8 nb8 qd8 rf8 kg8 pa7 pb7 bc6 pf7 pg7 ph7 ne5',view:['a8',8],steps:[{t:'ศัตรูตั้งแนวไว้แน่นมาก',hold:1400},{t:'พลิกกระดาน',mode:'eqV',mv:'d2d2',f:'V'},{t:'แนวรบพังทั้งหมด',hold:1900}]}},
-    {n:'Null Equilibrium',g:'heng',q:'The Equinox, Everything from everywhere, even from nothing',d:'ล้างพลังศัตรู 1 ตัว สกิลของมันหายไปตลอดเกม เหลือแค่เดินและกินตามปกติ อยู่ไกลแค่ไหนก็ได้ ยกเว้นคิงและ Void Knight ใช้ได้ 2 ครั้งต่อเกม',
+    {n:'Null Equilibrium',g:'yin',q:'The Negative, that you\'ve granted',d:'ล้างพลังศัตรู 1 ตัว สกิลของมันหายไปตลอดเกม เหลือแค่เดินและกินตามปกติ อยู่ไกลแค่ไหนก็ได้ ยกเว้นคิงและ Void Knight ใช้ได้ 2 ครั้งต่อเกม',
       s:{pos:'Kg1 Ëd2 Rc1 lc5 qc6 kh8 ph7',view:['a8',8],steps:[{pass:1,t:'พาลาดินคุ้มกันควีนที่อยู่ข้างหลัง',mv:'h7h6'},{t:'ล้างพลังพาลาดิน',mode:'eqN',mv:'d2c5',f:'O'},{t:'ออร่าหายไปตลอดเกม',hold:1900}]}},
+    {n:'Great Reversal',g:'heng',q:'The Equinox, Everything from everywhere, even from nothing',d:'ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ 1 ครั้งต่อเกม และรุกฆาตด้วยสกิลนี้ไม่ได้',
+      s:{pos:'Kg1 Ëd2 Rf1 Pf2 Pg2 Ph2 ra8 nb8 qd8 rf8 kg8 pa7 pb7 bc6 pf7 pg7 ph7 ne5',view:['a8',8],steps:[{t:'ศัตรูตั้งแนวไว้แน่นมาก',hold:1400},{t:'พลิกกระดาน',mode:'eqV',mv:'d2d2',f:'V'},{t:'แนวรบพังทั้งหมด',hold:1900}]}},
     {n:'The Zero',g:'wu',secret:true,q:'And you, now having it all, bring yourself close to The ZERO',d:'ใช้ครบทั้ง 3 สกิลแล้วจะเข้าสู่ EQUINOX AWAKENED จากนั้นผ่านบททดสอบให้ครบ: The Sacrifice เดินไปกินศัตรู 1 ตัว, The Vulnerability ถูกศัตรูเล็งแล้วรอดมาได้, The Isolation ไม่มีพวกเราใน 8 ช่องรอบตัวตอนยิง แล้วยิงลำแสงกว้าง 2 ช่องไปสุดกระดาน ทำลายทุกตัวทั้งสองฝ่ายยกเว้นคิง ใช้ได้ 1 ครั้งต่อเกม',
       s:{pos:'Kg1 Ëd1 pd4 ne5 rd6 bd7 qe8 kb8 pb7',qx:'w000120',view:['a8',8],steps:[{t:'ผ่านบททดสอบครบแล้ว',hold:1400},{t:'เลือกทิศและข้างที่จะยิง',mode:'eqZ',mv:'d1d2',via:'e2',f:'Z'},{t:'ทุกตัวในลำแสงหายไป',hold:1900}]}},
   ]},
@@ -315,6 +323,26 @@ Uç:{tag:'ตายแล้วลากศัตรูตายตาม',grid:
     {n:'จุดอ่อน: เดินหนีจนโซ่ขาด',d:'ตัวที่โดนผูกเดินได้ปกติ ถ้าห่างจากโซ่เกิน 4 ช่อง โซ่ขาดทันที ช่วงที่โซ่ตึงสุดเส้นโซ่เป็นสีแดง',
       s:{pos:'Kg1 Çb3 rc5 kh8 ph7',dat:'b3>c5',turn:'b',view:['a8',8],steps:[{t:'เรือโดนผูกอยู่',hold:1200},{t:'เรือเดินห่างไป 4 ช่อง โซ่ตึง',mv:'c5f5'},{t:'เดินตามเพื่อไม่ให้โซ่ขาด',mv:'b3c3'},{t:'เรือหนีไปอีก โซ่ขาด',mv:'f5f8'}]}},
   ]},
+Uæ:{tag:'เหวี่ยงพวกเดียวกันข้ามกระดาน',grid:['.....','.xxx.','.x@x.','.xxx.','.....'],sym:'แบบคิง เหวี่ยงไกล 2 ถึง 4 ช่อง',
+  pros:['โจมตีไกลข้ามหัวทุกตัวและกำแพงได้','ส่งม้าหรือเรือไปแนวหน้าในตาเดียว','ใช้เบี้ยแลกบิชอปหรือม้าได้'],cons:['กระสุนที่โดนเป้าตายไปด้วย','เหวี่ยงแล้วต้องเว้น 1 ตา','ต้องมีพวกเรายืนติดในทิศตรงข้ามกับเป้า','เหวี่ยงใส่คิงไม่ได้'],
+  skills:[
+    {n:'เหวี่ยงใส่ศัตรู',d:'ใช้ 1 ตาเหวี่ยงพวกเราที่ติดกันข้ามหัวไปทิศตรงข้าม ตกใส่ศัตรูที่แต้มไม่เกินกระสุน +2 ตายทั้งคู่ เช่น เบี้ยแลกม้า ม้าแลกเรือ',
+      s:{pos:'Kf1 Æd3 Nc2 Pe4 rg6 kh8',view:['b7',6],steps:[{t:'เรืออยู่ในแนวพอดี',hold:1200},{t:'เลือกม้าเป็นกระสุน',mode:'thr',via:'c2',mv:'d3g6',f:'l'},{t:'ม้าแลกเรือ',hold:1500}]}},
+    {n:'ส่งพวกไปแนวหน้า',d:'ตกช่องว่างแล้วยืนต่อได้ (ยกเว้นเบี้ย) ยิ่งเบายิ่งไกล: 1 แต้มไป 4 ช่อง 2 ถึง 3 แต้มไป 3 ช่อง 4 ถึง 5 แต้มไป 2 ช่อง',
+      s:{pos:'Kg1 Æb3 Nb2 ra8 qd7 kh8',view:['a8',8],steps:[{t:'ม้าอยู่หลังเครื่องเหวี่ยง',hold:1200},{t:'เหวี่ยงไปลงช่องว่าง 3 ช่อง',mode:'thr',via:'b2',mv:'b3b6',f:'l'},{t:'ม้าจับสองตัวพร้อมกัน',mv:'d7c6'},{t:'เก็บเรือ',mv:'b6a8'}]}},
+    {n:'จุดอ่อน: ต้องพัก',d:'เหวี่ยงแล้วต้องพัก 1 ตา (มีเลข 1 ที่มุม) ช่วงนั้นเดินและกินแบบคิงได้อย่างเดียว',
+      s:{pos:'Kg1 Æd3 Pc3 bh3 kh8 pa7',view:['a8',8],steps:[{t:'เบี้ยไปได้ไกล 4 ช่อง',hold:1100},{t:'เบี้ยแลกบิชอป',mode:'thr',via:'c3',mv:'d3h3',f:'l'},{t:'ศัตรูเดิน',mv:'a7a6'},{t:'ตานี้ยังเหวี่ยงไม่ได้',sel:'d3',hold:1700}]}},
+  ]},
+Uü:{tag:'หมุนทุกตัวที่อยู่รอบตัว',grid:['..m..','.xxx.','mx@xm','.xxx.','..m..'],sym:'แบบคิง หรือตรง 2 ช่อง',
+  pros:['ขยับหมากได้หลายตัวในตาเดียว','ดึงศัตรูออกจากตำแหน่งดีๆ ได้โดยไม่ต้องกิน','พาเรือหรือควีนไปรุกคิงได้ทันที','เดินตรงได้ 2 ช่อง'],cons:['หมุนแล้วต้องเว้น 1 ตา','ชิดขอบกระดานหมุนไม่ได้','คิงศัตรู กำแพง หรือตัวที่ถูกตรึงอยู่รอบตัวทำให้ติดขัด','พวกเราที่อยู่รอบตัวขยับไปด้วย'],
+  skills:[
+    {n:'หมุนเปิดแนว',d:'ใช้ 1 ตาหมุนทุกตัวใน 8 ช่องรอบประตูไป 1 หรือ 2 ช่อง ตามเข็มหรือทวนเข็ม เลือกทิศแล้วลูกศรจะบอกว่าใครไปอยู่ตรงไหน ก่อนกดหมุนเลย',
+      s:{pos:'Kg1 Üd4 Rc3 ke8 ph7',view:['a8',8],steps:[{t:'เรืออยู่ข้างประตู',hold:1100},{t:'หมุนทวนเข็ม 2 ช่อง',mode:'trn',slot:3,mv:'d4d4',f:'Q',hold:1700},{t:'เรือไปรุกคิงทันที',hold:1500}]}},
+    {n:'ดึงศัตรูเข้ามา',d:'ศัตรูที่อยู่รอบประตูก็โดนหมุนด้วย ลากมันมาอยู่ในช่องที่พวกเราคุมไว้ได้',
+      s:{pos:'Kh1 Üd4 re5 nd5 Pf2 Bg2 kh8 pd6',view:['a8',8],steps:[{t:'เรือกับม้ามีเบี้ยคุ้มกัน',hold:1200},{t:'หมุนตามเข็ม 2 ช่อง',mode:'trn',slot:2,mv:'d4d4',f:'Q',hold:1700},{t:'โดนเล็งทั้งคู่ หนีได้ตัวเดียว',mv:'e3a3'},{t:'เก็บม้า',mv:'g2e4'}]}},
+    {n:'จุดอ่อน: หมุนติดกันไม่ได้',d:'หมุนแล้วต้องเว้น 1 ตา และหมุนไม่ได้ถ้าอยู่ชิดขอบ หรือรอบตัวมีคิงศัตรู กำแพง ไฟหรือคริสตัลของศัตรู ตัวที่ถูกตรึง หรือเบี้ยที่จะไปอยู่แถวแรกหรือแถวสุดท้าย',
+      s:{pos:'Kg1 Üd4 Nc4 pe5 kh8',view:['a8',8],steps:[{t:'หมุนตามเข็ม 1 ช่อง',mode:'trn',slot:0,mv:'d4d4',f:'Q',hold:1500},{t:'ศัตรูเดิน',mv:'h8g8'},{t:'ตานี้ยังหมุนไม่ได้',sel:'d4',hold:1700}]}},
+  ]},
 };
 /* ---------- Training levels ----------
    A level plays the character's skill scenes with the person making white's moves, then ends with a puzzle.
@@ -357,7 +385,10 @@ Ux:{q:'ควีนกับเรือโดนเล็งพร้อมก�
 Kn:{q:'รุกฆาตในตาเดียว',h:'เรือดำที่เฝ้าแถวหลังยืนติดกับม้าของเรา ปิดอีกฝั่งให้ได้',pos:'Kg1 Nc8 Re1 rd8 pf7 pg7 ph7 kg8 na6 pb6',kx:'wn',goal:{mate:1},sol:[{mv:'e1e8'}]},
 Kj:{q:'เรือเล็งม้า บิชอปเล็งเรือ ช่วยทั้งคู่ให้รอดในตาเดียว',h:'สองแนวตัดกันที่ช่องติดราชา ปล่อยเชลยไปบังตรงนั้น',pos:'Kd3 Ne1 Rh1 re8 bb7 kg8 pg7',kx:'wj',jl:'wp',goal:{keep:'NR'},sol:[{mv:'d3e4',f:'U'}]},
 Uç:{q:'รุกฆาตในตาเดียว',h:'ถ้าคิงกินโซ่ เบี้ยที่ผูกไว้จะหายไป แล้วแนวเรือก็เปิด',pos:'Kb1 Rg1 Çf6 pg5 kh8 pa6 nb6',dat:'f6>g5',goal:{mate:1},sol:[{mv:'f6g7'}]},
+Uæ:{q:'รุกฆาตในตาเดียว',h:'คิงดำไม่มีช่องหนี ต้องการม้าไปยืนให้ถูกช่อง',pos:'Kg1 Æc4 Nb3 Rb5 Pc5 kh8 rg8 pg7 ph7 qa6 bd6',goal:{mate:1},sol:[{mv:'c4f7',f:'l'}]},
+Uü:{q:'รุกฆาตในตาเดียว',h:'บิชอปขวางแถวหลังอยู่ หมุนทีเดียวให้มันพ้นทางและเรือขึ้นไปถึงแถว 8',pos:'Kg1 Üe7 Rd7 bf8 kh8 pg7 ph7 ra2 nb6',goal:{mate:1},sol:[{mv:'e7e7',f:'Q',slot:2}]},
 Uø:{q:'กิน 3 ตัวในตาเดียว',h:'ลองไล่ทีละช่องที่ลงได้ บางทางไปต่อได้แค่สองตัว',pos:'Kg1 Ød2 pe3 ng5 bg7 pe5 pc3 rc7 kb8',goal:{kills:3},sol:[{mv:'d2f8',f:'J'}]},
+Uï:{q:'ม้าเล็งควีนกับเรือพร้อมกัน ช่วยทั้งคู่ให้รอด',h:'สายล่อฟ้าต้องไปอยู่ในช่องที่ม้ากินถึง',pos:'Kh1 Qe2 Rb3 Ïc1 nd4 kh7 ph6 pg6 pg7 bc7',goal:{keep:'QR'},sol:[{mv:'c1c2'}]},
 Uë:{q:'รุกฆาตในตาเดียว',h:'เรือติดเบี้ยของตัวเอง ลองสลับที่กับเพื่อนที่อยู่แถวหลังของศัตรู แต่ช่องหนึ่งมีม้าดำเฝ้าอยู่',pos:'Kg1 Ëc3 Ra1 Pa2 Nc8 Be8 kg8 pf7 pg7 ph7 nb6 pa5',goal:{mate:1},sol:[{mv:'c3e8',via:'a1',f:'Y'}]},
 };
 /* can black take the white piece on square q next turn? returns the taker's square or -1 */
@@ -402,7 +433,7 @@ function sceneFEN(s){
   for(const x of s.pos.trim().split(/\s+/))g[8-+x[2]][x.charCodeAt(1)-97]=x[0];
   if(!s.pos.includes('K'))g[7][7]='K';
   const pl=g.map(r=>{let o='',n=0;for(const c of r){if(c){if(n)o+=n;n=0;o+=c}else n++}return o+(n||'')}).join('/');
-  const x=[s.dat||'','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||'',s.sky||'',s.fire||'',s.jl||'','','',s.qx||'',s.nu||''];
+  const x=[s.dat||'','','','',s.death||'',s.grave||'',s.hid||'','','','',s.kx||'',s.vd||'',s.og||'','','',s.fl||'','','','',s.tr||'',s.tk||'',s.fu||'',s.mi||'',s.sky||'',s.fire||'',s.jl||'','','',s.qx||'',s.nu||'',s.cd||''];
   return`${pl} ${s.turn||'w'} - - 0 1 ${x.join(';')}`;
 }
 for(const h of['Kp'])for(const k of HEROES[h].skills)k.s.kx='wp';
