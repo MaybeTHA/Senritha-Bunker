@@ -395,7 +395,7 @@ const UNITS={
   ø:{name:'หมากฮอส',price:140,cap:2,front:true,move:'เดินทแยง 1 ช่องได้ทั้ง 4 ทิศ กินด้วยท่าเดินนี้ไม่ได้',
     skill:'กินโดยกระโดดข้ามศัตรูที่อยู่ติดกันไปลงช่องว่างด้านหลัง กระโดดต่อได้สูงสุด 3 ตัวในตาเดียว ถึงแถวสุดท้ายกลายเป็นฮอส เดินทแยงไกลแค่ไหนก็ได้และกระโดดกินจากระยะไกลได้',flaw:'อยู่ได้เฉพาะแถวหน้า (แทนเบี้ย) ช่องหลังศัตรูไม่ว่างก็กินไม่ได้ กินได้แค่แนวทแยง และเลื่อนเป็นควีนไม่ได้'},
   ë:{name:'Equinox',price:500,cap:1,move:'เดินและกิน 1 ถึง 2 ช่องได้ทั้ง 8 ทิศ ข้ามหมากไม่ได้',
-    skill:'',lore:'The force that exists between [陰NEGATIVE陰] and [陽POSITIVE陽].<br>The harmony between [衡BALANCE衡] and [無NOTHINGNESS無].<br>Something that is made up of the concept itself. Constant and Absolute. Immutable and Everstill.<br>Forever only [纯PURE纯] [荣GLORY荣].<br>Forever the [终END终] and the [始BEGINNING始].',
+    skill:'',lore:'The force that exists between [陰NEGATIVE陰] and [陽POSITIVE陽].<br>The armony between [衡BALANCE衡] and [無NOTHINGNESS無].<br>Something that is made up of the concept itself. Constant and Absolute. Immutable and Everstill.<br>Forever only [纯PURE纯] [荣GLORY荣].<br>Forever the [终END终] and the [始BEGINNING始].',
     flaw:'ไม่มีสกิลโจมตีตรง ๆ ทุกสกิลใช้ทั้งตา และถ้าตาย ความคืบหน้าทั้งหมดหายไป'},
 };
 /* king upgrades: bought once in My Kingdom, chosen per board for "ทัพของฉัน" */
