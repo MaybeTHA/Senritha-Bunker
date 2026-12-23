@@ -35,6 +35,14 @@
      Once all three were used it is awake; when it has then taken a piece by walking (a), has been attacked at the start of its turn and lived to the next (u), and none of
      its own side stands next to it: Z The Zero, once: a beam two files or ranks wide (to: its first square straight ahead, via: the one beside
      that), to the board's edge, through all, killing all but kings, both sides'.
+   Lightning Rod Ï: a king's step without taking, one a side, on the front rank. It taunts: an enemy piece that can lawfully take it as its turn begins may take
+   nothing else this turn (tauntCut; kings are never taunted). Whatever stops that taking (a piece or wall between, a pin, a paladin) ends the taunt.
+   Turnstile Ü: a king's step, or two squares straight without taking. Its power (flag Q, turn: 1 2 clockwise, -1 -2 the other way) turns all that stands on the eight squares round it, both sides',
+   one or two squares along the ring; not two turns running (st.cd t). The ring must be whole and all in it able to turn, else it jams: no enemy king, wall,
+   enemy crystal or fire, held piece, lit barrel or worn-out barbarian in it, and no pawn may come to a first or last rank. Traps stay where they lie.
+   Trebuchet Æ: a king's step. Its power (flag l, via: the shot, to: where it falls) throws a piece of its own that stands next to it over its head, straight
+   on: 4 squares for a piece worth 1, 3 for 2 or 3, 2 for 4 or 5. On an enemy (not a king, worth at most 2 more than the shot) both die; on a free square
+   the shot stands there, but one worth 1 must hit something. The shot is spent, not taken: no corpse, no split, no chain. Then 1 turn to wait (st.cd h).
    Castle wall { (only on the siege board, always Black's): never moves; the first hit cracks it (its flag in st.fl goes), the second takes it.
    A vanished assassin is off the board (st.hid): nobody's pieces see it, and a piece that lands on its square kills it. */
 (function(root){
@@ -44,7 +52,7 @@
 const TIDE=17,TIDE_END=85;
 const isleLevel=pn=>Math.min(4,Math.floor(pn/TIDE));
 const FILES='abcdefghijklmnopqrstuvwxyz';
-const isW=p=>p<'a'||p>'~'&&p<'ß'; /* capitals: A to Z, and Ç Ø Ö */
+const isW=p=>p<'a'||p>'~'&&p<'ß'; /* capitals: A to Z, and Ç Ø Ö Æ Ï Ü */
 const typ=p=>p.toLowerCase();
 const other=c=>c==='w'?'b':'w';
 const NONE=[];
@@ -110,7 +118,7 @@ function makeVariant(id,W,H,start,o){
       k:step,m:step,y:step,g:{q:step.q,c:both(NO)},a:{q:up([[[0,-1]],1]),c:both(NO)},c:same({w:v.CM.w,b:v.CM.b}),z:same({w:v.ZM.w,b:v.ZM.b}),s:same(both(one(v.RING))),
       w:{q:up([[[0,-1]],2],[[[0,1]],1]),c:up([[[0,-1],...ahead],1])},l:same(both(v.R2)),i:same(both(one(v.AS))),v:same(both(cat(v.R2,lim(DG,1)))),t:same(both(lim(ST,1))),
       j:{q:creep,c:up([ahead,1])},d:{q:creep,c:both(NO)},f:step,o:same(both(v.OS)),h:{q:both(lim(ST,3)),c:both(NO)},x:same(both(lim(ST,3))),
-      ç:step,ø:{q:both(lim(DG,1)),c:both(NO)},ö:{q:both(lim(DG,far)),c:both(NO)},ë:same(both(v.D2))};
+      ç:step,ø:{q:both(lim(DG,1)),c:both(NO)},ö:{q:both(lim(DG,far)),c:both(NO)},ë:same(both(v.D2)),æ:step,ü:{q:both(cat(step.q.w,v.R2)),c:step.c},ï:{q:step.q,c:both(NO)}};
     v.EM.u=v.EM.p;
   }
   /* castling rights kept after a move touches a square: K=1 Q=2 k=4 q=8 (classic only) */
@@ -127,15 +135,15 @@ const rowOf=(v,s)=>(s/v.W)|0, colOf=(v,s)=>s%v.W;
 
 /* ---------- Hashing (Zobrist, two 32-bit halves, kept up to date by make/unmake) ---------- */
 const PI={P:0,N:1,B:2,R:3,Q:4,K:5,p:6,n:7,b:8,r:9,q:10,k:11,A:12,C:13,Z:14,S:15,U:16,a:17,c:18,z:19,s:20,u:21,
-  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47,X:48,x:49,H:50,h:51,'{':52,Ç:53,ç:54,Ø:55,ø:56,Ö:57,ö:58,Ë:59,ë:60};
-const NP=61;
+  W:22,Y:23,L:24,I:25,w:26,y:27,l:28,i:29,V:30,v:31,T:32,t:33,M:34,m:35,J:36,j:37,G:38,g:39,D:40,d:41,E:42,e:43,F:44,f:45,O:46,o:47,X:48,x:49,H:50,h:51,'{':52,Ç:53,ç:54,Ø:55,ø:56,Ö:57,ö:58,Ë:59,ë:60,Æ:61,æ:62,Ï:63,ï:64,Ü:65,ü:66};
+const NP=67;
 /* extra state on kingdom boards (unit data, spent archer squares, last death) hashes through a mixer */
 function mix(k){k=Math.imul(k^k>>>16,0x45d9f3b);k=Math.imul(k^k>>>16,0x45d9f3b);return k^k>>>16}
-const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*64+PI[p],
+const DK=(sq,d)=>(1<<20)+sq*1024+d,SK=(c,sq)=>(2<<20)+(c==='w'?0:512)+sq,DD=3<<20,LK=(sq,l)=>(4<<20)+sq*8+l,GK=(sq,p)=>(5<<20)+sq*128+PI[p],
   HK=(c,sq,n)=>(6<<20)+(c==='w'?0:4096)+sq*8+n,VK=c=>(7<<20)+(c==='w'?0:1),CK=(sq,r)=>(8<<20)+sq*8+Math.min(r,7),TK=(c,sq)=>(9<<20)+(c==='w'?0:4096)+sq,
   VDK=sq=>(10<<20)+sq,KXK=(c,x)=>((c==='w'?11:15)<<20)+x,HVK=c=>(12<<20)+(c==='w'?0:1),
-  OGK=(sq,o)=>(13<<20)+sq*32+o,FZK=(sq,n)=>(14<<20)+sq*4+n,WLK=(sq,w)=>(17<<20)+sq*16+w,FLK=(sq,f)=>(18<<20)+sq*4+f,EXK=sq=>(19<<20)+sq,CMK=c=>(20<<20)+c+3,PZK=(c,sq)=>(21<<20)+(c==='w'?0:4096)+sq,TRK=(c,sq)=>(22<<20)+(c==='w'?0:4096)+sq,TMK=sq=>(23<<20)+sq,FUK=sq=>(24<<20)+sq,MIK=(c,i)=>(25<<20)+(c==='w'?0:64)+i,SYK=(c,K)=>(26<<20)+(c==='w'?0:1<<17)+((K.n-1)<<16)+K.sq*256+K.from,FRK=(c,sq)=>(27<<20)+(c==='w'?0:4096)+sq,JLK=(c,j)=>(28<<20)+(c==='w'?0:16384)+(j?PI[j[0]]*64+(j[1]?PI[j[1]]+1:0):0),
-  KSK=(t,q)=>(29<<20)+KT.indexOf(t)*512+q,SBK=S=>(30<<20)+S.q*128+(S.f?S.f.charCodeAt(0):0),QXK=(c,x)=>(31<<20)+(c==='w'?0:1024)+((((x.p*2+x.g)*3+x.n)*2+x.a)*3+x.u)*2+x.z,NUK=sq=>(32<<20)+sq;
+  OGK=(sq,o)=>(13<<20)+sq*32+o,FZK=(sq,n)=>(14<<20)+sq*4+n,WLK=(sq,w)=>(17<<20)+sq*16+w,FLK=(sq,f)=>(18<<20)+sq*4+f,EXK=sq=>(19<<20)+sq,CMK=c=>(20<<20)+c+3,PZK=(c,sq)=>(21<<20)+(c==='w'?0:4096)+sq,TRK=(c,sq)=>(22<<20)+(c==='w'?0:4096)+sq,TMK=sq=>(23<<20)+sq,FUK=sq=>(24<<20)+sq,MIK=(c,i)=>(25<<20)+(c==='w'?0:128)+i,SYK=(c,K)=>(26<<20)+(c==='w'?0:1<<17)+((K.n-1)<<16)+K.sq*256+K.from,FRK=(c,sq)=>(27<<20)+(c==='w'?0:4096)+sq,JLK=(c,j)=>(28<<20)+(c==='w'?0:16384)+(j?PI[j[0]]*128+(j[1]?PI[j[1]]+1:0):0),
+  KSK=(t,q)=>(29<<20)+KT.indexOf(t)*512+q,SBK=S=>(30<<20)+S.q*128+(S.f?S.f.charCodeAt(0):0),QXK=(c,x)=>(31<<20)+(c==='w'?0:1024)+((((x.p*2+x.g)*3+x.n)*2+x.a)*3+x.u)*2+x.z,NUK=sq=>(32<<20)+sq,CDK=(c,x)=>(33<<20)+(c==='w'?0:64)+x.h*8+x.t;
 function tg(st,k){st.hl^=mix(k*2+1);st.hh^=mix(k*2+7)&0xFFFFF}
 function tp(st,p,s){const i=PI[p]*st.v.N+s;st.hl^=st.v.Z.lo[i];st.hh^=st.v.Z.hi[i]}
 function zobrist(v){
@@ -164,7 +172,7 @@ function rehash(st){
     if(st.ext>=0)tg(st,EXK(st.ext));if(st.cmd!==-1)tg(st,CMK(st.cmd));
     for(const c of['w','b']){if(st.pz[c]>=0)tg(st,PZK(c,st.pz[c]));for(const q of st.tr[c])tg(st,TRK(c,q))}
     for(let s=0;s<v.N;s++){if(st.tk[s])tg(st,TMK(s));if(st.fu[s])tg(st,FUK(s));if(st.nu[s])tg(st,NUK(s))}
-    for(const c of['w','b']){if(st.mi[c])tg(st,MIK(c,PI[st.mi[c]]));if(st.sky[c])tg(st,SYK(c,st.sky[c]));if(st.qx[c])tg(st,QXK(c,st.qx[c]));for(const q of st.fr[c])tg(st,FRK(c,q));if(st.jl[c])tg(st,JLK(c,st.jl[c]))}
+    for(const c of['w','b']){if(st.mi[c])tg(st,MIK(c,PI[st.mi[c]]));if(st.sky[c])tg(st,SYK(c,st.sky[c]));if(st.qx[c])tg(st,QXK(c,st.qx[c]));if(st.cd[c]!==CD0)tg(st,CDK(c,st.cd[c]));for(const q of st.fr[c])tg(st,FRK(c,q));if(st.jl[c])tg(st,JLK(c,st.jl[c]))}
   }
 }
 const hval=st=>(st.hh&0xFFFFF)*4294967296+(st.hl>>>0);
@@ -212,6 +220,7 @@ function readExtra(st,x){
   st.tr={w:NONE,b:NONE};st.tk=new Uint8Array(N);st.noT=0; /* traps lying on the board; pieces that a trap has caught before; noT: the mover does not know of the other side's traps, so they do not count */
   st.fu=new Uint8Array(N);st.fun={w:0,b:0};st.mi={w:'',b:''};b.mi=st.mi;st.sky={w:null,b:null};b.sky=st.sky;st.fr={w:NONE,b:NONE};b.fr=st.fr;st.jl={w:'',b:''}; /* jl: the pieces in a side's jail (types, lower case, sorted) */ /* fr: squares a side's fire wheel set alight, there for the other side's next turn; sky: a side's anvil in the air: sq marked, from, n own turns until it lands */ /* lit barrels and how many a side has; the type each side's mimic copies ('' : no mimic) */
   st.qx={w:null,b:null};b.qx=st.qx;st.nu=new Uint8Array(N);b.nu=st.nu;st.nun=0; /* each side's Equinox, null without one; pieces whose powers are gone, and how many were taken so */
+  st.cd={w:CD0,b:CD0}; /* turns a side's trebuchet (h) and turnstile (t) still wait, this one counted */
   let n=0;for(let s=0;s<N;s++)if(b[s])st.id[s]=++n;st.nid=n;
   const g=(x&&x!=='-'?x:'').split(';'),list=i=>(g[i]||'').split(',').filter(Boolean);
   for(const it of list(0)){const[a,t]=it.split('>').map(q=>sqIndex(v,q));if(a>=0&&t>=0&&b[a]&&b[t]&&(typ(b[a])==='a'?isW(b[t])===isW(b[a]):typ(b[a])==='ç'&&held(v,b,a,t)))st.dat[a]=st.id[t]}
@@ -248,6 +257,7 @@ function readExtra(st,x){
   if(b.includes('Ë'))st.qx.w={...QX0};if(b.includes('ë'))st.qx.b={...QX0};
   for(const it of list(28)){const m=/^([wb])([0-2])([01])([0-2])([01])([0-2])([01])$/.exec(it);if(m&&st.qx[m[1]])st.qx[m[1]]={p:+m[2],g:+m[3],n:+m[4],a:+m[5],u:+m[6],z:+m[7]}}
   for(const it of list(29)){const q=sqIndex(v,it);if(q>=0&&b[q]&&typ(b[q])!=='k'){st.nu[q]=1;st.nun++}}
+  for(const it of list(30)){const m=/^([wb])([0-3])([0-2])$/.exec(it);if(m&&(+m[2]||+m[3]))st.cd[m[1]]={h:+m[2],t:+m[3]}}
   for(const it of list(22)){const m=/^([wb])(.)$/.exec(it);if(m&&st.mi[m[1]]&&v.EM[m[2]])st.mi[m[1]]=m[2]}
   for(const it of list(23)){const m=/^([a-z]\d+)<([a-z]\d+):([12])([wb])$/.exec(it);if(!m)continue;const q=sqIndex(v,m[1]),f=sqIndex(v,m[2]);if(q>=0&&q<N&&f>=0&&f<N)st.sky[m[4]]={sq:q,from:f,n:+m[3]}}
   for(const it of list(24)){const m=/^([a-z]\d+)([wb])$/.exec(it),q=m?sqIndex(v,m[1]):-1;if(q>=0&&q<N&&!st.fr[m[2]].includes(q)&&(st.turn!==m[2]||st.ext>=0||st.cmd!==-1))st.fr[m[2]]=st.fr[m[2]].concat(q)}
@@ -280,7 +290,7 @@ function extraStr(st,hide){
     ['w','b'].filter(c=>st.sky[c]).map(c=>`${nm(st.sky[c].sq)}<${nm(st.sky[c].from)}:${st.sky[c].n}${c}`).join(','),
     ['w','b'].map(c=>st.fr[c].slice().sort((x,y)=>x-y).map(q=>nm(q)+c).join(',')).filter(Boolean).join(','),['w','b'].filter(c=>st.jl[c]).map(c=>c+st.jl[c]).join(','),
     st.trio?st.trio.filter(x=>x.q>=0).sort((x,y)=>x.q-y.q).map(x=>`${nm(x.q)}=${x.t}:${x.l}:${x.n}:${x.r}:${x.e}:${x.c}:${x.d}:${x.h}`).join(','):'',st.sb?nm(st.sb.q)+':'+st.sb.f:'',
-    ['w','b'].filter(c=>st.qx[c]&&qxStr(st.qx[c])!=='212000').map(c=>c+qxStr(st.qx[c])).join(','),Array.from({length:v.N},(_,q)=>q).filter(q=>st.nu[q]&&b[q]).map(nm).join(',')].join(';');
+    ['w','b'].filter(c=>st.qx[c]&&qxStr(st.qx[c])!=='212000').map(c=>c+qxStr(st.qx[c])).join(','),Array.from({length:v.N},(_,q)=>q).filter(q=>st.nu[q]&&b[q]).map(nm).join(','),['w','b'].filter(c=>st.cd[c]!==CD0).map(c=>c+st.cd[c].h+st.cd[c].t).join(',')].join(';');
   return out.replace(/;+$/,'')||'-';
 }
 function partnerOf(st,c,s){const id=st.dat[s];if(!id)return-1;for(const x of st.pl[c])if(st.id[x]===id)return x;return-1}
@@ -353,7 +363,7 @@ function hit(v,b,sq,by,lf){
     {const s=w?sq+v.W:sq-v.W;if(s>=0&&s<v.N&&b[s]===Wr&&(!lf||ok(s)))return true} /* a warrior also takes straight ahead */
     for(const s of v.AS[sq])if(b[s]===I&&(!lf||ok(s)))return true;
     const M=w?'M':'m',T=w?'T':'t',J=w?'J':'j',An=w?'F':'f',Or=w?'O':'o'; /* slime, anvil: a king's step; trapper: a plus; small slime: diagonally ahead; saturn: its rays run round the board */
-    for(const s of v.KG[sq])if((b[s]===M||b[s]===An||b[s]===(w?'Ç':'ç'))&&(!lf||ok(s)))return true;
+    for(const s of v.KG[sq])if((b[s]===M||b[s]===An||b[s]===(w?'Ç':'ç')||b[s]===(w?'Æ':'æ')||b[s]===(w?'Ü':'ü'))&&(!lf||ok(s)))return true;
     for(const ray of v.OS[sq])for(const s of ray){const p=b[s];if(p){if(p===Or&&(!lf||ok(s))&&(!b.nu[s]||flat(v,sq,s)))return true;break}}
     if(b.qx[by]){const Q=w?'Ë':'ë';for(const ray of v.D2[sq])for(const s of ray){const p=b[s];if(p){if(p===Q&&(!lf||ok(s)))return true;break}}} /* equinox */
     for(const ray of v.RR[sq])if(b[ray[0]]===T&&(!lf||ok(ray[0])))return true;
@@ -425,7 +435,7 @@ const KT='kpvfmhcolesnj',kxCode=x=>(((((KT.indexOf(x.t)*3+(x.l-1))*3+Math.min(x.
 /* Jailer (j): a king's step, never castles, starts without its left rook. An enemy worth 3 points or less (JAIL) that its side takes by walking goes to jail
    (st.jl, 2 at most) and leaves no corpse. A release (flag U, slot: which one, put: the piece) takes the turn, 3 a game (r: spent): it stands on
    a free square next to the king as a piece of ours. Not in check, never giving check. */
-const PINS='nbceJ',JAIL='pnbazwytdçø';
+const PINS='nbceJ',JAIL='pnbazwytdçøï';
 /* the enemies that die between the piece of side c now on sq and another of that side; gone: squares to read as empty */
 function pinned(st,sq,c,gone){
   const v=st.v,b=st.board,w=c==='w',L=[];
@@ -442,7 +452,7 @@ function pinTag(st,out){
 /* a Void piece the monarch did not mark (a promotion) hashes apart: it can never become a Void Knight */
 const VDKv=(sq,val)=>val===2?(16<<20)+sq:VDK(sq);
 /* what a Void Knight was, by index (st.og) */
-const OGT=' pnbrawzcsyltmgdeohxçøö';
+const OGT=' pnbrawzcsyltmgdeohxçøöæïü';
 /* three kings (v.trio): the state of a side's living king of type t, null if it has none; slotAt: the white king on a square; useK: the one now acting */
 function kof(st,c,t){if(!st.trio||c==='b'){const x=st.kx[c];return x.t===t?x:null}for(const x of st.trio)if(x.t===t&&x.q>=0)return x;return null}
 const slotAt=(st,q)=>{for(const x of st.trio)if(x.q===q)return x;return null};
@@ -632,12 +642,12 @@ function fixRoyal(st,out){
 }
 /* d a piece takes a monarch that is not royal (it pays instead), z a monarch marks a piece (to) as Void,
    j a hit on a Void Knight (it turns back), u a monarch calls a Void Knight (from) next to it */
-const SPEC={U:1,C:1,S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1,Y:1,V:1,O:1,Z:1};
+const SPEC={U:1,C:1,S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1,Y:1,V:1,O:1,Z:1,l:1,Q:1};
 /* a piece standing right behind its own paladin (one square toward its home side) cannot be taken; a king still can be checked */
 const shielded=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return false;const w=isW(p),f=w?sq-v.W:sq+v.W;return f>=0&&f<v.N&&b[f]===(w?'L':'l')&&!(b.nu&&b.nu[f])};
 /* the squares a move puts one of the mover's pieces on */
 function lands(m){const f=m.flag;
-  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='z'||f==='d'||f==='j'||f==='f'||f==='D'||f==='A'||f==='B'||f==='G'||f==='W'||f==='P'||f==='R'||f==='N'||f==='T'||f==='F'||f==='S'||f==='E'||f==='C'||f==='Y'||f==='V'||f==='O'||f==='Z')return NONE;
+  if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='z'||f==='d'||f==='j'||f==='f'||f==='D'||f==='A'||f==='B'||f==='G'||f==='W'||f==='P'||f==='R'||f==='N'||f==='T'||f==='F'||f==='S'||f==='E'||f==='C'||f==='Y'||f==='V'||f==='O'||f==='Z'||f==='Q')return NONE;
   if(f==='X')return[m.to,m.from];
   if(f==='m')return m.sum[2]>=0?[m.sum[1],m.sum[3]]:[m.sum[1]];
   if(f==='k')return[m.to,m.to-1];if(f==='q')return[m.to,m.to+1];
@@ -708,6 +718,21 @@ function flagCut(st,out){
   }
   out.length=k;return out;
 }
+/* the other side's lightning rod: a piece that can lawfully take it takes nothing else. Kings are free of it */
+function taunts(st,out){
+  const b=st.board,us=st.turn,P=us==='w'?'ï':'Ï',R=st.pl[other(us)].filter(q=>b[q]===P&&!st.nu[q]);if(!R.length)return null;
+  const T=new Set(),tried=new Set(),at=m=>m.flag==='J'?m.caps.some(q=>R.includes(q)):R.includes(m.to)||m.flag==='t'&&R.includes(m.capSq);let nt=st.noT;
+  for(const m of out)if(m.captured&&!T.has(m.from)&&typ(m.piece)!=='k'&&at(m)){const id=m.from*4096+m.to;if(tried.has(id))continue;tried.add(id);
+    st.noT=1;const u=make(st,m);if(!unsafe(st,us))T.add(m.from);unmake(st,m,u);st.noT=nt}
+  return T.size?{T,at}:null;
+}
+function tauntCut(st,out){
+  const x=taunts(st,out);if(!x)return out;
+  let k=0;for(const m of out)if(!m.captured||!x.T.has(m.from)||x.at(m))out[k++]=m;
+  out.length=k;return out;
+}
+/* the squares of the pieces of the side to move that are taunted now, for the page */
+function taunted(st){if(!st.v.kd||st.trio||st.chain>=0||st.ext>=0)return[];st.noTn=1;const x=taunts(st,gen(st,true,false));st.noTn=0;return x?[...x.T]:[]}
 const mv=(from,to,piece,captured,flag,promo,capSq)=>({from,to,piece,captured:captured||null,flag,promo:promo||null,capSq:capSq==null?-1:capSq,o:0});
 /* three kings: White moves twice a turn (once in its first turn), two different pieces, one of the two at most a king's power; it may stop after the first (p). No king is royal */
 function gen(st,capsOnly,bot){
@@ -764,7 +789,7 @@ function gen0(st,capsOnly,bot){
     }else if(t==='n'||t==='k'){
       for(const to of(t==='n'?v.KN:v.KG)[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
       if(t==='k'&&v.castling&&!capsOnly)castles(st,s,p,out);
-    }else if(v.kd&&'aczsuwylivtmjgdefohxçøöë'.includes(t)){
+    }else if(v.kd&&'aczsuwylivtmjgdefohxçøöëæïü'.includes(t)){
       genK(st,s,p,t,capsOnly,out,bot);
     }else{
       for(const ray of(t==='r'?v.RR:t==='b'?v.BR:v.QR)[s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else{if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}}
@@ -785,7 +810,7 @@ function gen0(st,capsOnly,bot){
       for(const to of v.KG[H.sq]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(H.sq,to,P,null,'v'))}else if(isW(q)!==w&&(typ(q)!=='k'||shell(b,other(us)))&&!shielded(v,b,to))out.push(mv(H.sq,to,P,q,'x'))}
     }
     if(v.siege&&!w){let k=0;for(const m of out)if(m.captured||typ(m.piece)==='k'||!v.siege.T.includes(m.to))out[k++]=m;out.length=k} /* defenders step on the throne only to take an intruder; their king may stand there */
-    prismCut(st,out);fireCut(st,out);fixRoyal(st,out);fixVK(st,out);flagCut(st,out);wallCut(st,out);skyCut(st,out);if(kof(st,us,'n'))pinTag(st,out);
+    prismCut(st,out);fireCut(st,out);fixRoyal(st,out);fixVK(st,out);flagCut(st,out);wallCut(st,out);skyCut(st,out);if(!st.noTn)tauntCut(st,out);if(kof(st,us,'n'))pinTag(st,out);
   }
   return out;
 }
@@ -956,7 +981,62 @@ function genK(st,s,p,t,capsOnly,out,bot){
   }else if(t==='ë'){ /* equinox: up to 2 any way; its powers */
     for(const ray of v.D2[s])for(const to of ray){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'));continue}if(isW(q)!==w)out.push(mv(s,to,p,q,'c'));break}
     if(!capsOnly&&!nu)eqSkills(st,s,p,out,bot);
+  }else if(t==='ï'){ /* lightning rod: a king's step without taking */
+    if(!capsOnly)for(const to of v.KG[s])if(!b[to])out.push(mv(s,to,p,null,'n'));
+  }else if(t==='æ'||t==='ü'){ /* trebuchet, turnstile: a king's step, and a power of their own */
+    for(const to of v.KG[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
+    if(t==='ü'&&!capsOnly)for(const r of v.R2[s])if(r.length>1&&!b[r[0]]&&!b[r[1]])out.push(mv(s,r[1],p,null,'n')); /* the turnstile may slide two squares straight, taking nothing */
+    if(nu)return;
+    if(t==='æ')throwsOf(st,s,p,capsOnly,out);else if(!capsOnly)turnsOf(st,s,p,out);
   }
+}
+/* ---------- Trebuchet and turnstile ---------- */
+const CD0={h:0,t:0};
+function setCd(st,c,h,t){const o=st.cd[c],x=h||t?{h,t}:CD0;if(o!==CD0)tg(st,CDK(c,o));st.cd[c]=x;if(x!==CD0)tg(st,CDK(c,x))}
+/* a piece that nothing can shift: held, a lit barrel, a worn-out barbarian, a castle wall */
+const stuck=(st,q)=>{const p=st.board[q];return!!st.fz[q]||!!st.fu[q]||p==='{'||st.tired[isW(p)?'w':'b']===q};
+const reachOf=p=>{const n=PTS[typ(p)];return n<=1?4:n<=3?3:n<=5?2:0};
+/* on the straight line from a over s (next to it), the square k steps past s; -1 off the board */
+function past(v,a,s,k){const W=v.W,dx=s%W-a%W,dy=((s/W)|0)-((a/W)|0),x=s%W+dx*k,y=((s/W)|0)+dy*k;return x<0||x>=W||y<0||y>=v.H?-1:y*W+x}
+function throwsOf(st,s,p,capsOnly,out){
+  const v=st.v,b=st.board,us=st.turn,them=other(us),w=us==='w',pc=st.pz[them];if(st.cd[us].h)return;
+  for(const a of v.KG[s]){
+    const A=b[a];if(!A||isW(A)!==w||typ(A)==='k'||stuck(st,a)||pc>=0&&cheb(v,a,pc)<=1)continue;
+    const k=reachOf(A),to=k?past(v,a,s,k):-1;if(to<0)continue;
+    const q=b[to],n=PTS[typ(A)];
+    if(!q){if(capsOnly||n<=1||!mayStand(v,A,to))continue}
+    else if(isW(q)===w||typ(q)==='k'||PTS[typ(q)]>n+2)continue;
+    const m=mv(s,to,p,q,'l');m.via=a;if(q)m.pin=-PV[typ(A)];out.push(m);
+  }
+}
+/* the eight squares round s, clockwise from the upper left; null at the board's edge */
+const RINGD=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]],TURNS=[1,-1,2,-2];
+function ringOf(v,s){const W=v.W,x=s%W,y=(s/W)|0;return x<1||y<1||x>W-2||y>v.H-2?null:RINGD.map(([f,r])=>(y+r)*W+x+f)}
+/* the ring of the turnstile on s, or why it jams: {R, bad: the squares to blame} */
+function ringState(st,s){
+  const v=st.v,b=st.board,c=isW(b[s])?'w':'b',them=other(c),R=ringOf(v,s);if(!R)return{R:null,bad:[]};
+  const pc=st.pz[them],fr=st.fr[them],K=them==='w'?'K':'k';
+  return{R,bad:R.filter(q=>st.wl[q]||pc>=0&&cheb(v,q,pc)<=1||fr.includes(q)||b[q]&&(b[q]===K||stuck(st,q)))};
+}
+/* may the ring be turned by d? */
+function turnFits(st,R,d,c){
+  const v=st.v,b=st.board,H=st.hid[c],K=st.sky[c];
+  for(let i=0;i<8;i++){const p=b[R[i]];if(!p)continue;const to=R[(i+d+8)%8];
+    if(!mayStand(v,p,to)||H&&H.sq===to||K&&K.sq===to&&isW(p)===(c==='w'))return false}
+  return true;
+}
+function turnsOf(st,s,p,out){
+  const us=st.turn;if(st.cd[us].t)return;const{R,bad}=ringState(st,s);if(!R||bad.length||!R.some(q=>st.board[q]))return;
+  TURNS.forEach((d,i)=>{if(turnFits(st,R,d,us)){const m=mv(s,s,p,null,'Q');m.turn=d;m.slot=i;out.push(m)}});
+}
+/* all that stands on the ring, with all it carries, goes d squares along it; turned back by -d */
+function ringTurn(st,R,d){
+  const b=st.board,F=[[st.dat,DK],[st.fl,FLK],[st.tk,TMK],[st.vd,VDKv],[st.og,OGK],[st.life,LK],[st.nu,NUK],[st.fz,FZK],[st.fu,FUK]];
+  const all=()=>{for(const q of R){if(b[q])tp(st,b[q],q);for(const[A,k]of F)if(A[q])tg(st,k(q,A[q]))}};
+  all();
+  for(const A of[b,st.id,st.pos,...F.map(x=>x[0])]){const o=R.map(q=>A[q]);for(let i=0;i<8;i++)A[R[(i+d+8)%8]]=o[i]}
+  for(const q of R)if(b[q]){st.pl[isW(b[q])?'w':'b'][st.pos[q]]=q;if(b[q]==='K')st.kw=q;else if(b[q]==='k')st.kb=q}
+  all();
 }
 /* ---------- Equinox ---------- p g n: uses left of Y V O; a: it has taken a piece since it woke; u: 1 attacked now, 2 it lived through that; z: The Zero is spent */
 const QX0={p:2,g:1,n:2,a:0,u:0,z:0},qxStr=x=>''+x.p+x.g+x.n+x.a+x.u+x.z;
@@ -968,7 +1048,7 @@ const mayStand=(v,p,q)=>spotOK(v,p,q)&&!(typ(p)==='ø'&&((q/v.W)|0)===(isW(p)?0:
 const tradeOK=(st,a,q)=>{const b=st.board,x=b[a],y=b[q];return a!==q&&!!x&&!!y&&x!==y&&isW(x)===isW(y)&&!'k{'.includes(typ(x))&&!'k{'.includes(typ(y))&&mayStand(st.v,x,q)&&mayStand(st.v,y,a)};
 const nullable=(st,q)=>{const p=st.board[q];return!!p&&!'kv{'.includes(typ(p))&&!st.nu[q]};
 /* what a piece loses with its powers, for the bot */
-const NULLV={a:210,c:150,z:80,s:240,y:80,l:110,i:110,t:110,m:150,g:190,d:140,e:230,f:80,o:60,h:230,x:60,ç:90,ø:60,ö:60,ë:120};
+const NULLV={a:210,c:150,z:80,s:240,y:80,l:110,i:110,t:110,m:150,g:190,d:140,e:230,f:80,o:60,h:230,x:60,ç:90,ø:60,ö:60,ë:120,æ:120,ï:150,ü:120};
 /* the first squares of a beam: straight ahead, and the lane beside it */
 function beamsFrom(v,s){
   const W=v.W,H=v.H,f=s%W,r=(s/W)|0,on=(x,y)=>x>=0&&x<W&&y>=0&&y<H,out=[];
@@ -1058,7 +1138,7 @@ const cheb=(v,a,b)=>Math.max(Math.abs(a%v.W-b%v.W),Math.abs(((a/v.W)|0)-((b/v.W)
 const smv=(s,p,f1,t1,f2,t2)=>{const m=mv(s,t1,p,null,'m');m.sum=[f1,t1,f2,t2];return m};
 /* only pieces worth under 4 points come (pawn, knight, bishop, archer, spearman, warrior, barbarian, raised pawn);
    a pawn may not be summoned onto the first or last rank */
-const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,'{':1,ç:3,ø:3,ö:5,ë:7};
+const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,'{':1,ç:3,ø:3,ö:5,ë:7,æ:4,ï:3,ü:4};
 const summonable=q=>PTS[typ(q)]<4;
 const spotOK=(v,piece,to)=>{const t=typ(piece);if(t!=='p'&&t!=='u')return true;const r=(to/v.W)|0;return r!==0&&r!==v.H-1};
 function summons(st,s,p,out,bot){
@@ -1086,7 +1166,7 @@ function summonMove(st,s,pairs){
   const nt=st.noT;st.noT=1;const u=make(st,m),bad=unsafe(st,us);unmake(st,m,u);st.noT=nt;
   return bad?null:m;
 }
-const uid=m=>m.flag+m.from+'.'+m.to+'.'+(m.promo||'')+(m.flag==='W'?'.'+m.capSq:m.flag==='U'?'.'+m.put:m.flag==='J'?'.'+m.caps.join('.'):m.flag==='Y'||m.flag==='Z'?'.'+m.via:'')+(m.sum?'.'+m.sum.join('.'):'');
+const uid=m=>m.flag+m.from+'.'+m.to+'.'+(m.promo||'')+(m.flag==='W'?'.'+m.capSq:m.flag==='U'?'.'+m.put:m.flag==='Q'?'.'+m.slot:m.flag==='J'?'.'+m.caps.join('.'):m.flag==='Y'||m.flag==='Z'?'.'+m.via:'')+(m.sum?'.'+m.sum.join('.'):'');
 function castles(st,s,p,out){ /* classic 8x8 only */
   const v=st.v,b=st.board,w=st.turn==='w',them=w?'b':'w',home=w?60:4;
   if(s!==home||(v.kd&&!'kmce'.includes(st.kx[st.turn].t)))return;
@@ -1316,11 +1396,11 @@ function makeK0(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
   const u={castle:st.castle,ep:st.ep,epPawn:st.epPawn,half:st.half,hl:st.hl,hh:st.hh,epHashed:st.epHashed,death:st.death,nid:st.nid,caps:[],dec:[],odat:0,gr:[],
     hw:st.hid.w,hb:st.hid.b,sw:st.stl.w,sb:st.stl.b,hide:null,rev:-1,bump:null,tw:st.tired.w,tb:st.tired.b,kxw:{...st.kx.w},kxb:{...st.kx.b},own:null,
-    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,la:null,lb:null,lbz:0,laz:0,drag:null,dragged:false,crown:0,pinch:null,jail:null,jw:st.jl.w,jb:st.jl.b,qw:st.qx.w,qb:st.qx.b,nul:null,zap:null,flc:v.siege||v.trio||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
+    sac:null,rv:[],fzs:[],te:[],sl:[],sp:[],td:[],tks:[],trz:[],trap:null,trw:st.tr.w,trb:st.tr.b,own2:null,frz:-1,vk:0,wls:[],wp:-1,ext:st.ext,cmd:st.cmd,pzw:st.pz.w,pzb:st.pz.b,miw:st.mi.w,mib:st.mi.b,skw:st.sky.w,skb:st.sky.b,frw:st.fr.w,frb:st.fr.b,ld:null,lz:0,land:null,dz:0,bl:null,bz:0,bt:0,spb:null,boom:null,burnt:null,la:null,lb:null,lbz:0,laz:0,drag:null,dragged:false,crown:0,pinch:null,jail:null,jw:st.jl.w,jb:st.jl.b,qw:st.qx.w,qb:st.qx.b,cdw:st.cd.w,cdb:st.cd.b,ammo:null,nul:null,zap:null,flc:v.siege||v.trio||st.kx.w.t==='h'||st.kx.b.t==='h'?st.fl.slice():null,vdc:st.vd[m.from]&&b[m.from]&&isW(b[m.from])===(us==='w')?1:0};
   const half1=!!st.trio&&us==='w'&&!st.sb&&st.full>1?1:0; /* what counts from our next turn must outlast this turn's second move */
-  let raised=-1;const lit=m.captured&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjd'.includes(f)&&st.fu[m.to]===1;
+  let raised=-1;const lit=m.captured&&f!=='s'&&f!=='r'&&f!=='t'&&f!=='o'&&f!=='e'&&!'WNRBjdl'.includes(f)&&st.fu[m.to]===1;
   const kill=sq=>{if(typ(b[sq])==='v'){u.rv.push(revertVK(st,them,sq));return false}const r=kRemove(st,them,sq);u.caps.push(r);bury(st,u,r);setDeath(st,sq);return true};
-  const cs=st.cn?chainsOf(st):null;
+  let cs=st.cn?chainsOf(st):null;
   if(f==='a'||f==='C'){u.odat=st.dat[m.from];if(u.odat)tg(st,DK(m.from,u.odat));st.dat[m.from]=st.id[m.to];tg(st,DK(m.from,st.dat[m.from]))}
   else if(f==='s'){kill(m.to);st.shot[us][m.to]=1;tg(st,SK(us,m.to))}
   else if(f==='r'){
@@ -1375,6 +1455,11 @@ function makeK0(st,m){
       const p=b[q];if(p&&typ(p)!=='k'){const c=isW(p)?'w':'b',r=kRemove(st,c,q);u.zap.push([c,r]);bury(st,u,r);setDeath(st,q);dead.push(q)}
       for(const h of['w','b']){const H=st.hid[h];if(H&&H.sq===q){setHid(st,h,null);bury(st,u,[q,h==='w'?'I':'i',0,0,0]);setDeath(st,q);if(H.vd)setKx(st,h,'r',st.kx[h].r+1);if(!u.bump&&h===them)u.bump=H;dead.push(q)}}}
     u.sl=sl;setCastle(st,dead)}
+  else if(f==='l'){const a=m.via; /* the wait counts this turn too: it goes down as every turn of ours ends */
+    if(m.captured){if(cs)cs=cs.filter(x=>x[1]!==st.id[a]);u.ammo=kRemove(st,us,a,true);if(st.fl[m.to]&1)setFl(st,m.to,st.fl[m.to]&~1);else kill(m.to)}
+    else kMove(st,us,a,m.to);
+    setCastle(st,[a,m.to]);setCd(st,us,2,st.cd[us].t)}
+  else if(f==='Q'){const R=ringOf(v,m.from);ringTurn(st,R,m.turn);setCastle(st,R);setCd(st,us,st.cd[us].h,2)}
   else if(f==='F'){st.fu[m.from]=1;st.fun[us]++;tg(st,FUK(m.from))}
   else if(f==='M'){u.own2=kRemove(st,us,m.from,true);const J=b[m.to],M=us==='w'?'M':'m';tp(st,J,m.to);tp(st,M,m.to);b[m.to]=M}
   else if(f==='f'){setWl(st,m.to,3+half1+(us==='b'?8:0),u);u.wp=m.to}
@@ -1430,7 +1515,7 @@ function makeK0(st,m){
   if(st.epHashed)for(const s of st.ep){st.hl^=Z.lo[Z.ep+s];st.hh^=Z.hi[Z.ep+s]}
   if(f==='b'&&!st.trio){const step=m.to>m.from?v.W:-v.W,ep=[];for(let s=m.from+step;s!==m.to;s+=step)ep.push(s);st.ep=ep;st.epPawn=m.to}
   else{st.ep=NONE;st.epPawn=-1}
-  st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.bump||u.td.length||u.dragged||u.zap&&u.zap.length)?0:st.half+1;
+  st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.ammo||u.bump||u.td.length||u.dragged||u.zap&&u.zap.length)?0:st.half+1;
   /* a barbarian's kill of an unguarded piece: it moves again (if it can), the turn stays; its rage grows */
   u.chain=st.chain;u.rage=st.rage;
   if(st.trio&&us==='w'){const x=kof(st,us,'v');if(x){ /* what its Void pieces kill counts at once, in either move of the turn */
@@ -1468,6 +1553,7 @@ function makeK0(st,m){
     for(const h of['w','b']){const t=st.tired[h];if(t>=0&&b[t]!==(h==='w'?'Y':'y')){tg(st,TK(h,t));st.tired[h]=-1}}}
   /* the turn's end for the Void: frozen pieces thaw a turn, the call cools down, the first mark comes due, kills by Void pieces let the monarch mark again, phases change */
   if(st.fzn[us])for(const s of st.pl[us])if(st.fz[s]&&s!==u.frz&&!u.trz.includes(s))setFz(st,us,s,st.fz[s]-1,u);
+  {const x=st.cd[us];if(x!==CD0)setCd(st,us,Math.max(0,x.h-1),Math.max(0,x.t-1))}
   if(st.wln[us]){const o=us==='b'?8:0;for(let s=0;s<v.N;s++){const x=st.wl[s];if(x&&(x&8)===o&&s!==u.wp)setWl(st,s,(x&7)>1?x-1:0,u)}} /* our walls crumble a turn */
   if(st.trio){if(us==='w')for(const x of st.trio)if(x.q>=0)tickSlot(st,u,x,fs)}
   else{const x=st.kx[us];
@@ -1510,7 +1596,7 @@ function unmakeK(st,m,u){
   const us=st.turn,them=other(us);
   const unmark=(hi,lo)=>{for(let j=hi-1;j>=lo;j--)st.vd[u.te[j][0]]=u.te[j][1]};unmark(u.te.length,u.bt); /* marks made before a blast or a death come off after it is undone */
   for(let j=u.wls.length-1;j>=0;j--){const[sq,o]=u.wls[j],n=st.wl[sq];if(n)st.wln[n&8?'b':'w']--;if(o)st.wln[o&8?'b':'w']++;st.wl[sq]=o}
-  st.mi.w=u.miw;st.mi.b=u.mib;st.qx.w=u.qw;st.qx.b=u.qb;
+  st.mi.w=u.miw;st.mi.b=u.mib;st.qx.w=u.qw;st.qx.b=u.qb;st.cd.w=u.cdw;st.cd.b=u.cdb;
   const thaw=(hi,lo)=>{for(let j=hi-1;j>=lo;j--){const[sq,o,c]=u.fzs[j],n=st.fz[sq];st.fz[sq]=o;if(!n&&o)st.fzn[c]++;else if(n&&!o)st.fzn[c]--}};
   let hi=u.fzs.length;if(u.lb){thaw(hi,u.lbz);unblast(st,u.lb);hi=u.lbz}
   if(u.ld){thaw(hi,u.lz);unland(st,u);hi=u.lz}
@@ -1544,6 +1630,8 @@ function unmakeK(st,m,u){
   else if(f==='V'){for(let i=m.perm.length-2;i>=0;i-=2)kSwap(st,them,m.perm[i],m.perm[i+1])}
   else if(f==='O'){st.nu[m.to]=0;st.nun--;if(u.nul.fu){st.fu[m.to]=1;st.fun[them]++}st.dat[m.to]=u.nul.dat}
   else if(f==='Z'){for(let j=u.zap.length-1;j>=0;j--)kRestore(st,u.zap[j][0],u.zap[j][1])}
+  else if(f==='l'){if(u.ammo){for(const x of u.caps)kRestore(st,them,x);kRestore(st,us,u.ammo)}else kBack(st,us,m.via,m.to,b[m.to])}
+  else if(f==='Q')ringTurn(st,ringOf(st.v,m.from),-m.turn);
   else if(f==='M'){b[m.to]=m.piece;kRestore(st,us,u.own2)}
   else if(f==='H'){const q=b[m.to];kBack(st,isW(q)?'w':'b',m.via,m.to,q)}
   else if(f==='U'){plRemove(st,us,m.to);b[m.to]=null;st.id[m.to]=0;st.dat[m.to]=0}
@@ -1653,7 +1741,7 @@ function insufficient(st){
   if(st.trio)return false;
   const v=st.v,minors=[];let aid=false; /* a magnet or a barrel cannot mate alone, but may help a minor piece to */
   for(let s=0;s<v.N;s++){const p=st.board[s];if(!p)continue;const t=typ(p);
-    if(t==='k'||t==='a'||t==='u')continue;if(t==='g'||t==='d'){aid=true;continue}if('prqczswylivtmjefoxçë'.includes(t))return false;minors.push({t,s})}
+    if(t==='k'||t==='a'||t==='u')continue;if(t==='g'||t==='d'||t==='ï'){aid=true;continue}if('prqczswylivtmjefoxçëæü'.includes(t))return false;minors.push({t,s})}
   if(v.kd&&(st.jl.w||st.jl.b||st.sky.w||st.sky.b||st.hid.w||st.hid.b||voidL1(st.board,'w')||voidL1(st.board,'b')))return false;
   const lum=c=>v.kd&&st.kx[c].t==='l'&&!st.kx[c].d; /* Brilliance still to spend: with a minor piece it can mate */
   if(minors.length&&(lum('w')||lum('b')))return false;
@@ -1668,7 +1756,7 @@ function canMate(st,c){
   if(st.trio)return st.pl[c].length>0;
   let n=0,b=0;
   if(st.v.kd&&(st.jl[c]||st.hid[c]||st.sky[c]||voidL1(st.board,c)))return true;
-  for(const p of st.board){if(!p||(c==='w')!==isW(p))continue;const t=typ(p);if('prqczswylivtmjefoxçë'.includes(t))return true;if(t==='n'||t==='h'||t==='ø'||t==='ö')n++;if(t==='b')b++}
+  for(const p of st.board){if(!p||(c==='w')!==isW(p))continue;const t=typ(p);if('prqczswylivtmjefoxçëæü'.includes(t))return true;if(t==='n'||t==='h'||t==='ø'||t==='ö')n++;if(t==='b')b++}
   return n+b>=(st.v.kd&&st.kx[c].t==='l'&&!st.kx[c].d?1:2);
 }
 function san(st,m,legal){
@@ -1705,6 +1793,8 @@ function san(st,m,legal){
   else if(m.flag==='V')s='Ë@@';
   else if(m.flag==='O')s=`Ë%${nm(m.to)}`;
   else if(m.flag==='Z')s=`Ë||${nm(m.to)},${nm(m.via)}`;
+  else if(m.flag==='l')s=`Æ${nm(m.from)}:${typ(st.board[m.via])==='p'?'':typ(st.board[m.via]).toUpperCase()}${nm(m.via)}${m.captured?'x':'>'}${nm(m.to)}`;
+  else if(m.flag==='Q')s=`Ü${nm(m.from)}@${m.turn>0?'+':''}${m.turn}`;
   else if(m.flag==='E')s='K:'+typ(st.board[m.to]).toUpperCase();
   else if(m.flag==='W')s='K&'+(m.capSq>=0?nm(m.capSq)+',':'')+nm(m.to);
   else if(m.flag==='N')s=`K/${nm(m.to)}`;
@@ -1739,7 +1829,7 @@ function san(st,m,legal){
 }
 
 /* ---------- Evaluation ---------- */
-const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390,h:330,x:350,'{':90,ç:310,ø:240,ö:430,ë:520};
+const PV={p:100,n:320,b:330,r:500,q:900,k:0,a:300,c:450,z:340,s:420,u:70,w:250,y:300,l:420,i:460,v:650,t:290,m:370,j:85,g:260,d:170,e:360,f:330,o:390,h:330,x:350,'{':90,ç:310,ø:240,ö:430,ë:520,æ:330,ï:230,ü:330};
 /* Classic 8x8 tables, from White's side, index 0 = a8 */
 const C8={
 p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
@@ -1775,7 +1865,7 @@ function buildEval(v){
   for(const ch of start)if(/[nbrqNBRQ]/.test(ch))ph+=PV[ch.toLowerCase()];
   v.phaseMax=ph;
   /* hired units borrow the closest table */
-  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b;T.h=T.b;T.x=T.n;T['{']=new Array(N).fill(0);T.ç=T.n;T.ë=T.n;T.ö=T.b;T.ø=T.b.map((x,s)=>x+Math.round(60*Math.pow((H-1-((s/W)|0))/(H-1),2)))}
+  const T=v.pst;if(!T.a){T.a=T.b;T.c=T.n;T.z=T.n;T.s=T.q;T.u=T.p;T.w=T.p;T.y=T.n;T.l=T.n;T.i=T.n;T.v=T.n;T.t=T.b;T.m=T.n;T.j=T.u;T.g=T.n;T.d=T.b;T.e=T.n;T.f=T.n;T.o=T.b;T.h=T.b;T.x=T.n;T['{']=new Array(N).fill(0);T.ç=T.n;T.ë=T.n;T.æ=T.n;T.ü=T.n;T.ï=T.b;T.ö=T.b;T.ø=T.b.map((x,s)=>x+Math.round(60*Math.pow((H-1-((s/W)|0))/(H-1),2)))}
 }
 const VOID_LIFE=1000;
 /* what an Equinox still has in hand: uses left, how near it is to waking, and to The Zero */
@@ -1977,7 +2067,7 @@ function trioStart(L){const v=VARIANTS.trio,at=['d1','f1','g1'];return v.start+'
 
 /* ---------- Search ---------- */
 const MATE=100000,INF=1e9,EXACT=0,LOWER=1,UPPER=2;
-const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,z:15,d:16,j:17,u:18,f:19,D:20,A:21,B:22,G:23,L:24,N:25,R:26,W:27,P:29,T:30,M:31,F:14,H:32,S:33,E:34,X:35,J:36,C:37,U:38,Y:39,V:40,O:41,Z:42};
+const FC={a:1,s:2,r:3,t:4,m:5,h:6,w:7,i:8,v:9,x:10,g:11,o:12,p:13,z:15,d:16,j:17,u:18,f:19,D:20,A:21,B:22,G:23,L:24,N:25,R:26,W:27,P:29,T:30,M:31,F:14,H:32,S:33,E:34,X:35,J:36,C:37,U:38,Y:39,V:40,O:41,Z:42,l:43,Q:44};
 const capV=m=>m.captured?PV[typ(m.captured)]+(m.cap1?PV[typ(m.cap1)]:0)+(m.cap2?PV[typ(m.cap2)]:0)+(m.pin||0):m.pin||0;
 /* the second victim of a Blinding Witness, as one of the 8 directions (boards are 8, 10 or 16 wide: the row step tells which) */
 const wdir=m=>{const d=m.capSq-m.from,a=Math.abs(d),i=a===1?0:a===7||a===15||a===11?1:a===8||a===16||a===10?2:3;return i*2+(d>0?1:0)};
@@ -2191,7 +2281,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
 }
 
 const Chess={kof,trioEnd,trioPct,trioStart,trioPts,POWER,siegeEnd,isleEnd,awash,exposed,points,TIDE,TIDE_END,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth};
+  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth,taunted,ringOf,ringState,stuck,reachOf,past,throwsOf,TURNS};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */

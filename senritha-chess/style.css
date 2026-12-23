@@ -1084,3 +1084,29 @@ html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
 .h-txt q{display:block;font:italic 13px/1.5 Georgia,serif;opacity:.8;margin:0 0 4px}
 .h-hush{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:#0D0C16;color:#3B3858}
 .h-hush .eqg{width:42%;height:42%}
+
+/* ---------- Trebuchet, lightning rod, turnstile ---------- */
+.sq .bolt{position:absolute;right:1%;top:1%;width:34%;height:34%;z-index:7;pointer-events:none;animation:boltp 1.5s ease-in-out infinite}
+.sq .bolt svg{display:block;width:100%;height:100%;overflow:visible}
+.sq .bolt circle{fill:#2A2622;stroke:#FFD84A;stroke-width:1.6}
+.sq .bolt path{fill:#FFD84A}
+@keyframes boltp{50%{transform:scale(1.14)}}
+.sq.baited{box-shadow:inset 0 0 0 calc(var(--bs)*.03/var(--w)) #E8B72A}
+.sq.tgt.lureq{box-shadow:inset 0 0 0 calc(var(--bs)*.045/var(--w)) #E8B72A}
+.sq.lurev{background-image:linear-gradient(rgba(240,190,40,.38),rgba(240,190,40,.38))}
+.sq .wait{position:absolute;left:3%;top:3%;min-width:26%;height:26%;padding:0 .22em;z-index:6;display:grid;place-items:center;border-radius:99px;background:#5B5348;color:#fff;font-size:calc(var(--bs)*.021);line-height:1;pointer-events:none}
+.trnp,.trnfx,.boltfx{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;overflow:hidden}
+.trnp .ln{fill:none;stroke:#2B8FC4;stroke-width:.11;stroke-linecap:round;stroke-linejoin:round}
+.trnp .hd{fill:#2B8FC4;stroke:#fff;stroke-width:.045;paint-order:stroke;stroke-linejoin:round}
+.trnp .op .ln{stroke:#D8462A}.trnp .op .hd{fill:#D8462A}
+.trnp g{filter:drop-shadow(0 0 .03px #fff) drop-shadow(0 0 .03px #fff)}
+.trnfx .ln{fill:none;stroke:#E2B53E;stroke-width:.13;stroke-linecap:round}
+.trnfx .hd{fill:#E2B53E}
+.boltfx path{fill:none;stroke-linejoin:miter;stroke-linecap:round}
+.boltfx .o{stroke:#E8A91A;stroke-width:.13}.boltfx .i{stroke:#FFF7CF;stroke-width:.05}
+.ring.zap{border-color:#FFD84A;box-shadow:0 0 14px rgba(255,216,74,.8)}
+.skill-card.tstile .sk-btns{flex-wrap:wrap;margin-left:0;width:100%}
+.skill-card.tstile .sk-btns .btn{flex:1 1 calc(25% - 6px);height:auto;min-height:40px;padding:6px 4px;white-space:nowrap}
+.skill-card.tstile .sk-btns .btn:nth-child(n+5){flex-basis:calc(50% - 6px)}
+.skill-card.tstile .sk-btns .btn.on{background:#2B8FC4;border-color:#2B8FC4;color:#fff}
+@media (prefers-reduced-motion:reduce){.sq .bolt{animation:none}}
