@@ -348,7 +348,7 @@ const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,kingSkin(t)):sk('K');
 const VARIANTS={
   classic:{name:'คลาสสิก',hint:'กระดาน 8x8 กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น'},
   siege:{name:'ชิงบัลลังก์',hint:'กระดาน 8x10 ขาวบุก 39 แต้ม ดำป้องกัน 21 แต้มกับกำแพง 8 ก้อน ฝ่ายบุกต้องส่งหมากขึ้นบัลลังก์ (d9 e9) แล้วรอดการตอบโต้ 1 ตา หรือรุกจน ฝ่ายป้องกันชนะเมื่อต้านครบ '+C.VARIANTS.siege.siege.N+' ตา ไม่มีเสมอ'},
-  isle:{name:'เกาะจม',hint:'กระดาน 8x8 หมากมาตรฐาน น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4 รุกจนชนะ ถ้าครบ '+C.TIDE_END+' ครั้งเดิน นับแต้มหมากที่เหลือ'},
+  isle:{name:'เกาะจม',hint:'กระดาน 8x8 น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4 รุกจนชนะ ถ้าครบ '+C.TIDE_END+' ครั้งเดิน นับแต้มหมากที่เหลือ'},
   trio:{name:'สามราชา',hint:'กระดาน 10x14 ขาว 18 ตัว มีราชาพิเศษ 3 ตัวและเดินตาละ 2 ครั้ง ดำ 37 ตัว ทัพสองเท่าแต่เดินตาละ 1 ครั้ง ไม่มีรุก คิงโดนกินได้ ฝ่ายที่คิงตายหมดแพ้ทันที'},
   horde:{name:'ซอมบี้',hint:'กระดาน 12x12 ทัพของเราอยู่ตรงกลาง ซอมบี้มาจากทุกทิศ เราเดิน 1 ครั้ง แล้วทั้งฝูงเดินพร้อมกันตัวละ 1 ช่อง รอดครบจำนวนตาคือชนะ คิงโดนกินคือแพ้'},
   war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
@@ -379,7 +379,7 @@ if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
 const saveSettings=()=>store.set('chess.settings',settings);
 if(!['std','k','pick'].includes(settings.army))settings.army='std';
-if(!['same','fair','rand'].includes(settings.botArmy))settings.botArmy='fair';
+if(!['same','std','fair','rand'].includes(settings.botArmy))settings.botArmy='fair';
 if(!settings.fair1){settings.fair1=1;if(settings.botArmy==='same')settings.botArmy='fair'} /* 'same' was the default before the fair army came: moved over once */
 if(settings.army==='pick')settings.variant='classic';
 /* the kings that may be fielded three at a time: every one but the plain king and FATE SEALER, bought or not */
@@ -528,18 +528,18 @@ const placed=(v,t)=>[...K.army[v]+K.front[v]].filter(ch=>ch===t.toUpperCase()).l
 /* the back rank as it takes the field: some kings give up a rook (or the queen) for a pawn */
 const fielded=v=>{const k=K.king[v],lost=C.lostAt(C.VARIANTS['k'+v],k);return[...K.army[v]].map((ch,i)=>ch===STD_BACK[v][i]&&(i===lost||ch==='Q'&&k==='v')?'P':ch).join('')};
 const lineup=v=>/[^P]/.test(K.front[v])?K.front[v]+fielded(v):fielded(v); /* what a preview shows: the front rank only when it holds a hired unit */
-const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand&&G.botRand!=='fair'?' | ทัพบอทสุ่ม':'');
+const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand==='std'?' vs ปกติ':G.botRand==='rand'?' | ทัพบอทสุ่ม':'');
 /* what an army cost to hire: its soldiers and its king */
 const kingCost=t=>t==='k'?0:t==='f'?KINGS.v.price:KINGS[t].price; /* FATE SEALER has no price: a bot meets it with Void Monarch's */
 const armyCost=a=>[...a.back+a.front].reduce((n,ch)=>n+(UNITS[ch.toLowerCase()]?UNITS[ch.toLowerCase()].price:0),0)+kingCost(a.king);
 /* a bot's random army, never the same as the person's (not). Free: a few hired units (any kind, within their caps) in place of back-rank pieces, maybe
    warriors, draughtsmen and a lightning rod up front. With a cap (the fair one) it is worth no more than cap, and about as much; it gives up its
    weakest pieces first */
-function randArmy(v,not,cap=Infinity){
+function randArmy(v,not,cap=Infinity,noKing=false){
   const base=STD_BACK[v],kinds=Object.keys(UNITS).filter(t=>!UNITS[t].front),slots=[...base].map((ch,i)=>ch==='K'?-1:i).filter(i=>i>=0),fair=cap<Infinity;
   const want=v==='war'?[3,6]:[2,4],R=n=>Math.floor(Math.random()*n);let best=null;
   for(let tries=0;tries<(fair?60:20);tries++){
-    const kc=t=>kingCost(t)+(t==='v'&&not.king==='v'?M_COST[mLv()]:0),ks=[...'kpvmhcolesnj'].filter(t=>kc(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kc(king);
+    const kc=t=>kingCost(t)+(t==='v'&&not.king==='v'?M_COST[mLv()]:0),ks=noKing?['k']:[...'kpvmhcolesnj'].filter(t=>kc(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kc(king);
     const ok=T=>T.filter(t=>(n[t]||0)<UNITS[t].cap&&UNITS[t].price<=left),put=(A,i,t)=>{n[t]=(n[t]||0)+1;left-=UNITS[t].price;A[i]=t.toUpperCase()};
     if(fair){
       const lost=C.lostAt(C.VARIANTS['k'+v],king),worth=i=>i===lost||base[i]==='Q'&&king==='v'?0:C.PV[base[i].toLowerCase()],free=slots.map(i=>[worth(i)+Math.random(),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),ff=f.map((_,i)=>i);
@@ -559,12 +559,13 @@ function randArmy(v,not,cap=Infinity){
   }
   return best?best.out:{back:base,front:STD_FRONT[v],king:'k'};
 }
-/* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept */
+/* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept.
+   build(mine, theirs) gives that first position; a mode whose sides differ is held to where it starts with standard armies (base) */
 const EVEN=200;
-function fairArmy(v,mine,cost){
-  const V=C.VARIANTS['k'+v],ms=mine.king==='v'?mLv():0;let best=null,off=Infinity;
+function fairArmy(v,mine,cost,V,build,noKing=false){
+  const S={back:STD_BACK[v],front:STD_FRONT[v],king:'k'},ev=(a,b)=>C.evaluate(C.fromFEN(build(a,b),V)),base=V.siege||V.trio?ev(S,S):0;let best=null,off=Infinity;
   for(let i=0;i<40;i++){
-    const a=randArmy(v,mine,cost),e=Math.abs(C.evaluate(C.fromFEN(C.startFrom(V,mine.back,mine.front,a.back,a.front,{w:mine.king,b:a.king,mw:ms,mb:ms}),V)));
+    const a=randArmy(v,mine,cost,noKing),e=Math.abs(ev(mine,a)-base);
     if(e<off){best=a;off=e}if(e<=EVEN)break;
   }
   return best;
@@ -630,23 +631,27 @@ function newGame(o=settings){
   if(o.variant==='horde')o={...o,mode:'bot',side:'w',level:o.hordeLv}; /* one player, always White */
   G.mode=o.mode;G.tc=parseTC(o.tc);
   G.human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):o.mode==='team'?myColor():'w';
-  const sg=['siege','isle','trio'].includes(o.variant)&&o.army!=='pick',hz=o.variant==='horde'&&o.army!=='pick'; /* the siege has armies of its own, the island takes the standard ones */
-  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k'&&!sg;G.pick=o.army==='pick'&&!!o.start;
-  const aV=armyVar(G.variant),bots=hz?[]:o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
-  const mine=G.army?{back:K.army[aV],front:K.front[aV],king:K.king[aV]}:{back:STD_BACK[aV],front:STD_FRONT[aV],king:'k'},mst=mine.king==='v'?mLv():0,cost=G.army?armyCost(mine)+M_COST[mst]:0;
-  /* the bot's army: 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
-  G.botRand=!G.pick&&!sg&&bots.length>0&&(o.botArmy==='rand'?'rand':o.botArmy==='fair'&&cost>0&&'fair');if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
-  G.v=C.VARIANTS[(!hz&&(G.army||G.pick||G.botRand)?'k':'')+G.variant];
+  const sg=['siege','isle','trio'].includes(o.variant)&&o.army!=='pick',hz=o.variant==='horde'&&o.army!=='pick',tr=o.variant==='trio'&&sg;
+  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k';G.pick=o.army==='pick'&&!!o.start;
+  const aV=armyVar(G.variant),bots=hz?[]:o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[],std={back:STD_BACK[aV],front:STD_FRONT[aV],king:'k'};
+  /* three kings: the army's own king stays home */
+  const mine=G.army?{back:K.army[aV],front:K.front[aV],king:tr?'k':K.king[aV]}:std,mst=mine.king==='v'?mLv():0,cost=G.army?armyCost(mine)+M_COST[mst]:0;
+  /* the bot's army: 'std' is the standard one, 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
+  G.botRand=!G.pick&&bots.length>0&&(o.botArmy==='rand'?'rand':cost>0&&['std','fair'].includes(o.botArmy)&&o.botArmy);if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
+  G.v=C.VARIANTS[(!hz&&o.variant!=='siege'&&!tr&&(G.army||G.pick||G.botRand)?'k':'')+G.variant];
   G.kings='';G.lure=null;G.grd=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
   G.mid=Mastery.gid(); /* names the game, so that its quests are credited once */
+  if(tr)G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();
   if(G.pick)G.start=o.start;
-  else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings],o.mode==='bot'&&G.human==='b'?0:mLv())}
   else if(hz)G.start=C.hordeStart(mine.back,mine.front,{king:mine.king,ms:mst,lv:o.hordeLv,n:o.hordeN,seed:1+Math.floor(Math.random()*999999)});
-  else if(sg||!G.v.kd)G.start=G.v.start;
+  else if(!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
+    const cap=t=>UNITS[t]?UNITS[t].cap:9,ms={w:mst,b:mst}; /* a bot with the same king has the same Mastery */
+    const set=(w,b)=>G.v.trio?C.trioStart([...G.kings],o.mode==='bot'&&G.human==='b'?0:mLv(),w,b,cap):G.v.siege?C.siegeStart(w,b,ms):C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king,mw:mst,mb:mst});
+    const meB=G.mode==='bot'&&G.human==='b'&&(G.v.siege||G.v.trio); /* these modes differ by side */
     /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
-    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(G.variant,mine):G.botRand&&(c==='b'||bots.length===1)?fairArmy(G.variant,mine,cost):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
-    G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king,mw:mst,mb:mst}); /* a bot with the same king has the same Mastery */
+    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(aV,mine,Infinity,tr):G.botRand&&(c==='b'||bots.length===1)?G.botRand==='std'?std:fairArmy(aV,mine,cost,G.v,(m,x)=>meB?set(x,m):set(m,x),tr):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
+    G.start=set(w,b);
   }
   if(cost>0&&G.mode!=='bvb')store.set('chess.fielded',true);
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
@@ -907,7 +912,7 @@ function checkEnd(){
 }
 /* three kings: from turn 80, and every 20 turns after a no, the players may end the game: the side that has kept the larger share of its army wins.
    Two bots: the people watching have 20 seconds to let it run on */
-const shareTxt=()=>`ขาวเหลือทัพ ${C.trioPct(G.st,'w')}% ดำเหลือทัพ ${C.trioPct(G.st,'b')}%`;
+const shareTxt=()=>`ขาวเหลือทัพ ${C.trioPct(G.st,'w',G.start)}% ดำเหลือทัพ ${C.trioPct(G.st,'b',G.start)}%`;
 function askShare(wait){
   const T=trio(),st=G.st;if(!T||st.turn!=='w'||st.sb||G.over)return false;
   const at=G.askAt||T.N;if(st.full<=at)return false;
@@ -919,7 +924,7 @@ function askShare(wait){
     if(G.mode==='bvb'){const t=()=>{$('#askText').textContent=`${base()} (จบเองใน ${n} วินาที)`};iv=setInterval(()=>{if(--n<=0){clearInterval(iv);$('#dlgAsk').close('yes')}else t()},1000)}
     const yes=await ask(`ครบ ${st.full-1} ตาแล้ว จบเกมเลยไหม?`,base()+(iv?` (จบเองใน ${n} วินาที)`:''),'จบและนับ %','เล่นต่อ');
     clearInterval(iv);if(!mine())return;G.asking=false;G.lastTick=performance.now();
-    if(yes){const w=C.trioPct(st,'w'),b=C.trioPct(st,'b');finish(w>b?'w':b>w?'b':null,'share');render();if(G.mode==='bvb')Caster.end();setTimeout(showEnd,250)}
+    if(yes){const w=C.trioPct(st,'w',G.start),b=C.trioPct(st,'b',G.start);finish(w>b?'w':b>w?'b':null,'share');render();if(G.mode==='bvb')Caster.end();setTimeout(showEnd,250)}
     else{render();maybeBot()}
   };
   setTimeout(open,wait+350);return true;
@@ -1211,7 +1216,7 @@ function renderBoard0(plan){
     const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):G.mode2==='lW'?G.sum.indexOf(sq):-1;
     let hid='',extra='';
     if(v.siege&&v.siege.T.includes(sq)){cls+=' thr'+(p&&C.isW(p)?' hot':'');extra+=`<i class="thrn" title="บัลลังก์: หมากฝ่ายบุกอยู่ที่นี่จนถึงตาหน้าของตัวเอง ฝ่ายบุกชนะ">${THRONE_SVG}</i>`}
-    const wl=v.kd&&st.wl?st.wl[sq]:0;
+    const wl=v.kd&&st.wl?st.wl[sq]&15:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
     if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb')+(p&&C.isW(p)!==(c==='w')?' held':'');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา ตัวที่อยู่ข้างในขยับไม่ได้">${CRYSTAL}</i>`}
     if(v.kd)for(const c of['w','b'])if(st.sky[c]&&st.sky[c].sq===sq){cls+=' skym';extra+=`<i class="skyt s${c}${p&&C.isW(p)!==(c==='w')?' hot':''}" title="ทั่งฟ้าของฝ่าย${c==='w'?'ขาว':'ดำ'}จะตกตรงนี้ หลังฝ่าย${c==='w'?'ขาว':'ดำ'}เดินตาถัดไป">${skyMark(c)}</i>`}
@@ -1531,7 +1536,7 @@ function renderSiege(){
 /* three kings: the turn, how much of each army is left, and the button that gives up the second move */
 function renderTrio(el){
   const st=G.st,N=trio().N,T=Math.min(st.full,G.over?st.full:1e9),at=(G.askAt||N);
-  const row=c=>{const p=C.trioPct(st,c);return`<div class="tr-row"><span><i class="dot ${c}"></i>${side(c)} ${st.pl[c].length} ตัว</span><span class="sg-track ${c}"><i style="width:${p}%"></i></span><b>${p}%</b></div>`};
+  const row=c=>{const p=C.trioPct(st,c,G.start);return`<div class="tr-row"><span><i class="dot ${c}"></i>${side(c)} ${st.pl[c].length} ตัว</span><span class="sg-track ${c}"><i style="width:${p}%"></i></span><b>${p}%</b></div>`};
   el.className='siege-bar trio';
   el.innerHTML=`<div class="sg-head"><span>ตาที่</span><b>${T}</b><span>${T>N?'':`จาก ${N}`}</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div>${row('w')}${row('b')}${G.over?'':`<p>${G.asking?'รอคำตอบว่าจะจบเกมไหม':`ครบ ${at} ตาจะถามว่าจะจบแล้วนับ % ไหม`}</p>`}`;
 }
@@ -1558,7 +1563,7 @@ function trioRules(){
   const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,kg=t=>`<i>${kingSVG(t,true,1,'')}</i>`,N=trio().N;
   openRules('สามราชา',`<li><span class="k3">${[...G.kings].map(kg).join('')}</span><p><b>ขาว 18 ตัว</b> มีราชาพิเศษ 3 ตัว: ${[...G.kings].map(kingName).join(', ')}</p></li>
     <li><span>${ic('Q')}${ic('N')}</span><p><b>ขาวเดินตาละ 2 ครั้ง</b> ต้องเป็นหมากคนละตัว ใช้สกิลราชาได้ตาละ 1 ครั้ง หยุดหลังครั้งแรกก็ได้ ตาแรกของเกมเดินได้ครั้งเดียว</p></li>
-    <li><span>${ic('q')}${ic('r')}</span><p><b>ดำ 37 ตัว</b> ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21 เดินตาละ 1 ครั้ง</p></li>
+    <li><span>${ic('q')}${ic('r')}</span><p><b>ดำ 37 ตัว</b> ${G.army||G.botRand?'ทัพสองเท่า':'ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21'} เดินตาละ 1 ครั้ง</p></li>
     <li><span>${ic('k')}</span><p><b>ไม่มีรุก</b> คิงทุกตัวโดนกินได้เหมือนหมากทั่วไป แต่ถ้าราชาหมดคือแพ้ทันที ราชาที่ตายใช้สกิลไม่ได้อีก กำแพงและธงที่วางไว้แล้วยังอยู่ เชลยในคุกหายไป</p></li>
     <li><span>${ic('p')}</span><p><b>จบเกม</b> ขาวเสียราชาครบ 3 ตัวแพ้ ดำเสียคิงครบ 2 ตัวแพ้ ครบ ${N} ตาจะถามว่าจะจบไหม ถ้าจบ ใครเหลือทัพเป็น % มากกว่าชนะ ไม่มีเสมอจากตำแหน่งซ้ำ ไม่มีกินผ่าน เดินไม่ได้คือข้ามตา</p></li>`);
 }
@@ -2226,8 +2231,8 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
     else if(siege())t=`ศึกชิงบัลลังก์เริ่มแล้ว! บอทขาวระดับ${w}ยกทัพใหญ่มาตีปราสาทของบอทดำระดับ${b} ถ้าต้านครบ ${siege().N} ตา ปราสาทรอด!`;
     else if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
     else if(G.botRand==='fair')t+=' วันนี้ทัพจาก My Kingdom เจอกับทัพสุ่มที่ราคาไม่เกินกัน!';
-    else if(G.botRand)t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
-    else if(G.army&&/[^RNBQKP]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
+    else if(G.botRand==='rand')t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
+    else if(G.army&&/[^RNBQKP]/.test(K.army[armyVar(G.variant)]+K.front[armyVar(G.variant)]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
   },
   end(){
@@ -3537,7 +3542,7 @@ const bigPay=v=>v==='war'||v==='trio'?1.5:1,WIN=[45,65,85,130,200],winGold=(lv,v
 /* the first win with each character of our own army pays FIRST once: a hired piece must have moved (or used its power) in that game, a king only has to lead it.
    FATE SEALER comes from a code and does not count */
 function firstWins(){
-  if(!G.army||!['classic','war'].includes(G.variant))return[];
+  if(!G.army||!['classic','war','siege','isle'].includes(G.variant))return[];
   const c=G.human,kt=G.st.kx&&G.st.kx[c]?G.st.kx[c].t:'k',S=new Set(),A=G.start.split(' ')[0];
   if(KINGS[kt]&&!KINGS[kt].code)S.add('K'+kt);
   for(const h of G.hist)if(h.mover===c&&C.isW(h.move.piece)===(c==='w')){const t=C.typ(h.move.piece),u=t==='ö'?'ø':t==='j'?'m':t;if(UNITS[u]&&A.includes(c==='w'?u.toUpperCase():u))S.add('U'+u)}
@@ -3572,26 +3577,27 @@ for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
 function syncForm(){
   for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
-  const hz=draft.variant==='horde',aV=armyVar(draft.variant),sg=draft.variant==='siege',tr=draft.variant==='trio',own=sg||tr||draft.variant==='isle';
+  const hz=draft.variant==='horde',aV=armyVar(draft.variant),sg=draft.variant==='siege',tr=draft.variant==='trio';
   $('#fieldHorde').hidden=!hz;$('#fieldMode').hidden=hz;if(hz){for(const el of $$('#formNew [data-show]'))el.hidden=true;const l=HLV[draft.hordeLv-1];$('#hordeHint').textContent=`${l.hint} | รอดได้ ${hordePay(draft.hordeLv,draft.hordeN)} เหรียญ`}
   $('#fieldTrio').hidden=!tr;$('#newStart').disabled=tr&&draft.trioPick==='pick'&&!trioOK(draft.trioK);if(tr)syncTrio();
-  if(draft.army==='pick'||own)$('#fieldBotArmy').hidden=true;
-  $('#fieldArmy').hidden=own;
+  if(draft.army==='pick')$('#fieldBotArmy').hidden=true;
   for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:tr?{w:'ขาว 3 ราชา',b:'ดำ กองทัพ'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
-  const fairAt=draft.army==='k'?armyCost({back:K.army[aV],front:K.front[aV],king:K.king[aV]||'k'}):0,vs=draft.mode==='bvb';
+  const fairAt=draft.army==='k'?armyCost({back:K.army[aV],front:K.front[aV],king:tr?'k':K.king[aV]||'k'}):0,vs=draft.mode==='bvb';
   $('#botArmyHint').textContent=draft.botArmy==='same'?vs?'บอททั้งสองใช้ทัพที่เลือกไว้ข้างบน':'บอทใช้ทัพเดียวกับคุณ'
+    :draft.botArmy==='std'?vs?'บอทขาวใช้ทัพที่เลือกไว้ข้างบน บอทดำใช้หมากชุดปกติ':'บอทใช้หมากชุดปกติ ไม่มีทหารจ้าง ไม่ว่าคุณจัดทัพแบบไหน'
     :draft.botArmy==='fair'?!fairAt?'ทัพมาตรฐานเจอทัพมาตรฐาน':`${vs?'บอทขาวใช้ทัพของคุณ บอทดำ':'บอท'}สุ่มทัพที่ราคาไม่เกินทัพของคุณ (${fairAt.toLocaleString('th-TH')} เหรียญ) และเริ่มเกมสูสีกัน`:vs?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
   $('#levelHint').textContent=`${LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint']} | ชนะได้ ${winGold(draft.level,draft.variant)} เหรียญ`;
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
-  if(own)return;
-  const myK=draft.army==='k'?K.king[aV]||'k':'k';
-  const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?lineup(aV):STD_BACK[aV];
+  const myK=draft.army==='k'&&!tr?K.king[aV]||'k':'k',asB=draft.mode==='2p'||draft.mode==='bot'&&draft.side!=='w';
+  const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?tr?(/[^P]/.test(K.front[aV])?K.front[aV]:'')+K.army[aV]:lineup(aV):STD_BACK[aV];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]||ch==='K'&&myK!=='k'?' class="hired"':''}>${ch==='K'?kingIcon(myK):rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   $('#armyPreview').style.setProperty('--n',STD_BACK[aV].length);
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
   $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ใช้ทหารจ้างได้ทุกแบบ ไม่ต้องจ้างก่อน'
     :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length||myK!=='k'?`ทัพของคุณ${myK!=='k'?` นำโดย ${kingName(myK)}`:''}${hired.length?` มีทหารจ้าง ${hired.length} ตัว`:''}`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
+  if(draft.army==='k'&&tr)$('#armyHint').textContent+=' | คิงของทัพไม่ได้ลง'+(asB?' | ฝ่ายดำได้แต่ละตัว 2 ตัว (แบบที่จ้างได้ตัวเดียว ตัวที่สองเป็นหมากปกติ)':'');
+  if(draft.army==='k'&&sg&&asB)$('#armyHint').textContent+=' | ฝ่ายป้องกันมีที่น้อย ลงได้เฉพาะแถวหลังช่อง a b c e g h และแถวหน้าช่อง d e';
 }
 /* three kings: pick them one by one, or leave it to chance */
 function syncTrio(){
