@@ -132,7 +132,7 @@ function pageHTML(k){
     return`<li class="${st}"><i class="ms-nd" aria-hidden="true">${ROM[i]}</i><div class="ms-bx"><div class="ms-hd"><h3 lang="en">${P.name}</h3><span class="ms-st">${st==='done'?`${ic('ok')}สำเร็จ`:st==='now'?'กำลังทำ':`${ic('lock')}ล็อคอยู่`}</span></div>
       <q lang="en">${P.say}</q><ul class="ms-q">${P.q.map((q,j)=>quest(q,j,st)).join('')}</ul><p class="ms-gain"><b>${st==='done'?'ได้แล้ว':'ปลดล็อค'}</b>${P.gain}</p></div></li>`}).join('')}</ol>
   <div data-mastery-forms hidden></div>
-  <p class="ms-rule">นับเกมที่ ${KING[k]} เป็นราชาของเรา เจอบอทระดับ 2 ขึ้นไปหรือคนออนไลน์ และนับเมื่อจบเกม ไม่นับโหมด 2 คนเครื่องเดียว บอท vs บอท ฝึกสอน และสามราชา</p>
+  <p class="ms-rule">นับเกมที่ ${KING[k]} เป็นราชาของเรา เจอบอทระดับ 2 ขึ้นไป (ออนไลน์ยังไม่นับ เพราะใช้ทัพมาตรฐาน) และนับเมื่อจบเกม ไม่นับโหมด 2 คนเครื่องเดียว บอท vs บอท ฝึกสอน และสามราชา</p>
   </div>`;
 }
 /* each piece's awakened power, once Mastery.forms has been filled: [{t, name, text}] */
