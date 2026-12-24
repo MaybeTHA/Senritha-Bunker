@@ -578,6 +578,7 @@ function newGame(o=settings){
   G.botRand=!G.pick&&!sg&&bots.length>0&&(o.botArmy==='rand'?'rand':o.botArmy==='fair'&&cost>0&&'fair');if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
   G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
   G.kings='';G.lure=null;G.grd=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
+  G.mid=Mastery.gid(); /* names the game, so that its quests are credited once */
   if(G.pick)G.start=o.start;
   else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings])}
   else if(sg||!G.v.kd)G.start=G.v.start;
@@ -611,7 +612,7 @@ function mountBoard(){
 }
 
 /* ---------- The running game is kept on this device, so a refresh does not lose it (online games and lessons are not) ---------- */
-const SAVE='chess.game',SAVED=['mode','human','variant','army','pick','botRand','kings','start','levels','tc','clocks','skinSides','flipped','askAt','lead','evalW','mateW','undos','paid','replies','flowSeen','paused'];
+const SAVE='chess.game',SAVED=['mode','human','variant','army','pick','botRand','kings','start','levels','tc','clocks','skinSides','flipped','askAt','lead','evalW','mateW','undos','paid','replies','flowSeen','paused','mid'];
 function saveGame(){
   if(Tut.on||G.mode==='team'||!G.st)return;
   if(G.over||!G.hist.length){store.del(SAVE);return}
@@ -818,7 +819,7 @@ function askShare(wait){
   };
   setTimeout(open,wait+350);return true;
 }
-function finish(winner,reason){G.over={winner,reason};cancelBot();saveGame()}
+function finish(winner,reason){G.over={winner,reason};cancelBot();saveGame();Mastery.end()}
 
 const humanHasMoved=()=>G.mode==='bot'?G.hist.some(h=>C.fromFEN(h.fen,G.v).turn===G.human):G.hist.length>0;
 function undo(){
@@ -831,6 +832,7 @@ function undo(){
   G.legal=C.legalMoves(G.st);
   if(G.mode==='2p'&&settings.autoFlip)G.flipped=G.st.turn==='b';
   if(G.mode==='bot'){G.undos=(G.undos|0)+1;if(G.undos===1)toast('ย้อนตาแล้ว รางวัลตอนชนะลดครั้งละ 5 เหรียญ')}
+  Mastery.back(); /* a finished game gives back its quest progress */
   closeDialog('#dlgEnd');
   render();saveGame();
   maybeBot();
@@ -3249,6 +3251,7 @@ function showEnd(){
   $('#endShop').hidden=!goal;$('#endGoal').hidden=!goal;
   if(goal)$('#endGoal').innerHTML=`${COIN}มี ${K.gold.toLocaleString('th-TH')} ${goal.left?`อีก ${goal.left.toLocaleString('th-TH')} จะจ้าง${offThai(goal.name)}ได้`:`จ้าง${offThai(goal.name)}ได้แล้ว`}`;
   d.returnValue='';if(!d.open)d.showModal();
+  Mastery.told(d);
 }
 $('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='shop'){ktab='hire';showView('kingdom');return}if(/^level\d$/.test(r)){settings.level=+r[5];saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
 /* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board. {g, note}: note says why it is less or none.
@@ -4372,7 +4375,7 @@ function heroHTML(id){
       <p class="h-sym">${h.sym}</p><ul class="h-key">${Object.keys(GRID_KEY).filter(c=>all.includes(c)).map(c=>`<li><i class="${GRID_CLS[c]}"></i>${GRID_KEY[c]}</li>`).join('')}</ul></div>
     <div class="h-m${id==='Kl'?' lum':id==='Uë'?' eqx':''}">${id==='Kl'?`<svg class="h-seal" viewBox="-104 -104 208 208" aria-hidden="true"><g>${LUM_SEAL}</g></svg>`:''}<div class="h-pc">${king?kingIcon(t):sk(t.toUpperCase())}</div><i class="h-base"></i>${h.note?`<p>${h.note}</p>`:''}</div>
     <div class="h-r"><h3 class="ok">ข้อดี</h3><ul>${li(h.pros)}</ul><h3 class="no">ข้อเสีย</h3><ul>${li(h.cons)}</ul></div>
-  </section>
+  </section>${Mastery.card(id)}
   <h3 class="h-sk">คำอธิบายสกิล</h3>
   ${h.skills.map((k,i)=>`<section class="h-row"><div class="clip" data-clip="${i}" style="--n:${k.s.view[1]};--fx:${k.s.view[0].charCodeAt(0)-97};--fy:${8-+k.s.view[0][1]}">
       <div class="cv" role="button" tabindex="0" aria-label="คลิปสกิล ${k.n} แตะเพื่อหยุดหรือเล่นต่อ"><div class="board" aria-hidden="true"></div><span class="cp" aria-hidden="true"></span></div><p class="clip-t"></p></div>
@@ -4657,5 +4660,8 @@ function applyTheme(){const t=curTheme();document.documentElement.dataset.theme=
 $('#btnTheme').addEventListener('click',()=>{settings.theme=curTheme()==='dark'?'light':'dark';saveSettings();applyTheme()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!settings.theme)applyTheme()});
 applyTheme();
+/* Mastery (mastery.js): the game, our side, the bot against us (0: a person), the sounds unless they are off, and pictures of the pieces */
+Mastery.init({G,toast,me:()=>G.mode==='team'?myColor():G.human,foe:()=>G.mode!=='team'?G.levels[G.human]:(T.me==='S'?['L','R']:['S']).every(s=>T.bots[s])?TEAM_CFG.level:0,
+  sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):rawSVG(t.toUpperCase(),'classic')});
 loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();
