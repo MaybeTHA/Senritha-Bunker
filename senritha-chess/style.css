@@ -1245,3 +1245,19 @@ html[data-theme="dark"] .pk-cell.swap{background:#B08A3C}
 .vacap.up{inset:9% 0 auto}
 .vacap b{font:400 clamp(30px,calc(var(--bs)*.09),54px)/1 "Kings","Playfair Display",Georgia,serif;letter-spacing:.02em}
 .vacap i{font:italic 500 16px/1.2 "Playfair Display",Georgia,serif;color:#B9B0EE}
+
+/* ---------- Zombies: 12 wide, 12 deep; the ground opens where the next ones come out ---------- */
+body[data-variant="horde"]{--bs:min(calc(100dvh - 196px),calc(100vw - 420px),820px)}
+@media (max-width:900px){body[data-variant="horde"]{--bs:min(calc(100vw - 12px),calc(100dvh - 300px),640px)}}
+.grvm{position:absolute;inset:0;pointer-events:none;animation:grv 1.3s ease-in-out infinite alternate}
+.grvm svg,.grvd svg{display:block;width:100%;height:100%}
+.grvm .h,.grvd .h{fill:#231A12;stroke:#6E8F45;stroke-width:1.6;stroke-linejoin:round}
+.grvm .c,.grvd .c{fill:none;stroke:#3B2A1C;stroke-width:1.8;stroke-linecap:round}
+.grvm.arm .h{stroke:#8E9AA6;stroke-width:2.6}
+@keyframes grv{from{opacity:.62}to{opacity:.95}}
+.sg-rules .grvd{background:var(--light);border-radius:6px;overflow:hidden}
+.siege-bar.hz .sg-track i{background:#5E7F3D}
+
+.ring.grave{border-color:#6E8F45}
+#fieldHorde .lbl~.lbl{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.grvm{animation:none}}

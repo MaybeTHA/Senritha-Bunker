@@ -63,7 +63,7 @@ function tally(G,me,foe){
 }
 /* the king whose quests this game counts for: ours, against a bot of level 2 or more or a person online; never two on one device, two bots, a lesson or three kings */
 function kingOf(G,me,foe){
-  if(!G.over||!G.st||!G.v||!G.v.kd||G.v.trio||G.mode!=='bot'&&G.mode!=='team'||foe&&foe<2)return null;
+  if(!G.over||!G.st||!G.v||!G.v.kd||G.v.trio||G.v.horde||G.mode!=='bot'&&G.mode!=='team'||foe&&foe<2)return null;
   const k=G.st.kx&&G.st.kx[me]&&G.st.kx[me].t;return PH[k]?k:null;
 }
 /* a game's own name, so that it is credited once. An online game replayed after a lost connection gets a new mid, so its moves name it */
