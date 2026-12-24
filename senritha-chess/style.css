@@ -454,6 +454,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .sq .life.hidn{background:#4A3A6B;color:#ECE4FF}
 .sq .shd{position:absolute;left:0;top:0;width:36%;height:40%;z-index:6;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .sq .shd svg{display:block;width:100%;height:100%}
+.sq .shd.new{filter:drop-shadow(0 0 2px #a99cff)}.sq .shd.new path:first-child{fill:#7A68D8}.sq .shd.new path:last-child{stroke:#fff}
 .sq.peek{box-shadow:inset 0 0 0 calc(var(--bs)*.05/var(--w)) #3E86C9}
 .sqtag{position:absolute;z-index:30;transform:translate(-50%,-60%);padding:3px 9px;border-radius:999px;background:#2A2118;color:#FFE7A8;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 

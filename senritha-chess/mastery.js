@@ -19,7 +19,7 @@ const PH={v:[
       {t:'กินศัตรู 15 ตัวด้วยหมากที่ตื่นแล้วหรือ Void Knight',n:15,f:g=>g.kill},
       {t:'ชนะบอทระดับ 3 ขึ้นไป 3 เกม',n:3,f:g=>+(g.win&&g.foe>=3)}]},
   {name:'Kneel',say:'I ask no forgiveness. Only that your knees remember the floor.',
-    gain:'Void Army: หมากทุกตัวตื่นพร้อมกัน 3 ตา พร้อมฉายาของราชา',
+    gain:'Void Army: หมากทุกตัวตื่นพร้อมกัน 3 ตา เรียกแล้วไม่เสียตา พร้อมฉายาของราชา',
     q:[{t:'ชนะบอทระดับ 5 โดยไม่ย้อนตาเลยทั้งเกม',n:1,f:g=>+(g.win&&g.foe>=5&&!g.undos)},
       {t:'ชนะ 1 เกมที่ปลุกหมากได้ครบ 3 แบบ',n:1,f:g=>+(g.win&&g.kinds.size>=3)}]},
 ]};

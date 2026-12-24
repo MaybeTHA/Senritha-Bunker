@@ -681,6 +681,8 @@ function eqNews(was){
    awake in it, rdy: who may call it now, pop: who may as soon as the king is unsealed; fx: there is something to show */
 const mstSnap=()=>{const st=G.st;return G.v.kd&&(st.ms.w.lv||st.ms.b.lv)?{w:st.ms.w,b:st.ms.b,rw:C.armyReady(st,'w'),rb:C.armyReady(st,'b'),pw:popDown(st,'w'),pb:popDown(st,'b')}:null};
 const popDown=(st,c)=>{const x=C.kof(st,c,'v'),M=st.ms[c];return!!x&&x.l===1&&M.lv>2&&!M.u&&C.population(st,c).ready};
+/* awakened by the last move: it cannot be taken before the other side has had its turn */
+const fresh=(st,q)=>!!st.board[q]&&st.ms[C.isW(st.board[q])?'w':'b'].s===q+1;
 const inArmy=(st,q)=>st.vd[q]!==3&&!st.life[q]&&!st.nu[q]&&(C.AWP+C.AWH).includes(C.typ(st.board[q]));
 function mstNews(was,u,m,mover){
   if(!was||!u)return null;const st=G.st,over=['w','b'].find(c=>was[c].a&&!st.ms[c].a)||'';
@@ -703,8 +705,8 @@ function readyTell(c,now,plan){
 }
 function mstTell(n,mover,plan){
   if(G.mode==='bvb'||G.over)return;const st=G.st,who=c=>G.mode==='2p'?`ฝ่าย${side(c)}`:c===G.human?'ของเรา':'ของศัตรู',N=q=>TYPE_NAME[C.typ(st.board[q])];let t='';
-  if(n.army)t=`VOID ARMY! หมาก${who(n.army)}ตื่นทุกตัว ${st.ms[n.army].a} ตา`;
-  else if(n.woke>=0)t=`${N(n.woke)}${who(mover)}ตื่นแล้ว! ${AWAKE[C.typ(st.board[n.woke])][1]}`;
+  if(n.army)t=`VOID ARMY! หมาก${who(n.army)}ตื่นทุกตัว ${st.ms[n.army].a} ตา${n.army===G.human||G.mode==='2p'?' เดินต่อได้เลย':''}`;
+  else if(n.woke>=0)t=`${N(n.woke)}${who(mover)}ตื่นแล้ว! ${fresh(st,n.woke)?'กินไม่ได้ 1 ตา ':''}${AWAKE[C.typ(st.board[n.woke])][1]}`;
   else if(n.shed.length)t=`${N(n.shed[0][0])}เสียร่าง Awakened กลับเป็นตัวเดิม ยังติด Void อยู่`;
   else if(n.held>=0)t=`โดนสายล่อฟ้าที่ตื่นแล้ว! ${N(n.held)}ขยับไม่ได้ 2 ตา`;
   else if(n.over)t=`Void Army ${who(n.over)}หมดเวลาแล้ว`;
@@ -801,7 +803,7 @@ function play(m,animate=true,score=null){
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);saveGame();
   Sfx.onMove(m,ev,plan,fx);
-  if(grd>=0)Show.tag(C.shieldOf(G.v,G.st.board,grd),'โล่กันไว้!',plan?plan.total*.75:0);
+  if(grd>=0)Show.tag(C.shieldOf(G.v,G.st.board,grd),fresh(G.st,grd)?'กินไม่ได้ 1 ตา':'โล่กันไว้!',plan?plan.total*(fresh(G.st,grd)?1:.75):0);
   if(lure)Show.tag(lure[0].a,'ล่อไว้!',plan?plan.total*.75:0);
   if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
   if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
@@ -1005,7 +1007,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224f');
+    worker=new Worker('engine.js?v=20261224g');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1172,7 +1174,7 @@ function renderBoard0(plan){
     if(p&&v.kd&&(C.typ(p)==='æ'||C.typ(p)==='ü')&&!st.nu[sq]){const n0=st.cd[C.isW(p)?'w':'b'][C.typ(p)==='æ'?'h':'t'],n=n0===3&&C.typ(p)==='ü'&&C.awk(st,sq)?0:n0;if(n)extra+=`<b class="wait" title="พักอยู่ ใช้สกิลได้อีกครั้งหลัง ${n} ตา">${n}</b>`}
     if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('yin')}</i>`}
     if(p&&v.kd&&C.typ(p)==='ë'&&!st.nu[sq]&&C.awake(st.qx[C.isW(p)?'w':'b'])&&!st.qx[C.isW(p)?'w':'b'].z)cls+=' eqaw'+(C.zeroReady(st,C.isW(p)?'w':'b',sq)?' eqrd':'');
-    if(p&&v.kd&&C.shielded(v,b,sq))extra+=`<i class="shd" title="พาลาดินคุ้มกัน กินไม่ได้">${SHIELD}</i>`;
+    if(p&&v.kd&&C.shielded(v,b,sq))extra+=fresh(st,sq)?`<i class="shd new" title="เพิ่งตื่น: กินไม่ได้จนกว่าฝ่าย${C.isW(p)?'ดำ':'ขาว'}จะเดิน">${SHIELD}</i>`:`<i class="shd" title="พาลาดินคุ้มกัน กินไม่ได้">${SHIELD}</i>`;
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':st.vd[sq]===3?' vd3':'');extra+=`<i class="vdm" title="${st.vd[sq]===3?'Awakened: ตายครั้งแรกกลับเป็นร่างเดิม':st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
     if(p&&v.kd&&C.awk(st,sq))cls+=' awk';
     if(p&&v.kd&&C.typ(p)==='k'){const x=monOf(p,sq);
@@ -1534,7 +1536,8 @@ function peekable(q){const p=q>=0&&G.v&&G.v.kd&&pcAt(q);if(!p||p==='{')return fa
 function setPeek(q){const was=G.peek;setSel(-1);if(q!==was&&G.mode!=='tut'&&!G.ghost&&peekable(q))G.peek=q;render()}
 function peekHTML(el){
   const q=G.peek,st=G.st,p=pcAt(q),t=C.typ(p),kg=t==='k'?monOf(p,q):null,u=kg?KINGS[kg.t]:UNITS[t==='ö'?'ø':t],b=[];
-  if(C.shielded(G.v,st.board,q))b.push('<b>พาลาดินคุ้มกันอยู่</b> ตัวนี้กินไม่ได้ ต้องกินพาลาดินก่อน');
+  if(fresh(st,q))b.push('<b>เพิ่งตื่น</b> ตานี้กินไม่ได้ ตาหน้ากินได้');
+  else if(C.shielded(G.v,st.board,q))b.push('<b>พาลาดินคุ้มกันอยู่</b> ตัวนี้กินไม่ได้ ต้องกินพาลาดินก่อน');
   if(st.fl[q]&1)b.push('<b>ธงรับ</b>: กินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ');if(st.fl[q]&2)b.push('<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง');
   if(st.fu[q])b.push('<b>จุดชนวนแล้ว!</b> จะระเบิด 3x3 หลังเราเดินตานี้ หมากเราที่ติดถังหนีได้แค่ 1 ช่อง');
   if(st.nu[q])b.push('<b>ถูกล้างพลัง</b> ใช้สกิลไม่ได้แล้ว');if(st.fz[q])b.push(`<b>เดินไม่ได้อีก ${st.fz[q]} ตา</b>`);if(st.vd[q]&&st.vd[q]!==3&&t!=='v')b.push('<b>ติด Void</b>');
@@ -1718,7 +1721,7 @@ function skillHTML(){
       else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: '+stanceTxt(x)+' ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
       const P=x.t==='v'&&M.lv>2&&!M.u&&x.l<3?C.population(st,st.turn):null,armyB=P&&x.l===2?`<button class="btn army" data-sk="army"${mv('K')?'':' disabled'}>Void Army${P.ready?'':` <small>อีก ${P.need-P.dead} ตัว</small>`}</button>`:'';
       if(x.t==='v'&&M.a)body=`<b class="awt">VOID ARMY</b> หมากเราตื่นทุกตัว เหลืออีก <b>${M.a}</b> ตา `+body;
-      else if(P)body='<b class="awt">Void Army</b> '+(P.ready?x.l===2?'<b>พร้อมแล้ว</b>: หมากเราตื่นทุกตัว 3 ตา (เกมละครั้ง ใช้ 1 ตา)':'<b>ศัตรูลดถึงเป้าแล้ว</b> ปลดผนึกเมื่อไรเรียกได้':`<b>ขาดอีก ${P.need-P.dead} ตัว</b> (Population: ศัตรูเหลือ ${P.left})`)+'<br>'+body;
+      else if(P)body='<b class="awt">Void Army</b> '+(P.ready?x.l===2?'<b>พร้อมแล้ว</b>: หมากเราตื่นทุกตัว 3 ตา (เกมละครั้ง ไม่เสียตา เรียกแล้วเดินต่อได้เลย)':'<b>ศัตรูลดถึงเป้าแล้ว</b> ปลดผนึกเมื่อไรเรียกได้':`<b>ขาดอีก ${P.need-P.dead} ตัว</b> (Population: ศัตรูเหลือ ${P.left})`)+'<br>'+body;
       btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':armyB+voidB+callB;
     }
   }
@@ -3001,7 +3004,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224f`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224g`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -4112,6 +4115,9 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:44,date:'24 ธ.ค. 2026',title:'Awakening แรงขึ้น',notes:[
+    'เรียก Void Army ไม่เสียตาแล้ว: เรียกแล้วเดินต่อได้ทันที กองทัพยังอยู่ครบ 3 ตาเดินของเรา (กินคิงในตาที่เรียกไม่ได้ ถือเป็นการรุก)',
+    'หมากที่เพิ่งตื่นเป็น Awakened กินไม่ได้ 1 ตา (มีโล่สีม่วงบอก) แต่ยังโดนระเบิด The Zero และสกิลที่ไม่ใช่การกินได้เหมือนเดิม']},
   {v:43,date:'24 ธ.ค. 2026',title:'Awakening บอกชัดขึ้น',notes:[
     'จบเกมแล้วบอกความคืบหน้าเควส Awakening ทุกครั้ง เช่น เลือกหมากเป็น Void 7/10 (+2)',
     'ป้ายข้าง Void Monarch บอกว่าศัตรูต้องตายอีกกี่ตัวจึงเรียก Void Army ได้ พอพร้อมจะมีข้อความบอกและป้ายเปลี่ยนเป็นคำว่า พร้อม',

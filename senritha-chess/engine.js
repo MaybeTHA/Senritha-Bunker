@@ -150,7 +150,7 @@ const DK=(sq,d)=>d<1024?(1<<20)+sq*1024+d:(1<<28)+sq*1048576+d, /* two ids: an A
   VDK=sq=>(10<<20)+sq,KXK=(c,x)=>((c==='w'?11:15)<<20)+x,HVK=c=>(12<<20)+(c==='w'?0:1),
   OGK=(sq,o)=>(13<<20)+sq*32+o,FZK=(sq,n)=>(14<<20)+sq*4+n,WLK=(sq,w)=>(17<<20)+sq*16+w,FLK=(sq,f)=>(18<<20)+sq*4+f,EXK=sq=>(19<<20)+sq,CMK=c=>(20<<20)+c+3,PZK=(c,sq)=>(21<<20)+(c==='w'?0:4096)+sq,TRK=(c,sq)=>(22<<20)+(c==='w'?0:4096)+sq,TMK=sq=>(23<<20)+sq,FUK=sq=>(24<<20)+sq,MIK=(c,i)=>(25<<20)+(c==='w'?0:128)+i,SYK=(c,K)=>(26<<20)+(c==='w'?0:1<<17)+((K.n-1)<<16)+K.sq*256+K.from,FRK=(c,sq)=>(27<<20)+(c==='w'?0:4096)+sq,JLK=(c,j)=>(28<<20)+(c==='w'?0:16384)+(j?PI[j[0]]*128+(j[1]?PI[j[1]]+1:0):0),
   KSK=(t,q)=>(29<<20)+KT.indexOf(t)*512+q,SBK=S=>(30<<20)+S.q*128+(S.f?S.f.charCodeAt(0):0),QXK=(c,x)=>(31<<20)+(c==='w'?0:1024)+((((x.p*2+x.g)*3+x.n)*2+x.a)*3+x.u)*2+x.z,NUK=sq=>(32<<20)+sq,CDK=(c,x)=>(33<<20)+(c==='w'?0:64)+x.h*8+x.t,
-  AWK=sq=>(34<<20)+sq,FR2K=(c,sq)=>(35<<20)+(c==='w'?0:4096)+sq,MSK=(c,m)=>(36<<20)+(c==='w'?0:128)+m.lv*16+m.a*2+m.u;
+  AWK=sq=>(34<<20)+sq,FR2K=(c,sq)=>(35<<20)+(c==='w'?0:4096)+sq,MSK=(c,m)=>(36<<20)+(c==='w'?0:128)+m.lv*16+m.a*2+m.u+m.s*256;
 function tg(st,k){st.hl^=mix(k*2+1);st.hh^=mix(k*2+7)&0xFFFFF}
 function tp(st,p,s){const i=PI[p]*st.v.N+s;st.hl^=st.v.Z.lo[i];st.hh^=st.v.Z.hi[i]}
 function zobrist(v){
@@ -220,7 +220,7 @@ function readExtra(st,x){
   st.id=new Int16Array(N);st.dat=new Int32Array(N);st.life=new Int8Array(N);b.life=st.life;st.grave=new Array(N).fill(null);st.shot={w:new Uint8Array(N),b:new Uint8Array(N)};st.nz={w:0,b:0};st.death=-1;
   st.hid={w:null,b:null};st.stl={w:0,b:0};st.chain=-1;st.rage=0;st.tired={w:-1,b:-1};b.tired=st.tired; /* the board carries it so attack checks see it */
   st.kx={w:{t:'k',l:1,n:2,r:0,e:3,c:0,d:0,h:0},b:{t:'k',l:1,n:2,r:0,e:3,c:0,d:0,h:0}};b.kx=st.kx;st.vd=new Uint8Array(N);b.vd=st.vd;
-  st.ms={w:{lv:0,a:0,u:0},b:{lv:0,a:0,u:0}};b.ms=st.ms;st.fr2={w:NONE,b:NONE}; /* Mastery (below): a side's level, the turns its Void Army has left, whether it was called; fire that burns on for one more of the other side's turns */
+  st.ms={w:{lv:0,a:0,u:0,s:0},b:{lv:0,a:0,u:0,s:0}};b.ms=st.ms;st.fr2={w:NONE,b:NONE}; /* Mastery (below): a side's level, the turns its Void Army has left, whether it was called, the piece that has just awakened (its square + 1, 0 none); fire that burns on for one more of the other side's turns */
   st.og=new Uint8Array(N);st.fz=new Uint8Array(N);st.fzn={w:0,b:0};b.fz=st.fz;b.fzn=st.fzn;
   st.wl=new Uint8Array(N);st.wln={w:0,b:0};b.wl=st.wl;b.wln=st.wln;
   st.fl=new Uint8Array(N);st.ext=-1;st.cmd=-1; /* a commander's orders: -2 the first is due, -3 the second is due (the first piece left the board), else the square of the first piece (the second is due) */ /* war flags on pieces (1 defence, 2 attack); a piece owed its attack flag's second move */ /* walls: turns left (1-7), +8 for Black's */
@@ -250,8 +250,9 @@ function readExtra(st,x){
       st.trio.push({t,l:Math.max(1,d(0,1,3)),n:d(1,t==='l'?0:2,2),r:d(2,0,15),e:d(3,t==='l'?0:3,63),c:d(4,0,3),d:d(5,0,1),h:d(6,0,1),q:s})}
     {const m=/^([a-z]\d+):(.?)$/.exec(g[27]||''),q=m?sqIndex(v,m[1]):-1;if(q>=0&&st.turn==='w'&&b[q]&&isW(b[q]))st.sb={q,f:m[2]}}
     st.kw=-1}
-  for(const it of list(31)){const m=/^([wb])([1-3])(?::([0-4]):([01]))?$/.exec(it);if(m&&(st.kx[m[1]].t==='v'||v.trio&&m[1]==='w')){const x=st.ms[m[1]];x.lv=+m[2];x.a=+(m[3]||0);x.u=+(m[4]||0)}}
+  for(const it of list(31)){const m=/^([wb])([1-3])(?::([0-4]):([01]))?(?::([a-z]\d+))?$/.exec(it);if(m&&(st.kx[m[1]].t==='v'||v.trio&&m[1]==='w')){const x=st.ms[m[1]];x.lv=+m[2];x.a=+(m[3]||0);x.u=+(m[4]||0);if(m[5])x.s=sqIndex(v,m[5])+1}}
   for(const it of list(11)){const a=it.endsWith('*'),aw=it.endsWith('!'),q=sqIndex(v,a||aw?it.slice(0,-1):it);if(q>=0&&b[q]&&typ(b[q])!=='k')st.vd[q]=a?2:aw&&canAwk(st,isW(b[q])?'w':'b',typ(b[q]))?3:1}
+  for(const c of['w','b']){const x=st.ms[c],q=x.s-1;if(x.s&&!(q>=0&&q<N&&b[q]&&isW(b[q])===(c==='w')&&st.vd[q]===3))x.s=0}
   for(const it of list(12)){const[q,o]=it.split('=');const s=sqIndex(v,q),k=OGT.indexOf(o);if(s>=0&&b[s]&&typ(b[s])==='v'&&k>0)st.og[s]=k}
   for(const it of list(13)){const[q,n]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&(typ(b[s])!=='k'||v.trio)&&+n>0){st.fz[s]=Math.min(3,+n);st.fzn[isW(b[s])?'w':'b']++}}
   for(const it of list(15)){const[q,f]=it.split(':');const s=sqIndex(v,q);if(s>=0&&b[s]&&typ(b[s])!=='k'&&+f>=1&&+f<=3)st.fl[s]=+f}
@@ -300,7 +301,7 @@ function extraStr(st,hide){
     ['w','b'].map(c=>st.fr[c].slice().sort((x,y)=>x-y).map(q=>nm(q)+c+(st.fr2[c].includes(q)?2:'')).join(',')).filter(Boolean).join(','),['w','b'].filter(c=>st.jl[c]).map(c=>c+st.jl[c]).join(','),
     st.trio?st.trio.filter(x=>x.q>=0).sort((x,y)=>x.q-y.q).map(x=>`${nm(x.q)}=${x.t}:${x.l}:${x.n}:${x.r}:${x.e}:${x.c}:${x.d}:${x.h}`).join(','):'',st.sb?nm(st.sb.q)+':'+st.sb.f:'',
     ['w','b'].filter(c=>st.qx[c]&&qxStr(st.qx[c])!=='212000').map(c=>c+qxStr(st.qx[c])).join(','),Array.from({length:v.N},(_,q)=>q).filter(q=>st.nu[q]&&b[q]).map(nm).join(','),['w','b'].filter(c=>st.cd[c]!==CD0).map(c=>c+st.cd[c].h+st.cd[c].t).join(','),
-    ['w','b'].filter(c=>st.ms[c].lv).map(c=>{const x=st.ms[c];return c+x.lv+(x.a||x.u?`:${x.a}:${x.u}`:'')}).join(',')].join(';');
+    ['w','b'].filter(c=>st.ms[c].lv).map(c=>{const x=st.ms[c];return c+x.lv+(x.a||x.u?`:${x.a}:${x.u}`:'')+(x.s?':'+nm(x.s-1):'')}).join(',')].join(';');
   return out.replace(/;+$/,'')||'-';
 }
 function partnerOf(st,c,s){const id=st.dat[s]&1023;if(!id)return-1;for(const x of st.pl[c])if(st.id[x]===id)return x;return-1}
@@ -501,7 +502,8 @@ function voidCount(st,c){let n=0;for(const s of st.pl[c])if(st.vd[s])n++;return 
    lv 2: so do the 19 hired units, and three pieces may be Void at a time; lv 3: the Void Army.
    An Awakened piece is a Void Knight in every other way: a first death only turns it back (still Void, the taker stays put, flag j), its kills unseal
    the monarch, it holds the second phase up, dies for the monarch and may be called beside it.
-   Void Army (flag K, to: the monarch): in the second phase, once 37.5% of the other side's army is dead, once a game, as a turn: for 3 turns of its side (a)
+   One that has just awakened cannot be taken until the other side has had its turn (s), as if a paladin stood by it; what a paladin does not stop still hits it.
+   Void Army (flag K, to: the monarch): in the second phase, once 37.5% of the other side's army is dead, once a game, and it takes no turn: for 3 turns of its side (a)
    every piece that may be Void is awakened. Those have the powers and may die for the monarch, but no second life.
    Powers: p moves and takes on all three squares ahead; n also a king's step; b also a step straight; r also a step diagonally; a may shoot a spent square again;
    z stabs two squares away; c raises corpses within 3; s takes pieces of any worth; w also moves and takes sideways; y is not worn out by a rampage;
@@ -705,8 +707,8 @@ function fixRoyal(st,out){
    j a hit on a Void Knight (it turns back), u a monarch calls a Void Knight (from) next to it */
 const SPEC={U:1,C:1,S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1,Y:1,V:1,O:1,Z:1,l:1,Q:1,K:1};
 /* a piece standing right behind its own paladin (one square toward its home side) or right beside it cannot be taken; a king still can be checked,
-   and two paladins side by side do not cover each other. shieldOf: the square of the paladin that covers it, or -1 */
-const shieldOf=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return-1;const w=isW(p),L=w?'L':'l',f=w?sq-v.W:sq+v.W,on=q=>b[q]===L&&!(b.nu&&b.nu[q]);
+   and two paladins side by side do not cover each other. shieldOf: the square of the paladin that covers it, its own if it has just awakened, or -1 */
+const shieldOf=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return-1;const w=isW(p);if(b.ms&&b.ms[w?'w':'b'].s===sq+1)return sq;const L=w?'L':'l',f=w?sq-v.W:sq+v.W,on=q=>b[q]===L&&!(b.nu&&b.nu[q]);
   if(f>=0&&f<v.N&&on(f))return f;if(p===L)return-1;const c=sq%v.W;if(c>0&&on(sq-1))return sq-1;if(c<v.W-1&&on(sq+1))return sq+1;
   if(b.ms&&b.ms[w?'w':'b'].lv)for(const q of v.KG[sq])if(b[q]===L&&awkB(b,q))return q;return-1};
 const shielded=(v,b,sq)=>shieldOf(v,b,sq)>=0;
@@ -812,7 +814,8 @@ function taunted(st){if(!st.v.kd||st.trio||st.chain>=0||st.ext>=0)return[];st.no
 const mv=(from,to,piece,captured,flag,promo,capSq)=>({from,to,piece,captured:captured||null,flag,promo:promo||null,capSq:capSq==null?-1:capSq,o:0});
 /* three kings: White moves twice a turn (once in its first turn), two different pieces, one of the two at most a king's power; it may stop after the first (p). No king is royal */
 function gen(st,capsOnly,bot){
-  if(!st.trio)return gen0(st,capsOnly,bot);
+  if(!st.trio){const L=gen0(st,capsOnly,bot);
+    return st.v.kd&&st.ms[st.turn].a===3?L.filter(m=>m.flag==='d'||m.captured!=='k'&&m.captured!=='K'):L} /* the turn of the call (a 3): an army that wakes facing the king gives check, it does not take him before he can answer */
   let out=gen0(st,capsOnly,bot);useK(st,null);const S=st.sb;
   if(S){out=out.filter(m=>m.from!==S.q&&!(POWER[S.f]&&POWER[m.flag]));if(!capsOnly&&st.cmd===-1&&st.ext<0)out.push(mv(S.q,S.q,st.board[S.q],null,'p'))}
   for(const m of out)if(m.captured==='k'||m.captured==='K')m.pin=(m.pin||0)+TRIO_K;
@@ -839,7 +842,7 @@ function gen0(st,capsOnly,bot){
     keep.push(mv(s,s,b[s],null,'p'));return keep}
   if(v.kd&&st.chain>=0){const c=skyCut(st,flagCut(st,wallCut(st,fixVK(st,fixRoyal(st,fireCut(st,prismCut(st,fuseCut(st,chainMoves(st,st.chain,us,false)))))))));return capsOnly?c.filter(m=>m.captured||m.flag==='p'):c}
   if(capsOnly&&v.kd&&kof(st,us,'n'))return gen0(st,false,true).filter(m=>m.captured||m.promo||m.pin); /* its quiet walks may take */
-  const LF=v.kd?st.life:null,PL=v.kd&&st.pl[w?'b':'w'].some(x=>b[x]===(w?'l':'L')); /* the other side has a paladin */
+  const LF=v.kd?st.life:null,PL=v.kd&&(st.ms[w?'b':'w'].s>0||st.pl[w?'b':'w'].some(x=>b[x]===(w?'l':'L'))); /* the other side has a paladin, or a piece that has just awakened */
   for(const s of st.pl[us]){
     const p=b[s];
     const t=typ(p),n0=out.length;if(st.trio&&w)useK(st,t==='k'?slotAt(st,s):null);
@@ -1509,7 +1512,13 @@ function makeTrio(st,m){
   const k=st.trio.map(x=>({...x})),x=st.turn==='b'?null:st.cmd!==-1?kof(st,'w','c'):m.flag==='u'?kof(st,'w','v'):slotAt(st,m.from);
   const S=st.sb;useK(st,x);const u=makeK0(st,m);u.k3=k;u.sb3=S;useK(st,null);return u;
 }
-function makeK(st,m){if(st.trio)return makeTrio(st,m);const m2=sprung(st,m);if(!m2)return makeK0(st,m);const u=makeK0(st,m2);u.m2=m2;return u}
+function makeK1(st,m){if(st.trio)return makeTrio(st,m);const m2=sprung(st,m);if(!m2)return makeK0(st,m);const u=makeK0(st,m2);u.m2=m2;return u}
+/* what has just awakened stays safe wherever the move put it, and only while it is there and awake */
+function makeK(st,m){
+  const w=st.ms.w.s,b=st.ms.b.s,iw=w?st.id[w-1]:0,ib=b?st.id[b-1]:0,u=makeK1(st,m);
+  if(st.ms.w.s)keepSafe(st,'w',w,iw);if(st.ms.b.s)keepSafe(st,'b',b,ib);return u;
+}
+function keepSafe(st,c,was,id){const s=st.ms[c].s,q=s===was?whereIs(st,c,id):s-1,p=q>=0&&st.board[q],n=p&&isW(p)===(c==='w')&&st.vd[q]===3?q+1:0;if(n!==s)setMs(st,c,'s',n)}
 function makeK0(st,m){
   const v=st.v,Z=v.Z,b=st.board,us=st.turn,them=other(us),f=m.flag;
   const u={castle:st.castle,ep:st.ep,epPawn:st.epPawn,half:st.half,hl:st.hl,hh:st.hh,epHashed:st.epHashed,death:st.death,nid:st.nid,caps:[],dec:[],odat:0,gr:[],
@@ -1559,7 +1568,7 @@ function makeK0(st,m){
   else if(f==='G'){}
   else if(f==='T')setTr(st,us,st.tr[us].concat(m.to));
   else if(f==='H'){const c=isW(b[m.via])?'w':'b',A=c===them&&awk(st,m.from);kMove(st,c,m.via,m.to);setCastle(st,[m.via]);if(A&&!st.fz[m.to])setFz(st,them,m.to,1,u)} /* Awakened: what it drags is held for a turn */
-  else if(f==='K'){setMs(st,us,'a',4);setMs(st,us,'u',1)}
+  else if(f==='K'){setMs(st,us,'a',3);setMs(st,us,'u',1)}
   else if(f==='S'){u.hide=kRemove(st,us,m.from);setSky(st,us,{sq:m.to,from:m.from,n:2})}
   else if(f==='E'){const t=typ(b[m.to]),n=t==='q'?1:2;setKx(st,us,'r',5);
     for(const c of['w','b'])for(const s of st.pl[c])if(typ(b[s])===t&&st.fz[s]<=n){setFz(st,c,s,c===us?n+half1:n,u);if(c===us)u.trz.push(s)}} /* our own count from our next turn */
@@ -1597,7 +1606,7 @@ function makeK0(st,m){
     else if((m.piece==='X'||m.piece==='x')&&!st.nu[m.to]){const T=[m.from,...between(st,m,m.to)];setFr(st,us,st.fr[us].concat(T.filter(q=>!st.fr[us].includes(q))));if(awk(st,m.to))setFr2(st,us,st.fr2[us].concat(T.filter(q=>!st.fr2[us].includes(q))))} /* the wheel's trail burns */
     {const far=us==='w'?0:v.H-1,rt=(m.to/v.W)|0,rf=(m.from/v.W)|0,inZ=r=>us==='w'?r<=2:r>=v.H-3; /* a Void piece entering the enemy's three back ranks (or promoting) becomes a Void Knight */
       if(m.promo&&st.ms[us].lv&&st.vd[m.to]===3){} /* an Awakened pawn stays so as it promotes */
-      else if(st.vd[m.to]===1&&(rt===far&&rf!==far||inZ(rt)&&!inZ(rf))&&canAwk(st,us,typ(b[m.to]))){tg(st,VDK(m.to));st.vd[m.to]=3;tg(st,AWK(m.to));u.te.push([m.to,1]);u.awkn=1}
+      else if(st.vd[m.to]===1&&(rt===far&&rf!==far||inZ(rt)&&!inZ(rf))&&canAwk(st,us,typ(b[m.to]))){tg(st,VDK(m.to));st.vd[m.to]=3;tg(st,AWK(m.to));u.te.push([m.to,1]);u.awkn=1;setMs(st,us,'s',m.to+1)}
       else if(st.vd[m.to]===1&&(rt===far&&rf!==far||inZ(rt)&&!inZ(rf))){
         const cur=b[m.to],t2=typ(cur),o=OGT.indexOf(m.promo?'p':t2);
         if(o>0){if(t2!=='v'){const VK=us==='w'?'V':'v';tp(st,cur,m.to);tp(st,VK,m.to);b[m.to]=VK}st.og[m.to]=o;tg(st,OGK(m.to,o));u.vk=1}
@@ -1635,13 +1644,14 @@ function makeK0(st,m){
   if(st.tr.w.length||st.tr.b.length)springTraps(st,u,us);
   if(cs){u.laz=u.fzs.length;u.la=loosen(st,u,cs)}
   u.bt=u.te.length;
-  if(st.mi.w||st.mi.b){if(st.mi[them]&&f!=='p'){const t=typ(m.piece);setMi(st,them,t==='e'?u[us==='w'?'miw':'mib']||'p':t)}lostMi(st)}
+  if(st.mi.w||st.mi.b){if(st.mi[them]&&f!=='p'&&f!=='K'){const t=typ(m.piece);setMi(st,them,t==='e'?u[us==='w'?'miw':'mib']||'p':t)}lostMi(st)}
   if(st.epHashed)for(const s of st.ep){st.hl^=Z.lo[Z.ep+s];st.hh^=Z.hi[Z.ep+s]}
   if(f==='b'&&!st.trio){const step=m.to>m.from?v.W:-v.W,ep=[];for(let s=m.from+step;s!==m.to;s+=step)ep.push(s);st.ep=ep;st.epPawn=m.to}
   else{st.ep=NONE;st.epPawn=-1}
   st.half=(m.piece==='P'||m.piece==='p'||u.caps.length||u.ammo||u.bump||u.td.length||u.dragged||u.zap&&u.zap.length)?0:st.half+1;
   /* a barbarian's kill of an unguarded piece: it moves again (if it can), the turn stays; its rage grows */
   u.chain=st.chain;u.rage=st.rage;
+  if(f==='K'){u.stay=true;st.epHashed=false;return u} /* the Void Army is called and the turn goes on */
   if(st.trio&&us==='w'){const x=kof(st,us,'v');if(x){ /* what its Void pieces kill counts at once, in either move of the turn */
     if(x.l===1&&x.r&1&&u.awk&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1,x);
     if(!x.n&&u.vdc&&u.caps.length)setKx(st,us,'n',2,x)}}
@@ -1693,6 +1703,7 @@ function makeK0(st,m){
     if(x.t==='v'&&!x.n&&u.vdc&&(u.caps.length||u.bump))setKx(st,us,'n',2);
     if(x.t==='v'&&x.l===2&&x.e===3)setKx(st,us,'e',2);}
   if(st.ms[us].a)setMs(st,us,'a',st.ms[us].a-1); /* the Void Army has a turn less */
+  if(st.ms[them].s)setMs(st,them,'s',0); /* they awakened it last turn: safe no longer */
   phaseOf(st,us,u);phaseOf(st,them,u);
   if(st.pz[them]>=0)setPz(st,them,-1); /* their crystals held for our turn: gone, and so is their fire */
   if(st.fr[them].length){setFr(st,them,st.fr2[them]);if(st.fr2[them].length)setFr2(st,them,NONE)}
@@ -1855,6 +1866,7 @@ function legalMoves(st,bot){
   const us=st.turn;if(st.trio){const L=gen(st,false,bot);if(!L.length){const m=waits(st);if(m)L.push(m)}return L}
   const out=[],nt=st.noT;st.noT=1; /* the other side's traps are unknown to the mover: the list must not tell of them */
   for(const m of gen(st,false,bot)){if(m.flag==='V'){m.perm=reversal(st,m.from,st.salt);if(m.perm)out.push(m);continue}const u=make(st,m);if(!unsafe(st,us))out.push(m);unmake(st,m,u)}
+  if(out.length===1&&out[0].flag==='K')out.pop(); /* the call is not a turn: something must be left to play after it */
   if(!out.length){const m=waits(st);if(m)out.push(m)}
   st.noT=nt;return out;
 }
