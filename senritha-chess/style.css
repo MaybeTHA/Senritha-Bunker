@@ -452,7 +452,10 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .sq .seen svg{width:100%;height:100%;grid-area:1/1}
 .sq .seen::after{content:'?';grid-area:1/1;font:800 max(10px,calc(var(--bs)*.3/var(--w)))/1 var(--mono);color:#2A2622}
 .sq .life.hidn{background:#4A3A6B;color:#ECE4FF}
-.sq .shd{position:absolute;left:4%;top:4%;width:24%;height:24%;z-index:6;pointer-events:none;border-radius:50% 50% 45% 45%/40% 40% 60% 60%;background:#E9C46A;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 1px 3px rgba(0,0,0,.35)}
+.sq .shd{position:absolute;left:0;top:0;width:36%;height:40%;z-index:6;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.sq .shd svg{display:block;width:100%;height:100%}
+.sq.peek{box-shadow:inset 0 0 0 calc(var(--bs)*.05/var(--w)) #3E86C9}
+.sqtag{position:absolute;z-index:30;transform:translate(-50%,-60%);padding:3px 9px;border-radius:999px;background:#2A2118;color:#FFE7A8;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 
 /* ---------- Pick Lock draft ---------- */
 .pk-dlg{width:min(540px,calc(100vw - 16px))}
@@ -571,10 +574,11 @@ html[data-theme="dark"] .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0
   linear-gradient(#5E5850,#3C3832)}
 .sq .wall b{position:absolute;right:4%;top:4%;min-width:30%;height:30%;border-radius:50%;background:#2B2621;color:#F3EDE2;font:700 clamp(8px,1.6vmin,12px)/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.2px rgba(255,255,255,.75)}
 /* Banner Marshal: war flags on pieces, and a piece owed its second move */
-.sq .wflag{position:absolute;top:5%;width:20%;height:24%;z-index:6;pointer-events:none;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%);box-shadow:none}
+.sq .wflag{position:absolute;top:2%;width:32%;height:34%;z-index:6;pointer-events:none;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%);box-shadow:none}
 .sq .wflag::before{content:"";position:absolute;left:0;top:0;width:14%;height:100%;background:rgba(40,30,20,.7)}
-.sq .wflag.fd{left:5%;background:#3B6FD0}
-.sq .wflag.fa{left:27%;background:#D2463C}
+.sq .wflag.fd{left:2%;background:#3B6FD0}
+.sq .wflag.fa{left:2%;background:#D2463C}
+.sq .wflag.fd+.wflag.fa,.sq .shd~.wflag{left:36%}.sq .shd~.wflag.fd+.wflag.fa{left:68%}
 .sq.extmv .pc{filter:drop-shadow(0 0 4px rgba(210,70,60,.95))}
 /* Foresight: Flow Mode bar, ghost board, danger and chance marks, the spinning time ring */
 .flow-bar{margin-top:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(94,200,240,.14),rgba(226,181,62,.12));border:1px solid rgba(94,200,240,.45)}
@@ -1111,6 +1115,11 @@ html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
 .skill-card.tstile .sk-btns .btn.on{background:#2B8FC4;border-color:#2B8FC4;color:#fff}
 @media (prefers-reduced-motion:reduce){.sq .bolt{animation:none}}
 
+.sk-more{border:0;background:none;color:var(--accent-ink);font:inherit;font-size:13.5px;font-weight:600;min-width:44px;min-height:44px;padding:0 6px;align-self:flex-end;cursor:pointer}
+.skill-card.peek{border-color:#3E86C9}
+.skill-card.peek small{font-weight:500;color:var(--fg-2);margin-left:4px}
+.end .earn.first{font-size:13.5px;border-radius:14px;flex-wrap:wrap;justify-content:center}
+
 /* ---------- Phones: the skill card sits at the bottom of the screen, always within reach ---------- */
 @media (max-width:900px){
   .skill-card{position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px 10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-width:3px 0 0;border-top-color:#B98A2E;border-radius:16px 16px 0 0;box-shadow:0 -12px 28px -14px rgba(30,20,10,.55);animation:none}
@@ -1120,6 +1129,10 @@ html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
   .skill-card .sk-ic{width:36px;height:36px;align-self:flex-start}
   .skill-card .sk-ic svg{width:32px;height:32px}
   .skill-card .sk-txt{min-width:0;flex:1 1 0;max-height:80px;overflow-y:auto;overscroll-behavior:contain}
+  .skill-card .sk-txt.cut{overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+  .skill-card .sk-txt.open{max-height:42vh}
+  body[data-view=game] .toast{inset:calc(10px + env(safe-area-inset-top,0px)) auto auto 50%;transform:translate(-50%,-20px)}
+  body[data-view=game] .toast.show{transform:translate(-50%,0)}
   .skill-card .sk-btns{flex-wrap:wrap;width:100%;margin-left:0}
   .skill-card .sk-btns .btn{flex:1 1 auto;height:auto;min-height:44px;padding:6px 10px}
   .skill-card .sk-btns:empty{display:none}
@@ -1184,7 +1197,7 @@ body:has(dialog[open]) .toast.show{transform:translate(-50%,0)}
 .clock.mini{float:right;font-size:14px;min-width:0;padding:4px 8px;font-style:normal;margin-left:8px}
 
 /* ---------- Dark: dark pieces off the board stand on a light square or get a light edge ---------- */
-:is(html[data-theme="dark"],html.flowdark) :is(.avatar,.end-icon){background:var(--light)}
+:is(html[data-theme="dark"],html.flowdark) :is(.avatar,.end-icon,.sk-ic){background:var(--light)}
 html.flowdark :is(.avatar,.end-icon){background:#9CC9DC}
 :is(html[data-theme="dark"],html.flowdark) :is(.caps .grp svg,.caps .jlb svg){filter:drop-shadow(0 0 .7px #FFF6E4) drop-shadow(0 0 .7px #FFF6E4)}
 :is(html[data-theme="dark"],html.flowdark) .dot.b{box-shadow:0 0 0 1.5px #B4A998}

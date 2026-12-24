@@ -360,20 +360,20 @@ const myName=(()=>{const n=(store.get('ws.prefs',{})||{}).name;return n&&String(
 
 /* ---------- My Kingdom: gold, hired units, skins and the army line-up (kept on this device) ---------- */
 const UNITS={
-  a:{name:'นักธนู',price:120,cap:2,move:'เดินหน้าทีละ 1 ช่อง ถึงแถวสุดท้ายของศัตรูแล้วเดินอีกครั้งจะวาปกลับแถวบ้าน',
+  a:{name:'นักธนู',price:200,cap:2,move:'เดินหน้าทีละ 1 ช่อง ถึงแถวสุดท้ายของศัตรูแล้วเดินอีกครั้งจะวาปกลับแถวบ้าน',
     skill:'เลือกคู่หูก่อน (ใช้ 1 ตา) แล้วยิงศัตรูที่อยู่รอบตัวคู่หูได้โดยไม่ต้องเข้าไปใกล้',flaw:'ยิงช่องไหนแล้วยิงช่องนั้นซ้ำไม่ได้ทั้งเกม และกินหมากด้วยการเดินไม่ได้'},
   z:{name:'พลหอก',price:150,cap:2,move:'เดินหน้า 1 ถึง 2 ช่อง ซ้าย ขวา 1 ช่อง หรือถอยทแยง 1 ช่อง กินด้วยท่าเดินนี้ได้',
     skill:'แทงศัตรูที่อยู่ติดตัวได้รอบตัวโดยไม่ต้องขยับ ถ้ามีตัวที่สองเรียงต่อในแนวเดียวกันจะทะลุไปโดนทั้งสองตัว คิงศัตรูที่ยืนติดพลหอก (ทั้ง 8 ทิศ) หรือมีเบี้ยของมันบังอยู่ตัวเดียวในแนวเดียวกัน ถือว่าถูกรุก',flaw:'แทงได้แค่ระยะประชิด'},
   c:{name:'เนโครแมนเซอร์',price:220,cap:1,move:'เดินทแยงซ้ายบน ขวาบน 1 ถึง 2 ช่อง หรือถอยทแยง 1 ช่อง ถึงแถวสุดท้ายของศัตรูจะวาปไปจุดที่มีการตายล่าสุด',
-    skill:'กินศัตรูแล้วตัวนั้นลุกเป็นฝั่งเราถาวร หรือใช้ 1 ตาปลุกศพหมาก (ฝ่ายไหนก็ได้) ที่อยู่ห่างไม่เกิน 2 ช่องมาเป็นฝั่งเรา 3 ตา หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวแต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ',flaw:'หมากที่ปลุกจากการกินกินหมากที่แต้มสูงกว่าตัวเองไม่ได้ (จึงรุกคิงไม่ได้) ศพปลุกได้ครั้งเดียว'},
+    skill:'กินศัตรูแล้วตัวนั้นลุกเป็นฝั่งเราถาวร หรือใช้ 1 ตาปลุกศพหมาก (ฝ่ายไหนก็ได้) ที่อยู่ห่างไม่เกิน 2 ช่องมาเป็นฝั่งเรา 3 ตา หมากแต้มต่ำกว่า 5 กลับมาเป็นตัวเดิม เบี้ยและตัวแต้ม 5 ขึ้นไปกลับมาเป็นทหารคืนชีพ',flaw:'ตัวที่คืนชีพกินหมากที่แต้มสูงกว่าตัวมันเองไม่ได้ (จึงรุกคิงไม่ได้) แต่ตัวเนโครแมนเซอร์เองกินได้ทุกตัว ศพปลุกได้ครั้งเดียว'},
   s:{name:'ซัมมอนเนอร์',price:260,cap:1,move:'กระโดดไปช่องที่ห่าง 2 ช่องรอบตัว ลงช่องติดตัวไม่ได้ กินได้เฉพาะหมากแต้มต่ำกว่า 4',
-    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก นักรบ บาบาเลี่ยน นักวางกับดัก สไลม์ ถังดินปืน) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ พาลาดิน แอสซาซิน แม่เหล็ก ตัวเลียนแบบ ทั่งฟ้า ดาวเสาร์ ปืนใหญ่ กงล้อไฟไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
+    skill:'วาปหมากฝั่งเราที่แต้มต่ำกว่า 4 (เบี้ย ม้า บิชอป นักธนู พลหอก นักรบ บาบาเลี่ยน นักวางกับดัก สไลม์ ถังดินปืน) จากที่ไหนก็ได้มาลงรอบตัว ตาละ 2 ตัว วางลงแล้วรุกคิงทันทีไม่ได้',flaw:'กินเรือ ควีน เนโครแมนเซอร์ ซัมมอนเนอร์ พาลาดิน แอสซาซิน แม่เหล็ก ตัวเลียนแบบ ทั่งฟ้า ดาวเสาร์ ปืนใหญ่ กงล้อไฟไม่ได้ รุกคิงไม่ได้ และเรียกหมากแต้ม 4 ขึ้นไปไม่ได้'},
   w:{name:'นักรบ',price:100,cap:2,front:true,move:'เดินหน้า 1 หรือ 2 ช่องได้ทุกเมื่อ ถอยหลังตรง 1 ช่อง ไปซ้ายขวาไม่ได้',
     skill:'กินได้ทั้งทแยงหน้า 1 ช่องแบบเบี้ย และตรงหน้า 1 ช่อง ยืนแทนเบี้ยในแถวหน้า',flaw:'ถึงแถวสุดท้ายแล้วไม่เลื่อนขั้น'},
   y:{name:'บาบาเลี่ยน',price:140,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
     skill:'คลั่งเลือด: กินศัตรูที่ไม่มีพวกคุ้มกันได้แล้วเดินอีกตา และพุ่งไกลขึ้นทุกครั้งที่กิน (2 ช่อง แล้ว 3 ช่อง แนวตรงหรือทแยง ข้ามหมากไม่ได้) จะกินต่อ ถอยไปช่องว่าง หรือหยุดก็ได้ ถ้าแนวพุ่งถึงคิง คิงไม่ตายแต่หมากที่อยู่ใกล้คิงที่สุดตายแทน แล้วคอมโบจบ',flaw:'กินตัวที่มีพวกคุ้มกันแล้วคอมโบจบทันที จบคอมโบแล้วหมดแรง ตาถัดไปขยับไม่ได้ (และไม่คุมช่องรอบตัว)'},
   l:{name:'พาลาดิน',price:180,cap:2,move:'เดินและกินแนวตรง หน้า หลัง ซ้าย ขวา 1 ถึง 2 ช่อง',
-    skill:'ออร่าคุ้มกัน: หมากฝั่งเราที่ยืนด้านหลังพาลาดิน 1 ช่อง (ฝั่งบ้านเรา) จะไม่ถูกกินด้วยวิธีใดเลย',flaw:'คุ้มกันได้ช่องเดียว คิงที่ยืนด้านหลังยังโดนรุกได้'},
+    skill:'ออร่าคุ้มกัน: หมากฝั่งเราที่ยืนด้านหลัง (ฝั่งบ้านเรา) หรือติดซ้ายขวาของพาลาดิน 1 ช่อง จะไม่ถูกกินด้วยวิธีใดเลย',flaw:'ตัวพาลาดินเองโดนกินได้ พาลาดิน 2 ตัวที่ยืนข้างกันไม่คุ้มกันเอง และคิงที่อยู่ในโล่ยังโดนรุกได้'},
   i:{name:'แอสซาซิน',price:300,cap:1,move:'กระโดดทแยง 2 ช่อง (ข้ามหมากได้) หรือเดินตรง 1 ช่อง กินด้วยท่าเดินนี้ได้',
     skill:'ใช้ 1 ตาเพื่อล่องหน จะซ่อนที่เดิมหรือแอบขยับไปช่องว่างติดตัวในตาเดียวกันก็ได้: ศัตรูเห็นแค่จุดที่หายตัวไป ระหว่างล่องหนเดินได้ 1 ช่องรอบตัว และแทงศัตรูที่อยู่ติดกัน (ยกเว้นคิง) แล้วปรากฏตัวทันที',flaw:'ศัตรูเดินมาทับช่องที่ซ่อนอยู่จะตาย ล่องหนได้นานสุด 5 ตา ใช้ได้ครั้งเดียวจนกว่าจะกินหมากได้อีก'},
   t:{name:'นักวางกับดัก',price:160,cap:2,move:'เดินและกิน 1 ช่องแบบ + (หน้า หลัง ซ้าย ขวา)',
@@ -381,7 +381,7 @@ const UNITS={
   m:{name:'สไลม์',price:140,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
     skill:'ถูกกินแล้วแตกเป็นสไลม์จิ๋ว 2 ตัวบนช่องว่างข้างๆ สไลม์จิ๋วเดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า และเดินมาทับกันเพื่อรวมร่างเป็นสไลม์ตัวใหญ่ได้',flaw:'สไลม์จิ๋วตายแล้วตายเลย ถอยไม่ได้ และไม่เลื่อนขั้น ถ้ารอบตัวไม่มีช่องว่างจะไม่แตกตัว'},
   d:{name:'ถังดินปืน',price:100,cap:2,move:'เดินหน้าหรือไปข้างๆ 1 ช่อง กินไม่ได้',
-    skill:'โดนกินเมื่อไหร่ระเบิดทันที ใช้ 1 ตาจุดชนวนก็ได้ แล้วจะระเบิดเองหลังศัตรูเดิน 1 ตา ศัตรูทุกตัวใน 3x3 ตาย รวมตัวที่มากินด้วย ยกเว้นคิง ไม่โดนพวกเดียวกัน',flaw:'กินไม่ได้และรุกคิงเองไม่ได้ จุดแล้วขยับไม่ได้ ศัตรูมีเวลาหนี 1 ตา คิงมากินได้ไม่ตาย และตัวที่โจมตีจากไกลโดยไม่เดินมาทับจะไม่โดน'},
+    skill:'โดนกินเมื่อไหร่ระเบิดทันที ใช้ 1 ตาจุดชนวนก็ได้ แล้วจะระเบิดเองหลังศัตรูเดิน 1 ตา ศัตรูที่ติดถังหนีได้แค่ 1 ช่อง ศัตรูทุกตัวใน 3x3 ตาย รวมตัวที่มากินด้วย ยกเว้นคิง ไม่โดนพวกเดียวกัน',flaw:'กินไม่ได้และรุกคิงเองไม่ได้ จุดแล้วขยับไม่ได้ ศัตรูมีเวลาหนี 1 ตา คิงมากินได้ไม่ตาย และตัวที่โจมตีจากไกลโดยไม่เดินมาทับจะไม่โดน'},
   g:{name:'แม่เหล็ก',price:200,cap:2,move:'เดิน 1 ช่องรอบตัวแบบคิง กินไม่ได้',
     skill:'ใช้ 1 ตาดูดเข้าหรือผลักออก 1 ถึง 2 ช่อง กับหมากตัวแรกในแนวตรงหรือทแยงที่ห่างไม่เกิน 4 ช่อง ได้ทั้งศัตรูและพวกเรา ศัตรูที่โดนลากไปทับกับดักจะติดกับดัก',flaw:'กินไม่ได้และรุกคิงเองไม่ได้ ลากคิงไม่ได้ ลากผ่านตัวอื่นหรือกำแพงไม่ได้ และตัวที่โดนลากยังเดินได้ปกติในตาถัดไป'},
   e:{name:'ตัวเลียนแบบ',price:240,cap:1,move:'เดินและกินแบบหมากที่ศัตรูเพิ่งใช้ล่าสุด เริ่มเกมเป็นเบี้ย',
@@ -397,7 +397,7 @@ const UNITS={
   ç:{name:'โซ่วิญญาณ',price:170,cap:2,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
     skill:'ใช้ 1 ตาผูกศัตรูที่ห่างไม่เกิน 3 ช่อง (ค่าไม่เกิน 5 แต้ม ยกเว้นคิงและควีน) ถ้าโซ่ตาย ตัวที่ผูกไว้ตายตามทันที ผูกได้ทีละตัว เปลี่ยนเป้าได้',flaw:'ตัวที่โดนผูกยังเดินได้ปกติ เดินห่างจากโซ่เกิน 4 ช่องเมื่อไรโซ่ขาด ผูกตัวที่พาลาดินคุ้มกันอยู่ไม่ได้ และธงรับช่วยให้รอดได้ 1 ครั้ง'},
   ø:{name:'หมากฮอส',price:140,cap:2,front:true,move:'เดินทแยง 1 ช่องได้ทั้ง 4 ทิศ กินด้วยท่าเดินนี้ไม่ได้',
-    skill:'กินโดยกระโดดข้ามศัตรูที่อยู่ติดกันไปลงช่องว่างด้านหลัง กระโดดต่อได้สูงสุด 3 ตัวในตาเดียว ถึงแถวสุดท้ายกลายเป็นฮอส เดินทแยงไกลแค่ไหนก็ได้และกระโดดกินจากระยะไกลได้',flaw:'อยู่ได้เฉพาะแถวหน้า (แทนเบี้ย) ช่องหลังศัตรูไม่ว่างก็กินไม่ได้ กินได้แค่แนวทแยง และเลื่อนเป็นควีนไม่ได้'},
+    skill:'กินโดยกระโดดข้ามศัตรูที่อยู่ติดกันไปลงช่องว่างด้านหลัง กระโดดต่อได้สูงสุด 3 ตัวในตาเดียว กระโดดข้ามพวกเดียวกันได้ด้วย (ไม่กิน ครั้งเดียว) ถึงแถวสุดท้ายกลายเป็นฮอส เดินทแยงไกลแค่ไหนก็ได้และกระโดดกินจากระยะไกลได้',flaw:'อยู่ได้เฉพาะแถวหน้า (แทนเบี้ย) ช่องหลังศัตรูไม่ว่างก็กินไม่ได้ กินได้แค่แนวทแยง และเลื่อนเป็นควีนไม่ได้'},
   æ:{name:'เครื่องเหวี่ยง',price:230,cap:1,move:'เดินและกิน 1 ช่องรอบตัวแบบคิง',
     skill:'ใช้ 1 ตาเหวี่ยงหมากเราที่ติดกันข้ามหัวไปทิศตรงข้าม ยิ่งเบายิ่งไกล (1 แต้มไป 4 ช่อง 2 ถึง 3 แต้มไป 3 ช่อง 4 ถึง 5 แต้มไป 2 ช่อง) ตกใส่ศัตรูที่แต้มไม่เกินกระสุน +2 ตายทั้งคู่ ตกช่องว่างยืนต่อ แล้วพัก 1 ตา',flaw:'กระสุนที่โดนเป้าตายไปด้วย เบี้ยต้องตกใส่ศัตรูเท่านั้น เหวี่ยงใส่คิงไม่ได้ และเหวี่ยงควีน Equinox กับ Void Knight ไม่ได้'},
   ï:{name:'สายล่อฟ้า',price:150,cap:1,front:true,move:'เดิน 1 ช่องรอบตัวแบบคิง กินไม่ได้',
@@ -424,7 +424,7 @@ const KINGS={
     skill:'ใช้ตานี้สั่งหมากฝั่งเรา 2 ตัวเดินแทนการเดินของราชา ตัวแรกกินได้ ตัวที่สองห้ามกินและห้ามรุก (หยุดหลังตัวแรกก็ได้) สั่งแล้วต้องรอ 3 ตาจึงสั่งได้อีก',
     flaw:'ราชากินหมากไม่ได้เลย ศัตรูเดินมายืนติดราชาได้ ต้องให้ลูกน้องคุ้มกัน'},
   h:{name:'จอมทัพธงศึก',price:400,move:'เดิน 1 ช่องรอบตัวแบบคิง กินด้วยท่าเดินนี้ได้',
-    skill:'ใช้ 1 ตาปักธงบนหมากฝั่งเรา (ยกเว้นคิง) เลือกได้ 2 แบบ ธงรับ (น้ำเงิน): ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับที่เดิม แล้วธงหาย ธงรุก (แดง): กินได้แล้วเดินต่อได้อีก 1 ครั้งในตาเดียวกัน (ครั้งที่สองห้ามกิน) แล้วธงหาย มีได้อย่างละ 1 อัน ปักแล้วต้องรอ 4 ตาจึงปักใหม่ได้',
+    skill:'ใช้ 1 ตาปักธงบนหมากฝั่งเรา (ยกเว้นคิง) เลือกได้ 2 แบบ ธงรับ (น้ำเงิน): ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับที่เดิม แล้วธงหาย ธงรุก (แดง): กินได้แล้วเดินต่อได้อีก 1 ครั้งในตาเดียวกัน (ครั้งที่สองห้ามกิน) แล้วธงหาย ธงรุกปักบนควีนไม่ได้ มีได้อย่างละ 1 อัน ปักแล้วต้องรอ 4 ตาจึงปักใหม่ได้',
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเข้าป้อมไม่ได้'},
   m:{name:'ราชาผู้วางกำแพง',price:250,move:'เดิน 1 ช่องแบบ + เท่านั้น (ไม่มีทแยง) แต่กินได้ทั้ง 8 ช่องรอบตัว เข้าป้อมได้',
     skill:'ใช้ 1 ตาวางกำแพงบนช่องว่างในระยะ 3 ช่องรอบตัว ไม่มีใครยืนหรือผ่านกำแพงได้ (ม้ากระโดดข้ามได้) กำแพงบังการรุกได้ อยู่ 3 ตาของเราแล้วพัง มีได้พร้อมกัน 2 อัน',
@@ -443,7 +443,7 @@ const KINGS={
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ปล่อยใช้ทั้งตา ปล่อยแล้วรุกคิงทันทีไม่ได้ ปล่อยตอนโดนรุกไม่ได้ และจับสไลม์หรือหมากคืนชีพไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
     skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
-    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
+    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที (ยกเว้นเพิ่งปลดผนึก: พลังอยู่จนเราเดินอีก 1 ตา) เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
@@ -464,7 +464,7 @@ const K=(()=>{
   k.skins=Array.isArray(k.skins)?k.skins.filter(x=>SKINS[x]):['classic'];k.skins=['classic',...k.skins.filter(x=>x!=='classic'&&x!=='og'),'og']; /* OG is free for everyone */
   k.skin=Object.assign({},k.skin);for(const t in k.skin)if(!k.skins.includes(k.skin[t]))delete k.skin[t];
   k.army=Object.assign({},k.army);k.used=Array.isArray(k.used)?k.used.filter(x=>typeof x==='string'):[];
-  k.front=Object.assign({},k.front);k.tut=Array.isArray(k.tut)?k.tut.filter(x=>typeof x==='string'):[];
+  k.front=Object.assign({},k.front);k.tut=Array.isArray(k.tut)?k.tut.filter(x=>typeof x==='string'):[];k.won=Array.isArray(k.won)?k.won.filter(x=>typeof x==='string'):[]; /* won: the characters that have had their first win */
   k.kings=Array.isArray(k.kings)?k.kings.filter(x=>KINGS[x]):[];k.king=Object.assign({},k.king);
   for(const v in STD_BACK)if(!k.kings.includes(k.king[v]))k.king[v]='k';
   for(const v in STD_BACK){if(!armyOK(v,k.army[v],k.units))k.army[v]=STD_BACK[v];if(!frontOK(v,k.front[v],k.units))k.front[v]=STD_FRONT[v]}
@@ -484,7 +484,9 @@ function frontOK(v,f,units){
 }
 const saveK=()=>store.set('chess.kingdom',K);
 const placed=(v,t)=>[...K.army[v]+K.front[v]].filter(ch=>ch===t.toUpperCase()).length;
-const lineup=v=>/[^P]/.test(K.front[v])?K.front[v]+K.army[v]:K.army[v]; /* what a preview shows: the front rank only when it holds a hired unit */
+/* the back rank as it takes the field: some kings give up a rook (or the queen) for a pawn */
+const fielded=v=>{const k=K.king[v],lost=C.lostAt(C.VARIANTS['k'+v],k);return[...K.army[v]].map((ch,i)=>ch===STD_BACK[v][i]&&(i===lost||ch==='Q'&&k==='v')?'P':ch).join('')};
+const lineup=v=>/[^P]/.test(K.front[v])?K.front[v]+fielded(v):fielded(v); /* what a preview shows: the front rank only when it holds a hired unit */
 const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand&&G.botRand!=='fair'?' | ทัพบอทสุ่ม':'');
 /* what an army cost to hire: its soldiers and its king */
 const kingCost=t=>t==='k'?0:t==='f'?KINGS.v.price:KINGS[t].price; /* FATE SEALER has no price: a bot meets it with Void Monarch's */
@@ -515,6 +517,16 @@ function randArmy(v,not,cap=Infinity){
     if(!best||left<best.left)best={out,left};
   }
   return best?best.out:{back:base,front:STD_FRONT[v],king:'k'};
+}
+/* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept */
+const EVEN=200;
+function fairArmy(v,mine,cost){
+  const V=C.VARIANTS['k'+v];let best=null,off=Infinity;
+  for(let i=0;i<40;i++){
+    const a=randArmy(v,mine,cost),e=Math.abs(C.evaluate(C.fromFEN(C.startFrom(V,mine.back,mine.front,a.back,a.front,{w:mine.king,b:a.king}),V)));
+    if(e<off){best=a;off=e}if(e<=EVEN)break;
+  }
+  return best;
 }
 
 /* ---------- Game state ---------- */
@@ -565,13 +577,13 @@ function newGame(o=settings){
   /* the bot's army: 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
   G.botRand=!G.pick&&!sg&&bots.length>0&&(o.botArmy==='rand'?'rand':o.botArmy==='fair'&&cost>0&&'fair');if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
   G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
-  G.kings='';G.lure=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
+  G.kings='';G.lure=null;G.grd=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
   if(G.pick)G.start=o.start;
   else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings])}
   else if(sg||!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
     /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
-    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(G.variant,mine):G.botRand&&(c==='b'||bots.length===1)?randArmy(G.variant,mine,cost):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
+    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(G.variant,mine):G.botRand&&(c==='b'||bots.length===1)?fairArmy(G.variant,mine,cost):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
     G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king});
   }
   if(cost>0&&G.mode!=='bvb')store.set('chess.fielded',true);
@@ -666,7 +678,7 @@ function play(m,animate=true,score=null){
   const qx0=eqSnap(),ln0=G.v.kd&&G.st.cn?C.chainsOf(G.st):null,u=C.make(G.st,m),eq=eqNews(qx0);
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
-  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const lure=lured(),sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||u&&(u.pinch||u.jail)||lure||G.trap||sp.length||G.boom||G.land||G.sunk);
+  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const grd=guarded(),lure=lured(),sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||u&&(u.pinch||u.jail)||lure||G.trap||sp.length||G.boom||G.land||G.sunk);
   const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
   if(!streak&&G.flow&&G.flow[G.st.turn]&&G.flow[G.st.turn].cd>0)G.flow[G.st.turn].cd--; /* Flow Mode's wait counts the side's turns */
   if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
@@ -735,6 +747,8 @@ function play(m,animate=true,score=null){
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);saveGame();
   Sfx.onMove(m,ev,plan,fx);
+  if(grd>=0)Show.tag(C.shieldOf(G.v,G.st.board,grd),'โล่กันไว้!',plan?plan.total*.75:0);
+  if(lure)Show.tag(lure[0].a,'ล่อไว้!',plan?plan.total*.75:0);
   if(G.mode==='bvb'){Caster.say(ev.lines);if(G.over)Caster.end()}
   if(G.mode==='tut')Tut.after(m,plan?plan.total:0);
   else if(G.over)setTimeout(showEnd,(plan?plan.total:0)+(G.mode==='bvb'?900:250));
@@ -745,6 +759,12 @@ const rodOf=(st,c)=>st.pl[c].find(q=>C.typ(st.board[q])==='ï'&&!st.nu[q]);
 function lured(){
   const st=G.st;if(!G.v.kd||G.over)return null;const c=st.turn,a=rodOf(st,c==='w'?'b':'w');G.lure=G.lure||{w:[],b:[]};if(a==null){G.lure[c]=[];return null}
   const L=C.taunted(st),was=G.lure[c];G.lure[c]=L.map(q=>st.id[q]);const n=L.filter(q=>!was.includes(st.id[q])).map(b=>({a,b}));return n.length?n:null;
+}
+/* a piece the paladins of the side that has just moved now save from being taken, for the first time: its square, or -1 */
+function guarded(){
+  const st=G.st;if(!G.v.kd||G.over)return-1;const c=st.turn,o=c==='w'?'b':'w';G.grd=G.grd||{w:[],b:[]};
+  const L=st.pl[o].filter(q=>C.shielded(G.v,st.board,q)&&C.attacked(G.v,st.board,q,c,st.life)),was=G.grd[o];G.grd[o]=L.map(q=>st.id[q]);
+  return L.filter(q=>!was.includes(st.id[q])).sort((a,b)=>VAL[C.typ(st.board[b])]-VAL[C.typ(st.board[a])])[0]??-1;
 }
 /* soul chains that came off in a move with both ends still on the board: the piece walked too far, or grew */
 function unbound(was){const st=G.st,now=C.chainsOf(st);return was.filter(([c,id])=>!now.some(x=>x[0]===c&&x[1]===id)).map(([c,id,h])=>({a:C.whereIs(st,c,id),b:C.whereIs(st,c==='w'?'b':'w',h),w:c==='w'})).filter(x=>x.a>=0&&x.b>=0)}
@@ -806,7 +826,7 @@ function undo(){
   const pop=()=>{const h=G.hist.pop();G.keys.pop();G.st=C.fromFEN(h.fen,G.v);G.clocks={...h.clocks}};
   pop();
   if(G.mode==='bot')while(G.hist.length&&G.st.turn!==G.human)pop();
-  G.over=null;G.sel=-1;G.lure=null;G.lostK=null;G.asking=false;if(trio()&&G.st.full<=G.askAt-TRIO_ASK+1)G.askAt=G.askAt-TRIO_ASK>trio().N?G.askAt-TRIO_ASK:0;clearSkill();G.lastTick=performance.now();
+  G.over=null;G.sel=-1;G.lure=null;G.grd=null;G.lostK=null;G.asking=false;if(trio()&&G.st.full<=G.askAt-TRIO_ASK+1)G.askAt=G.askAt-TRIO_ASK>trio().N?G.askAt-TRIO_ASK:0;clearSkill();G.lastTick=performance.now();
   G.legal=C.legalMoves(G.st);
   if(G.mode==='2p'&&settings.autoFlip)G.flipped=G.st.turn==='b';
   if(G.mode==='bot'){G.undos=(G.undos|0)+1;if(G.undos===1)toast('ย้อนตาแล้ว รางวัลตอนชนะลดครั้งละ 5 เหรียญ')}
@@ -930,7 +950,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261223d');
+    worker=new Worker('engine.js?v=20261224a');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -973,14 +993,14 @@ function botMsg(id){
   }
   return{id,fen:C.toFEN(G.st,foe),history,opt};
 }
-/* the only move left is the king's pass, and it ends nothing else */
+/* the only move left is a pass or a stop (of a commander's orders, a war flag's second move, a rampage): it is played by itself */
 const replyKey=()=>G.mode==='bot'?G.hist.length+'|'+C.toFEN(G.st):''; /* taking a move back and playing it again gets the same answer: no rerolling for a blunder */
-const waitMove=()=>G.v.kd&&G.legal.length===1&&G.legal[0].flag==='p'&&G.st.chain<0&&!(G.st.ext>=0)&&G.st.cmd===-1?G.legal[0]:null;
+const waitMove=()=>G.v.kd&&G.legal.length===1&&G.legal[0].flag==='p'?G.legal[0]:null;
 function maybeBot(){
   if(G.mode==='tut')return; /* a lesson moves the other side itself */
   /* nothing can move (held by a decree, or only the falling anvil is left): the turn passes by itself */
   const w0=waitMove();
-  if(w0&&!G.over&&!G.away&&!G.paused&&canAct()){setTimeout(()=>{if(G.legal[0]===w0&&waitMove()&&!G.over&&canAct()&&document.body.dataset.view==='game'){G.waited=w0;play(w0)}},Math.max(0,G.busyUntil-performance.now())+900);return}
+  if(w0&&!G.over&&!G.away&&!G.paused&&canAct()){setTimeout(()=>{if(G.legal[0]===w0&&waitMove()&&!G.over&&canAct()&&document.body.dataset.view==='game'){const st=G.st,cut=st.cmd!==-1?'ไม่มีหมากให้เดินต่อ จบคำสั่งให้แล้ว':st.ext>=0?'เดินต่อไม่ได้ จบธงรุกให้แล้ว':st.chain>=0?'ไปต่อไม่ได้ บาบาเลี่ยนหยุดคลั่ง':'';if(!cut)G.waited=w0;play(w0);if(cut&&!G.over)toast(cut)}},Math.max(0,G.busyUntil-performance.now())+900);return}
   if(G.over||G.paused||G.away||G.asking||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
@@ -1058,7 +1078,7 @@ function renderBoard0(plan){
     if(last&&(sq===last.from||sq===last.to)&&(last.flag==='T'?sq===last.from||seeTr(C.isW(last.piece)?'w':'b'):seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
     if(zl&&zl.has(sq))cls+=' last';
     if(last&&last.flag==='l'&&sq===last.via||wheel&&wheel.has(sq)&&p)cls+=' last';
-    if(sq===G.sel)cls+=' sel';
+    if(sq===G.sel)cls+=' sel';if(sq===G.peek)cls+=' peek';
     if(sq===chk)cls+=' check';if(sq===done)cls+=' rested';
     if(vwarn.includes(sq))cls+=' vwarn';
     if(targets.has(sq))cls+=' '+targets.get(sq);
@@ -1092,7 +1112,7 @@ function renderBoard0(plan){
     if(p&&v.kd&&(C.typ(p)==='æ'||C.typ(p)==='ü')&&!st.nu[sq]){const n=st.cd[C.isW(p)?'w':'b'][C.typ(p)==='æ'?'h':'t'];if(n)extra+=`<b class="wait" title="พักอยู่ ใช้สกิลได้อีกครั้งหลัง ${n} ตา">${n}</b>`}
     if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('yin')}</i>`}
     if(p&&v.kd&&C.typ(p)==='ë'&&!st.nu[sq]&&C.awake(st.qx[C.isW(p)?'w':'b'])&&!st.qx[C.isW(p)?'w':'b'].z)cls+=' eqaw'+(C.zeroReady(st,C.isW(p)?'w':'b',sq)?' eqrd':'');
-    if(p&&v.kd&&C.shielded(v,b,sq))extra+='<i class="shd" title="พาลาดินคุ้มกัน"></i>';
+    if(p&&v.kd&&C.shielded(v,b,sq))extra+=`<i class="shd" title="พาลาดินคุ้มกัน กินไม่ได้">${SHIELD}</i>`;
     if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
     if(p&&v.kd&&C.typ(p)==='k'){const x=monOf(p,sq);
       if(x.t==='j'&&st.jl[C.isW(p)?'w':'b'])extra+=`<b class="kt jc" title="เชลยในคุก">${st.jl[C.isW(p)?'w':'b'].length}</b>`;
@@ -1248,9 +1268,7 @@ function boardMarks(){
   if(G.mode2==='summon'){
     const used=new Set(G.sum.map(x=>x[0])),spots=new Set(G.sum.map(x=>x[1]));
     for(const[a,b]of G.sum){out.set(a,'picked');out.set(b,'placed')}
-    for(const m of G.legal){
-      if(m.from!==sel||m.flag!=='m')continue;
-      const[f,to]=m.sum;
+    for(const{sum:[f,to]}of sumNext()){
       if(G.sumPick<0){if(!used.has(f))out.set(f,'pick')}
       else if(f===G.sumPick&&!spots.has(to))out.set(to,'tgt spot');
     }
@@ -1436,11 +1454,32 @@ $('#status').addEventListener('click',e=>{if(e.target.closest('[data-sg="pause"]
 const skyTxt=()=>G.v.kd?['w','b'].filter(c=>G.st.sky[c]).map(c=>`: ทั่งฟ้า${c==='w'?'ขาว':'ดำ'}จะตกที่ ${C.sqName(G.v,G.st.sky[c].sq)}${c===G.st.turn?' หลังตานี้':''}`).join(''):'';
 const lawTxt=()=>{if(!G.v.kd||!lawOn())return'';const q=G.st.board.findIndex((p,i)=>p&&lawHeld(i));return q<0?'':`: กฎห้าม${TYPE_NAME[C.typ(G.st.board[q])]}เดิน`};
 /* ---------- Skill card: what a hired unit can do, and the buttons for bind and summon ---------- */
-function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1;G.callK=-1}
+const SHIELD='<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 18.5 4v7c0 5-3.6 8.3-8.5 10C5.1 19.3 1.5 16 1.5 11V4Z" fill="#E9B93C" stroke="#fff" stroke-width="1.6"/><path d="M10 5v11M5.8 9.5h8.4" stroke="#6B4A0B" stroke-width="2" stroke-linecap="round"/></svg>';
+function clearSkill(){G.mode2=null;G.sum=[];G.sumPick=-1;G.callK=-1;G.peek=-1;G.skOpen=false}
 function setSel(sq){G.sel=sq;clearSkill()}
 /* the card's words in the three-kings mode: no check there, and a skill is one of the turn's two moves */
 const trioSay=s=>[[' ใช้หนีการรุกได้',''],['ถูกรุกได้ ',''],['ไม่ถูกรุก ',''],[' ถูกรุกจนแล้วแพ้',''],['ห้ามกินและห้ามรุก','ห้ามกิน'],['(ห้ามกิน ห้ามรุก)','(ห้ามกิน)'],['ไกล 4 ช่องรุกคิงศัตรูได้','ไกล 4 ช่อง'],['ใช้แก้การรุกได้ ',''],['ใช้หนีการรุกได้ ',''],['หนีการรุกได้หลายทาง','หลบได้หลายทาง'],['เดิน กิน และรุกไม่ได้','เดินและกินไม่ได้'],[' และรุกคิงได้ตราบใดที่ยังไม่ใช้',''],['กำแพงบังการรุกได้ ',''],['(กินหมากสำคัญหรือรุกได้)','(กินหมากสำคัญ)'],[': ไม่ถูกรุก ',': '],['ต้องรอ 4 ตาจึงปักใหม่','ต้องรอ 6 ตาจึงปักใหม่'],['ใช้ 1 ตา','ใช้ 1 ครั้งเดิน'],['ใช้ตานี้','ใช้ 1 ครั้งเดิน'],['ตั้งแต่แถว 6','ตั้งแต่แถว '+(C.VARIANTS.trio.H-2)]].reduce((a,[x,y])=>a.split(x).join(y),s);
-function renderSkill(){skillHTML();if(G.tc)renderClocks();fitSkill()}
+function renderSkill(){skillHTML();moreSkill();if(G.tc)renderClocks();fitSkill()}
+/* a long text is cut to four lines, with a button that opens it whole */
+function moreSkill(){
+  const el=$('#skillCard'),t=el.querySelector('.sk-txt');if(el.hidden||!t)return;
+  t.classList.toggle('open',!!G.skOpen);const long=G.skOpen||t.scrollHeight>t.clientHeight+3;t.classList.toggle('cut',long&&!G.skOpen);
+  if(long)t.insertAdjacentHTML('afterend',`<button class="sk-more" data-sk="more" aria-expanded="${!!G.skOpen}">${G.skOpen?'ย่อ':'อ่านต่อ'}</button>`);
+}
+/* tapping a special piece of the other side: its card, to read only */
+const PEEK={j:'สไลม์จิ๋ว: เดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า เจอกันอีกตัวแล้วรวมร่างเป็นสไลม์',u:'ทหารคืนชีพ: เดินแบบเบี้ย อยู่ได้ไม่กี่ตา',v:'Void Knight: หมากของราชาสาย Void ตายครั้งแรกจะกลับเป็นตัวเดิม'};
+function peekable(q){const p=q>=0&&G.v&&G.v.kd&&pcAt(q);if(!p||p==='{')return false;const t=C.typ(p),st=G.st;
+  return t==='k'?monOf(p,q).t!=='k':!'pnbrq'.includes(t)||!!(st.board[q]&&(st.fl[q]||st.nu[q]||st.fz[q]||st.vd[q]||C.shielded(G.v,st.board,q)))}
+function setPeek(q){const was=G.peek;setSel(-1);if(q!==was&&G.mode!=='tut'&&!G.ghost&&peekable(q))G.peek=q;render()}
+function peekHTML(el){
+  const q=G.peek,st=G.st,p=pcAt(q),t=C.typ(p),kg=t==='k'?monOf(p,q):null,u=kg?KINGS[kg.t]:UNITS[t==='ö'?'ø':t],b=[];
+  if(C.shielded(G.v,st.board,q))b.push('<b>พาลาดินคุ้มกันอยู่</b> ตัวนี้กินไม่ได้ ต้องกินพาลาดินก่อน');
+  if(st.fl[q]&1)b.push('<b>ธงรับ</b>: กินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ');if(st.fl[q]&2)b.push('<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง');
+  if(st.fu[q])b.push('<b>จุดชนวนแล้ว!</b> จะระเบิด 3x3 หลังเราเดินตานี้ หมากเราที่ติดถังหนีได้แค่ 1 ช่อง');
+  if(st.nu[q])b.push('<b>ถูกล้างพลัง</b> ใช้สกิลไม่ได้แล้ว');if(st.fz[q])b.push(`<b>เดินไม่ได้อีก ${st.fz[q]} ตา</b>`);if(st.vd[q]&&t!=='v')b.push('<b>ติด Void</b>');
+  if(PEEK[t])b.push(PEEK[t]);else if(u)b.push('<b>เดิน:</b> '+u.move,'<b>สกิล:</b> '+u.skill);
+  el.className='skill-card peek';el.innerHTML=`<div class="sk-ic">${pieceSVG(p,q)}</div><div class="sk-txt"><b>${kg?u.name:TYPE_NAME[t]} <small>ฝ่ายตรงข้าม</small></b><span>${trio()?trioSay(b.join('<br>')):b.join('<br>')}</span></div>`;
+}
 /* phones: the card is fixed to the bottom, so the page moves up when it would cover the board (or a lesson's text), as far as the board's top edge;
    a board too tall for that keeps the chosen piece in sight */
 function fitSkill(){
@@ -1448,17 +1487,18 @@ function fitSkill(){
   const h=el.offsetHeight,lim=innerHeight-h-6,bd=wrapEl.getBoundingClientRect(),low=(G.mode==='tut'?$('#tutCard'):wrapEl).getBoundingClientRect().bottom;
   document.documentElement.style.setProperty('--skh',h+'px');
   let by=low-lim;if(by<=0)return;
-  const e=boardEl.querySelector(`.sq[data-sq="${G.sel}"]`),need=e?e.getBoundingClientRect().bottom-lim:0;
+  const e=boardEl.querySelector(`.sq[data-sq="${G.sel>=0?G.sel:G.peek}"]`),need=e?e.getBoundingClientRect().bottom-lim:0;
   by=Math.max(Math.min(by,bd.top-4),need);if(by>1)scrollBy({top:by,behavior:'instant'});
 }
 function skillHTML(){
-  const el=$('#skillCard'),st=G.st,sel=G.sel,p=sel>=0&&pcAt(sel),t=p&&C.typ(p);
+  const el=$('#skillCard');if(G.sel<0&&G.peek>=0&&canAct()&&peekable(G.peek)){el.hidden=false;peekHTML(el);return}
+  el.classList.remove('peek');const st=G.st,sel=G.sel,p=sel>=0&&pcAt(sel),t=p&&C.typ(p);
   const lf=G.v.kd&&p?st.life[sel]:0;
   const kg=t==='k'&&G.v.kd?monOf(p,sel):null,kup=!!kg&&kg.t!=='k',rst=!!st.sb&&st.sb.q===sel; /* rst: it has moved this turn already */
   const vdp=G.v.kd&&p&&st.vd[sel],fzn=G.v.kd&&p?st.fz[sel]:0,hld=G.v.kd&&p&&st.pz[C.isW(p)?'b':'w']>=0&&cheb(st.pz[C.isW(p)?'b':'w'],sel)<=1,flg=G.v.kd&&p&&st.fl?st.fl[sel]:0,ext=G.v.kd&&st.ext>=0&&st.ext===sel;
   const bnd=G.v.kd&&p&&st.cn&&st.board[sel]?(x=>x?x[3]:-1)(C.chainsOf(st).find(x=>x[2]===st.id[sel]&&(x[0]==='w')!==C.isW(p))):-1; /* the enemy chain that holds this piece */
   const nul=G.v.kd&&p&&!!st.nu[sel],lure=G.v.kd&&p&&!!st.board[sel]&&C.taunted(st).includes(sel);
-  if(!G.v.kd||!p||!canAct()||!('aczsuwylivtmjgdefohxçøöëæïü'.includes(t)||nul||lure||bnd>=0||st.tk[sel]||lf||kup||vdp||fzn||hld||flg||ext||rst)){el.hidden=true;return}
+  if(!G.v.kd||!p||!canAct()||!('aczsuwylivtmjgdefohxçøöëæïü'.includes(t)||nul||lure||bnd>=0||C.fused(st,sel)||st.tk[sel]||lf||kup||vdp||fzn||hld||flg||ext||rst)){el.hidden=true;return}
   el.hidden=false;
   const mv=f=>G.legal.some(m=>m.from===sel&&m.flag===f),nm=s=>C.sqName(G.v,s);
   let body='',btns='';
@@ -1536,7 +1576,7 @@ function skillHTML(){
   else if(t==='ø'||t==='ö'){const n=G.legal.reduce((a,m)=>m.from===sel&&m.flag==='J'?Math.max(a,m.caps.length):a,0);
     body=(t==='ø'?'เดินทแยง 1 ช่อง กินโดยกระโดดข้ามศัตรูที่อยู่ติดกัน ต่อกันได้ 3 ตัว ถึงแถวสุดท้ายกลายเป็นฮอส':'เดินทแยงไกลแค่ไหนก็ได้ กระโดดข้ามศัตรูในแนวทแยงจากระยะไกล ลงช่องถัดไป ต่อกันได้ 3 ตัว')+(n?` <b>ตานี้กินได้สูงสุด ${n} ตัว</b>`:'')}
   else if(t==='d'){
-    if(st.fu[sel])body='<b>จุดชนวนแล้ว!</b> ขยับไม่ได้ จะระเบิด 3x3 หลังศัตรูเดิน โดนแต่ศัตรู ใครเดินมากินก็ระเบิดทันที';
+    if(st.fu[sel])body='<b>จุดชนวนแล้ว!</b> ขยับไม่ได้ จะระเบิด 3x3 หลังศัตรูเดิน โดนแต่ศัตรู ศัตรูที่ติดถังหนีได้แค่ 1 ช่อง ใครเดินมากินก็ระเบิดทันที';
     else{body='เดินหน้าหรือไปข้างๆ 1 ช่อง กินไม่ได้ ใครเดินมากินจะระเบิด 3x3 ทันที หรือจุดชนวนให้ระเบิดหลังศัตรูเดิน 1 ตา โดนแต่ศัตรู ยกเว้นคิง';btns=`<button class="btn primary" data-sk="fuse"${mv('F')?'':' disabled'}>จุดชนวน</button>`}
   }
   else if(t==='e'){
@@ -1559,7 +1599,7 @@ function skillHTML(){
   else if(kup){
     const x=kg;
     if(x.t==='p')body='เจ้าชาย: เดินแบบคิงหรือกระโดดแบบม้า แต่ต้องอยู่หลังแถวของหมากฝั่งเราที่ไปไกลที่สุด';
-    else if(x.t==='o')body='ญาณทัศน์: เดินแบบคิง กด "เปิด Flow Mode" เพื่อลองเดินบนกระดานจำลองก่อนเดินจริง ระหว่างนั้นช่องแดงคือไปแล้วโดนกิน ช่องทองคือได้กินหมากสำคัญหรือรุก';
+    else if(x.t==='o'){body='ญาณทัศน์: เดินแบบคิง กด "เปิด Flow Mode" เพื่อลองเดินบนกระดานจำลองก่อนเดินจริง ระหว่างนั้นช่องแดงคือไปแล้วโดนกิน ช่องทองคือได้กินหมากสำคัญหรือรุก';if(!flowOn(st.turn)){const f=flowOf(st.turn);btns=`<button class="btn primary" data-fl="start"${f.cd>0||flowLeft(st.turn)<=0?' disabled':''}>เปิด Flow Mode</button>`}}
     else if(x.t==='l'){
       const can=f=>mv(f)?'':' disabled',cd=(n,t)=>n?` <small>อีก ${n} ตา</small>`:t||'';
       if(G.mode2==='lW'){body=`<b>Blinding Witness</b>: แตะศัตรูรอบราชา เลือกได้ 2 ตัว (เลือกแล้ว ${G.sum.length})`;btns=`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="lgo"${G.sum.length?'':' disabled'}>กำจัด ${G.sum.length||''} ตัว</button>`}
@@ -1596,7 +1636,7 @@ function skillHTML(){
     else if(x.t==='h'){
       let hd=-1,ha=-1;for(const q of st.pl[st.turn]){if(st.fl[q]&1)hd=q;if(st.fl[q]&2)ha=q}
       if(G.mode2==='flagD'||G.mode2==='flagA'){body=G.mode2==='flagD'?'แตะหมากฝั่งเราที่จะปักธงรับ (ใช้ 1 ตา)':'แตะหมากฝั่งเราที่จะปักธงรุก (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-      else{body=`จอมทัพธงศึก: เดินแบบคิง ปักธงบนหมากฝั่งเรา ธงรับ: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน) ธงรับ: <b>${hd>=0?nm(hd):'ว่าง'}</b> ธงรุก: <b>${ha>=0?nm(ha):'ว่าง'}</b>`+(x.r?` <b>ปักธงได้อีกใน ${x.r} ตา</b>`:'');
+      else{body=`จอมทัพธงศึก: เดินแบบคิง ปักธงบนหมากฝั่งเรา ธงรับ: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน ปักบนควีนไม่ได้) ธงรับ: <b>${hd>=0?nm(hd):'ว่าง'}</b> ธงรุก: <b>${ha>=0?nm(ha):'ว่าง'}</b>`+(x.r?` <b>ปักธงได้อีกใน ${x.r} ตา</b>`:'');
         btns=`<button class="btn" data-sk="flagD"${mv('D')?'':' disabled'}>ปักธงรับ</button><button class="btn primary" data-sk="flagA"${mv('A')?'':' disabled'}>ปักธงรุก</button>`}
     }
     else if(x.t==='m'){
@@ -1621,7 +1661,7 @@ function skillHTML(){
   else if(t==='v')body=`เดิน 1 ช่องรอบตัว หรือตรง 2 ช่อง (ข้ามหมากไม่ได้) ตายครั้งแรกจะกลับเป็น${TYPE_NAME[C.OGT[st.og[sel]]||'p']} (ยังติด Void) และตัวที่กินอยู่กับที่`;
   else if(UNITS[t])body=UNITS[t].skill;
   if(nul){btns='';body='<b>ถูก Equinox ล้างพลัง</b> '+({p:'หมากธรรมดา เดินและกินได้ตามปกติ',n:'หมากธรรมดา เดินและกินได้ตามปกติ',b:'หมากธรรมดา เดินและกินได้ตามปกติ',r:'หมากธรรมดา เดินและกินได้ตามปกติ',q:'หมากธรรมดา เดินและกินได้ตามปกติ',e:'เดินได้แบบเบี้ยอย่างเดียว',o:'เดินข้ามขอบกระดานไม่ได้แล้ว',ø:'กินได้ทีละ 1 ตัว และไม่กลายเป็นฮอส',ö:'กินได้ทีละ 1 ตัว',h:'ยิงไม่ได้ เหลือแค่เดิน',a:'ยิงไม่ได้ เหลือแค่เดิน',g:'ดูดและผลักไม่ได้ เหลือแค่เดิน',d:'จุดชนวนไม่ได้ เหลือแค่เดิน',ï:'ล่อศัตรูไม่ได้แล้ว เหลือแค่เดิน',æ:'เหวี่ยงไม่ได้ เหลือแค่เดินและกิน',ü:'หมุนไม่ได้ เหลือแค่เดินและกิน',ë:'ใช้สกิลไม่ได้ แต่ความคืบหน้ายังอยู่'}[t]??'ใช้สกิลไม่ได้ตลอดเกม เดินและกินได้ตามปกติ')}
-  if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร กินหมากที่แต้มสูงกว่าตัวเองไม่ได้';
+  if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร ตัวที่คืนชีพกินหมากที่แต้มสูงกว่าตัวมันเองไม่ได้';
   else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
   if(flg&&!ext)body+=(body?' ':'')+(flg&1?'<b>ธงรับ</b>: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ':'')+(flg&2?'<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน)':'');
   if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight')+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
@@ -1630,6 +1670,7 @@ function skillHTML(){
   if(hld)body='<b>ถูกขังใน Prism</b> ตานี้ขยับ กิน หรือใช้สกิลไม่ได้';
   else if(fzn)body=`<b>${lawHeld(sel)?'ถูกกฎห้าม':'ถูกตรึง'}</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
   if(bnd>=0)body+=(body?' ':'')+`<b>ถูกโซ่วิญญาณที่ ${nm(bnd)} ผูกไว้</b> ถ้าโซ่ตาย ตัวนี้ตายด้วย เดินให้ห่างเกิน 4 ช่องเพื่อให้โซ่ขาด (ตอนนี้ ${cheb(sel,bnd)})`;
+  if(C.fused(st,sel))body='<b>ติดถังดินปืนที่จุดชนวน!</b> หนีได้แค่ 1 ช่อง'+(body?' '+body:'');
   if(lure)body+=(body?' ':'')+'<b>ถูกสายล่อฟ้าล่อ</b> ตานี้กินได้แค่สายล่อฟ้า เดินไปช่องว่างได้ตามปกติ';
   if(st.tk[sel])body+=(body?' ':'')+'<b>เคยติดกับดักแล้ว</b> โดนอีกครั้งตายทันที';
   el.classList.toggle('lum',!!kup&&kg.t==='l');el.classList.toggle('eqx',t==='ë'&&!nul);el.classList.toggle('tstile',G.mode2==='trn');
@@ -1637,6 +1678,7 @@ function skillHTML(){
 }
 $('#skillCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-sk]');if(!b||!canAct())return;
+  if(b.dataset.sk==='more'){G.skOpen=!G.skOpen;renderSkill();return}
   Zoom.out(); /* a skill may reach the whole board */
   const k=b.dataset.sk;
   if(k==='bind'){G.mode2='bind'}
@@ -1668,9 +1710,16 @@ function lumGo(){
   if(m){play(m);return}
   toast(trio()?'ใช้แบบนี้ไม่ได้ ลองเลือกใหม่':'ใช้แบบนี้ไม่ได้ ราชายังโดนรุกอยู่ ลองเลือกใหม่');G.sum=[];render();
 }
+/* what may be summoned next, [piece, square]: with one placed, whatever goes with it (the first may be the one that stops a check) */
+function sumNext(){
+  if(!G.sum.length)return G.legal.filter(x=>x.from===G.sel&&x.flag==='m');
+  if(G.sum.length>1)return[];
+  const st=G.st,o=[];for(const f of st.pl[st.turn])if(f!==G.sel&&f!==G.sum[0][0]&&cheb(f,G.sel)>1&&C.PTS[C.typ(st.board[f])]<4)for(const t of around(G.sel))if(!st.board[t]&&t!==G.sum[0][1]&&C.summonMove(st,G.sel,[G.sum[0],[f,t]]))o.push({sum:[f,t]});
+  return o;
+}
 function commitSummon(){
   const m=C.summonMove(G.st,G.sel,G.sum);
-  if(!m){toast('ซัมมอนแบบนี้ทำให้คิงโดนรุก ลองเลือกใหม่');G.sum=[];G.sumPick=-1;render();return}
+  if(!m){toast('ซัมมอนแบบนี้ไม่ได้: คิงเราโดนรุก หรือวางแล้วรุกคิงเขาทันที');G.sum=[];G.sumPick=-1;render();return}
   play(m);
 }
 /* the beam that is aimed now: G.sum holds its first two squares */
@@ -1760,7 +1809,7 @@ function skillTap(sq){
     if(m){play(m);return}
     clearSkill();render();return;
   }
-  const singles=G.legal.filter(x=>x.from===G.sel&&x.flag==='m');
+  const singles=sumNext();
   const pi=G.sum.findIndex(x=>x[0]===sq||x[1]===sq);
   if(pi>=0){G.sum.splice(pi,1);G.sumPick=-1;render();return} /* tap a chosen piece again to take it back */
   if(G.sumPick>=0&&singles.some(x=>x.sum[0]===G.sumPick&&x.sum[1]===sq)&&!G.sum.some(x=>x[1]===sq)){
@@ -2432,6 +2481,13 @@ const Show={timers:[],lastZoom:-99,
       s.animate([{opacity:0,transform:'translate(-50%,-50%) scale(1)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.08},{opacity:0,transform:`translate(calc(-50% + ${Math.cos(ang)*r}%),calc(-50% + ${Math.sin(ang)*r}%)) scale(.4)`}],{duration:520,delay:at,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}).onfinish=()=>s.remove();
     }
   },
+  /* a word over a piece, for a power that works without a move of its own */
+  tag(sq,t,at){
+    if(sq<0||!boardEl)return;const W=G.v.W,H=G.v.H,d=disp(sq),e=document.createElement('b');e.className='sqtag';e.textContent=t;
+    e.style.left=Math.max(9,Math.min(91,(d%W+.5)*100/W))+'%';e.style.top=((d/W)|0)*100/H+'%';boardEl.appendChild(e);
+    e.animate([{opacity:0,transform:'translate(-50%,-10%) scale(.7)'},{opacity:1,transform:'translate(-50%,-60%) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,-60%)',offset:.8},{opacity:0,transform:'translate(-50%,-90%)'}],{duration:1900,delay:at,fill:'both'});
+    setTimeout(()=>e.remove(),at+1950);
+  },
   ring(sq,at,kind){
     const host=sqEl(sq);if(!host)return;
     const r=document.createElement('i');r.className='ring '+kind;host.appendChild(r);
@@ -2795,7 +2851,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261223d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3089,12 +3145,12 @@ boardEl.addEventListener('pointerdown',e=>{
   const sq=sqFromPoint(e.clientX,e.clientY);if(sq<0)return;
   if(G.mode2){skillTap(sq);e.preventDefault();return}
   if(G.sel>=0&&sq!==G.sel&&!(Zoom.on&&!ownPiece(sq))&&(!ownPiece(sq)||G.legal.some(m=>m.from===G.sel&&m.to===sq&&m.flag==='M'))){
-    if(!tryMove(G.sel,sq,false)){setSel(-1);render()}
+    if(!tryMove(G.sel,sq,false))setPeek(sq)
     return;
   }
   if(!ownPiece(sq)){
     if(Zoom.on){Zoom.pan={id:e.pointerId,X:e.clientX,Y:e.clientY,x:Zoom.x,y:Zoom.y,moved:false};boardEl.setPointerCapture(e.pointerId);e.preventDefault();return}
-    if(G.sel>=0){setSel(-1);render()}return}
+    if(G.sel>=0||G.peek>=0||peekable(sq))setPeek(sq);return}
   const wasSel=G.sel===sq;
   if(!wasSel){setSel(sq);render()}
   drag={sq,wasSel,x:e.clientX,y:e.clientY,moved:false,ghost:null,hover:-1,id:e.pointerId};
@@ -3126,7 +3182,7 @@ boardEl.addEventListener('pointermove',e=>{
 });
 function endDrag(e,cancel){
   const P=Zoom.pan;
-  if(P&&e&&e.pointerId===P.id){Zoom.pan=null;camEl.style.transition='';if(!P.moved&&!cancel){const sq=sqFromPoint(e.clientX,e.clientY);if(G.sel>=0&&sq>=0&&tryMove(G.sel,sq,false))return;Zoom.out();if(G.sel>=0){setSel(-1);render()}}return}
+  if(P&&e&&e.pointerId===P.id){Zoom.pan=null;camEl.style.transition='';if(!P.moved&&!cancel){const sq=sqFromPoint(e.clientX,e.clientY);if(G.sel>=0&&sq>=0&&tryMove(G.sel,sq,false))return;Zoom.out();if(G.sel>=0||peekable(sq))setPeek(sq)}return}
   if(!drag||(e&&e.pointerId!==drag.id))return;
   const d=drag;drag=null;
   if(d.ghost)d.ghost.remove();
@@ -3183,8 +3239,9 @@ function showEnd(){
   {const k=o.winner==='b'?'k':'K';$('#endIcon').innerHTML=trio()?rawSVG(k,skinOf(k)):pieceSVG(k)}
   if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
   $('#dlgEnd button[value="again"]').hidden=G.mode==='team'&&!Net.host;
-  const{g,note}=award(),lv=G.mode==='bot'?G.levels[G.human]:0,won=lv&&o.winner===G.human,to=!lv||!o.winner?0:won?lv<LEVELS.length?lv+1:0:lv>1?lv-1:0,goal=G.mode==='bvb'||G.mode==='team'?null:nextBuy();
+  const{g,note,fst=[]}=award(),lv=G.mode==='bot'?G.levels[G.human]:0,won=lv&&o.winner===G.human,to=!lv||!o.winner?0:won?lv<LEVELS.length?lv+1:0:lv>1?lv-1:0,goal=G.mode==='bvb'||G.mode==='team'?null:nextBuy();
   $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
+  $('#endFirst').hidden=!fst.length;if(fst.length)$('#endFirst').innerHTML=`${COIN}โบนัสชนะครั้งแรก <b>+${fst.length*FIRST}</b> ${fst.map(id=>offThai((id[0]==='K'?KINGS:UNITS)[id[1]].name)).join(', ')}`;
   $('#endNote').hidden=!note;$('#endNote').textContent=note;
   $('#endLevel').hidden=!to;if(to){$('#endLevel').value='level'+to;$('#endLevel').textContent=`ลองบอทระดับ ${to} ${LEVELS[to-1].name}`}
   $('#endShop').hidden=!goal;$('#endGoal').hidden=!goal;
@@ -3197,9 +3254,18 @@ $('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r
 const DAY_MAX={quick:3,two:3},QUICK=10,GIVE_UP=40;
 const dayLog=()=>{const d=store.get('chess.daily',{}),k=new Date().toDateString();return d&&d.day===k?d:{day:k}};
 const dayTake=k=>{const d=dayLog(),n=d[k]|0;if(n>=DAY_MAX[k])return false;d[k]=n+1;store.set('chess.daily',d);return true};
-const bigPay=v=>v==='war'||v==='trio'?1.5:1,winGold=(lv,v)=>Math.round((25+lv*20)*bigPay(v));
+const bigPay=v=>v==='war'||v==='trio'?1.5:1,WIN=[45,65,85,130,200],winGold=(lv,v)=>Math.round(WIN[lv-1]*bigPay(v)),FIRST=50;
+/* the first win with each character of our own army pays FIRST once: a hired piece must have moved (or used its power) in that game, a king only has to lead it.
+   FATE SEALER comes from a code and does not count */
+function firstWins(){
+  if(!G.army||!['classic','war'].includes(G.variant))return[];
+  const c=G.human,kt=G.st.kx&&G.st.kx[c]?G.st.kx[c].t:'k',S=new Set(),A=G.start.split(' ')[0];
+  if(KINGS[kt]&&!KINGS[kt].code)S.add('K'+kt);
+  for(const h of G.hist)if(h.mover===c&&C.isW(h.move.piece)===(c==='w')){const t=C.typ(h.move.piece),u=t==='ö'?'ø':t==='j'?'m':t;if(UNITS[u]&&A.includes(c==='w'?u.toUpperCase():u))S.add('U'+u)}
+  return[...S].filter(id=>!K.won.includes(id));
+}
 function award(){
-  const o=G.over;if(!o||G.mode==='bvb'||G.mode==='tut')return{g:0,note:''};
+  const o=G.over;if(!o||G.mode==='bvb'||G.mode==='tut')return{g:0,note:'',fst:[]};
   if(o.earn)return o.earn;
   const n=G.hist.length,bot=G.mode==='bot',won=bot&&o.winner===G.human,quit=o.reason==='resign'||o.reason==='agreed'||o.reason==='left',lv=G.levels[G.human];
   if(bot)store.set('chess.played',true);
@@ -3215,7 +3281,8 @@ function award(){
     if(G.paid){g=Math.max(0,g-G.paid);note=g?`หักส่วนที่รับไปแล้ว ${G.paid}`:'เกมนี้รับเหรียญไปแล้ว'}
     if(g){G.paid=(G.paid|0)+g;K.gold+=g;saveK()}
   }
-  return o.earn={g,note};
+  const fst=won?firstWins():[];if(fst.length){K.won.push(...fst);K.gold+=fst.length*FIRST;saveK()}
+  return o.earn={g,note,fst};
 }
 
 /* New game form: segmented controls bound to a draft of the settings */
@@ -3232,7 +3299,7 @@ function syncForm(){
   for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:tr?{w:'ขาว 3 ราชา',b:'ดำ กองทัพ'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
   const fairAt=draft.army==='k'?armyCost({back:K.army[draft.variant]||'',front:K.front[draft.variant]||'',king:K.king[draft.variant]||'k'}):0,vs=draft.mode==='bvb';
   $('#botArmyHint').textContent=draft.botArmy==='same'?vs?'บอททั้งสองใช้ทัพที่เลือกไว้ข้างบน':'บอทใช้ทัพเดียวกับคุณ'
-    :draft.botArmy==='fair'?!fairAt?'ทัพมาตรฐานเจอทัพมาตรฐาน':`${vs?'บอทขาวใช้ทัพของคุณ บอทดำ':'บอท'}สุ่มทัพที่ราคาไม่เกินทัพของคุณ (${fairAt.toLocaleString('th-TH')} เหรียญ)`:vs?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
+    :draft.botArmy==='fair'?!fairAt?'ทัพมาตรฐานเจอทัพมาตรฐาน':`${vs?'บอทขาวใช้ทัพของคุณ บอทดำ':'บอท'}สุ่มทัพที่ราคาไม่เกินทัพของคุณ (${fairAt.toLocaleString('th-TH')} เหรียญ) และเริ่มเกมสูสีกัน`:vs?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
   $('#levelHint').textContent=`${LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint']} | ชนะได้ ${winGold(draft.level,draft.variant)} เหรียญ`;
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
@@ -3870,6 +3937,20 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:39,date:'24 ธ.ค. 2026',title:'ปรับหมาก 7 ตัว เงินรางวัลใหม่ และแตะดูสกิลศัตรูได้',notes:[
+    'แตะหมากพิเศษหรือราชาของศัตรูเพื่ออ่านว่ามันทำอะไรได้',
+    'พาลาดิน: คุ้มกันหมากที่ติดซ้ายและขวาด้วย ไม่ใช่แค่ข้างหลัง',
+    'ถังดินปืน: จุดแล้ว ศัตรูที่ติดถังหนีได้แค่ 1 ช่อง',
+    'หมากฮอส: กระโดดข้ามพวกเดียวกันได้ (ไม่กิน)',
+    'Void Monarch: เพิ่งปลดผนึก พลังไม่หายจนกว่าเราจะได้เดินอีก 1 ตา',
+    'ซัมมอนเนอร์: วางหมากลงแล้วรุกคิงทันทีไม่ได้ แต่ตอนโดนรุกเรียก 2 ตัวมาช่วยได้แล้ว',
+    'จอมทัพธงศึก: ธงรุกปักบนควีนไม่ได้',
+    'ราคาใหม่: นักธนู 200',
+    'ทัพสุ่มแฟร์: เริ่มเกมสูสีกันจริง ไม่มีฝ่ายไหนได้เปรียบตั้งแต่ตาแรก',
+    'เงินรางวัล: ชนะบอทระดับ 4 ได้ 130 ระดับ 5 ได้ 200 และชนะครั้งแรกด้วยตัวใหม่ได้เพิ่มตัวละ 50',
+    'จอมบัญชา: ถ้าไม่มีหมากให้สั่งต่อ เกมจบคำสั่งให้เอง ไม่ค้างแล้ว',
+    'ญาณทัศน์: ปุ่ม "เปิด Flow Mode" อยู่บนการ์ดราชา กดได้บนมือถือ',
+    'ร้านถามยืนยันก่อนซื้อ โล่กับธงบนหมากใหญ่ขึ้น และอ่านการ์ดสกิลยาวๆ ได้ครบ']},
   {v:38,date:'23 ธ.ค. 2026',title:'ทัพบอทแบบแฟร์ ถังดินปืนใหม่ และเล่นบนมือถือง่ายขึ้น',notes:[
     'ทัพบอทเลือกได้ 3 แบบ: เหมือนเรา สุ่มแฟร์ (ราคาไม่เกินทัพเรา) และสุ่มปกติ',
     'ถังดินปืน: ใครเดินมากินก็ระเบิดทันทีไม่ต้องจุดก่อน ไม่โดนพวกเดียวกัน ราคาลดเหลือ 100',
@@ -4163,7 +4244,7 @@ function renderKingdom(){
   renderGold();
   const sc=$('#scene');
   if(!sc.dataset.built){sc.innerHTML=sceneSVG()+'<div class="parade" id="parade"></div>';sc.dataset.built='1'}
-  const a=K.army[kvar];
+  const a=fielded(kvar);
   $('#parade').style.setProperty('--n',a.length);
   $('#parade').innerHTML=[...a].map((ch,i)=>`<i class="${UNITS[ch.toLowerCase()]?'hired':''}" style="--i:${i}">${ch==='K'?kingIcon(K.king[kvar]||'k'):rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
   for(const b of $('#ktabs').children){const on=b.dataset.t===ktab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))}
@@ -4182,6 +4263,7 @@ function armyHTML(){
   if(kslot>=0){
     const front=kslot>=FRONT,i=front?kslot-FRONT:kslot,cur=front?fr[i]:a[i];
     const opts=front?['P',...FRONT_U.map(t=>t.toUpperCase())]:[base[i],...Object.keys(UNITS).filter(t=>!UNITS[t].front).map(t=>t.toUpperCase())];
+    if(!front)opts.sort((x,y)=>(x===base[i]?0:K.units[x.toLowerCase()]?1:2)-(y===base[i]?0:K.units[y.toLowerCase()]?1:2));
     pick=`<div class="picker"><div class="pk-head">ช่อง ${C.FILES[i]+(front?'2':'1')}: เลือกหมากที่จะยืนตรงนี้</div><div class="pk-list">${opts.map(ch=>{
       const t=ch.toLowerCase(),hired=!!UNITS[t],free=hired?K.units[t]-placed(v,t):1,dis=hired&&cur!==ch&&free<=0;
       const note=!hired?'หมากเดิม':!K.units[t]?'ยังไม่ได้จ้าง':`ว่าง ${Math.max(0,free)}`;
@@ -4226,7 +4308,7 @@ let heroId='',clips=[],clipEye=null;
 /* draw with the game's own board code: G and the board element stand in for the clip's, only while fn runs */
 function onStage(c,fn){
   const keep={...G},be=boardEl;
-  Object.assign(G,{st:c.st,v:KV,mode:'bot',human:'w',hist:c.last?[{move:c.last}]:[],legal:c.legal,sel:c.sel,mode2:c.mode2,sum:c.sum,sumPick:-1,callK:c.callK,
+  Object.assign(G,{st:c.st,v:KV,mode:'bot',human:'w',hist:c.last?[{move:c.last}]:[],legal:c.legal,sel:c.sel,mode2:c.mode2,sum:c.sum,sumPick:-1,peek:-1,callK:c.callK,
     flipped:false,over:null,thinking:0,ghost:null,flow:c.s.flow?{w:{on:true},b:{}}:null,flowSeen:{},promoPending:null,skinSides:['w']});
   boardEl=c.board;
   try{fn()}finally{for(const k of Object.keys(G))if(!(k in keep))delete G[k];Object.assign(G,keep);boardEl=be}
@@ -4317,11 +4399,16 @@ $('#dlgHero').addEventListener('click',e=>{
   if(b.dataset.try){const id=b.dataset.try;e.currentTarget.close();Tut.start(id,'kingdom');return}
   if(performance.now()-boughtAt<600)return; /* the second half of a double tap */
   if(b.dataset.place){const t=heroId[1];e.currentTarget.close();ktab='army';kslot=-1;if(heroId[0]==='K'&&K.kings.includes(t)){K.king[kvar]=t;saveK();fieldArmy()}renderKingdom();$('#ktabs').scrollIntoView({block:'start'});return}
-  if(buyItem(b.dataset)){boughtAt=performance.now();renderKingdom();e.currentTarget.querySelector('.h-foot').innerHTML=heroFoot(heroId,true)}
+  buyAsk(b.dataset,()=>{boughtAt=performance.now();renderKingdom();$('#dlgHero .h-foot').innerHTML=heroFoot(heroId,true)});
 });
 $('#dlgHero').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('cv')){e.preventDefault();clipToggle(e.target)}});
 $('#dlgHero').addEventListener('close',stopClips);
 let boughtAt=-1e9;
+/* the gold goes only after a yes */
+async function buyAsk(d,then){
+  const k=!!d.kbuy,u=k?KINGS[d.kbuy]:UNITS[d.hire];if(!u||K.gold<u.price)return;const n=x=>x.toLocaleString('th-TH');
+  if(await ask(`${k?'ซื้อ':'จ้าง'}${offThai(u.name).trimEnd()}ไหม`,`ราคา ${n(u.price)} เหรียญ มีอยู่ ${n(K.gold)} จะเหลือ ${n(K.gold-u.price)}`,k?'ซื้อเลย':'จ้างเลย')&&buyItem(d))then();
+}
 /* hire a piece or buy a king; true when it went through */
 function buyItem(d){
   const here=$('#dlgHero').open; /* its own foot tells it */
@@ -4542,7 +4629,7 @@ $('#kpanel').addEventListener('click',e=>{
   else if(d.act==='reset'){K.army[kvar]=STD_BACK[kvar];K.front[kvar]=STD_FRONT[kvar];saveK();kslot=-1}
   else if(d.king){if(d.king==='k'||K.kings.includes(d.king)){K.king[kvar]=d.king;saveK();Sfx.move(0);if(d.king!=='k')fieldArmy()}}
   else if(d.hero){openHero(d.hero);return}
-  else if(d.kbuy||d.hire){if(!buyItem(d))return}
+  else if(d.kbuy||d.hire){buyAsk(d,()=>renderKingdom());return}
   else if(d.buy){
     const s=SKINS[d.buy];if(!s||K.skins.includes(d.buy)||K.gold<s.price)return;
     K.gold-=s.price;K.skins.push(d.buy);saveK();Sfx.promote(0);toast(`ได้สกิน${s.name}แล้ว`);

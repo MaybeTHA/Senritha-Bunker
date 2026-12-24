@@ -5,13 +5,16 @@
    Kingdom boards (kclassic, kwar) add hired units: A archer, C necromancer, Z spearman, S summoner,
    W warrior, Y barbarian, L paladin, I assassin, and U, a raised pawn. Their skills are moves of their own:
    a bind (archer picks a partner), a shot, a raise, a double stab, a summon, a vanish.
+   Paladin L: up to two squares straight; its own side's pieces right behind it or beside it cannot be taken (shieldOf), other paladins beside it aside.
+   Summoner S: what it summons may not check as it lands (callChk).
    Trapper T: a step as a plus, or a trap (flag T, st.tr) on a free square next to it, two a side, unseen by the other side.
    Slime M: a king's step; taken, it splits into up to two small slimes J beside it. J: a step ahead or sideways, takes
    diagonally ahead, and stepping onto its twin merges the two into a slime (flag M).
    Magnet G: a king's step, never takes; instead it drags the first piece in a line within 4 (either side's, not a king), 1 or 2 squares
    nearer or further (flag H, via: the piece, to: where it goes).
    Powder barrel D: a step ahead or sideways, never takes. It lights its fuse (flag F, st.fu) and then stays put; when the other side's
-   turn ends it blows up the other side's pieces in the 3x3 round it, kings aside; its own side is spared. Taken by a piece that steps onto it, lit or not, it
+   turn ends it blows up the other side's pieces in the 3x3 round it, kings aside; its own side is spared. Meanwhile the other side's pieces
+   next to it, kings aside, go one square at most (fused, fuseCut). Taken by a piece that steps onto it, lit or not, it
    goes off at once in the same way (a piece killed from afar, jumped over or robbed of its powers does not).
    Mimic E: moves and takes as the piece the other side used last (st.mi), a bishop, rook or queen only 30% as far; no skills.
    Sky Anvil F: a king's step; or it leaps into the sky (flag S, st.sky) marking a square 2 or 3 away in a line, seen by all, and comes down
@@ -25,7 +28,8 @@
    one, that piece dies with it (one link only). More than 4 apart, or worth more than 5, and the chain is off.
    Draughtsman Ø: one square diagonally without taking. It takes by jumping (flag J): over an enemy next to it on a diagonal, onto the free square
    right behind, up to 3 in one move, stopping where it likes. Stopping on the last rank it becomes a flying one, Ö: any distance along a diagonal,
-   and over an enemy at any distance, landing right behind it. Neither jumps over a king: it checks one it could jump. Its jumps pass over traps,
+   and over an enemy at any distance, landing right behind it. Either may also hop once over a piece of its own side,
+   taking nothing (flag n). Neither jumps over a king: it checks one it could jump. Its jumps pass over traps,
    but it stops on one it lands on. These letters lie outside a to z (none were left), which isW knows.
    Equinox Ë: up to 2 squares any way, one a side. Its powers each take the turn, over the whole board (st.qx, one state a side; lost when it dies):
      Y Polarity Exchange, twice a game (to, via: two pieces of one side, either side's, never a king, trade places)
@@ -235,7 +239,7 @@ function readExtra(st,x){
   {const[cq,cr]=(g[8]||'').split(':'),q=sqIndex(v,cq||'');if(q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(st.turn==='w')){st.chain=q;st.rage=Math.max(1,Math.min(7,+cr||1))}}
   for(const it of list(9)){const c=it[0],q=sqIndex(v,it.slice(1));if((c==='w'||c==='b')&&q>=0&&b[q]&&typ(b[q])==='y'&&isW(b[q])===(c==='w'))st.tired[c]=q}
   for(const it of list(10)){const m=/^([wb])([kpvfmhcolesnj])(?:(\d):(\d):(\d+)(?::(\d+))?(?::(\d))?(?::(\d):(\d))?)?$/.exec(it);if(!m)continue;const x=st.kx[m[1]];x.t=m[2];if(x.t==='l')x.n=x.e=0;
-    if((x.t==='v'||x.t==='f'||x.t==='h'||x.t==='c'||x.t==='l'||x.t==='e'||x.t==='s'||x.t==='j')&&m[3]){x.l=Math.max(1,Math.min(x.t==='v'?3:2,+m[3]));x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(63,+m[6]):3;x.c=m[7]!=null?Math.min(3,+m[7]):0;x.d=m[8]==='1'?1:0;x.h=m[9]==='1'?1:0}}
+    if((x.t==='v'||x.t==='f'||x.t==='h'||x.t==='c'||x.t==='l'||x.t==='e'||x.t==='s'||x.t==='j')&&m[3]){x.l=Math.max(1,Math.min(x.t==='v'?3:2,+m[3]));x.n=Math.min(2,+m[4]);x.r=Math.min(15,+m[5]);x.e=m[6]!=null?Math.min(63,+m[6]):x.t==='v'&&x.l===2?2:3;x.c=m[7]!=null?Math.min(3,+m[7]):0;x.d=m[8]==='1'?1:0;x.h=m[9]==='1'?1:0}}
   if(v.trio){ /* three kings: each white king has a state of its own (st.trio, q: its square, -1 once taken); st.kx.w is the one now acting */
     st.nok=st.kx.w;st.trio=[];st.sb=null;b.trio=st.trio;
     const at={};for(const it of list(26)){const m=/^([a-z]\d+)=([kpvmhcolesnj])(?::([\d:]+))?$/.exec(it);if(m)at[sqIndex(v,m[1])]=m}
@@ -552,7 +556,7 @@ function kingMoves(st,s,p,capsOnly,out,bot){
     for(const q of st.pl[us]){const t=typ(b[q]);if(t==='k'||st.fz[q])continue;
       if(bot&&PTS[t]<3)continue;
       if(!hd&&!(st.fl[q]&1)&&(!bot||attacked(v,b,q,other(us),st.life)))out.push(mv(s,q,p,null,'D'));
-      if(!ha&&!(st.fl[q]&2))out.push(mv(s,q,p,null,'A'))}
+      if(!ha&&t!=='q'&&!(st.fl[q]&2))out.push(mv(s,q,p,null,'A'))} /* a queen may not carry the attack flag */
     return;
   }
   if(x.t==='m'){ /* Wall King: a step as a plus (it takes on all 8 sides); or a wall on a free square within 3 (flag f), 2 at a time */
@@ -644,8 +648,11 @@ function fixRoyal(st,out){
 /* d a piece takes a monarch that is not royal (it pays instead), z a monarch marks a piece (to) as Void,
    j a hit on a Void Knight (it turns back), u a monarch calls a Void Knight (from) next to it */
 const SPEC={U:1,C:1,S:1,E:1,a:1,s:1,r:1,t:1,m:1,g:1,i:1,v:1,x:1,o:1,p:1,z:1,d:1,j:1,u:1,f:1,D:1,A:1,B:1,G:1,W:1,P:1,L:1,R:1,N:1,T:1,M:1,H:1,F:1,X:1,Y:1,V:1,O:1,Z:1,l:1,Q:1};
-/* a piece standing right behind its own paladin (one square toward its home side) cannot be taken; a king still can be checked */
-const shielded=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return false;const w=isW(p),f=w?sq-v.W:sq+v.W;return f>=0&&f<v.N&&b[f]===(w?'L':'l')&&!(b.nu&&b.nu[f])};
+/* a piece standing right behind its own paladin (one square toward its home side) or right beside it cannot be taken; a king still can be checked,
+   and two paladins side by side do not cover each other. shieldOf: the square of the paladin that covers it, or -1 */
+const shieldOf=(v,b,sq)=>{const p=b[sq];if(!p||p==='k'||p==='K')return-1;const w=isW(p),L=w?'L':'l',f=w?sq-v.W:sq+v.W,on=q=>b[q]===L&&!(b.nu&&b.nu[q]);
+  if(f>=0&&f<v.N&&on(f))return f;if(p===L)return-1;const c=sq%v.W;return c>0&&on(sq-1)?sq-1:c<v.W-1&&on(sq+1)?sq+1:-1};
+const shielded=(v,b,sq)=>shieldOf(v,b,sq)>=0;
 /* the squares a move puts one of the mover's pieces on */
 function lands(m){const f=m.flag;
   if(f==='a'||f==='s'||f==='t'||f==='i'||f==='p'||f==='z'||f==='d'||f==='j'||f==='f'||f==='D'||f==='A'||f==='B'||f==='G'||f==='W'||f==='P'||f==='R'||f==='N'||f==='T'||f==='F'||f==='S'||f==='E'||f==='C'||f==='Y'||f==='V'||f==='O'||f==='Z'||f==='Q')return NONE;
@@ -692,6 +699,17 @@ function zoneCut(st,out,inZ,fire){
     if(!bad&&(f==='w'||f==='o')){end=m.via;if(f==='w'&&inZ(end))bad=true}
     if(!bad&&'ncbrLwo'.includes(f)&&!jumps(st,m))bad=between(st,m,end).some(inZ);
     if(!bad)out[k++]=m;
+  }
+  out.length=k;return out;
+}
+/* a lit barrel of the other side: our pieces next to it get away by one square at most (kings aside; a skill may still carry them off) */
+const fused=(st,q)=>{const c=other(st.turn);if(!st.fun[c]||!st.board[q]||typ(st.board[q])==='k')return false;for(const x of st.v.KG[q])if(st.fu[x]&&isW(st.board[x])===(c==='w'))return true;return false};
+const STEPS={n:1,b:1,c:1,e:1,J:1,h:1,w:1,o:1};
+function fuseCut(st,out){
+  if(!st.fun[other(st.turn)])return out;const v=st.v,N=new Map();let k=0;
+  for(const m of out){
+    if(STEPS[m.flag]&&typ(m.piece)!=='k'&&cheb(v,m.from,m.flag==='o'?m.via:m.to)>1){let f=N.get(m.from);if(f==null)N.set(m.from,f=fused(st,m.from));if(f)continue}
+    out[k++]=m;
   }
   out.length=k;return out;
 }
@@ -762,7 +780,7 @@ function gen0(st,capsOnly,bot){
     const s=st.ext,keep=[];st.ext=-1;const all=gen0(st,false,bot);st.ext=s;
     if(!capsOnly)for(const m of all)if(m.from===s&&(m.flag==='n'||m.flag==='b'))keep.push(m);
     keep.push(mv(s,s,b[s],null,'p'));return keep}
-  if(v.kd&&st.chain>=0){const c=skyCut(st,flagCut(st,wallCut(st,fixVK(st,fixRoyal(st,fireCut(st,prismCut(st,chainMoves(st,st.chain,us,false))))))));return capsOnly?c.filter(m=>m.captured||m.flag==='p'):c}
+  if(v.kd&&st.chain>=0){const c=skyCut(st,flagCut(st,wallCut(st,fixVK(st,fixRoyal(st,fireCut(st,prismCut(st,fuseCut(st,chainMoves(st,st.chain,us,false)))))))));return capsOnly?c.filter(m=>m.captured||m.flag==='p'):c}
   if(capsOnly&&v.kd&&kof(st,us,'n'))return gen0(st,false,true).filter(m=>m.captured||m.promo||m.pin); /* its quiet walks may take */
   const LF=v.kd?st.life:null,PL=v.kd&&st.pl[w?'b':'w'].some(x=>b[x]===(w?'l':'L')); /* the other side has a paladin */
   for(const s of st.pl[us]){
@@ -811,7 +829,7 @@ function gen0(st,capsOnly,bot){
       for(const to of v.KG[H.sq]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(H.sq,to,P,null,'v'))}else if(isW(q)!==w&&(typ(q)!=='k'||shell(b,other(us)))&&!shielded(v,b,to))out.push(mv(H.sq,to,P,q,'x'))}
     }
     if(v.siege&&!w){let k=0;for(const m of out)if(m.captured||typ(m.piece)==='k'||!v.siege.T.includes(m.to))out[k++]=m;out.length=k} /* defenders step on the throne only to take an intruder; their king may stand there */
-    prismCut(st,out);fireCut(st,out);fixRoyal(st,out);fixVK(st,out);flagCut(st,out);wallCut(st,out);skyCut(st,out);if(!st.noTn)tauntCut(st,out);if(kof(st,us,'n'))pinTag(st,out);
+    fuseCut(st,out);prismCut(st,out);fireCut(st,out);fixRoyal(st,out);fixVK(st,out);flagCut(st,out);wallCut(st,out);skyCut(st,out);if(!st.noTn)tauntCut(st,out);if(kof(st,us,'n'))pinTag(st,out);
   }
   return out;
 }
@@ -948,6 +966,7 @@ function genK(st,s,p,t,capsOnly,out,bot){
   }else if(t==='ø'||t==='ö'){ /* draughtsman: a step or (flying) any distance along a diagonal; takes by jumping */
     const fly=t==='ö';
     if(!capsOnly)for(const ray of v.BR[s])for(const to of ray){if(b[to])break;out.push(mv(s,to,p,null,'n'));if(!fly)break}
+    if(!capsOnly)for(const ray of v.BR[s]){let i=0;if(fly)while(i<ray.length&&!b[ray[i]])i++;const q=b[ray[i]],to=ray[i+1];if(q&&isW(q)===w&&to!=null&&!b[to])out.push(mv(s,to,p,null,'n'))} /* over one of its own, onto the free square behind: nothing is taken */
     jumpsOf(st,s,p,fly,out);
   }else if(t==='m'){ /* slime: a king's step */
     for(const to of v.KG[s]){const q=b[to];if(!q){if(!capsOnly)out.push(mv(s,to,p,null,'n'))}else if(isW(q)!==w)out.push(mv(s,to,p,q,'c'))}
@@ -1142,16 +1161,23 @@ const smv=(s,p,f1,t1,f2,t2)=>{const m=mv(s,t1,p,null,'m');m.sum=[f1,t1,f2,t2];re
 const PTS={p:1,n:3,b:3,r:5,q:9,k:99,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,'{':1,ç:3,ø:3,ö:5,ë:7,æ:4,ï:3,ü:4};
 const summonable=q=>PTS[typ(q)]<4;
 const spotOK=(v,piece,to)=>{const t=typ(piece);if(t!=='p'&&t!=='u')return true;const r=(to/v.W)|0;return r!==0&&r!==v.H-1};
+/* a summon may not check: would the other king stand in check once these pieces ([from,to]) have moved? (three kings: no king is royal) */
+function callChk(st,L){
+  const v=st.v,b=st.board,us=st.turn,them=other(us);if(st.trio||shell(b,them))return false;
+  const P=L.map(x=>b[x[0]]);for(const x of L)b[x[0]]=null;L.forEach((x,i)=>{b[x[1]]=P[i]});
+  const chk=attacked(v,b,kingSq(st,them),us,st.life);
+  for(const x of L)b[x[1]]=null;L.forEach((x,i)=>{b[x[0]]=P[i]});return chk;
+}
 function summons(st,s,p,out,bot){
   const v=st.v,b=st.board,us=st.turn,spots=v.KG[s].filter(x=>b[x]==null);
   if(!spots.length)return;
   let cands=st.pl[us].filter(x=>x!==s&&summonable(b[x])&&cheb(v,x,s)>1&&!st.fz[x]);
-  if(!bot){for(const x of cands)for(const to of spots)if(spotOK(v,b[x],to))out.push(smv(s,p,x,to,-1,-1));return}
+  if(!bot){for(const x of cands)for(const to of spots)if(spotOK(v,b[x],to)&&!callChk(st,[[x,to]]))out.push(smv(s,p,x,to,-1,-1));return}
   /* the bot looks at its three strongest pieces, onto the free squares nearest the enemy king */
   cands=cands.filter(x=>!'pu'.includes(typ(b[x]))).sort((x,y)=>PV[typ(b[y])]-PV[typ(b[x])]).slice(0,3);
   const ek=us==='w'?st.kb:st.kw,sp=spots.slice().sort((x,y)=>cheb(v,x,ek)-cheb(v,y,ek)).slice(0,3);
-  for(const x of cands)for(const to of sp)out.push(smv(s,p,x,to,-1,-1));
-  if(cands.length>=2&&sp.length>=2)out.push(smv(s,p,cands[0],sp[0],cands[1],sp[1]));
+  for(const x of cands)for(const to of sp)if(!callChk(st,[[x,to]]))out.push(smv(s,p,x,to,-1,-1));
+  if(cands.length>=2&&sp.length>=2&&!callChk(st,[[cands[0],sp[0]],[cands[1],sp[1]]]))out.push(smv(s,p,cands[0],sp[0],cands[1],sp[1]));
 }
 /* a summon of one or two pieces chosen on the board; null if it breaks a rule or leaves the king in check */
 function summonMove(st,s,pairs){
@@ -1163,6 +1189,7 @@ function summonMove(st,s,pairs){
     if(!q||isW(q)!==(us==='w')||f===s||!summonable(q)||st.fz[f]||inZ(f)||inZ(t)||fr.includes(t)||b[t]!=null||!v.KG[s].includes(t)||!spotOK(v,q,t)||seenF.has(f)||seenT.has(t)||st.sky[us]&&st.sky[us].sq===t)return null;
     seenF.add(f);seenT.add(t);
   }
+  if(callChk(st,pairs))return null;
   const m=smv(s,p,pairs[0][0],pairs[0][1],pairs[1]?pairs[1][0]:-1,pairs[1]?pairs[1][1]:-1);
   const nt=st.noT;st.noT=1;const u=make(st,m),bad=unsafe(st,us);unmake(st,m,u);st.noT=nt;
   return bad?null:m;
@@ -1379,8 +1406,8 @@ function voidNear(st,c,at,pick){let best=-1,bd=99;for(const x of st.pl[c])if(pic
 function phaseOf(st,c,u){
   const x=kof(st,c,'v');if(!x||x.l===3)return;
   const VK=c==='w'?'V':'v';let nv=0,nk=0;for(const s of st.pl[c]){if(st.vd[s])nv++;if(st.board[s]===VK)nk++}
-  if(x.l===1&&nk&&x.r&&x.e>=2){setKx(st,c,'l',2,x);return}
-  if(x.l===1&&x.r&&!nv||x.l===2&&!nk){setKx(st,c,'l',3,x);for(const s of st.pl[c])if(st.vd[s]){u.te.push([s,st.vd[s]]);tg(st,VDKv(s,st.vd[s]));st.vd[s]=0}if(x.h)setKx(st,c,'h',0,x)}
+  if(x.l===1&&nk&&x.r&&x.e>=2){setKx(st,c,'l',2,x);setKx(st,c,'e',3,x);return} /* e 3: just back, the power holds until this side has moved once more */
+  if(x.l===1&&x.r&&!nv||x.l===2&&!nk&&x.e!==3){setKx(st,c,'l',3,x);for(const s of st.pl[c])if(st.vd[s]){u.te.push([s,st.vd[s]]);tg(st,VDKv(s,st.vd[s]));st.vd[s]=0}if(x.h)setKx(st,c,'h',0,x)}
 }
 function setFl(st,s,x){const o=st.fl[s];if(o===x)return;if(o)tg(st,FLK(s,o));st.fl[s]=x;if(x)tg(st,FLK(s,x))}
 function setWl(st,s,x,u){const o=st.wl[s];if(o===x)return;u.wls.push([s,o]);if(o){tg(st,WLK(s,o));st.wln[o&8?'b':'w']--}st.wl[s]=x;if(x){tg(st,WLK(s,x));st.wln[x&8?'b':'w']++}}
@@ -1573,7 +1600,8 @@ function makeK0(st,m){
     if(x.t==='v'&&x.l===1&&x.e&&!x.r&&f!=='z'){setKx(st,us,'e',x.e-1);if(!x.e){const q=voidNear(st,us,kingSq(st,us),y=>markable(st,y));if(q>=0&&voidCount(st,us)<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);setKx(st,us,'r',1)}}}
     /* sealed: a Void Knight's kills (in the countdown field, once marked) unseal the monarch at two */
     if(x.t==='v'&&x.l===1&&x.r&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1);
-    if(x.t==='v'&&!x.n&&u.vdc&&(u.caps.length||u.bump))setKx(st,us,'n',2);}
+    if(x.t==='v'&&!x.n&&u.vdc&&(u.caps.length||u.bump))setKx(st,us,'n',2);
+    if(x.t==='v'&&x.l===2&&x.e===3)setKx(st,us,'e',2);}
   phaseOf(st,us,u);phaseOf(st,them,u);
   if(st.pz[them]>=0)setPz(st,them,-1); /* their crystals held for our turn: gone, and so is their fire */
   if(st.fr[them].length)setFr(st,them,NONE);
@@ -1592,6 +1620,7 @@ function tickSlot(st,u,x,fs){
   else if(x.t==='v'){
     if(x.c&&no('u'))set('c',x.c-1);
     if(x.l!==2){if(!no('w')){set('d',x.d?0:1);set('h',1)}else if(x.h)set('h',0)}
+    else if(x.e===3)set('e',2);
     if(x.l===1&&x.e&&!x.r){set('e',x.e-1);if(!x.e){const q=voidNear(st,'w',x.q,y=>markable(st,y));if(q>=0&&voidCount(st,'w')<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);set('r',1)}}}
   }
 }
@@ -2305,7 +2334,7 @@ function startFrom(v,back,front,bBack,bFront,kings){
 }
 
 const Chess={kof,trioEnd,trioPct,trioStart,trioPts,POWER,siegeEnd,isleEnd,awash,exposed,points,TIDE,TIDE_END,VARIANTS,START:VARIANTS.classic.start,FILES,sqName,sqIndex,isW,typ,fromFEN,toFEN,key,gen,legalMoves,make,unmake,inCheck,attacked,insufficient,canMate,san,evaluate,think,
-  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth,taunted,ringOf,ringState,stuck,reachOf,past,throwsOf,TURNS};
+  uid,sprung,summonMove,partnerOf,startFrom,lostAt,SPEC,FOREVER,shielded,shieldOf,fused,PTS,PV,voidL1,sealer,shell,princeFront,princeFits,OGT,chainsOf,whereIs,pinned,PINS,JAIL,awake,zeroReady,alone,beamsFrom,beam,permMap,tradeOK,nullable,eqAt,NULLV,reversal,qxWorth,taunted,ringOf,ringState,stuck,reachOf,past,throwsOf,TURNS};
 root.Chess=Chess;
 
 /* ---------- Worker entry ---------- */
