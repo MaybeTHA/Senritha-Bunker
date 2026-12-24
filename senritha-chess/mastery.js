@@ -138,7 +138,7 @@ function pageHTML(k){
 /* each piece's awakened power, once Mastery.forms has been filled: [{t, name, text}] */
 function putForms(d){
   const L=Array.isArray(api.forms)?api.forms:[],el=d.querySelector('[data-mastery-forms]');el.hidden=!L.length;
-  el.innerHTML=L.length?`<h3>พลังตอนตื่นของแต่ละตัว</h3><ul class="ms-forms">${L.map(x=>`<li><i>${H&&x.t?H.pc(x.t):''}</i><p><b>${x.name}</b>${x.text}</p></li>`).join('')}</ul>`:'';
+  el.innerHTML=L.length?`<h3>พลังตอนตื่นของแต่ละตัว</h3><ul class="ms-forms">${L.map(x=>`<li><i>${H&&x.t?H.pc(x.t,1):''}</i><p><b>${x.name}</b>${x.text}</p></li>`).join('')}</ul>`:'';
 }
 function open(k='v'){
   if(!PH[k])return;fonts();
@@ -236,6 +236,6 @@ function score(){
 }
 
 const level=k=>PH[k]?get(k).lv:0,isOn=k=>!!PH[k]&&get(k).on,setOn=(k,on)=>{if(PH[k]){const s=get(k);s.on=!!on;put(k,s)}};
-const api={init(o){H=o},gid,end,back,told,card,open,level,isOn,setOn,active:k=>isOn(k)?level(k):0,hail,forms:[]};
+const api={init(o){H=o},fonts,gid,end,back,told,card,open,level,isOn,setOn,active:k=>isOn(k)?level(k):0,hail,forms:[]};
 return api;
 })();

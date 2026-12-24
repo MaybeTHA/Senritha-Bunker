@@ -94,6 +94,13 @@ function mimicSVG(w,t,skin){
   const body=s?`<g fill="${pal.fill}" stroke="${o}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${pal.line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${pal.line}" stroke="none"`)}</g>`:vknightSVG(w).replace(/^<svg[^>]*>|<\/svg>$/g,'');
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true">${body}<g transform="translate(36.5 33.5)"><ellipse rx="6" ry="7.4" fill="#F4FBFF" stroke="${o}" stroke-width="1.5"/><ellipse rx="3.9" ry="5.2" fill="#8CC6EA" stroke="${o}" stroke-width=".7"/><path d="M-1.7 1.2l2.7-3.6M-.3 2.7l1.8-2.4" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g></svg>`;
 }
+/* Mastery of the Void Monarch: an Awakened piece is its own turned shape in the colours of the Void, standing on a glowing crack */
+const VOIDC={w:['#F1EDFF','#B9B0EE','#7467D6','#4d3892','#130830'],b:['#6A55D8','#4d3892','#1C0E44','#A79DE6','#0A0320']};let awkN=0;
+const AWK_CRACK='<g class="awc"><path d="M2.500 40.400L9 38.400l5 1.800 6-2.200 5.500 2.400 5.500-2.200 5 1.700 6.500-1-6 3.600-5-1.300-4.500 3-5.500-2.400-6 2.200-5-2.200z"/><path class="g" d="M5 40.300l4.500-.6 5 1.700 5.800-1.900 5.400 2.500 5.300-2.300 5 1.400 4-.8M14.500 41.400l-2.600 2.500M25.700 42l3.600 2"/></g>';
+function awkSVG(p){
+  const w=C.isW(p),s=SHAPES[C.typ(p)],c=VOIDC[w?'w':'b'],k='aw'+(++awkN);
+  return`<svg viewBox="0 0 45 45" aria-hidden="true"><defs><linearGradient id="${k}" gradientUnits="userSpaceOnUse" x1="22.5" y1="3" x2="22.5" y2="38"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>${AWK_CRACK}<g fill="url(#${k})" stroke="${c[4]}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${c[3]}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${c[3]}" stroke="none"`)}</g></svg>`;
+}
 /* in a game, skins dress the player's own side (both sides when two people share the device or bots play) */
 const skinOf=p=>G.skinSides&&G.skinSides.includes(C.isW(p)?'w':'b')?K.skin[{j:'m',ö:'ø'}[C.typ(p)]||C.typ(p)]||'classic':'classic'; /* a small slime wears the slime's, a crowned draughtsman its own from before */
 /* Monarch of Void: FATE SEALER: a turned piece under a spired void crown, with a halo, a glowing core and a rune circle */
@@ -316,7 +323,7 @@ const monOf=(p,q)=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.trio&&C.isW(p
 const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,e:lawSVG,s:cardSVG,n:pincerSVG,j:jailerSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
 const kingSVG=(t,w,l,skin)=>(skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
 /* an upgraded king's skin is kept under K and its letter (Kc): only the OG one, for the three that have it */
-const pieceSVG=(p,q)=>{const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
+const pieceSVG=(p,q)=>{if(q>=0&&G.v&&G.v.kd&&G.st&&G.st.board[q]===p&&C.awk(G.st,q))return awkSVG(p);const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
 const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,K.skin['K'+t]):sk('K');
 
 /* ---------- Settings ---------- */
@@ -442,7 +449,7 @@ const KINGS={
     skill:'ศัตรูที่แต้มไม่เกิน 3 ถูกหมากของเราตัวไหนเดินไปกินก็ได้จะเข้าคุก คุกขังได้ 2 ตัว ใช้ 1 ตาปล่อยเชลย 1 ตัวลงช่องว่างติดราชา มาเป็นหมากของเรา ปล่อยได้ 3 ครั้งต่อเกม',
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ปล่อยใช้ทั้งตา ปล่อยแล้วรุกคิงทันทีไม่ได้ ปล่อยตอนโดนรุกไม่ได้ และจับสไลม์หรือหมากคืนชีพไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
-    skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ แต่ถ้า Void ตายหมดในเฟส 1 ครั้งแรก เลือกใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง) Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
+    skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ แต่ถ้า Void ตายหมดในเฟส 1 ครั้งแรก เลือกใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง) Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา) ราชาตัวนี้มี Awakening (Mastery): ทำเควส 3 เฟสแล้วหมาก Void ตื่นในร่างของตัวเองแทน Void Knight และเรียก Void Army ได้',
     flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดครั้งที่สอง หรือ Void Knight หมดในเฟส 2 เข้าเฟส 3 หมดพลังทันที (ยกเว้นเพิ่งปลดผนึก: พลังอยู่จนเราเดินอีก 1 ตา) เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
@@ -450,6 +457,15 @@ const KINGS={
     flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
 const TYPE_NAME={æ:'เครื่องเหวี่ยง',ï:'สายล่อฟ้า',ü:'ประตูหมุน',ë:' Equinox ','{':'กำแพง',ç:'โซ่วิญญาณ',ø:'หมากฮอส',ö:'ฮอส',h:'ปืนใหญ่',x:'กงล้อไฟ',f:'ทั่งฟ้า',o:'ดาวเสาร์',g:'แม่เหล็ก',d:'ถังดินปืน',e:'ตัวเลียนแบบ',t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:' Void Knight '};
+/* Mastery: what each Awakened piece is called and the one power it gains (the rules stand in engine.js) */
+const AWAKE={p:['Pawn','เดินและกินได้ทั้ง 3 ช่องข้างหน้า'],n:['Knight','เดินและกิน 1 ช่องรอบตัวได้ด้วย'],b:['Bishop','เดินและกินแนวตรง 1 ช่องได้ด้วย'],r:['Rook','เดินและกินแนวทแยง 1 ช่องได้ด้วย'],
+  a:['Archer','ยิงซ้ำช่องที่เคยยิงแล้วได้'],z:['Spearman','แทงศัตรูที่ห่าง 2 ช่องได้ ถ้าช่องตรงกลางว่าง'],c:['Necromancer','ปลุกศพได้ไกล 3 ช่อง'],s:['Summoner','เดินไปกินได้ทุกตัว ไม่จำกัดแต้ม'],w:['Warrior','เดินและกินด้านข้าง 1 ช่องได้ด้วย'],
+  y:['Barbarian','คลั่งจบแล้วไม่หมดแรง'],l:['Paladin','คุ้มกันพวกเราครบ 8 ช่องรอบตัว'],t:['Trapper','วางกับดักได้พร้อมกัน 3 อัน'],m:['Slime','พอเสียร่าง Awakened จะแตกสไลม์จิ๋วออกมา 1 ตัว'],g:['Magnet','ศัตรูที่ถูกดูดหรือผลักขยับไม่ได้ 1 ตา'],
+  d:['Powder Keg','ระเบิดแล้วตัวถังไม่หายไป'],o:['Saturn','เดินและกินแนวตรงได้ 2 ช่อง'],h:['Cannon','ยิงแล้วเลือกอยู่กับที่ได้: แตะเป้าคือยิงแล้วอยู่ที่เดิม ลากไปคือยิงแล้วไปยืน'],x:['Fire Wheel','ไฟที่ทิ้งไว้ลุกอยู่ 2 ตา'],'ç':['Soul Chain','ผูกศัตรูได้พร้อมกัน 2 ตัว'],
+  'ø':['Draughtsman','กระโดดกินแนวตรงได้ด้วย'],'ö':['Crowned Draughtsman','กระโดดกินแนวตรงได้ด้วย'],'æ':['Trebuchet','หมากที่เหวี่ยงไปใส่ศัตรูไม่ตาย'],'ï':['Lightning Rod','ใครโจมตีใส่ขยับไม่ได้ 2 ตา'],'ü':['Turnstile','หมุนได้ 2 ตาติดกัน แล้วจึงพัก 1 ตา']};
+const awkSay=(st,q)=>{const t=C.typ(st.board[q]),c=C.isW(st.board[q])?'w':'b';return`<b class="awt">Awakened</b> ${t==='m'&&st.ms[c].a?'ตายแล้วแตกสไลม์จิ๋ว 3 ตัว':AWAKE[t][1]}`+(st.vd[q]===3?' ตายครั้งแรกกลับเป็นร่างเดิม':` (Void Army อีก ${st.ms[c].a} ตา)`)};
+/* the level a Void Monarch of ours brings to a game, and what a fair bot may spend because of it */
+const mLv=()=>window.Mastery?Mastery.active('v'):0,M_COST=[0,50,100,200];
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 /* Equinox's fourth skill stays a secret until one has awakened in a game on this device */
 const eqSeen=()=>!!store.get('chess.zeroSeen',false);
@@ -498,7 +514,7 @@ function randArmy(v,not,cap=Infinity){
   const base=STD_BACK[v],kinds=Object.keys(UNITS).filter(t=>!UNITS[t].front),slots=[...base].map((ch,i)=>ch==='K'?-1:i).filter(i=>i>=0),fair=cap<Infinity;
   const want=v==='war'?[3,6]:[2,4],R=n=>Math.floor(Math.random()*n);let best=null;
   for(let tries=0;tries<(fair?60:20);tries++){
-    const ks=[...'kpvmhcolesnj'].filter(t=>kingCost(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kingCost(king);
+    const kc=t=>kingCost(t)+(t==='v'&&not.king==='v'?M_COST[mLv()]:0),ks=[...'kpvmhcolesnj'].filter(t=>kc(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kc(king);
     const ok=T=>T.filter(t=>(n[t]||0)<UNITS[t].cap&&UNITS[t].price<=left),put=(A,i,t)=>{n[t]=(n[t]||0)+1;left-=UNITS[t].price;A[i]=t.toUpperCase()};
     if(fair){
       const lost=C.lostAt(C.VARIANTS['k'+v],king),worth=i=>i===lost||base[i]==='Q'&&king==='v'?0:C.PV[base[i].toLowerCase()],free=slots.map(i=>[worth(i)+Math.random(),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),ff=f.map((_,i)=>i);
@@ -521,9 +537,9 @@ function randArmy(v,not,cap=Infinity){
 /* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept */
 const EVEN=200;
 function fairArmy(v,mine,cost){
-  const V=C.VARIANTS['k'+v];let best=null,off=Infinity;
+  const V=C.VARIANTS['k'+v],ms=mine.king==='v'?mLv():0;let best=null,off=Infinity;
   for(let i=0;i<40;i++){
-    const a=randArmy(v,mine,cost),e=Math.abs(C.evaluate(C.fromFEN(C.startFrom(V,mine.back,mine.front,a.back,a.front,{w:mine.king,b:a.king}),V)));
+    const a=randArmy(v,mine,cost),e=Math.abs(C.evaluate(C.fromFEN(C.startFrom(V,mine.back,mine.front,a.back,a.front,{w:mine.king,b:a.king,mw:ms,mb:ms}),V)));
     if(e<off){best=a;off=e}if(e<=EVEN)break;
   }
   return best;
@@ -573,19 +589,19 @@ function newGame(o=settings){
   const sg=['siege','isle','trio'].includes(o.variant)&&o.army!=='pick'; /* the siege has armies of its own, the island takes the standard ones */
   G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k'&&!sg;G.pick=o.army==='pick'&&!!o.start;
   const bots=o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
-  const mine=G.army?{back:K.army[G.variant],front:K.front[G.variant],king:K.king[G.variant]}:{back:STD_BACK[G.variant]||'',front:STD_FRONT[G.variant]||'',king:'k'},cost=G.army?armyCost(mine):0;
+  const mine=G.army?{back:K.army[G.variant],front:K.front[G.variant],king:K.king[G.variant]}:{back:STD_BACK[G.variant]||'',front:STD_FRONT[G.variant]||'',king:'k'},mst=mine.king==='v'?mLv():0,cost=G.army?armyCost(mine)+M_COST[mst]:0;
   /* the bot's army: 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
   G.botRand=!G.pick&&!sg&&bots.length>0&&(o.botArmy==='rand'?'rand':o.botArmy==='fair'&&cost>0&&'fair');if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
   G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
   G.kings='';G.lure=null;G.grd=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
   G.mid=Mastery.gid(); /* names the game, so that its quests are credited once */
   if(G.pick)G.start=o.start;
-  else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings])}
+  else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings],o.mode==='bot'&&G.human==='b'?0:mLv())}
   else if(sg||!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
     /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
     const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(G.variant,mine):G.botRand&&(c==='b'||bots.length===1)?fairArmy(G.variant,mine,cost):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
-    G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king});
+    G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king,mw:mst,mb:mst}); /* a bot with the same king has the same Mastery */
   }
   if(cost>0&&G.mode!=='bvb')store.set('chess.fielded',true);
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
@@ -597,7 +613,7 @@ function newGame(o=settings){
   G.flipped=G.mode==='bot'||G.mode==='team'?G.human==='b':false;
   G.legal=C.legalMoves(G.st);
   $('#modeTag').textContent=G.mode==='team'?'ออนไลน์ 2v1':armyTag();
-  G.busyUntil=0;G.evalW=0;G.mateW=0;mountBoard();
+  G.busyUntil=0;G.evalW=0;G.mateW=0;if(G.v.kd&&(G.st.ms.w.lv||G.st.ms.b.lv))Mastery.fonts();mountBoard();
   render();saveGame();
   if(G.mode==='bvb')Caster.intro();
   else if(sg&&!store.get(rulesKey(),false)&&document.body.dataset.view==='game')modeRules();
@@ -660,6 +676,30 @@ function eqNews(was){
     if(e.woke||e.a||e.u||e.rd)out.push(e)}
   return out.length?out:null;
 }
+/* Mastery of the Void Monarch: what stands before a move, and what the move did. woke: the square of a piece that has just awakened (-1), shed: [square, piece] turned back
+   by a first hit, held: who struck an Awakened lightning rod (-1), army: the side that called its Void Army, over: whose has run out, with gone the pieces that were
+   awake in it, rdy: who may call it now; fx: there is something to show */
+const mstSnap=()=>{const st=G.st;return G.v.kd&&(st.ms.w.lv||st.ms.b.lv)?{w:st.ms.w,b:st.ms.b,rw:C.armyReady(st,'w'),rb:C.armyReady(st,'b')}:null};
+const inArmy=(st,q)=>st.vd[q]!==3&&!st.life[q]&&!st.nu[q]&&(C.AWP+C.AWH).includes(C.typ(st.board[q]));
+function mstNews(was,u,m,mover){
+  if(!was||!u)return null;const st=G.st,over=['w','b'].find(c=>was[c].a&&!st.ms[c].a)||'';
+  const n={woke:u.awkn&&st.vd[m.to]===3?m.to:-1,shed:u.rv.filter(r=>r[3]===3&&st.board[r[0]]).map(r=>[r[0],r[1]]),held:u.frz,army:m.flag==='K'?mover:'',over,gone:over?st.pl[over].filter(q=>inArmy(st,q)):[],rdy:['w','b'].find(c=>!was['r'+c]&&C.armyReady(st,c))||''};
+  n.fx=n.woke>=0||n.shed.length>0||!!n.army||!!over;return n.fx||n.held>=0||n.rdy?n:null;
+}
+function mstPlan(plan,n,u){
+  plan.mn=n;plan.alive=!!(u&&plan.m.flag==='l'&&plan.m.captured&&!u.ammo);plan.flew=!!(u&&u.flew);
+  if(n&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+(n.woke>=0?ARISE_MS:n.shed.length?SHED_MS:n.over?500:0));
+}
+function mstTell(n,mover,plan){
+  if(G.mode==='bvb'||G.over)return;const st=G.st,who=c=>G.mode==='2p'?`ฝ่าย${side(c)}`:c===G.human?'ของเรา':'ของศัตรู',N=q=>TYPE_NAME[C.typ(st.board[q])];let t='';
+  if(n.army)t=`VOID ARMY! หมาก${who(n.army)}ตื่นทุกตัว ${st.ms[n.army].a} ตา`;
+  else if(n.woke>=0)t=`${N(n.woke)}${who(mover)}ตื่นแล้ว! ${AWAKE[C.typ(st.board[n.woke])][1]}`;
+  else if(n.shed.length)t=`${N(n.shed[0][0])}เสียร่าง Awakened กลับเป็นตัวเดิม ยังติด Void อยู่`;
+  else if(n.held>=0)t=`โดนสายล่อฟ้าที่ตื่นแล้ว! ${N(n.held)}ขยับไม่ได้ 2 ตา`;
+  else if(n.over)t=`Void Army ${who(n.over)}หมดเวลาแล้ว`;
+  else t=n.rdy===G.human||G.mode==='2p'?'Population ลดถึงเป้าแล้ว! แตะราชาเพื่อเรียก Void Army':'ระวัง! ศัตรูเรียก Void Army ได้แล้ว';
+  const at=plan&&plan.dur&&!n.army?plan.delay+plan.dur*.86:0;if(at)Show.later(()=>toast(t),at);else toast(t);
+}
 function play(m,animate=true,score=null){
   Zoom.out();
   if(G.mode==='tut'&&!Tut.gate(m))return;
@@ -676,10 +716,10 @@ function play(m,animate=true,score=null){
   Show.endPhase();
   G.lostK=trio()&&m.captured==='K'&&m.flag!=='d'?{...monOf('K',m.to)}:null;
   const kx0=G.v.kd?kxCopy(G.st):null,mi0=G.v.kd?{...G.st.mi}:null;
-  const qx0=eqSnap(),ln0=G.v.kd&&G.st.cn?C.chainsOf(G.st):null,u=C.make(G.st,m),eq=eqNews(qx0);
+  const ms0=mstSnap(),qx0=eqSnap(),ln0=G.v.kd&&G.st.cn?C.chainsOf(G.st):null,u=C.make(G.st,m),eq=eqNews(qx0),mn=mstNews(ms0,u,m,mover);
   G.bump=u&&u.bump?u.bump.sq:-1;
   if(G.bump>=0&&!foeHid)G.bump=-1;
-  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const grd=guarded(),lure=lured(),sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||u&&(u.pinch||u.jail)||lure||G.trap||sp.length||G.boom||G.land||G.sunk);
+  G.trap=u&&u.trap||null;G.boom=u&&u.boom||null;G.land=u&&u.land||null;G.sunk=u&&u.sunk?{list:u.sunk,ring:u.v.isle.ring}:null;const grd=guarded(),lure=lured(),sp=u&&u.sp||[],drag=u&&u.drag||null,free=ln0?unbound(ln0):[],drop=!animate&&!cut&&!!(drag||u&&(u.pinch||u.jail)||lure||G.trap||sp.length||G.boom||G.land||G.sunk||mn&&mn.fx);
   const streak=G.st.turn===mover; /* a barbarian's kill streak keeps the turn */
   if(!streak&&G.flow&&G.flow[G.st.turn]&&G.flow[G.st.turn].cd>0)G.flow[G.st.turn].cd--; /* Flow Mode's wait counts the side's turns */
   if(G.tc&&!streak)G.clocks[mover]+=G.tc.inc;
@@ -689,10 +729,10 @@ function play(m,animate=true,score=null){
   if(streak&&!isBot(mover))G.sel=G.st.ext>=0?G.st.ext:G.st.chain;
   checkEnd();
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
-  const ev=describe(m,mover,san,prev,score,{drag,free,crown:u&&u.crown,pinch:u&&u.pinch,jail:u&&u.jail,zap:u&&u.zap,eq,ammo,lure});
+  const ev=describe(m,mover,san,prev,score,{drag,free,crown:u&&u.crown,pinch:u&&u.pinch,jail:u&&u.jail,zap:u&&u.zap,eq,ammo,lure,mn,sac:u&&u.sac});
   const kx1=kx0&&kxCopy(G.st),ph=phaseChanges(kx0,kx1);
   const plan=animate||cut||drop?Show.plan(m,ev,ph,G.trap,sp,G.boom):null;
-  if(plan){plan.ammo=ammo;plan.lure=lure;if(lure&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+LURE_MS);plan.zap=u&&u.zap;plan.woke=eq&&eq.find(e=>e.woke)||null;if(plan.woke&&plan.dur)plan.total=Math.max(plan.total,wakeAt(plan)+WAKE_MS);plan.drop=drop;plan.sunk=G.sunk;if(plan.dur&&(G.sunk||G.over&&G.over.reason==='drown'))plan.total=Math.max(plan.total,plan.delay+plan.dur+SINK_MS);plan.land=G.land;if(G.land)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+LAND_AT+(G.boom?BOOM_AT+300:0)+750);plan.pinch=u&&u.pinch;plan.jail=u&&u.jail;if(plan.pinch&&plan.dur)plan.total=Math.max(plan.total,pinAt(plan)+640);if(plan.jail&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+JAIL_MS);plan.drag=drag;plan.free=free;plan.crown=u&&u.crown;if(drag&&plan.dur)plan.total=Math.max(plan.total,dragAt(plan)+950);plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null;plan.spb=u&&u.spb||[];plan.morph=morphs(mi0,G.st)}
+  if(plan){plan.ammo=ammo;plan.lure=lure;if(lure&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+LURE_MS);plan.zap=u&&u.zap;plan.woke=eq&&eq.find(e=>e.woke)||null;if(plan.woke&&plan.dur)plan.total=Math.max(plan.total,wakeAt(plan)+WAKE_MS);plan.drop=drop;plan.sunk=G.sunk;if(plan.dur&&(G.sunk||G.over&&G.over.reason==='drown'))plan.total=Math.max(plan.total,plan.delay+plan.dur+SINK_MS);plan.land=G.land;if(G.land)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+LAND_AT+(G.boom?BOOM_AT+300:0)+750);plan.pinch=u&&u.pinch;plan.jail=u&&u.jail;if(plan.pinch&&plan.dur)plan.total=Math.max(plan.total,pinAt(plan)+640);if(plan.jail&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+JAIL_MS);plan.drag=drag;plan.free=free;plan.crown=u&&u.crown;if(drag&&plan.dur)plan.total=Math.max(plan.total,dragAt(plan)+950);plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null;plan.spb=u&&u.spb||[];plan.morph=morphs(mi0,G.st);mstPlan(plan,mn,u)}
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
   for(const[c,,l]of ph){
     fx[l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
@@ -700,7 +740,7 @@ function play(m,animate=true,score=null){
   if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!(kx0[mover].r&1)&&kx1[mover].t==='v'&&kx1[mover].r&1&&m.flag!=='z')fx.bind=true;
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb'&&!(G.land&&G.land.sq===G.bump))toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
-  fx.pinch=u&&u.pinch;fx.jail=u&&u.jail;fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.land=G.land;fx.zap=u&&u.zap;fx.lure=lure;fx.woke=!!(eq&&eq.some(e=>e.woke));
+  fx.pinch=u&&u.pinch;fx.jail=u&&u.jail;fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.land=G.land;fx.zap=u&&u.zap;fx.lure=lure;fx.woke=!!(eq&&eq.some(e=>e.woke));fx.mn=mn;
   if(G.mode!=='bvb'){
     const T=G.trap;
     if(G.lostK)toast(`เสีย ${kingName(G.lostK.t)} แล้ว! สกิลหายไปด้วย${trioLost().length<3?` เหลือราชาอีก ${3-trioLost().length} ตัว`:' ราชาหมดแล้ว'}${trioLost().length===2?' ถ้าเสียอีกตัวแพ้ทันที':''}`);
@@ -713,7 +753,7 @@ function play(m,animate=true,score=null){
     else if(m.flag==='U')toast(`ปล่อย${TYPE_NAME[C.typ(m.put)]}ออกจากคุกที่ ${C.sqName(G.v,m.to)} มาเป็นหมาก${isBot(mover)?'ศัตรู':G.mode==='2p'?`ฝ่าย${mover==='w'?'ขาว':'ดำ'}`:'ของเรา'} ปล่อยได้อีก ${3-(C.kof(G.st,mover,'j')||{r:3}).r} ครั้ง`);
     else if(m.flag==='C')toast(`โซ่วิญญาณผูก${TYPE_NAME[C.typ(G.st.board[m.to])]}ที่ ${C.sqName(G.v,m.to)} แล้ว ถ้าโซ่ตาย มันตายด้วย`);
     else if(m.flag==='T'&&(G.mode==='2p'||!seeTr(mover)))toast(`${G.mode==='2p'?'ฝ่าย'+(mover==='w'?'ขาว':'ดำ'):'อีกฝ่าย'}วางกับดักแล้ว ตอนนี้มี ${G.st.tr[mover].length} อัน`);
-    else if(m.flag==='l'){const N=TYPE_NAME[C.typ(ammo)],q=C.sqName(G.v,m.to);toast(!m.captured?`เหวี่ยง${N}ไปลงที่ ${q}`:G.st.board[m.to]&&!C.isW(G.st.board[m.to])===!C.isW(m.captured)&&!sp.includes(m.to)?`เหวี่ยง${N}ใส่${TYPE_NAME[C.typ(m.captured)]}ที่ ${q} แต่มันรอดมาได้`:`ตูม! เหวี่ยง${N}ใส่${TYPE_NAME[C.typ(m.captured)]}ที่ ${q} ตายทั้งคู่${sp.length?' สไลม์แตกตัว':''}`)}
+    else if(m.flag==='l'){const N=TYPE_NAME[C.typ(ammo)],q=C.sqName(G.v,m.to);toast(!m.captured?`เหวี่ยง${N}ไปลงที่ ${q}`:G.st.board[m.to]&&!C.isW(G.st.board[m.to])===!C.isW(m.captured)&&!sp.includes(m.to)?`เหวี่ยง${N}ใส่${TYPE_NAME[C.typ(m.captured)]}ที่ ${q} แต่มันรอดมาได้`:!u.ammo?`ตูม! เหวี่ยง${N}ใส่${TYPE_NAME[C.typ(m.captured)]}ที่ ${q} ตาย ส่วน${N}ไม่เป็นอะไร`:`ตูม! เหวี่ยง${N}ใส่${TYPE_NAME[C.typ(m.captured)]}ที่ ${q} ตายทั้งคู่${sp.length?' สไลม์แตกตัว':''}`)}
     else if(m.flag==='Q')toast(`ประตูหมุน${m.turn>0?'ตามเข็ม':'ทวนเข็ม'} ${Math.abs(m.turn)} ช่อง ขยับหมาก ${C.ringOf(G.v,m.from).filter(q=>G.st.board[q]).length} ตัว`);
     if(lure&&!G.over&&!G.boom&&!G.land&&!T&&!ev.check&&'lQ'.indexOf(m.flag)<0){const n=lure.length,mine=G.mode==='bot'?G.st.turn===G.human:true,a=`${TYPE_NAME[C.typ(G.st.board[lure[0].b])]}ที่ ${C.sqName(G.v,lure[0].b)}`;toast(mine?`${n>1?`หมาก ${n} ตัว`:a} ถูกสายล่อฟ้าล่อ ตานี้กินได้แค่สายล่อฟ้า`:`ล่อ${n>1?`ศัตรู ${n} ตัว`:a} ไว้แล้ว ตานี้มันกินได้แค่สายล่อฟ้า`)}
     if(G.boom){const B=G.boom,n=B.dead.filter(x=>C.typ(x[1])!=='d').length,self=B.eat>=0&&B.dead.some(x=>x[0]===B.eat);
@@ -746,6 +786,7 @@ function play(m,animate=true,score=null){
   if(G.mode!=='bvb'&&free.length&&!drag&&!G.over)toast(`โซ่ขาดแล้ว! ${TYPE_NAME[C.typ(G.st.board[free[0].b])]}หลุดจากโซ่วิญญาณ`);
   if(G.mode!=='bvb'&&u&&u.crown)toast('หมากฮอสถึงแถวสุดท้าย กลายเป็นฮอสแล้ว!');
   if(eq)eqTell(eq,plan);
+  if(mn)mstTell(mn,mover,plan);
   G.busyUntil=performance.now()+(plan?plan.total:0);
   render(plan);saveGame();
   Sfx.onMove(m,ev,plan,fx);
@@ -953,7 +994,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224c');
+    worker=new Worker('engine.js?v=20261224d');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1062,6 +1103,11 @@ function renderBoard(plan){
   const mark=(q,c)=>{const e=boardEl.querySelector(`.sq[data-sq="${q}"]`);if(e)e.classList.add(c)};
   for(const q of G.ghost.my)mark(q,'gmine');for(const q of G.ghost.rep)mark(q,'greply');
 }
+/* beside a Void Monarch of Mastery III: how much of the other side's army is left before its own may be called, or the turns that is still on the march */
+function popMark(st,c,x){
+  const M=st.ms[c];if(M.a)return`<b class="pop run" title="Void Army เหลืออีก ${M.a} ตา">${M.a}</b>`;if(M.lv<3||M.u||x.l===3)return'';
+  const P=C.population(st,c);return`<b class="pop${P.ready?' ok':''}${P.ready&&x.l===2?' rdy':''}" title="Population: ศัตรูเหลือ ${P.left} จาก ${P.full} ตัว ${P.ready?x.l===2?'เรียก Void Army ได้แล้ว':'ครบแล้ว รอปลดผนึก':`ตายอีก ${P.need-P.dead} ตัวจึงเรียก Void Army ได้`}">${P.left}</b>`;
+}
 function renderBoard0(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
@@ -1112,15 +1158,16 @@ function renderBoard0(plan){
     if(fire.has(sq))cls+=' fire';
     if(lit&&lit[sq]&&p){cls+=' lit';extra+=`<i class="fuse" title="จุดชนวนแล้ว: ระเบิด 3x3 หลังฝ่าย${C.isW(p)?'ดำ':'ขาว'}เดิน">${SPARK}</i>`}
     if(p&&baited.has(sq)){cls+=' baited';extra+=`<i class="bolt" title="ถูกสายล่อฟ้าล่อ: ตานี้กินได้แค่สายล่อฟ้า">${BOLT}</i>`}
-    if(p&&v.kd&&(C.typ(p)==='æ'||C.typ(p)==='ü')&&!st.nu[sq]){const n=st.cd[C.isW(p)?'w':'b'][C.typ(p)==='æ'?'h':'t'];if(n)extra+=`<b class="wait" title="พักอยู่ ใช้สกิลได้อีกครั้งหลัง ${n} ตา">${n}</b>`}
+    if(p&&v.kd&&(C.typ(p)==='æ'||C.typ(p)==='ü')&&!st.nu[sq]){const n0=st.cd[C.isW(p)?'w':'b'][C.typ(p)==='æ'?'h':'t'],n=n0===3&&C.typ(p)==='ü'&&C.awk(st,sq)?0:n0;if(n)extra+=`<b class="wait" title="พักอยู่ ใช้สกิลได้อีกครั้งหลัง ${n} ตา">${n}</b>`}
     if(p&&v.kd&&st.nu[sq]){cls+=' nul';extra+=`<i class="nulm" title="ถูก Equinox ล้างพลัง ใช้สกิลไม่ได้ตลอดเกม">${eqSign('yin')}</i>`}
     if(p&&v.kd&&C.typ(p)==='ë'&&!st.nu[sq]&&C.awake(st.qx[C.isW(p)?'w':'b'])&&!st.qx[C.isW(p)?'w':'b'].z)cls+=' eqaw'+(C.zeroReady(st,C.isW(p)?'w':'b',sq)?' eqrd':'');
     if(p&&v.kd&&C.shielded(v,b,sq))extra+=`<i class="shd" title="พาลาดินคุ้มกัน กินไม่ได้">${SHIELD}</i>`;
-    if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':'');extra+=`<i class="vdm" title="${st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
+    if(p&&v.kd&&st.vd[sq]){cls+=' voided'+(st.vd[sq]===2?' vd2':st.vd[sq]===3?' vd3':'');extra+=`<i class="vdm" title="${st.vd[sq]===3?'Awakened: ตายครั้งแรกกลับเป็นร่างเดิม':st.vd[sq]===2?'Void จากการเลื่อนขั้น เป็น Void Knight ไม่ได้':'Void'}"></i>`}
+    if(p&&v.kd&&C.awk(st,sq))cls+=' awk';
     if(p&&v.kd&&C.typ(p)==='k'){const x=monOf(p,sq);
       if(x.t==='j'&&st.jl[C.isW(p)?'w':'b'])extra+=`<b class="kt jc" title="เชลยในคุก">${st.jl[C.isW(p)?'w':'b'].length}</b>`;
       if(x.t==='f')extra+=`<b class="kt vm fs${x.l===2?' l2':''}" title="${KINGS.f.name} ชีวิตที่ ${x.l}">${3-x.l}</b>`;
-      else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`}
+      else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`+popMark(st,C.isW(p)?'w':'b',x)}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
     if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
     if(p&&p!=='{'&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
@@ -1279,7 +1326,7 @@ function boardMarks(){
     return out;
   }
   for(const m of G.legal){
-    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRNTHFSEXCUYVOZlQ'.includes(m.flag))continue;
+    if(m.from!==sel||m.flag==='a'||m.flag==='m'||m.flag==='i'||m.flag==='p'||m.flag==='z'||m.flag==='u'||m.flag==='f'||m.flag==='D'||m.flag==='A'||'WPLRNTHFSEXCUYVOZlQK'.includes(m.flag))continue;
     const f=m.flag;
     out.set(tgtOf(m),f==='B'?'tgt stab':f==='s'?'tgt shoot':f==='r'||f==='g'||f==='M'?'tgt raise':f==='t'||f==='x'||f==='o'?'tgt stab':f==='h'||f==='w'?'tgt warp':(m.captured?'tgt cap':'tgt')+(m.sw?' swk':''));
     if(f==='t'&&m.capSq>=0)out.set(m.capSq,'tgt stab');
@@ -1479,8 +1526,8 @@ function peekHTML(el){
   if(C.shielded(G.v,st.board,q))b.push('<b>พาลาดินคุ้มกันอยู่</b> ตัวนี้กินไม่ได้ ต้องกินพาลาดินก่อน');
   if(st.fl[q]&1)b.push('<b>ธงรับ</b>: กินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ');if(st.fl[q]&2)b.push('<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง');
   if(st.fu[q])b.push('<b>จุดชนวนแล้ว!</b> จะระเบิด 3x3 หลังเราเดินตานี้ หมากเราที่ติดถังหนีได้แค่ 1 ช่อง');
-  if(st.nu[q])b.push('<b>ถูกล้างพลัง</b> ใช้สกิลไม่ได้แล้ว');if(st.fz[q])b.push(`<b>เดินไม่ได้อีก ${st.fz[q]} ตา</b>`);if(st.vd[q]&&t!=='v')b.push('<b>ติด Void</b>');
-  if(PEEK[t])b.push(PEEK[t]);else if(u)b.push('<b>เดิน:</b> '+u.move,'<b>สกิล:</b> '+u.skill);
+  if(st.nu[q])b.push('<b>ถูกล้างพลัง</b> ใช้สกิลไม่ได้แล้ว');if(st.fz[q])b.push(`<b>เดินไม่ได้อีก ${st.fz[q]} ตา</b>`);if(st.vd[q]&&st.vd[q]!==3&&t!=='v')b.push('<b>ติด Void</b>');
+  if(st.board[q]&&C.awk(st,q))b.unshift(awkSay(st,q));if(PEEK[t])b.push(PEEK[t]);else if(u)b.push('<b>เดิน:</b> '+u.move,'<b>สกิล:</b> '+u.skill);
   el.className='skill-card peek';el.innerHTML=`<div class="sk-ic">${pieceSVG(p,q)}</div><div class="sk-txt"><b>${kg?u.name:TYPE_NAME[t]} <small>ฝ่ายตรงข้าม</small></b><span>${trio()?trioSay(b.join('<br>')):b.join('<br>')}</span></div>`;
 }
 /* phones: the card is fixed to the bottom, so the page moves up when it would cover the board (or a lesson's text), as far as the board's top edge;
@@ -1500,8 +1547,8 @@ function skillHTML(){
   const kg=t==='k'&&G.v.kd?monOf(p,sel):null,kup=!!kg&&kg.t!=='k',rst=!!st.sb&&st.sb.q===sel; /* rst: it has moved this turn already */
   const vdp=G.v.kd&&p&&st.vd[sel],fzn=G.v.kd&&p?st.fz[sel]:0,hld=G.v.kd&&p&&st.pz[C.isW(p)?'b':'w']>=0&&cheb(st.pz[C.isW(p)?'b':'w'],sel)<=1,flg=G.v.kd&&p&&st.fl?st.fl[sel]:0,ext=G.v.kd&&st.ext>=0&&st.ext===sel;
   const bnd=G.v.kd&&p&&st.cn&&st.board[sel]?(x=>x?x[3]:-1)(C.chainsOf(st).find(x=>x[2]===st.id[sel]&&(x[0]==='w')!==C.isW(p))):-1; /* the enemy chain that holds this piece */
-  const nul=G.v.kd&&p&&!!st.nu[sel],lure=G.v.kd&&p&&!!st.board[sel]&&C.taunted(st).includes(sel);
-  if(!G.v.kd||!p||!canAct()||!('aczsuwylivtmjgdefohxçøöëæïü'.includes(t)||nul||lure||bnd>=0||C.fused(st,sel)||st.tk[sel]||lf||kup||vdp||fzn||hld||flg||ext||rst)){el.hidden=true;return}
+  const nul=G.v.kd&&p&&!!st.nu[sel],ak=G.v.kd&&p&&!!st.board[sel]&&C.awk(st,sel),lure=G.v.kd&&p&&!!st.board[sel]&&C.taunted(st).includes(sel);
+  if(!G.v.kd||!p||!canAct()||!('aczsuwylivtmjgdefohxçøöëæïü'.includes(t)||nul||ak||lure||bnd>=0||C.fused(st,sel)||st.tk[sel]||lf||kup||vdp||fzn||hld||flg||ext||rst)){el.hidden=true;return}
   el.hidden=false;
   const mv=f=>G.legal.some(m=>m.from===sel&&m.flag===f),nm=s=>C.sqName(G.v,s);
   let body='',btns='';
@@ -1524,7 +1571,7 @@ function skillHTML(){
   else if(t==='t'){
     const n=st.tr[st.turn].length;
     if(G.mode2==='trap'){body='แตะช่องว่างติดตัวเพื่อวางกับดัก (ใช้ 1 ตา) ศัตรูจะรู้แค่ว่าวางแล้ว';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-    else{body=`เดินและกิน 1 ช่องแบบ + กับดักที่วางอยู่ <b>${n} จาก 2</b> ศัตรูที่เหยียบหรือวิ่งผ่านติด 2 ตา โดนซ้ำตายทันที`;
+    else{body=`เดินและกิน 1 ช่องแบบ + กับดักที่วางอยู่ <b>${n} จาก ${ak?3:2}</b> ศัตรูที่เหยียบหรือวิ่งผ่านติด 2 ตา โดนซ้ำตายทันที`;
       btns=`<button class="btn primary" data-sk="trap"${mv('T')?'':' disabled'}>วางกับดัก</button>`}
   }
   else if(t==='g'){
@@ -1543,7 +1590,7 @@ function skillHTML(){
     else{body='เดินและกิน 1 ช่องรอบตัว เหวี่ยงพวกเราที่ติดกันข้ามหัวไปทิศตรงข้าม: 1 แต้มไป 4 ช่อง 2 ถึง 3 แต้มไป 3 ช่อง 4 ถึง 5 แต้มไป 2 ช่อง'+(n?' <b>เพิ่งเหวี่ยงไป ตานี้ต้องพัก</b>':mv('l')?'':' <b>ตานี้ยังไม่มีอะไรให้เหวี่ยง</b>');btns=`<button class="btn primary" data-sk="thr"${mv('l')?'':' disabled'}>เหวี่ยง</button>`}
   }
   else if(t==='ü'){
-    const n=st.cd[st.turn].t,ok=i=>G.legal.some(m=>m.from===sel&&m.flag==='Q'&&m.slot===i);
+    const n0=st.cd[st.turn].t,n=ak&&n0===3?0:n0,ok=i=>G.legal.some(m=>m.from===sel&&m.flag==='Q'&&m.slot===i);
     if(G.mode2==='trn'){const B=(i,x)=>`<button class="btn${G.callK===i?' on':''}" data-sk="trn${i}" aria-pressed="${G.callK===i}"${ok(i)?'':' disabled'}>${x}</button>`;
       body=G.callK<0?'เลือกทิศที่จะหมุน ลูกศรจะบอกว่าใครไปอยู่ตรงไหน (ใช้ 1 ตา)':'ลูกศรฟ้าคือพวกเรา ลูกศรแดงคือศัตรู พอใจแล้วกดหมุนเลย';
       btns=B(3,'ทวนเข็ม 2')+B(1,'ทวนเข็ม 1')+B(0,'ตามเข็ม 1')+B(2,'ตามเข็ม 2')+`<button class="btn" data-sk="cancel">ยกเลิก</button><button class="btn primary" data-sk="trngo"${G.callK<0?' disabled':''}>หมุนเลย</button>`}
@@ -1556,10 +1603,10 @@ function skillHTML(){
   else if(t==='h'){const n=G.legal.filter(m=>m.from===sel&&m.captured).length;body='เดินตรง 1 ถึง 3 ช่องแต่กินไม่ได้ ยิงศัตรูในแนวตรงที่ห่างไม่เกิน 7 ช่อง เมื่อมีหมากเราคั่นอยู่ตัวเดียว แล้วไปยืนช่องนั้น'+(n?` <b>ตอนนี้ยิงได้ ${n} เป้า</b>`:' <b>ตอนนี้ยังไม่มีเป้า</b>')}
   else if(t==='x')body='เดินและกินแนวตรง 1 ถึง 3 ช่อง ช่องที่ออกมาและช่องที่กลิ้งผ่านติดไฟ 1 ตา หมากศัตรูเข้าหรือวิ่งผ่านไม่ได้ (ยกเว้นตัวที่กระโดดกับคิง)';
   else if(t==='ç'){
-    const L=C.chainsOf(st).find(x=>x[3]===sel),q=L?C.whereIs(st,st.turn==='w'?'b':'w',L[2]):-1;
+    const L=C.chainsOf(st).filter(x=>x[3]===sel).map(x=>C.whereIs(st,st.turn==='w'?'b':'w',x[2])).filter(x=>x>=0),q=L.length?L[0]:-1;
     if(G.mode2==='chain'){body='แตะศัตรูที่จะผูก (ห่างไม่เกิน 3 ช่อง ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-    else{body='เดินและกิน 1 ช่องรอบตัว '+(q>=0?`ผูกอยู่กับ <b>${TYPE_NAME[C.typ(st.board[q])]} ${nm(q)}</b> ห่าง ${cheb(sel,q)} ช่อง (เกิน 4 โซ่ขาด) โซ่ตายเมื่อไร มันตายด้วย`:'<b>ยังไม่ได้ผูกใคร</b> ผูกศัตรูในระยะ 3 ช่อง แล้วถ้าโซ่ตาย มันตายตามทันที');
-      btns=`<button class="btn primary" data-sk="chain"${mv('C')?'':' disabled'}>${q>=0?'เปลี่ยนตัวที่ผูก':'ผูกวิญญาณ'}</button>`}
+    else{body='เดินและกิน 1 ช่องรอบตัว '+(q>=0?`ผูกอยู่กับ ${L.map(x=>`<b>${TYPE_NAME[C.typ(st.board[x])]} ${nm(x)}</b> ห่าง ${cheb(sel,x)} ช่อง`).join(' และ ')} (เกิน 4 โซ่ขาด) โซ่ตายเมื่อไร มันตายด้วย`:'<b>ยังไม่ได้ผูกใคร</b> ผูกศัตรูในระยะ 3 ช่อง แล้วถ้าโซ่ตาย มันตายตามทันที');
+      btns=`<button class="btn primary" data-sk="chain"${mv('C')?'':' disabled'}>${ak&&L.length===1?'ผูกตัวที่ 2':q>=0?'เปลี่ยนตัวที่ผูก':'ผูกวิญญาณ'}</button>`}
   }
   else if(t==='ë'){
     const x=st.qx[st.turn],seen=eqSeen(),aw=C.awake(x),B=(k,g,f,n,left)=>`<button class="btn${f==='Z'?' zero':' primary'}" data-sk="${k}"${mv(f)?'':' disabled'}>${eqSign(g)}<span>${n}</span><small>${left}</small></button>`,no='<button class="btn" data-sk="cancel">ยกเลิก</button>';
@@ -1649,16 +1696,19 @@ function skillHTML(){
         btns=`<button class="btn primary" data-sk="wall"${mv('f')?'':' disabled'}>วางกำแพง</button>`}
     }
     else if(G.mode2==='void'){body=x.t==='f'?'แตะหมากข้างตัวที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน)':'แตะหมากฝั่งเราตัวไหนก็ได้ที่จะทำให้เป็น Void (ใช้ 1 ตา ยกเว้นควีน แอสซาซิน หมากคืนชีพ)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
-    else if(G.mode2==='call'){body=G.callK<0?'แตะ Void Knight ที่จะเรียกมาข้างโมนาร์ค':'แตะช่องว่างรอบโมนาร์คเพื่อวาง Void Knight (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
+    else if(G.mode2==='call'){body=G.callK<0?`แตะ Void Knight ${st.ms[st.turn].lv?'หรือตัวที่ตื่นแล้ว':''}ที่จะเรียกมาข้างโมนาร์ค`:'แตะช่องว่างรอบโมนาร์คเพื่อวาง Void Knight (ใช้ 1 ตา)';btns=`<button class="btn" data-sk="cancel">ยกเลิก</button>`}
     else{
-      const callB=(x.t==='f'||x.l===2)?`<button class="btn" data-sk="call"${G.legal.some(m=>m.flag==='u')?'':' disabled'}>เรียก Void Knight${x.c?` (อีก ${x.c} ตา)`:''}</button>`:'';
+      const callB=(x.t==='f'||x.l===2)?`<button class="btn" data-sk="call"${G.legal.some(m=>m.flag==='u')?'':' disabled'}>เรียก Void Knight${x.c?` (อีก ${x.c} ตา)`:''}</button>`:'',M=st.ms[st.turn];
       const voidB=G.legal.some(m=>m.flag==='z')||(x.t==='v'&&x.l<3)||(x.t==='f'&&x.l===1)?`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`:'';
       if(x.t==='f')body=x.l===2?'FATE SEALER ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้':`FATE SEALER ชีวิตแรก: เดินและกินแบบควีนไกล <b>${5+x.r}</b> ช่อง กินได้ไม่จำกัด ไม่ถูกรุก ใครกินมันตายตาม ทำ Void ได้อีก <b>${x.n}</b> ตัว`;
-      else if(x.l===1)body=(x.e&&!(x.r&1)?`<b>${x.r?'Void ตายหมด! เลือกใหม่ได้ 1 ตัว ':'ต้องเลือก'}ภายใน ${x.e} ตา</b> ไม่งั้นได้ตัวที่ใกล้ที่สุด `:'')+'Void Monarch <b>เฟส 1 ถูกผนึก</b>: '+stanceTxt(x)+' ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ 2 ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight แล้วให้ Void Knight ฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r&1?x.e:0,2)+'/2)'
+      else if(x.l===1)body=(x.e&&!(x.r&1)?`<b>${x.r?'Void ตายหมด! เลือกใหม่ได้ 1 ตัว ':'ต้องเลือก'}ภายใน ${x.e} ตา</b> ไม่งั้นได้ตัวที่ใกล้ที่สุด `:'')+'Void Monarch <b>เฟส 1 ถูกผนึก</b>: '+stanceTxt(x)+' ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ '+C.voidMax(st,st.turn)+' ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight '+(M.lv?'หรือตื่นเป็น Awakened ':'')+'แล้วให้มันฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r&1?x.e:0,2)+'/2)'
         +(x.r===3?' <b>ถ้า Void ตายหมดอีก จะหมดพลัง</b>':'')+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
       else if(x.l===2)body='Void Monarch <b>เฟส 2 พลังกลับมา</b>: เดินและกินแบบควีนไกล 5 ช่อง ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน Void Knight หมดเมื่อไรเข้าเฟส 3'+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
       else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: '+stanceTxt(x)+' ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
-      btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':voidB+callB;
+      const P=x.t==='v'&&M.lv>2&&!M.u&&x.l<3?C.population(st,st.turn):null,armyB=P&&x.l===2?`<button class="btn army" data-sk="army"${mv('K')?'':' disabled'}>Void Army${P.ready?'':` <small>อีก ${P.need-P.dead} ตัว</small>`}</button>`:'';
+      if(x.t==='v'&&M.a)body=`<b class="awt">VOID ARMY</b> หมากเราตื่นทุกตัว เหลืออีก <b>${M.a}</b> ตา `+body;
+      else if(P)body+=` <b>Population ${P.left}</b> `+(P.ready?x.l===2?'เรียก Void Army ได้แล้ว: หมากเราตื่นทุกตัว 3 ตา (เกมละครั้ง ใช้ 1 ตา)':'ครบแล้ว ปลดผนึกเมื่อไรเรียก Void Army ได้':`ศัตรูตายอีก ${P.need-P.dead} ตัวจึงเรียก Void Army ได้`);
+      btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':armyB+voidB+callB;
     }
   }
   else if(t==='v')body=`เดิน 1 ช่องรอบตัว หรือตรง 2 ช่อง (ข้ามหมากไม่ได้) ตายครั้งแรกจะกลับเป็น${TYPE_NAME[C.OGT[st.og[sel]]||'p']} (ยังติด Void) และตัวที่กินอยู่กับที่`;
@@ -1667,8 +1717,9 @@ function skillHTML(){
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร ตัวที่คืนชีพกินหมากที่แต้มสูงกว่าตัวมันเองไม่ได้';
   else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
   if(flg&&!ext)body+=(body?' ':'')+(flg&1?'<b>ธงรับ</b>: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ':'')+(flg&2?'<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน)':'');
-  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะกลายเป็น Void Knight')+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
+  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':st.vd[sel]===3?awkSay(st,sel):'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะ'+(C.canAwk(st,st.turn,t)?`ตื่นเป็น Awakened ${AWAKE[t][0]}: ${AWAKE[t][1]}`:'กลายเป็น Void Knight'))+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
+  if(ak&&st.vd[sel]!==3)body=awkSay(st,sel)+(body?'<br>'+body:'');
   if(trio()){body=trioSay(body);if(rst&&!ext&&st.cmd===-1)body='<b>เดินไปแล้วในตานี้</b> ครั้งที่ 2 ต้องใช้หมากตัวอื่น'+(body?' '+body:'');else if(kup&&st.sb&&C.POWER[st.sb.f])body='<b>ตานี้ใช้สกิลราชาไปแล้ว</b> เดินได้อย่างเดียว '+body}
   if(hld)body='<b>ถูกขังใน Prism</b> ตานี้ขยับ กิน หรือใช้สกิลไม่ได้';
   else if(fzn)body=`<b>${lawHeld(sel)?'ถูกกฎห้าม':'ถูกตรึง'}</b> เดินไม่ได้อีก <b>${fzn}</b> ตา และไม่คุมช่อง`+(body?' '+body:'');
@@ -1677,7 +1728,7 @@ function skillHTML(){
   if(lure)body+=(body?' ':'')+'<b>ถูกสายล่อฟ้าล่อ</b> ตานี้กินได้แค่สายล่อฟ้า เดินไปช่องว่างได้ตามปกติ';
   if(st.tk[sel])body+=(body?' ':'')+'<b>เคยติดกับดักแล้ว</b> โดนอีกครั้งตายทันที';
   el.classList.toggle('lum',!!kup&&kg.t==='l');el.classList.toggle('eqx',t==='ë'&&!nul);el.classList.toggle('tstile',G.mode2==='trn');
-  el.innerHTML=`<div class="sk-ic">${pieceSVG(p,sel)}</div><div class="sk-txt"><b>${kup?KINGS[kg.t].name:TYPE_NAME[t]}${G.tc?`<i class="clock mini" data-c="${st.turn}"></i>`:''}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
+  el.innerHTML=`<div class="sk-ic">${pieceSVG(p,sel)}</div><div class="sk-txt"><b>${kup?KINGS[kg.t].name:ak?`Awakened ${AWAKE[t][0]}`:TYPE_NAME[t]}${G.tc?`<i class="clock mini" data-c="${st.turn}"></i>`:''}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
 $('#skillCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-sk]');if(!b||!canAct())return;
@@ -1702,6 +1753,7 @@ $('#skillCard').addEventListener('click',e=>{
   else if(LUM[k]){G.mode2=k;G.sum=[]}
   else if(k==='lgo'){lumGo();return}
   else if(k==='flagD'||k==='flagA'){G.mode2=k}
+  else if(k==='army'){const m=G.legal.find(x=>x.flag==='K'&&x.from===G.sel);if(m){play(m);return}}
   else if(k==='order'){const m=G.legal.find(x=>x.flag==='G'&&x.from===G.sel);if(m){play(m);return}}
   else if(k==='call'){G.mode2='call';G.callK=-1}
   else if(k==='rest'){const m=G.legal.find(x=>x.flag==='p'&&x.from===G.sel);if(m){play(m);return}}
@@ -1897,17 +1949,18 @@ function describe(m,mover,san,prev,score,ev0){
     if(sp==='s')add(pick([`นักธนู${S}ยิงโดน${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`ลูกธนูพุ่งเข้าเป้า! ${TH[capT]}${O}ล่วงแล้ว`]),capV>=5?3:2);
     else if(sp==='g'){const raised=G.st.board[m.to],rt=raised?C.typ(raised):'u';add(pick([`เนโครแมนเซอร์${S}ปลุกศพที่ ${SQ(m.to)} ขึ้นมาเป็น${TH[rt]}!`,`ศพลุกขึ้นมาแล้ว! ${TH[rt]}ของ${S}อยู่ได้ 3 ตา`]),VAL[rt]>=3?2:1)}
     else if(sp==='r'){const rt=capT==='p'||capT==='u'||capV>=5?'u':capT;add(rt==='u'?pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาเป็นทหารของตัวเองถาวร!`,`คืนชีพ! ${TH[capT]}${O}กลายเป็นทหาร${S}ไปแล้ว`]):pick([`เนโครแมนเซอร์${S}ปลุก${TH[capT]}${O}ขึ้นมาสู้ให้ตัวเองถาวร!`,`คืนชีพ! ${TH[capT]}${O}ลุกขึ้นมาเป็นฝั่ง${S}แล้ว`]),capV>=5?3:2)}
-    else if(sp==='t')add(m.cap1?`พลหอก${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`พลหอก${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
+    else if(sp==='t'&&!shot(m))add(m.cap1?`พลหอก${S}แทงทะลุสองตัว! ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}ล่วงพร้อมกัน`:`พลหอก${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)}!`,m.cap1||capV>=5?3:2);
     else if(sp==='m')add(`ซัมมอนเนอร์${S}วาปพวกมาข้างตัว ${m.sum[2]>=0?2:1} ตัว!`,2);
     else if(sp==='a')add(`นักธนู${S}จับคู่กับ${TH[C.typ(G.st.board[m.to])]}แล้ว ระวังลูกธนู!`,1);
     else if(sp==='h')add(`นักธนู${S}วาปกลับบ้าน`,1);
     else if(sp==='w')add(`เนโครแมนเซอร์${S}วาปไปจุดที่มีการตายล่าสุดที่ ${SQ(m.to)}!`,2);
     else if(sp==='i')add(pick([`แอสซาซิน${S}หายตัวไปแล้ว! ระวังให้ดี`,`แอสซาซิน${S}ล่องหน! ไม่มีใครรู้ว่ามันจะโผล่มาที่ไหน`]),2);
     else if(sp==='v')add(pick([`มีบางอย่างเคลื่อนไหวในเงา...`,`แอสซาซิน${S}ย่องเงียบ ๆ`]),0);
-    else if(sp==='j')add(`${pc}ฟัน Void Knight${O}! แต่มันกลับร่างเป็น${TH[C.typ(G.st.board[m.to])]}และยังติด Void`,2);
-    else if(sp==='u')add(`โมนาร์ค${S}เรียก Void Knight มาข้างตัวที่ ${SQ(m.to)}`,1);
-    else if(sp==='d'&&C.kof(G.st,opp,'v'))add(`${pc}ฟัน Void Monarch${O}! แต่ถูกตรึง 2 ตา และ Void Knight${O}สลายไปแทน`,3);
+    else if(sp==='j')add(ev0&&ev0.mn&&ev0.mn.shed.length?`${pc}ฟัน${TH[C.typ(G.st.board[m.to])]}${O}ที่ตื่นแล้ว! มันเสียแค่ร่าง Awakened ยังไม่ตาย`:`${pc}ฟัน Void Knight${O}! แต่มันกลับร่างเป็น${TH[C.typ(G.st.board[m.to])]}และยังติด Void`,2);
+    else if(sp==='u')add(`โมนาร์ค${S}เรียก${TH[C.typ(m.piece)]}มาข้างตัวที่ ${SQ(m.to)}`,1);
+    else if(sp==='d'&&C.kof(G.st,opp,'v'))add(`${pc}ฟัน Void Monarch${O}! แต่ถูกตรึง 2 ตา และ${TH[ev0&&ev0.sac?C.typ(ev0.sac[1]):'v']}${O}สลายไปแทน`,3);
     else if(sp==='d')add(pick([`${pc}ฟัน FATE SEALER${O}! แต่ตัวเองสลายไปในความว่างเปล่า`,`FATE SEALER${O}เสียชีวิตแรก และลากหมาก${S}ที่กินมันไปด้วย!`]),3);
+    else if(sp==='K')add(pick([`VOID ARMY! กองทัพ${S}ตื่นขึ้นพร้อมกันทั้งกระดาน!`,`All hail! หมาก${S}ทุกตัวลุกขึ้นในร่าง Awakened!`]),3);
     else if(sp==='W')add(m.cap1?`Blinding Witness! Luminosity${S}ลบ${TH[C.typ(m.cap1)]}และ${TH[capT]}${O}หายไปในแสงเดียว!`:`Blinding Witness! ${TH[capT]}${O}หายไปในแสงของ Luminosity${S}!`,3);
     else if(sp==='R')add(pick([`Brilliance! ลำแสงของ Luminosity${S}เผา${TH[capT]}${O}ที่ ${SQ(m.to)}!`,`แสงทะลุกระดาน! ${TH[capT]}${O}ที่ ${SQ(m.to)} ไม่เหลืออะไรเลย!`]),3);
     else if(sp==='N')add(`Annihilate! Luminosity${S}แทง${TH[capT]}${O}ที่ ${SQ(m.to)} โดยไม่ขยับจากที่`,capV>=5?3:2);
@@ -1960,6 +2013,8 @@ function describe(m,mover,san,prev,score,ev0){
     else if(sp==='p'&&C.typ(m.piece)==='y')add(pick([`บาบาเลี่ยน${S}หยุดคลั่ง พักหายใจ`,`บาบาเลี่ยน${S}ยั้งมือไว้ก่อน`]),1);
     if(G.trap){const X=TH[C.typ(G.trap.piece)]+S;add(G.trap.dead?`${X}โดนกับดักซ้ำสอง! ตายคาที่!`:pick([`แกร๊ก! ${X}ติดกับดักที่ ${SQ(G.trap.sq)}! ขยับไม่ได้ 2 ตา`,`${X}เหยียบกับดักเข้าเต็มๆ!`]),3)}
     for(const e of ev0&&ev0.eq||[]){const X=side(e.c);if(e.woke)add(pick([`EQUINOX AWAKENED! Equinox ${X}ตื่นแล้ว!`,`ครบสามสกิล! Equinox ${X}ตื่นขึ้นมาแล้ว!`]),3);else if(e.rd)add(`Equinox ${X}ผ่านบททดสอบครบแล้ว! The Zero พร้อมยิง!`,3)}
+    if(ev0&&ev0.mn&&ev0.mn.woke>=0){const x=TH[C.typ(G.st.board[ev0.mn.woke])];add(pick([`${x}${S}ตื่นแล้ว! ร่าง Awakened ปรากฏตัวที่ ${SQ(ev0.mn.woke)}!`,`พื้นแตกเป็นทาง! ${x}${S}ลุกขึ้นมาในร่าง Awakened!`]),3)}
+    if(ev0&&ev0.mn&&ev0.mn.over)add(`Void Army ของ${side(ev0.mn.over)}หมดเวลาแล้ว กองทัพกลับร่างเดิม`,1);
     if(ev0&&ev0.crown)add(pick([`ถึงแถวสุดท้ายแล้ว! หมากฮอส${S}กลายเป็นฮอส!`,`ซ้อนสองชั้น! ฮอสตัวใหม่ของ${S}วิ่งทแยงได้ทั้งกระดานแล้ว!`]),3);
     for(const d of ev0&&ev0.drag||[]){const x=TH[C.typ(d.piece)]+side(d.side);add(d.dead?pick([`โซ่วิญญาณตาย ลาก${x}ลงไปด้วย!`,`ตายคู่! ${x}ถูกโซ่ดึงลงไปต่อหน้าต่อตา!`]):`โซ่วิญญาณตาย แต่${x}รอดมาได้!`,3)}
     if(ev0&&ev0.lure&&!capT)add(pick([`สายล่อฟ้า${S}เรียกฟ้าลงมา! ${TH[C.typ(G.st.board[ev0.lure[0].b])]}${O}กินตัวอื่นไม่ได้แล้ว!`,`${TH[C.typ(G.st.board[ev0.lure[0].b])]}${O}โดนล่อเข้าให้! ละสายตาจากสายล่อฟ้าไม่ได้เลย`]),1);
@@ -2101,10 +2156,11 @@ const PH={burst:550,fade:200,gap:900};
 /* Luminosity's skills take their time (ms). Prism's crystals land PZ.step apart, the great one PZ.last after the first, at any speed, as in its sound */
 const EQ_SAY={Y:['yang','THE POSITIVE','The Positive, that you\'ve taken'],V:['heng','THE EQUINOX','The Equinox, Everything from everywhere, even from nothing'],O:['yin','THE NEGATIVE','The Negative, that you\'ve granted'],Z:['wu','THE ZERO','And you, now having it all, bring yourself close to The ZERO'],w:['heng','EQUINOX AWAKENED','THE FINAL TRIAL']};
 const LURE_MS=560; /* a rod's sparks to those it taunts */
-const SKILL_MS={l:1150,Q:900,Y:1900,O:1800,V:3500,Z:3500,U:880,C:900,X:980,S:760,E:760,H:680,W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
+const SKILL_MS={K:2300,l:1150,Q:900,Y:1900,O:1800,V:3500,Z:3500,U:880,C:900,X:980,S:760,E:760,H:680,W:1520,R:1520,N:1440,L:920,P:1040},PZ={step:70,last:740};
+const ARISE_MS=1500,SHED_MS=900; /* a piece awakens; it loses its Awakened form */
 const WAKE_MS=2600,wakeAt=p=>p.delay+p.dur*1.12; /* Equinox awakening, after the skill that did it */
 const skillTail=(f,dur)=>f==='V'||f==='Z'?dur*1.2:f==='Y'||f==='O'?dur*1.3:f==='P'?dur*.4+PZ.last+420:f==='W'?dur*1.6:SKILL_MS[f]?dur*1.3:0;
-const SHOT_MS=900,shot=m=>m.flag==='c'&&C.typ(m.piece)==='h'&&!!m.captured; /* a cannon taking: the ball flies first, then the cannon follows */
+const SHOT_MS=900,shot=m=>(m.flag==='c'||m.flag==='t')&&C.typ(m.piece)==='h'&&!!m.captured; /* a cannon taking: the ball flies first, then the cannon follows */
 const jumpMs=m=>210+270*m.caps.length; /* a draughtsman: one hop after another */
 const PIN_AT=90,pinAt=p=>p.delay+p.dur*.86+PIN_AT,JAIL_MS=1000; /* the plates close on a flanked piece; a caged one is carried off to its king */
 const DRAG_AT=130,dragAt=p=>p.delay+p.dur*.86+DRAG_AT+(p.pinch?330:0)+(p.boom?BOOM_AT+120:p.land?LAND_AT:0); /* when a dead chain pulls down what it held */
@@ -2155,6 +2211,8 @@ const Show={timers:[],lastZoom:-99,
     for(const x of p.free||[])this.unlink(x,delay+dur*.8);
     for(const e of boardEl.querySelectorAll('.chl'))if(f==='C'?+e.dataset.a===m.from:[+e.dataset.a,+e.dataset.b].includes(m.to)){if(f==='C')this.bindc(e,p);else e.animate([{opacity:0},{opacity:0,offset:.86},{}],{duration:delay+dur})}
     if(p.woke)this.awaken(p.woke.sq,wakeAt(p));
+    if(p.mn)this.void(p);
+    if(f==='K')return;
     if('YVOZ'.includes(f||'-')){this.eqx(p);if(ev.mate)this.topple(delay+dur+350);return}
     if(p.lure)this.bolts(p.lure,delay+dur*(p.drop?0:.9));
     if(f==='S'){this.rocket(m,dur,delay);return}
@@ -2340,6 +2398,77 @@ const Show={timers:[],lastZoom:-99,
     s.go(s.put(s.el,x,y,1,'<path d="M0-2.600L.13-.3 1.700 0 .13.3 0 2.600-.13.3-1.700 0-.13-.3z"/>','star'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1.1)',offset:.2},{opacity:0,transform:'scale(.2,1.2)'}],D*.36,hit);
     s.bits(x,y,18,D*.34,hit,2.2);this.later(()=>this.shake(),hit);
     const e=pieceEl(sq);if(e)e.animate([{transform:'none',filter:'none'},{transform:'scale(1.5) translateY(-6%)',filter:'brightness(1.9)',offset:.25},{transform:'none',filter:'none'}],{duration:900,delay:hit,easing:'ease-out'});
+  },
+  /* ---- Mastery of the Void Monarch. fx draws in square units: low lies on the ground under the pieces, top over them ---- */
+  void(p){
+    const{mn,m,dur,delay}=p,at=delay+dur*.86;
+    if(mn.army){this.army(m,mn.army,dur,delay);return}
+    if(mn.woke>=0)this.arise(mn.woke,at);
+    for(const[q,x]of mn.shed)this.shed(q,x,m.flag==='j'?delay+dur*.4:at);
+    for(const q of mn.gone){const h=sqEl(q),e=pieceEl(q);if(!h||!e||mn.shed.some(x=>x[0]===q))continue;const g=document.createElement('div');g.className='capghost awkg';g.innerHTML=awkSVG(G.st.board[q]);h.appendChild(g);
+      e.animate([{opacity:0},{opacity:0}],{duration:at+120});g.animate([{opacity:1},{opacity:1,offset:at/(at+520)},{opacity:0}],{duration:at+520,fill:'forwards'}).onfinish=()=>g.remove()}
+  },
+  voidStage(life){
+    const W=G.v.W,H=G.v.H,NS='http://www.w3.org/2000/svg',mk=c=>{const e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.setAttribute('class','vfx '+c);e.setAttribute('aria-hidden','true');boardEl.appendChild(e);return e},low=mk('low'),top=mk('top');
+    setTimeout(()=>{low.remove();top.remove()},life);
+    const add=(h,t,o,cls)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(cls)e.setAttribute('class',cls);h.appendChild(e);return e},go=(e,k,d,t,ez)=>e.animate(k,{duration:Math.max(60,d),delay:t,easing:ez||'ease-out',fill:'both'}),at=q=>{const d=disp(q);return[d%W+.5,((d/W)|0)+.5]};
+    /* a crack in the board from x y to X Y, dark with a bright core; it opens from its first end and closes again */
+    const crack=(x,y,X,Y,d,t,w=1)=>{
+      const L=Math.hypot(X-x,Y-y)||1,n=Math.max(3,Math.round(L*4.5)),nx=(y-Y)/L,ny=(X-x)/L;let D=`M${x} ${y}`;for(let i=1;i<=n;i++){const k=i/n,o=i===n?0:(Math.random()-.5)*.26;D+=`L${(x+(X-x)*k+nx*o).toFixed(3)} ${(y+(Y-y)*k+ny*o).toFixed(3)}`}
+      for(const[c,z]of[['ck',.13],['cg',.045]])go(add(low,'path',{d:D,pathLength:1,'stroke-width':z*w},c),[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.28},{strokeDashoffset:0,opacity:1,offset:.68},{strokeDashoffset:0,opacity:0}],d,t);
+    };
+    const bits=(x,y,n,d,t)=>{for(let i=0;i<n;i++){const R=Math.random,a=.03+R()*.05,X=x+(R()-.5)*.6,u=.7+R()*.9,s=(R()-.5)*.7;go(add(top,'path',{d:`M${X} ${y-a*1.7}l${a} ${a*1.7}-${a} ${a*1.7}-${a}-${a*1.7}z`},i%3?'vb':'vb l'),[{opacity:0,transform:'none'},{opacity:1,transform:`translate(${s*.3}px,${-u*.3}px)`,offset:.25},{opacity:0,transform:`translate(${s}px,${-u}px) rotate(${s*300}deg) scale(.4)`}],d*(.7+R()*.5),t+i*22)}};
+    return{W,H,low,top,add,go,at,crack,bits};
+  },
+  /* a piece keeps its old look until t, then stands there awakened: it is lifted, whitens out and drops back in the colours of the Void */
+  don(q,t,big){
+    const h=sqEl(q),e=pieceEl(q),p=G.st.board[q];if(!h||!e||!p)return;const now=e.innerHTML;h.classList.remove('awk');e.innerHTML=rawSVG(p,skinOf(p));
+    this.later(()=>{if(!e.isConnected)return;h.classList.add('awk');e.innerHTML=now},t+170);
+    const z=big?1.32:1.2;this.later(()=>{if(e.isConnected)e.animate([{transform:'none',filter:'brightness(1)'},{transform:`translateY(-9%) scale(${z*.94})`,filter:'brightness(1.5) saturate(.4)',offset:.24},{transform:`translateY(-16%) scale(${z})`,filter:'brightness(3.4) saturate(.2)',offset:.4},{transform:`translateY(-12%) scale(${z*.97})`,filter:'brightness(1.5)',offset:.62},{transform:'translateY(3%) scale(1.06,.93)',filter:'brightness(1.1)',offset:.86},{transform:'none',filter:'none'}],{duration:big?760:560,easing:'ease-in-out'})},t-60);
+  },
+  arise(q,at){
+    const s=this.voidStage(at+ARISE_MS+100),[x,y]=s.at(q),{W,H,low,top,add,go,crack,bits}=s,b=y+.34;
+    go(add(low,'ellipse',{cx:x,cy:b,rx:.62,ry:.24},'vh'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(1.05)',offset:.7},{opacity:0,transform:'scale(1.2)'}],ARISE_MS,at-60);
+    /* the floor splits: long and short lines by turns, the long ones fork */
+    for(let i=0;i<11;i++){const a=(i*32.7+Math.random()*16)*Math.PI/180,r=i%2?.55+Math.random()*.2:.95+Math.random()*.45,X=x+Math.cos(a)*r,Y=b+Math.sin(a)*r*.55,w=i%2?.4:.6;crack(x+Math.cos(a)*.3,b+Math.sin(a)*.1,X,Y,ARISE_MS*.95,at-40+i*9,w);
+      if(!(i%2))for(const k of[-.5,.55]){const c=a+k,f=.3+Math.random()*.2,mx=x+(X-x)*.62,my=b+(Y-b)*.62;crack(mx,my,mx+Math.cos(c)*f,my+Math.sin(c)*f*.6,ARISE_MS*.85,at+70+i*9,.34)}}
+    go(add(low,'path',{d:`M${x-.3} ${b}L${x-.4} ${b-1.9}H${x+.4}L${x+.3} ${b}z`},'vl'),[{opacity:0,transform:'scale(.2,.05)'},{opacity:0,transform:'scale(.2,.05)',offset:.12},{opacity:1,transform:'scale(1,1)',offset:.36},{opacity:.7,transform:'scale(.8,1.04)',offset:.6},{opacity:0,transform:'scale(.1,1.1)'}],ARISE_MS*.8,at+90);
+    for(const[i,r]of[[0,1],[1,1.5]])go(add(top,'ellipse',{cx:x,cy:b,rx:r,ry:r*.42},'vw'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(.4)',offset:.2},{opacity:0,transform:'scale(1)'}],620,at+360+i*110);
+    bits(x,b,16,ARISE_MS*.7,at+240);
+    this.don(q,at+190,true);
+    this.word(q,'Awakened',at+330);
+  },
+  /* the word by a piece, in the Monarch's own letters */
+  word(q,t,at){this.tag(q,t,at);const e=boardEl.querySelector('.sqtag:last-of-type');if(e)e.classList.add('vd')},
+  /* a first hit: the form breaks off in splinters, the piece is still there */
+  shed(q,p,at){
+    const h=sqEl(q),e=pieceEl(q);if(!h||!e)return;const g=document.createElement('div'),T=at+SHED_MS*.6,s=this.voidStage(at+SHED_MS+100),[x,y]=s.at(q);g.className='capghost awkg';g.innerHTML=awkSVG(p);h.appendChild(g);
+    e.animate([{opacity:0},{opacity:0}],{duration:at+90});
+    g.animate([{opacity:1,transform:'none',filter:'none'},{opacity:1,transform:'none',filter:'none',offset:at/T},{opacity:1,transform:'scale(1.12)',filter:'brightness(2.6) saturate(.3)',offset:(at+90)/T},{opacity:0,transform:'scale(1.4)',filter:'brightness(1.4)'}],{duration:T,easing:'linear',fill:'forwards'}).onfinish=()=>g.remove();
+    for(let i=0;i<12;i++){const a=(i*30+10)*Math.PI/180,r=.5+(i%3)*.22,c=.09+(i%4)*.025,X=x+Math.cos(a)*.18,Y=y+Math.sin(a)*.2;
+      s.go(s.add(s.top,'path',{d:`M${X-c} ${Y}l${c*1.2}-${c*1.5} ${c} ${c*1.9}z`},i%3?'vb':'vb l'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none',offset:.1},{opacity:1,transform:`translate(${(Math.cos(a)*r).toFixed(2)}px,${(Math.sin(a)*r-.15).toFixed(2)}px) rotate(${i*50}deg)`,offset:.5},{opacity:0,transform:`translate(${(Math.cos(a)*r*1.2).toFixed(2)}px,${(Math.sin(a)*r+.55).toFixed(2)}px) rotate(${i*95}deg) scale(.6)`}],SHED_MS,at+40)}
+  },
+  /* the Void Army: the board darkens, cracks run from the king to each of its pieces, and each awakens as its crack arrives */
+  army(m,c,D,delay){
+    const s=this.voidStage(delay+D+700),{W,H,low,top,add,go,crack,bits,at}=s,[x,y]=at(m.from),b=y+.34,st=G.st,Q=st.pl[c].filter(q=>C.awk(st,q)).map(q=>[q,...at(q)]).sort((a,z)=>Math.hypot(a[1]-x,a[2]-y)-Math.hypot(z[1]-x,z[2]-y)),far=Q.length?Math.hypot(Q.at(-1)[1]-x,Q.at(-1)[2]-y):1,t0=delay+D*.16,run=d=>t0+D*.36*d/Math.max(1,far);
+    go(add(low,'rect',{x:0,y:0,width:W,height:H},'vd'),[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.72},{opacity:0}],D+420,delay);
+    go(add(low,'circle',{cx:x,cy:y,r:1.7},'vg'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(.7)',offset:.2},{opacity:.9,transform:'scale(1.1)',offset:.6},{opacity:0,transform:'scale(1.5)'}],D,delay);
+    for(let i=0;i<13;i++){const a=(i*27.7+Math.random()*16)*Math.PI/180,r=.9+(i%3)*.55;crack(x+Math.cos(a)*.3,b+Math.sin(a)*.12,x+Math.cos(a)*r,b+Math.sin(a)*r*.7,D*.9,t0-40,i%2?.6:1)}
+    for(const[i,r]of[[0,W*.55],[1,W*.8],[2,W*1.05]])go(add(top,'circle',{cx:x,cy:y,r},'vw'),[{opacity:0,transform:'scale(.03)'},{opacity:1,transform:'scale(.2)',offset:.15},{opacity:0,transform:'scale(1)'}],D*.42,t0+i*130);
+    const seen=new Set([m.from]);
+    for(const[q,X,Y]of Q){
+      const d=Math.hypot(X-x,Y-y),t=run(d);
+      /* from the nearest piece already reached, so that the cracks branch instead of all leaving the king */
+      let P=[x,b],k=Infinity;for(const o of seen){const[ox,oy]=at(o),e=Math.hypot(ox-X,oy-Y)+(o===m.from?.4:0);if(e<k){k=e;P=[ox,oy+.34]}}seen.add(q);
+      crack(P[0],P[1],X,Y+.34,D*.78,Math.max(t0,t-150),.8);
+      if(st.vd[q]===3){this.pop(q,t);continue}
+      go(add(low,'ellipse',{cx:X,cy:Y+.34,rx:.5,ry:.19},'vh'),[{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.3)'}],700,t);bits(X,Y+.34,4,700,t+120);this.don(q,t+60,false);
+    }
+    const k=pieceEl(m.from);if(k)k.animate([{transform:'none',filter:'none'},{transform:'translateY(-14%) scale(1.5)',filter:'brightness(1.8) drop-shadow(0 0 6px #8b81d0)',offset:.3},{transform:'translateY(-10%) scale(1.4)',filter:'brightness(1.3) drop-shadow(0 0 6px #664bd2)',offset:.7},{transform:'none',filter:'none'}],{duration:D*.9,delay,easing:'ease-in-out'});
+    this.later(()=>this.shake(),t0);
+    if(boardEl.id!=='board')return;
+    const w=document.createElement('div'),up=((disp(m.from)/W)|0)>=H/2;w.className='phfx vacap'+(up?' up':'');w.setAttribute('aria-hidden','true');w.lang='en';w.innerHTML='<b>Void Army</b><i>All hail</i>';camEl.appendChild(w);
+    w.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'scale(.985)',offset:.78},{opacity:0,transform:'scale(.97)'}],{duration:D*.95,delay:delay+D*.2,easing:'ease-out',fill:'both'}).onfinish=()=>w.remove();
   },
   /* Luminosity's light, drawn over the whole board in square units. Every skill opens the seal under the king; W a dimmed board,
      a burst of light and a ring of slashes that spins round the king, R a charged beam, N one sword from the sky, L a streak with after-images, P nine crystals rising one after another */
@@ -2533,14 +2662,16 @@ const Show={timers:[],lastZoom:-99,
     K.push({transform:P(sx-(sx-ax)*.3,sy-(sy-ay)*.3,30,.76,-10*way),offset:.36});
     for(let i=1;i<=14;i++){const k=i/14,x0=sx-(sx-ax)*.3,y0=sy-(sy-ay)*.3;K.push({transform:P(x0+(tx-x0)*k,y0+(ty-y0)*k,30*(1-k)+Math.sin(Math.PI*k)*(95+far*30),.78+.22*k+Math.sin(Math.PI*k)*.5,360*way*k),offset:.38+k*.48})}
     const fly=(e,end)=>e.animate([{...K[0],offset:0},...K,...end],{duration:dur,delay,easing:'linear',fill:'both'});
-    if(m.captured){
+    if(m.captured&&!p.flew){
+      if(p.alive&&pieceEl(m.via)){const e=pieceEl(m.via);e.animate([{opacity:0},{opacity:0}],{duration:hit+140});this.blink(m.via,hit+140)}
       if(host){const g=document.createElement('div');g.className='capghost';g.style.zIndex=9;g.innerHTML=pieceSVG(p.ammo);host.appendChild(g);fly(g,[{transform:'scale(1.25,.5)',opacity:1,offset:.9},{transform:'scale(1.5,.2)',opacity:0,offset:1}]).onfinish=()=>g.remove()}
       if(pieceEl(m.to)&&C.isW(G.st.board[m.to])===C.isW(m.captured)&&!(p.sp||[]).includes(m.to)){const e=pieceEl(m.to);this.later(()=>e.isConnected&&e.animate([0,-9,8,-6,4,0].map(x=>({transform:`translateX(${x}%)`})),{duration:380}),hit)}
       else this.vanish(m.to,m.captured,hit,true);
       this.ring(m.to,hit,'cap');this.dust(m.to,hit);this.later(()=>this.shake(),hit);
     }else{
       const e=pieceEl(m.to);if(e&&!(p.trap&&p.trap.dead)){e.classList.add('anim');fly(e,[{transform:'scale(1.16,.8)',offset:.9},{transform:'none',offset:1}]).onfinish=x=>{x.target&&x.target.cancel();e.classList.remove('anim')}}
-      this.ring(m.to,hit,'land');this.dust(m.to,hit);
+      if(m.captured){this.vanish(m.to,m.captured,hit,true);this.later(()=>this.shake(),hit)}
+      this.ring(m.to,hit,m.captured?'cap':'land');this.dust(m.to,hit);
     }
   },
   /* the turnstile: it spins on its foot and all round it go along the ring, one notch at a time */
@@ -2765,7 +2896,7 @@ const Show={timers:[],lastZoom:-99,
   },
   /* the cannon fires over the piece between: a kick, a ball that rises and falls, a burst, and the cannon rolls up to the empty square */
   shell(p){
-    const{m,dur,delay}=p,W=G.v.W,a=disp(m.from),b=disp(m.to),x=(b%W-a%W)*100,y=(((b/W)|0)-((a/W)|0))*100,d=cheb(m.from,m.to),hit=delay+dur*.5,out=p.trap&&p.trap.dead,host=sqEl(m.from),el=out?null:pieceEl(m.to),ux=Math.sign(x),uy=Math.sign(y);
+    const{m,dur,delay}=p,W=G.v.W,a=disp(m.from),b=disp(m.to),x=(b%W-a%W)*100,y=(((b/W)|0)-((a/W)|0))*100,d=cheb(m.from,m.to),hit=delay+dur*.5,out=p.trap&&p.trap.dead,host=sqEl(m.from),stay=m.flag==='t',el=out?null:pieceEl(stay?m.from:m.to),ux=Math.sign(x),uy=Math.sign(y);
     if(host){
       for(const[c,r]of[['cshade',0],['cball',1]]){const e=document.createElement('i');e.className=c;host.appendChild(e);const K=[];for(let i=0;i<=8;i++){const t=i/8;K.push({transform:`translate(${x*t/.3}%,${y*t/.3-(r?Math.sin(Math.PI*t)*(150+d*42):0)}%) scale(${r?1+Math.sin(Math.PI*t)*.55:1-Math.sin(Math.PI*t)*.4})`,opacity:r?1:.45})}
         e.animate(K,{duration:dur*.38,delay:delay+dur*.12,easing:'linear',fill:'none'}).onfinish=()=>e.remove()}
@@ -2774,6 +2905,7 @@ const Show={timers:[],lastZoom:-99,
     }
     this.fire(m.to,hit,1.25);this.vanish(m.to,m.captured,hit,false);this.ring(m.to,hit,'cap');this.later(()=>this.shake(),hit);
     if(!el)return;
+    if(stay){el.animate([{transform:'none'},{transform:`translate(${ux*5}%,${uy*5}%) scale(1.06,.94)`,offset:.09},{transform:`translate(${-ux*20}%,${-uy*20}%) scale(1.12,.9)`,offset:.16},{transform:'none',offset:.34},{transform:'none'}],{duration:dur*.96,delay,easing:'ease-out',fill:'backwards'});return}
     const k=dur*.96,S=(u,v,z)=>`translate(${-x+u}%,${-y+v}%) scale(${z})`;el.classList.add('anim');
     el.animate([{transform:S(0,0,'1')},{transform:S(ux*5,uy*5,'1.06,.94'),offset:.09},{transform:S(-ux*20,-uy*20+(ux?-4:0),'1.12,.9'),offset:.16,easing:'ease-out'},{transform:S(0,0,'1'),offset:.34},{transform:S(0,0,'1'),offset:.58,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:'scale(1.06)',offset:.92},{transform:'none'}],{duration:k,delay,fill:'backwards'}).onfinish=()=>el.classList.remove('anim');
     this.ring(m.to,delay+dur*.86,'land');
@@ -2855,7 +2987,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3032,11 +3164,33 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   /* fx: what the move did to a Void Monarch's side (bind, forge, unseal, spent) */
   /* Equinox without its files: a bell with a beating undertone, and glass if something breaks */
   eqBell(ms,fs,crack){if(!this.ensure())return;const t=this.at(ms);for(const f of fs){this.tone(t,f,1.3,{gain:.13});this.tone(t,f*1.007,1.3,{gain:.09});this.tone(t,f*2.76,.5,{gain:.04})}this.tone(t,48,.9,{gain:.3,attack:.02});if(crack)this.glass(ms+40,4)},
+  /* Mastery, all made here. swell: a held note through a filter that opens (or closes) */
+  swell(t,f,len,peak,rise,c0,c1,type='sawtooth'){
+    const c=this.ctx,o=c.createOscillator(),q=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.value=f;q.type='lowpass';q.Q.value=.8;q.frequency.setValueAtTime(c0,t);q.frequency.exponentialRampToValueAtTime(c1,t+len*.7);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(q);q.connect(g);g.connect(this.out);o.start(t);o.stop(t+len+.05);
+  },
+  /* stone tearing: a low rush of noise with splinters on it */
+  tear(t,len,peak){
+    const c=this.ctx,n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=this.noise;n.loop=true;q.type='lowpass';q.frequency.setValueAtTime(130,t);q.frequency.exponentialRampToValueAtTime(900,t+len*.6);q.frequency.exponentialRampToValueAtTime(140,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+len*.25);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(q);q.connect(g);g.connect(this.out);n.start(t);n.stop(t+len+.05);
+    for(let i=0;i<7;i++)this.knock(t+len*(i+Math.random())/8,{freq:900+Math.random()*2200,q:3,dur:.03,gain:.4,body:0});
+  },
+  /* a piece awakens: the board cracks, a dark chord opens and a bell sets it */
+  ariseS(ms){if(!this.ensure())return;const t=this.at(ms);this.tear(t,.5,.5);for(const[f,p]of[[73.4,.2],[73.9,.18],[110,.12],[174.6,.08],[220,.06]])this.swell(t+.12,f,1.35,p,.26,160,1500);const h=t+.36;this.knock(h,{freq:320,q:.6,dur:.2,gain:.9,type:'lowpass',body:62,bodyGain:.8,bodyDur:.26});for(const[f,p]of[[587.3,.1],[880,.06],[1318.5,.035]])this.tone(h+.02,f,1,{gain:p,attack:.004})},
+  /* it loses that form: glass goes down the scale over a dull blow */
+  shedS(ms){if(!this.ensure())return;const t=this.at(ms);this.knock(t,{freq:420,q:.7,dur:.12,gain:.8,type:'lowpass',body:95,bodyGain:.7,bodyDur:.16});[1244.5,932.3,740,554.4].forEach((f,i)=>this.tone(t+.03+i*.06,f,.3,{type:'triangle',gain:.07}));for(let i=0;i<6;i++)this.knock(t+.05+i*.05,{freq:3000+Math.random()*3000,q:5,dur:.02,gain:.25,body:0})},
+  /* the Void Army: one blow, the tearing runs out over the board, a choir of saws climbs with the pieces that rise */
+  armyS(ms,len){
+    if(!this.ensure())return;const t=this.at(ms),L=len/1000,h=t+L*.16;for(const f of[36.7,55,55.4])this.swell(t,f,L*1.15,.24,L*.2,120,420);
+    this.knock(h,{freq:240,q:.5,dur:.4,gain:1,type:'lowpass',body:52,bodyGain:1,bodyDur:.5});this.tear(h,L*.6,.7);
+    [146.8,174.6,220,293.7,349.2,440].forEach((f,i)=>{const a=h+L*.07*i;this.swell(a,f,L*.95-L*.05*i,.075,.16,300,2200);this.tone(a,f*2,.5,{type:'triangle',gain:.05})});this.tone(h+L*.5,587.3,1.4,{type:'triangle',gain:.12,attack:.02});
+  },
   onMove(m,ev,plan,fx={}){
     if(!settings.sfx)return;
     const when=k=>plan&&plan.dur?plan.delay+plan.dur*k:0,land=when(.86); /* sound lands with the piece */
     const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
     if(f==='a')this.chime(land);
+    else if(f==='K')this.armyS(plan&&plan.dur?plan.delay:0,plan&&plan.dur||1400);
     else if(f==='T')this.lay(land-160);
     else if(f==='M')this.blob(land-60,false);
     else if(f==='H')this.magnet(when(.1),cheb(m.from,m.to)<cheb(m.from,m.via));
@@ -3090,6 +3244,8 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     if(fx.sp)this.blob(land+40,true);
     if(fx.lure)this.zap(plan&&plan.dur?when(plan.drop?0:.9):0);
     if(fx.woke&&plan&&plan.dur&&!this.file('eqwake',wakeAt(plan)+WAKE_MS*.5))this.eqBell(wakeAt(plan)+WAKE_MS*.5,[286,572,858],true);
+    if(fx.mn&&fx.mn.woke>=0)this.ariseS(land);
+    if(fx.mn&&fx.mn.shed.length)this.shedS(f==='j'?when(.4):land);
     if(fx.bind)this.file('bind',land+260);
     if(fx.pinch)this.clampS(plan&&plan.dur?pinAt(plan)+190:0,fx.pinch.length);
     if(fx.jail)this.cage(plan&&plan.dur?land+110:60);
@@ -3133,7 +3289,7 @@ function sqFromPoint(x,y){
 const ownPiece=sq=>{const p=pcAt(sq);return p&&p!=='{'&&C.isW(p)===(G.st.turn==='w')&&teamMine(sq)};
 const jumpVal=m=>m.flag==='J'?m.caps.length*100+VAL[C.typ(m.captured)]+(m.cap1?VAL[C.typ(m.cap1)]:0)+(m.cap2?VAL[C.typ(m.cap2)]:0):0,bestJump=ms=>ms.reduce((a,m)=>jumpVal(m)>jumpVal(a)?m:a);
 function tryMove(from,to,dragged){
-  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRNTHFSEXCYVOZlQ'.includes(m.flag));
+  let ms=G.legal.filter(m=>m.from===from&&tgtOf(m)===to&&m.flag!=='a'&&m.flag!=='m'&&m.flag!=='i'&&m.flag!=='z'&&m.flag!=='u'&&m.flag!=='f'&&m.flag!=='D'&&m.flag!=='A'&&!'WPLRNTHFSEXCYVOZlQK'.includes(m.flag));
   const near=!dragged||!ms.length?G.legal.find(m=>m.from===from&&m.flag==='t'&&m.capSq===to):null;if(near){play(near,true);return true} /* two in line: the nearer one is as good a place to tap */
   if(!ms.length)return false;
   /* a zapata next to a target can stab it (tap) or step onto it (drag) */
@@ -3942,6 +4098,12 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:42,date:'24 ธ.ค. 2026',title:'Awakening: Void Monarch',notes:[
+    'ระบบใหม่ Awakening (Mastery) เริ่มที่ Void Monarch: เปิดหน้าราชาใน My Kingdom แล้วกดการ์ด Awakening ดูเควสได้ มี 3 เฟส ทำได้ตอนใช้ Void Monarch เจอบอทระดับ 2 ขึ้นไปหรือเจอคนจริง',
+    'เฟส I The Forgotten: หมาก Void ที่เป็นเบี้ย ม้า บิชอป และเรือ ถึงแถว 6 แล้วตื่นเป็น Awakened ในร่างของตัวเองแทน Void Knight ท่าเดินเดิมอยู่ครบ ได้พลังเพิ่ม และตายครั้งแรกกลับเป็นร่างเดิม',
+    'เฟส II Sharpened Hatred: ทหารจ้าง 19 แบบตื่นได้ด้วย แต่ละตัวได้พลังไม่เหมือนกัน และมี Void พร้อมกันได้ 3 ตัว',
+    'เฟส III Kneel: ปลดล็อก Void Army หมากเราตื่นทุกตัว 3 ตา ใช้ได้เกมละครั้ง ตอนราชาอยู่เฟส 2 และเลข Population ข้างราชาลดถึงเป้า (ศัตรูตายไป 6 จาก 16 ตัว)',
+    'ปิด Mastery ได้ที่หน้าเควส เกมออนไลน์ยังใช้ทัพมาตรฐานเหมือนเดิม']},
   {v:41,date:'24 ธ.ค. 2026',title:'Void Monarch ได้โอกาสที่สอง',notes:[
     'Void Monarch: Void ตายหมดในเฟส 1 ครั้งแรก ยังไม่หมดพลัง เลือก Void ใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง)',
     'ถ้าไม่เลือกใน 3 ตา ได้ตัวที่ใกล้ราชาที่สุด ถ้าตายหมดอีกครั้ง หมดพลังเหมือนเดิม']},
@@ -4662,6 +4824,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!se
 applyTheme();
 /* Mastery (mastery.js): the game, our side, the bot against us (0: a person), the sounds unless they are off, and pictures of the pieces */
 Mastery.init({G,toast,me:()=>G.mode==='team'?myColor():G.human,foe:()=>G.mode!=='team'?G.levels[G.human]:(T.me==='S'?['L','R']:['S']).every(s=>T.bots[s])?TEAM_CFG.level:0,
-  sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):rawSVG(t.toUpperCase(),'classic')});
+  sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
+Mastery.forms=[...'pnbr',...C.AWH].filter(t=>t!=='ö').map(t=>({t,name:`Awakened ${AWAKE[t][0]}`,text:AWAKE[t][1]}));
 loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();
