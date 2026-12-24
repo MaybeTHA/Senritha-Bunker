@@ -36,7 +36,7 @@
      V Great Reversal, once: all enemy pieces are shuffled over the squares they stand on (perm). What comes out follows from the position (reversal), so
        both ends of an online game agree; the list of moves shows only that it can be done. Never mate or stalemate, never our king in check,
        no pawn newly on a first or last rank (some armies start with one there), no kings side by side. The bot does not know the outcome: it judges a few made-up ones
-     O Null Equilibrium, twice: an enemy piece (not a king or a Void Knight) loses its powers for good (st.nu)
+     O Null Equilibrium, twice: an enemy piece (not a king, a Void Knight or the other Equinox) loses its powers for good (st.nu)
      Once all three were used it is awake; when it has then taken a piece by walking (a), has been attacked at the start of its turn and lived to the next (u), and none of
      its own side stands next to it: Z The Zero, once: a beam two files or ranks wide (to: its first square straight ahead, via: the one beside
      that), to the board's edge, through all, killing all but kings, both sides'.
@@ -1066,7 +1066,7 @@ const eqAt=(st,c)=>{const P=c==='w'?'Ë':'ë';for(const s of st.pl[c])if(st.boar
 /* may this piece stand there after a trade? no pawn on a first or last rank, no plain draughtsman on its last */
 const mayStand=(v,p,q)=>spotOK(v,p,q)&&!(typ(p)==='ø'&&((q/v.W)|0)===(isW(p)?0:v.H-1));
 const tradeOK=(st,a,q)=>{const b=st.board,x=b[a],y=b[q];return a!==q&&!!x&&!!y&&x!==y&&isW(x)===isW(y)&&!'k{'.includes(typ(x))&&!'k{'.includes(typ(y))&&mayStand(st.v,x,q)&&mayStand(st.v,y,a)};
-const nullable=(st,q)=>{const p=st.board[q];return!!p&&!'kv{'.includes(typ(p))&&!st.nu[q]};
+const nullable=(st,q)=>{const p=st.board[q];return!!p&&!'kvë{'.includes(typ(p))&&!st.nu[q]};
 /* what a piece loses with its powers, for the bot */
 const NULLV={a:210,c:150,z:80,s:240,y:80,l:110,i:110,t:110,m:150,g:190,d:140,e:230,f:80,o:60,h:230,x:60,ç:90,ø:60,ö:60,ë:120,æ:120,ï:150,ü:120};
 /* the first squares of a beam: straight ahead, and the lane beside it */
