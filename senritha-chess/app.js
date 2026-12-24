@@ -150,6 +150,17 @@ function crownSVG(w,ph){
     +gem(6.5,13,.9,g)+gem(38.5,11,.8,g)+gem(34.5,6.5,.6,g);
   return svgCache[k]=h+'</svg>';
 }
+/* the Ruler's crown, the prize for all three phases of Mastery: Void Monarch's own, before a wheel of rays and runes that never touches it */
+function rulerSVG(w,ph){
+  const k='ru'+(w?'w':'b')+ph;if(svgCache[k])return svgCache[k];
+  const c=ph===3?'#8E8A96':w?'#664BD2':'#A98BFF',e=ph===3?'#B7B4BE':w?'#C9B8FF':'#F0E8FF',at=(r,a)=>`${(22.5+r*Math.sin(a)).toFixed(2)} ${(21-r*Math.cos(a)).toFixed(2)}`,T=Math.PI*2;
+  let h=`<g fill="none" stroke="${c}" stroke-linejoin="round"><circle cx="22.5" cy="21" r="17.2" stroke-width="1.7"/><circle cx="22.5" cy="21" r="14.6" stroke-width=".7"/>`;
+  for(let i=0;i<12;i++){const a=i*T/12;h+=`<path d="M${at(14.6,a)}L${at(17.2,a)}" stroke-width="1"/>`}
+  h+='</g>';
+  for(let i=0;i<12;i++){const a=i*T/12+T/24,l=i%2?20.4:21.6;h+=`<path d="M${at(l,a)}L${at(18.2,a+.1)}L${at(17.4,a)}L${at(18.2,a-.1)}z" fill="${e}" stroke="${c}" stroke-width=".6" stroke-linejoin="round"/>`}
+  return svgCache[k]=crownSVG(w,ph).replace('</defs>',`</defs><g opacity="${ph===1?.55:.95}">${h}</g>`).split(`cr${w?'w':'b'}${ph}a`).join(k+'a');
+}
+const regal=()=>!!(window.Mastery&&Mastery.regal('v'));
 /* the Prince: a king with a small coronet */
 function princeSVG(w){
   const k='pr'+(w?'w':'b');if(svgCache[k])return svgCache[k];
@@ -321,10 +332,11 @@ const LUM_SWORD='<path class="sb" d="M0 0L-4.2-13-2.8-18.8-4.8-21-2.8-24V-44L-3.
 /* the state of a king's upgrade. In the three-kings mode the white kings differ, so the square tells which one it is; without a square it is the one the last move took */
 const monOf=(p,q)=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.trio&&C.isW(p)?q>=0&&G.st.trio.find(x=>x.q===q)||G.lostK||G.st.kx.w:G.st.kx[C.isW(p)?'w':'b']:null;
 const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,e:lawSVG,s:cardSVG,n:pincerSVG,j:jailerSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
-const kingSVG=(t,w,l,skin)=>(skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
+const kingSVG=(t,w,l,skin)=>(skin==='rul'&&t==='v'?rulerSVG:skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
+const kingSkin=t=>t==='v'?regal()?'rul':'':K.skin['K'+t]; /* what our own king wears */
 /* an upgraded king's skin is kept under K and its letter (Kc): only the OG one, for the three that have it */
-const pieceSVG=(p,q)=>{if(q>=0&&G.v&&G.v.kd&&G.st&&G.st.board[q]===p&&C.awk(G.st,q))return awkSVG(p);const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
-const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,K.skin['K'+t]):sk('K');
+const pieceSVG=(p,q)=>{if(q>=0&&G.v&&G.v.kd&&G.st&&G.st.board[q]===p&&C.awk(G.st,q))return awkSVG(p);const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?kingSkin(x.t):''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
+const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,kingSkin(t)):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
@@ -1400,7 +1412,7 @@ function playerName(c){
   if(G.mode==='2p')return colorName(c);
   const role=siege()||trio()?` <small class="role ${c}">${siege()?roleName(c):trioRole(c)}</small>`:'';
   if(G.mode==='bvb')return`บอท${c==='w'?'ขาว':'ดำ'} ${lvName(c)}${role}`;
-  return(c===G.human?myName:`บอท ${lvName(c)}`)+role;
+  return(c===G.human?myName+(G.v.kd&&!G.v.trio&&G.st.kx[c].t==='v'&&regal()?` <small class="ttl" lang="en">${Mastery.title}</small>`:''):`บอท ${lvName(c)}`)+role;
 }
 function renderPlayers(){
   const top=G.flipped?'w':'b',bot=G.flipped?'b':'w';
@@ -2563,7 +2575,7 @@ const Show={timers:[],lastZoom:-99,
     const layer=()=>{const e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',`0 0 ${W} ${H}`);box.appendChild(e);return e};
     const add=(p,t,o,cls)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(cls)e.setAttribute('class',cls);p.appendChild(e);return e};
     const go=(e,k,dur,t,ez)=>e.animate(k,{duration:dur,delay:t,easing:ez||'ease-out',fill:'both'});
-    const crown=ph=>{const e=document.createElement('div');e.className='phk';e.style.cssText=`left:${(x-.5)/W*100}%;top:${(y-.5)/H*100}%;width:${100/W}%;height:${100/H}%`;e.innerHTML=crownSVG(w,ph);box.appendChild(e);return e};
+    const crown=ph=>{const e=document.createElement('div');e.className='phk';e.style.cssText=`left:${(x-.5)/W*100}%;top:${(y-.5)/H*100}%;width:${100/W}%;height:${100/H}%`;e.innerHTML=(regal()&&(G.skinSides||[]).includes(w?'w':'b')?rulerSVG:crownSVG)(w,ph);box.appendChild(e);return e};
     /* the real king waits underneath, its new crown already on */
     const real=[pieceEl(sq),sqEl(sq)&&sqEl(sq).querySelector('.kt')],hide=t=>{for(const e of real)if(e)e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'})};
     if(l===2){
@@ -4851,7 +4863,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!se
 applyTheme();
 /* Mastery (mastery.js): the game, our side, the bot against us (0: a person), the sounds unless they are off, and pictures of the pieces */
 Mastery.init({G,toast,me:()=>G.mode==='team'?myColor():G.human,foe:()=>G.mode!=='team'?G.levels[G.human]:(T.me==='S'?['L','R']:['S']).every(s=>T.bots[s])?TEAM_CFG.level:0,
-  sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
+  sfx:()=>Sfx.ensure()&&Sfx,look:()=>{render();if(document.body.dataset.view==='kingdom')renderKingdom()},pc:(t,l,r)=>t==='king'?kingSVG('v',true,l||2,r&&regal()?'rul':''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
 Mastery.forms=[...'pnbr',...C.AWH].filter(t=>t!=='ö').map(t=>({t,name:`Awakened Void ${AWAKE[t][0]}`,text:AWAKE[t][1]}));
 loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();

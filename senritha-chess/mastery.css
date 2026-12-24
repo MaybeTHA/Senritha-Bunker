@@ -148,6 +148,11 @@ div.hail{position:absolute;z-index:1000}
 .hl-title{margin:0;padding:0 16px;font:400 clamp(38px,min(11.5vw,8.4vh),84px)/1.04 var(--ms-kings);color:#fff;text-wrap:balance}
 .hl-title span{display:inline-block;opacity:0;transform:translateY(10px)}
 .hail[data-p="4"] .hl-title span{opacity:1;transform:none;transition:opacity .7s calc(var(--i)*130ms),transform .9s cubic-bezier(.22,1,.36,1) calc(var(--i)*130ms)}
+.hail.small{--R:min(78vw,46vh,420px)}
+.hl-say{left:50%;top:calc(52% + var(--R)/2 + 2.6vh);width:min(86vw,560px);margin:0;transform:translateX(-50%);text-align:center;text-wrap:balance;font:italic 500 clamp(17px,2.4vh,24px)/1.4 var(--ms-ital);color:#b9aef0;opacity:0;transition:opacity 1.2s .2s}
+.hail[data-p] .hl-say{opacity:1}
+.hail.small .hl-row{--p:clamp(34px,min(9.6vw,8vh),72px)}
+.ms-re{margin-top:10px}
 .hl-skip{left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:44px;padding:0 18px;font-size:13.5px;color:#a79ee0;border-radius:10px;white-space:nowrap}
 .hl-skip:focus-visible{outline-color:#8b81d0}
 @media (max-height:480px){.hail{--R:52vh}.hl-pop,.hl-title{bottom:calc(48% + var(--R)/2 + 4px)}.hl-pop span{font-size:15px;line-height:1.1}}
