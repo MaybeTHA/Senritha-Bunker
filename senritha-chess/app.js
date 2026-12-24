@@ -453,7 +453,7 @@ const TYPE_NAME={æ:'เครื่องเหวี่ยง',ï:'สาย�
 const STD_BACK={classic:'RNBQKBNR',war:'RNBRNBQKPQBNRBNR'},STD_FRONT={classic:'P'.repeat(8),war:'P'.repeat(16)};
 /* Equinox's fourth skill stays a secret until one has awakened in a game on this device */
 const eqSeen=()=>!!store.get('chess.zeroSeen',false);
-const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม (2 ครั้ง) 衡 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
+const eqText=()=>{UNITS.ë.skill='陽 Polarity Exchange: สลับที่หมากฝ่ายเดียวกัน 2 ตัว (2 ครั้ง) 陰 Null Equilibrium: ปิดสกิลศัตรู 1 ตัวตลอดเกม ยกเว้น Equinox ด้วยกัน (2 ครั้ง) 衡 Great Reversal: สลับตำแหน่งศัตรูทั้งกระดาน (1 ครั้ง) '+(eqSeen()?'無 The Zero: ใช้ครบ 3 สกิลและผ่านบททดสอบแล้ว ยิงลำแสงกว้าง 2 ช่องสุดกระดาน (1 ครั้ง)':'無 : ???')};
 eqText();
 const FRONT_U=Object.keys(UNITS).filter(t=>UNITS[t].front);
 const KDEF={gold:300,units:{},skins:['classic'],skin:{},army:{...STD_BACK},front:{...STD_FRONT},kings:[],king:{}};
@@ -950,7 +950,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224a');
+    worker=new Worker('engine.js?v=20261224b');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1562,7 +1562,7 @@ function skillHTML(){
     const x=st.qx[st.turn],seen=eqSeen(),aw=C.awake(x),B=(k,g,f,n,left)=>`<button class="btn${f==='Z'?' zero':' primary'}" data-sk="${k}"${mv(f)?'':' disabled'}>${eqSign(g)}<span>${n}</span><small>${left}</small></button>`,no='<button class="btn" data-sk="cancel">ยกเลิก</button>';
     if(G.mode2==='eqP'){body=G.callK<0?'<b>陽 Polarity Exchange</b>: แตะหมากตัวแรก (ฝ่ายไหนก็ได้ ยกเว้นคิง)':`<b>陽 Polarity Exchange</b>: ${TYPE_NAME[C.typ(st.board[G.callK])]} ${nm(G.callK)} จะสลับที่กับตัวไหน (ฝ่ายเดียวกัน ใช้ 1 ตา)`;btns=no}
     else if(G.mode2==='eqV'){body='<b>衡 Great Reversal</b>: ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ครั้งเดียวและย้อนไม่ได้';btns=no+'<button class="btn primary" data-sk="vgo">พลิกกระดาน</button>'}
-    else if(G.mode2==='eqN'){body='<b>陰 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม (ยกเว้นคิงและ Void Knight ใช้ 1 ตา)';btns=no}
+    else if(G.mode2==='eqN'){body='<b>陰 Null Equilibrium</b>: แตะศัตรูที่จะล้างพลัง สกิลของมันหายไปตลอดเกม (ยกเว้นคิง Void Knight และ Equinox ใช้ 1 ตา)';btns=no}
     else if(G.mode2==='eqZ'){const on=eqAim(),n=on?C.beam(G.v,on).filter(q=>st.board[q]&&C.typ(st.board[q])!=='k'):[],own=n.filter(q=>C.isW(st.board[q])===(st.turn==='w')).length;
       body=on?`<b>無 The Zero</b>: จะทำลายศัตรู <b>${n.length-own}</b> ตัว${own?` และพวกเรา <b>${own}</b> ตัว`:''} แตะช่องอื่นเพื่อเปลี่ยนทิศหรือเปลี่ยนข้าง`:'<b>無 The Zero</b>: แตะทิศที่จะยิง ลำแสงกว้าง 2 ช่อง ทะลุทุกตัวสุดกระดาน ไม่เว้นพวกเรา ยกเว้นคิง';btns=no+`<button class="btn zero" data-sk="zgo"${on?'':' disabled'}>${eqSign('wu')}<span>ยิง</span></button>`}
     else{
@@ -1763,6 +1763,7 @@ function skillTap(sq){
   if(G.mode2==='eqN'){
     const m=G.legal.find(x=>x.flag==='O'&&x.from===G.sel&&x.to===sq);
     if(m){play(m);return}
+    if(C.typ(G.st.board[sq]||'-')==='ë'&&sq!==G.sel)toast('ล้างพลัง Equinox ด้วยกันไม่ได้');
     clearSkill();render();return;
   }
   if(G.mode2==='eqV'){clearSkill();render();return}
@@ -2851,7 +2852,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3937,6 +3938,8 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:40,date:'24 ธ.ค. 2026',title:'Equinox ล้างพลังกันเองไม่ได้',notes:[
+    'Null Equilibrium ใช้กับ Equinox ของอีกฝั่งไม่ได้แล้ว ใช้กับหมากตัวอื่นได้เหมือนเดิม']},
   {v:39,date:'24 ธ.ค. 2026',title:'ปรับหมาก 7 ตัว เงินรางวัลใหม่ และแตะดูสกิลศัตรูได้',notes:[
     'แตะหมากพิเศษหรือราชาของศัตรูเพื่ออ่านว่ามันทำอะไรได้',
     'พาลาดิน: คุ้มกันหมากที่ติดซ้ายและขวาด้วย ไม่ใช่แค่ข้างหลัง',

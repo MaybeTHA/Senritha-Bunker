@@ -204,7 +204,7 @@ Uë:{tag:'สมดุลระหว่างบวกกับลบ คุม
   skills:[
     {n:'Polarity Exchange',g:'yang',q:'The Positive, that you\'ve taken',d:'สลับที่หมากฝ่ายเดียวกัน 2 ตัว จะเป็นของเราหรือของศัตรูก็ได้ อยู่ตรงไหนของกระดานก็ได้ ยกเว้นคิง ใช้ได้ 2 ครั้งต่อเกม',
       s:{pos:'Kg1 Ëb2 Ra1 Pa2 Nc8 kf8 pg7 pf7',view:['a8',8],steps:[{t:'เรือติดอยู่มุม ม้าอยู่ลึกในแดนศัตรู',hold:1400},{t:'เลือกเรือกับม้า',mode:'eqP',mv:'b2c8',via:'a1',f:'Y'},{t:'สลับที่แล้วรุกคิงทันที',hold:1900}]}},
-    {n:'Null Equilibrium',g:'yin',q:'The Negative, that you\'ve granted',d:'ล้างพลังศัตรู 1 ตัว สกิลของมันหายไปตลอดเกม เหลือแค่เดินและกินตามปกติ อยู่ไกลแค่ไหนก็ได้ ยกเว้นคิงและ Void Knight ใช้ได้ 2 ครั้งต่อเกม',
+    {n:'Null Equilibrium',g:'yin',q:'The Negative, that you\'ve granted',d:'ล้างพลังศัตรู 1 ตัว สกิลของมันหายไปตลอดเกม เหลือแค่เดินและกินตามปกติ อยู่ไกลแค่ไหนก็ได้ ยกเว้นคิง Void Knight และ Equinox ของอีกฝั่ง ใช้ได้ 2 ครั้งต่อเกม',
       s:{pos:'Kg1 Ëd2 Rc1 lc5 qc6 kh8 ph7',view:['a8',8],steps:[{pass:1,t:'พาลาดินคุ้มกันควีนที่อยู่ข้างหลัง',mv:'h7h6'},{t:'ล้างพลังพาลาดิน',mode:'eqN',mv:'d2c5',f:'O'},{t:'ออร่าหายไปตลอดเกม',hold:1900}]}},
     {n:'Great Reversal',g:'heng',q:'The Equinox, Everything from everywhere, even from nothing',d:'ศัตรูทุกตัวสุ่มสลับที่กันเองในช่องที่พวกมันยืนอยู่ รวมคิงและควีน หมากเราไม่ขยับ ใช้ได้ 1 ครั้งต่อเกม และรุกฆาตด้วยสกิลนี้ไม่ได้',
       s:{pos:'Kg1 Ëd2 Rf1 Pf2 Pg2 Ph2 ra8 nb8 qd8 rf8 kg8 pa7 pb7 bc6 pf7 pg7 ph7 ne5',view:['a8',8],steps:[{t:'ศัตรูตั้งแนวไว้แน่นมาก',hold:1400},{t:'พลิกกระดาน',mode:'eqV',mv:'d2d2',f:'V'},{t:'แนวรบพังทั้งหมด',hold:1900}]}},
