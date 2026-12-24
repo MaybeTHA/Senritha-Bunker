@@ -678,17 +678,28 @@ function eqNews(was){
 }
 /* Mastery of the Void Monarch: what stands before a move, and what the move did. woke: the square of a piece that has just awakened (-1), shed: [square, piece] turned back
    by a first hit, held: who struck an Awakened lightning rod (-1), army: the side that called its Void Army, over: whose has run out, with gone the pieces that were
-   awake in it, rdy: who may call it now; fx: there is something to show */
-const mstSnap=()=>{const st=G.st;return G.v.kd&&(st.ms.w.lv||st.ms.b.lv)?{w:st.ms.w,b:st.ms.b,rw:C.armyReady(st,'w'),rb:C.armyReady(st,'b')}:null};
+   awake in it, rdy: who may call it now, pop: who may as soon as the king is unsealed; fx: there is something to show */
+const mstSnap=()=>{const st=G.st;return G.v.kd&&(st.ms.w.lv||st.ms.b.lv)?{w:st.ms.w,b:st.ms.b,rw:C.armyReady(st,'w'),rb:C.armyReady(st,'b'),pw:popDown(st,'w'),pb:popDown(st,'b')}:null};
+const popDown=(st,c)=>{const x=C.kof(st,c,'v'),M=st.ms[c];return!!x&&x.l===1&&M.lv>2&&!M.u&&C.population(st,c).ready};
 const inArmy=(st,q)=>st.vd[q]!==3&&!st.life[q]&&!st.nu[q]&&(C.AWP+C.AWH).includes(C.typ(st.board[q]));
 function mstNews(was,u,m,mover){
   if(!was||!u)return null;const st=G.st,over=['w','b'].find(c=>was[c].a&&!st.ms[c].a)||'';
-  const n={woke:u.awkn&&st.vd[m.to]===3?m.to:-1,shed:u.rv.filter(r=>r[3]===3&&st.board[r[0]]).map(r=>[r[0],r[1]]),held:u.frz,army:m.flag==='K'?mover:'',over,gone:over?st.pl[over].filter(q=>inArmy(st,q)):[],rdy:['w','b'].find(c=>!was['r'+c]&&C.armyReady(st,c))||''};
-  n.fx=n.woke>=0||n.shed.length>0||!!n.army||!!over;return n.fx||n.held>=0||n.rdy?n:null;
+  const n={woke:u.awkn&&st.vd[m.to]===3?m.to:-1,shed:u.rv.filter(r=>r[3]===3&&st.board[r[0]]).map(r=>[r[0],r[1]]),held:u.frz,army:m.flag==='K'?mover:'',over,gone:over?st.pl[over].filter(q=>inArmy(st,q)):[],rdy:['w','b'].find(c=>!was['r'+c]&&C.armyReady(st,c))||'',pop:['w','b'].find(c=>!was['p'+c]&&popDown(st,c))||''};
+  n.fx=n.woke>=0||n.shed.length>0||!!n.army||!!over;return n.fx||n.held>=0||n.rdy||n.pop?n:null;
 }
 function mstPlan(plan,n,u){
   plan.mn=n;plan.alive=!!(u&&plan.m.flag==='l'&&plan.m.captured&&!u.ammo);plan.flew=!!(u&&u.flew);
   if(n&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+(n.woke>=0?ARISE_MS:n.shed.length?SHED_MS:n.over?500:0));
+}
+/* word that a Void Army may be called (or will be, once the king is unsealed). It waits until no other message is up, for as long as it is still true */
+function readyTell(c,now,plan){
+  const mid=G.mid,two=G.mode==='2p',ours=two||c===G.human,f=two?'ฝ่าย'+side(c):'',t=now?ours?`Void Army พร้อมแล้ว! แตะราชา${f}เพื่อเรียก`:'ระวัง! ศัตรูเรียก Void Army ได้แล้ว':`ศัตรูลดถึงเป้าแล้ว ปลดผนึกราชา${f}เมื่อไรเรียก Void Army ได้`;if(!now&&!ours)return;
+  const go=()=>{
+    if(G.mid!==mid||G.over||!(now?C.armyReady(G.st,c):popDown(G.st,c)))return;
+    if(performance.now()<(toast.till||0)||performance.now()<G.busyUntil){setTimeout(go,150);return}
+    toast(t);if(now)Show.word(G.st.board.findIndex((p,q)=>p&&C.typ(p)==='k'&&C.isW(p)===(c==='w')&&(monOf(p,q)||{}).t==='v'),'Void Army',0);
+  };
+  setTimeout(go,plan&&plan.dur?plan.total:60);
 }
 function mstTell(n,mover,plan){
   if(G.mode==='bvb'||G.over)return;const st=G.st,who=c=>G.mode==='2p'?`ฝ่าย${side(c)}`:c===G.human?'ของเรา':'ของศัตรู',N=q=>TYPE_NAME[C.typ(st.board[q])];let t='';
@@ -697,8 +708,8 @@ function mstTell(n,mover,plan){
   else if(n.shed.length)t=`${N(n.shed[0][0])}เสียร่าง Awakened กลับเป็นตัวเดิม ยังติด Void อยู่`;
   else if(n.held>=0)t=`โดนสายล่อฟ้าที่ตื่นแล้ว! ${N(n.held)}ขยับไม่ได้ 2 ตา`;
   else if(n.over)t=`Void Army ${who(n.over)}หมดเวลาแล้ว`;
-  else t=n.rdy===G.human||G.mode==='2p'?'Population ลดถึงเป้าแล้ว! แตะราชาเพื่อเรียก Void Army':'ระวัง! ศัตรูเรียก Void Army ได้แล้ว';
-  const at=plan&&plan.dur&&!n.army?plan.delay+plan.dur*.86:0;if(at)Show.later(()=>toast(t),at);else toast(t);
+  if(n.rdy||n.pop)readyTell(n.rdy||n.pop,!!n.rdy,plan);
+  if(!t)return;const at=plan&&plan.dur&&!n.army?plan.delay+plan.dur*.86:0;if(at)Show.later(()=>toast(t),at);else toast(t);
 }
 function play(m,animate=true,score=null){
   Zoom.out();
@@ -994,7 +1005,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224e');
+    worker=new Worker('engine.js?v=20261224f');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1103,10 +1114,10 @@ function renderBoard(plan){
   const mark=(q,c)=>{const e=boardEl.querySelector(`.sq[data-sq="${q}"]`);if(e)e.classList.add(c)};
   for(const q of G.ghost.my)mark(q,'gmine');for(const q of G.ghost.rep)mark(q,'greply');
 }
-/* beside a Void Monarch of Mastery III: how much of the other side's army is left before its own may be called, or the turns that is still on the march */
+/* beside a Void Monarch of Mastery III: how many more of the other side must fall before its own army may be called, or the turns that is still on the march */
 function popMark(st,c,x){
-  const M=st.ms[c];if(M.a)return`<b class="pop run" title="Void Army เหลืออีก ${M.a} ตา">${M.a}</b>`;if(M.lv<3||M.u||x.l===3)return'';
-  const P=C.population(st,c);return`<b class="pop${P.ready?' ok':''}${P.ready&&x.l===2?' rdy':''}" title="Population: ศัตรูเหลือ ${P.left} จาก ${P.full} ตัว ${P.ready?x.l===2?'เรียก Void Army ได้แล้ว':'ครบแล้ว รอปลดผนึก':`ตายอีก ${P.need-P.dead} ตัวจึงเรียก Void Army ได้`}">${P.left}</b>`;
+  const M=st.ms[c];if(M.a)return`<b class="pop run" title="Void Army เหลืออีก ${M.a} ตา">${M.a} ตา</b>`;if(M.lv<3||M.u||x.l===3)return'';
+  const P=C.population(st,c);return`<b class="pop${P.ready?' ok':''}${P.ready&&x.l===2?' rdy':''}" title="Population: ศัตรูเหลือ ${P.left} จาก ${P.full} ตัว ${P.ready?x.l===2?'เรียก Void Army ได้แล้ว':'ครบแล้ว รอปลดผนึก':`ตายอีก ${P.need-P.dead} ตัวจึงเรียก Void Army ได้`}">${P.ready?x.l===2?'พร้อม':'ครบ':`ขาด ${P.need-P.dead}`}</b>`;
 }
 function renderBoard0(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
@@ -1707,7 +1718,7 @@ function skillHTML(){
       else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: '+stanceTxt(x)+' ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
       const P=x.t==='v'&&M.lv>2&&!M.u&&x.l<3?C.population(st,st.turn):null,armyB=P&&x.l===2?`<button class="btn army" data-sk="army"${mv('K')?'':' disabled'}>Void Army${P.ready?'':` <small>อีก ${P.need-P.dead} ตัว</small>`}</button>`:'';
       if(x.t==='v'&&M.a)body=`<b class="awt">VOID ARMY</b> หมากเราตื่นทุกตัว เหลืออีก <b>${M.a}</b> ตา `+body;
-      else if(P)body+=` <b>Population ${P.left}</b> `+(P.ready?x.l===2?'เรียก Void Army ได้แล้ว: หมากเราตื่นทุกตัว 3 ตา (เกมละครั้ง ใช้ 1 ตา)':'ครบแล้ว ปลดผนึกเมื่อไรเรียก Void Army ได้':`ศัตรูตายอีก ${P.need-P.dead} ตัวจึงเรียก Void Army ได้`);
+      else if(P)body='<b class="awt">Void Army</b> '+(P.ready?x.l===2?'<b>พร้อมแล้ว</b>: หมากเราตื่นทุกตัว 3 ตา (เกมละครั้ง ใช้ 1 ตา)':'<b>ศัตรูลดถึงเป้าแล้ว</b> ปลดผนึกเมื่อไรเรียกได้':`<b>ขาดอีก ${P.need-P.dead} ตัว</b> (Population: ศัตรูเหลือ ${P.left})`)+'<br>'+body;
       btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':armyB+voidB+callB;
     }
   }
@@ -1877,7 +1888,8 @@ function skillTap(sq){
   if(sq===G.sel){clearSkill();render()}
 }
 let toastT=0;
-function toast(t){const el=$('#toast');el.textContent=t;
+function toast(t){const el=$('#toast');el.textContent=t;toast.till=performance.now()+2600;
+  {const h=document.body.dataset.view==='game'&&!document.querySelector('dialog[open]')&&[...document.querySelectorAll('.top')].find(x=>x.offsetParent);el.style.setProperty('--tt',(h?Math.max(10,h.getBoundingClientRect().bottom+4):10)+'px')} /* on a phone: below the header, off its buttons */
   if(el.showPopover){el.popover='manual';if(el.matches(':popover-open'))el.hidePopover();el.showPopover()} /* the top layer: over an open dialog too */
   el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderMoves(){
@@ -2439,7 +2451,7 @@ const Show={timers:[],lastZoom:-99,
     this.word(q,'Awakened',at+330);
   },
   /* the word by a piece, in the Monarch's own letters */
-  word(q,t,at){this.tag(q,t,at);const e=boardEl.querySelector('.sqtag:last-of-type');if(e)e.classList.add('vd')},
+  word(q,t,at){this.tag(q,t,at);const e=[...boardEl.querySelectorAll('.sqtag')].pop();if(e){e.classList.add('vd');this.fitTag(e,(disp(q)%G.v.W+.5)*100/G.v.W)}},
   /* a first hit: the form breaks off in splinters, the piece is still there */
   shed(q,p,at){
     const h=sqEl(q),e=pieceEl(q);if(!h||!e)return;const g=document.createElement('div'),T=at+SHED_MS*.6,s=this.voidStage(at+SHED_MS+100),[x,y]=s.at(q);g.className='capghost awkg';g.innerHTML=awkSVG(p);h.appendChild(g);
@@ -2615,9 +2627,11 @@ const Show={timers:[],lastZoom:-99,
     }
   },
   /* a word over a piece, for a power that works without a move of its own */
+  /* its middle no nearer to the board's edge than half its own width */
+  fitTag(e,x){const h=Math.min(50,e.offsetWidth*50/(boardEl.clientWidth||1)+1);e.style.left=Math.max(h,Math.min(100-h,x))+'%'},
   tag(sq,t,at){
     if(sq<0||!boardEl)return;const W=G.v.W,H=G.v.H,d=disp(sq),e=document.createElement('b');e.className='sqtag';e.textContent=t;
-    e.style.left=Math.max(9,Math.min(91,(d%W+.5)*100/W))+'%';e.style.top=((d/W)|0)*100/H+'%';boardEl.appendChild(e);
+    e.style.left=Math.max(9,Math.min(91,(d%W+.5)*100/W))+'%';e.style.top=((d/W)|0)*100/H+'%';boardEl.appendChild(e);this.fitTag(e,(d%W+.5)*100/W);
     e.animate([{opacity:0,transform:'translate(-50%,-10%) scale(.7)'},{opacity:1,transform:'translate(-50%,-60%) scale(1)',offset:.12},{opacity:1,transform:'translate(-50%,-60%)',offset:.8},{opacity:0,transform:'translate(-50%,-90%)'}],{duration:1900,delay:at,fill:'both'});
     setTimeout(()=>e.remove(),at+1950);
   },
@@ -2987,7 +3001,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224e`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224f`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3401,7 +3415,7 @@ function showEnd(){
   $('#dlgEnd button[value="again"]').hidden=G.mode==='team'&&!Net.host;
   const{g,note,fst=[]}=award(),lv=G.mode==='bot'?G.levels[G.human]:0,won=lv&&o.winner===G.human,to=!lv||!o.winner?0:won?lv<LEVELS.length?lv+1:0:lv>1?lv-1:0,goal=G.mode==='bvb'||G.mode==='team'?null:nextBuy();
   $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
-  $('#endFirst').hidden=!fst.length;if(fst.length)$('#endFirst').innerHTML=`${COIN}โบนัสชนะครั้งแรก <b>+${fst.length*FIRST}</b> ${fst.map(id=>offThai((id[0]==='K'?KINGS:UNITS)[id[1]].name)).join(', ')}`;
+  $('#endFirst').hidden=!fst.length;if(fst.length)$('#endFirst').innerHTML=`${COIN}โบนัสชนะครั้งแรก <b>+${fst.length*FIRST}</b> ${fst.map(id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name).join(', ')}`;
   $('#endNote').hidden=!note;$('#endNote').textContent=note;
   $('#endLevel').hidden=!to;if(to){$('#endLevel').value='level'+to;$('#endLevel').textContent=`ลองบอทระดับ ${to} ${LEVELS[to-1].name}`}
   $('#endShop').hidden=!goal;$('#endGoal').hidden=!goal;
@@ -4098,11 +4112,15 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:43,date:'24 ธ.ค. 2026',title:'Awakening บอกชัดขึ้น',notes:[
+    'จบเกมแล้วบอกความคืบหน้าเควส Awakening ทุกครั้ง เช่น เลือกหมากเป็น Void 7/10 (+2)',
+    'ป้ายข้าง Void Monarch บอกว่าศัตรูต้องตายอีกกี่ตัวจึงเรียก Void Army ได้ พอพร้อมจะมีข้อความบอกและป้ายเปลี่ยนเป็นคำว่า พร้อม',
+    'แก้ปุ่มในการ์ดหมากล้นออกนอกกรอบบนคอม ป้าย Awakened ที่ขอบกระดานถูกตัด และข้อความบนมือถือทับปุ่มเกมใหม่']},
   {v:42,date:'24 ธ.ค. 2026',title:'Awakening: Void Monarch',notes:[
     'ระบบใหม่ Awakening (Mastery) เริ่มที่ Void Monarch: เปิดหน้าราชาใน My Kingdom แล้วกดการ์ด Awakening ดูเควสได้ มี 3 เฟส ทำได้ตอนใช้ Void Monarch เจอบอทระดับ 2 ขึ้นไป',
     'เฟส I The Forgotten: หมาก Void ที่เป็นเบี้ย ม้า บิชอป และเรือ ถึงแถว 6 แล้วตื่นเป็น Awakened ในร่างของตัวเองแทน Void Knight ท่าเดินเดิมอยู่ครบ ได้พลังเพิ่ม และตายครั้งแรกกลับเป็นร่างเดิม',
     'เฟส II Sharpened Hatred: ทหารจ้าง 19 แบบตื่นได้ด้วย แต่ละตัวได้พลังไม่เหมือนกัน และมี Void พร้อมกันได้ 3 ตัว',
-    'เฟส III Kneel: ปลดล็อก Void Army หมากเราตื่นทุกตัว 3 ตา ใช้ได้เกมละครั้ง ตอนราชาอยู่เฟส 2 และเลข Population ข้างราชาลดถึงเป้า (ศัตรูตายไป 6 จาก 16 ตัว)',
+    'เฟส III Kneel: ปลดล็อก Void Army หมากเราตื่นทุกตัว 3 ตา ใช้ได้เกมละครั้ง ตอนราชาอยู่เฟส 2 และศัตรูตายครบเป้า (6 จาก 16 ตัว) ป้ายข้างราชาบอกว่าขาดอีกกี่ตัว',
     'ปิด Mastery ได้ที่หน้าเควส เกมออนไลน์ใช้ทัพมาตรฐาน จึงยังไม่มี Mastery และยังไม่นับเควส']},
   {v:41,date:'24 ธ.ค. 2026',title:'Void Monarch ได้โอกาสที่สอง',notes:[
     'Void Monarch: Void ตายหมดในเฟส 1 ครั้งแรก ยังไม่หมดพลัง เลือก Void ใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง)',
@@ -4579,7 +4597,7 @@ let boughtAt=-1e9;
 /* the gold goes only after a yes */
 async function buyAsk(d,then){
   const k=!!d.kbuy,u=k?KINGS[d.kbuy]:UNITS[d.hire];if(!u||K.gold<u.price)return;const n=x=>x.toLocaleString('th-TH');
-  if(await ask(`${k?'ซื้อ':'จ้าง'}${offThai(u.name).trimEnd()}ไหม`,`ราคา ${n(u.price)} เหรียญ มีอยู่ ${n(K.gold)} จะเหลือ ${n(K.gold-u.price)}`,k?'ซื้อเลย':'จ้างเลย')&&buyItem(d))then();
+  if(await ask(`${k?'ซื้อ':'จ้าง'}${offThai(u.name)}ไหม`,`ราคา ${n(u.price)} เหรียญ มีอยู่ ${n(K.gold)} จะเหลือ ${n(K.gold-u.price)}`,k?'ซื้อเลย':'จ้างเลย')&&buyItem(d))then();
 }
 /* hire a piece or buy a king; true when it went through */
 function buyItem(d){

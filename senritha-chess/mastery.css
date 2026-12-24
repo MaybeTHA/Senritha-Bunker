@@ -75,6 +75,10 @@ html[data-theme="dark"]{--ms:#9b8df0;--ms-ink:#c3b9ff;--ms-soft:rgba(139,129,208
 .ms-note p{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.5;color:var(--fg-2)}
 .ms-note b{display:block;font-size:14px;color:var(--ms-ink)}
 .ms-note .btn{height:40px;flex:none}
+.ms-note{flex-wrap:wrap}.ms-note p{flex:1 1 200px}
+.ms-row{display:flex;gap:10px;justify-content:space-between;font-size:13px;line-height:1.55}
+.ms-row b{display:inline;flex:none;font:600 13px/1.55 var(--mono);color:var(--fg-2)}.ms-row.up,.ms-row.up b{color:var(--fg)}
+.ms-row i{font-style:normal;color:var(--ms-ink)}
 @media (max-width:480px){.ms-top{gap:14px;padding:12px 14px}.ms-seal{width:112px;height:112px}.ms-top.all strong{font-size:25px}.ms-track>li{grid-template-columns:34px minmax(0,1fr);gap:10px}.ms-nd{width:34px;height:34px}.ms-track>li:not(:last-child)::before{left:16px;top:34px}}
 
 @media (max-width:360px){.ms-top{gap:10px;padding:12px}.ms-seal{width:88px;height:88px}}
