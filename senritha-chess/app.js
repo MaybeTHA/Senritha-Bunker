@@ -994,7 +994,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224d');
+    worker=new Worker('engine.js?v=20261224e');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1717,7 +1717,7 @@ function skillHTML(){
   if(lf===C.FOREVER)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+' ถาวร ตัวที่คืนชีพกินหมากที่แต้มสูงกว่าตัวมันเองไม่ได้';
   else if(lf)body=(t==='u'?body:`${TYPE_NAME[t]}คืนชีพ`)+` เหลืออีก <b>${lf}</b> ตาก่อนล้ม`;
   if(flg&&!ext)body+=(body?' ':'')+(flg&1?'<b>ธงรับ</b>: ถูกกินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ ':'')+(flg&2?'<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง (ห้ามกิน)':'');
-  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':st.vd[sel]===3?awkSay(st,sel):'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะ'+(C.canAwk(st,st.turn,t)?`ตื่นเป็น Awakened ${AWAKE[t][0]}: ${AWAKE[t][1]}`:'กลายเป็น Void Knight'))+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
+  if(vdp&&t!=='v'&&t!=='k')body+=(body?' ':'')+(st.vd[sel]===2?'<b>ติด Void จากการเลื่อนขั้น</b>: เป็น Void Knight ไม่ได้':st.vd[sel]===3?awkSay(st,sel):'<b>ติด Void</b>: เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) จะ'+(C.canAwk(st,st.turn,t)?`ตื่นเป็น Awakened Void ${AWAKE[t][0]}: ${AWAKE[t][1]}`:'กลายเป็น Void Knight'))+' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   else if(t==='v')body+=' ช่องคลื่นม่วงคือช่องที่ไปแล้วจะถูกกิน';
   if(ak&&st.vd[sel]!==3)body=awkSay(st,sel)+(body?'<br>'+body:'');
   if(trio()){body=trioSay(body);if(rst&&!ext&&st.cmd===-1)body='<b>เดินไปแล้วในตานี้</b> ครั้งที่ 2 ต้องใช้หมากตัวอื่น'+(body?' '+body:'');else if(kup&&st.sb&&C.POWER[st.sb.f])body='<b>ตานี้ใช้สกิลราชาไปแล้ว</b> เดินได้อย่างเดียว '+body}
@@ -1728,7 +1728,7 @@ function skillHTML(){
   if(lure)body+=(body?' ':'')+'<b>ถูกสายล่อฟ้าล่อ</b> ตานี้กินได้แค่สายล่อฟ้า เดินไปช่องว่างได้ตามปกติ';
   if(st.tk[sel])body+=(body?' ':'')+'<b>เคยติดกับดักแล้ว</b> โดนอีกครั้งตายทันที';
   el.classList.toggle('lum',!!kup&&kg.t==='l');el.classList.toggle('eqx',t==='ë'&&!nul);el.classList.toggle('tstile',G.mode2==='trn');
-  el.innerHTML=`<div class="sk-ic">${pieceSVG(p,sel)}</div><div class="sk-txt"><b>${kup?KINGS[kg.t].name:ak?`Awakened ${AWAKE[t][0]}`:TYPE_NAME[t]}${G.tc?`<i class="clock mini" data-c="${st.turn}"></i>`:''}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
+  el.innerHTML=`<div class="sk-ic">${pieceSVG(p,sel)}</div><div class="sk-txt"><b>${kup?KINGS[kg.t].name:ak?`Awakened Void ${AWAKE[t][0]}`:TYPE_NAME[t]}${G.tc?`<i class="clock mini" data-c="${st.turn}"></i>`:''}</b><span>${body}</span></div>${btns?`<div class="sk-btns">${btns}</div>`:''}`;
 }
 $('#skillCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-sk]');if(!b||!canAct())return;
@@ -2987,7 +2987,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224e`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -4825,6 +4825,6 @@ applyTheme();
 /* Mastery (mastery.js): the game, our side, the bot against us (0: a person), the sounds unless they are off, and pictures of the pieces */
 Mastery.init({G,toast,me:()=>G.mode==='team'?myColor():G.human,foe:()=>G.mode!=='team'?G.levels[G.human]:(T.me==='S'?['L','R']:['S']).every(s=>T.bots[s])?TEAM_CFG.level:0,
   sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
-Mastery.forms=[...'pnbr',...C.AWH].filter(t=>t!=='ö').map(t=>({t,name:`Awakened ${AWAKE[t][0]}`,text:AWAKE[t][1]}));
+Mastery.forms=[...'pnbr',...C.AWH].filter(t=>t!=='ö').map(t=>({t,name:`Awakened Void ${AWAKE[t][0]}`,text:AWAKE[t][1]}));
 loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();
