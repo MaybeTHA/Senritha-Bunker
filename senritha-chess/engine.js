@@ -1402,12 +1402,14 @@ function setFz(st,c,sq,n,u){const o=st.fz[sq];if(o===n)return;u.fzs.push([sq,o,c
 /* a Void Knight's first death: it turns back into what it was, on its square, still Void */
 function revertVK(st,c,sq){const o=st.og[sq],V=st.board[sq],t=OGT[o]||'p',P=c==='w'?t.toUpperCase():t;tp(st,V,sq);tp(st,P,sq);st.board[sq]=P;if(o)tg(st,OGK(sq,o));st.og[sq]=0;return[sq,V,o]}
 function voidNear(st,c,at,pick){let best=-1,bd=99;for(const x of st.pl[c])if(pick(x)){const d=cheb(st.v,x,at);if(d<bd||(d===bd&&x<best)){bd=d;best=x}}return best}
-/* a Void Monarch's phase after a move: power back once its Void Knights have killed twice, spent with no Void piece (phase 1) or no Void Knight (phase 2) */
+/* a Void Monarch's phase after a move: power back once its Void Knights have killed twice, spent with no Void piece (phase 1) or no Void Knight (phase 2).
+   Sealed, r: 0 the first mark is due within e turns, 1 marked, 2 all lost once (one new mark, within e turns), 3 marked again; at 1 and 3, e counts the kills */
 function phaseOf(st,c,u){
   const x=kof(st,c,'v');if(!x||x.l===3)return;
   const VK=c==='w'?'V':'v';let nv=0,nk=0;for(const s of st.pl[c]){if(st.vd[s])nv++;if(st.board[s]===VK)nk++}
-  if(x.l===1&&nk&&x.r&&x.e>=2){setKx(st,c,'l',2,x);setKx(st,c,'e',3,x);return} /* e 3: just back, the power holds until this side has moved once more */
-  if(x.l===1&&x.r&&!nv||x.l===2&&!nk&&x.e!==3){setKx(st,c,'l',3,x);for(const s of st.pl[c])if(st.vd[s]){u.te.push([s,st.vd[s]]);tg(st,VDKv(s,st.vd[s]));st.vd[s]=0}if(x.h)setKx(st,c,'h',0,x)}
+  if(x.l===1&&nk&&x.r&1&&x.e>=2){setKx(st,c,'l',2,x);setKx(st,c,'e',3,x);return} /* e 3: just back, the power holds until this side has moved once more */
+  if(x.l===1&&x.r===1&&!nv){setKx(st,c,'r',2,x);setKx(st,c,'e',3,x);setKx(st,c,'n',1,x);return}
+  if(x.l===1&&(x.r===3||x.r===2&&!x.e)&&!nv||x.l===2&&!nk&&x.e!==3){setKx(st,c,'l',3,x);for(const s of st.pl[c])if(st.vd[s]){u.te.push([s,st.vd[s]]);tg(st,VDKv(s,st.vd[s]));st.vd[s]=0}if(x.h)setKx(st,c,'h',0,x)}
 }
 function setFl(st,s,x){const o=st.fl[s];if(o===x)return;if(o)tg(st,FLK(s,o));st.fl[s]=x;if(x)tg(st,FLK(s,x))}
 function setWl(st,s,x,u){const o=st.wl[s];if(o===x)return;u.wls.push([s,o]);if(o){tg(st,WLK(s,o));st.wln[o&8?'b':'w']--}st.wl[s]=x;if(x){tg(st,WLK(s,x));st.wln[x&8?'b':'w']++}}
@@ -1497,7 +1499,7 @@ function makeK0(st,m){
   else if(f==='F'){st.fu[m.from]=1;st.fun[us]++;tg(st,FUK(m.from))}
   else if(f==='M'){u.own2=kRemove(st,us,m.from,true);const J=b[m.to],M=us==='w'?'M':'m';tp(st,J,m.to);tp(st,M,m.to);b[m.to]=M}
   else if(f==='f'){setWl(st,m.to,3+half1+(us==='b'?8:0),u);u.wp=m.to}
-  else if(f==='z'){tg(st,VDK(m.to));st.vd[m.to]=1;const x=st.kx[us];if(x.t==='f')setKx(st,us,'n',x.n-1);else{if(x.e)setKx(st,us,'e',0);if(!x.r)setKx(st,us,'r',1)}}
+  else if(f==='z'){tg(st,VDK(m.to));st.vd[m.to]=1;const x=st.kx[us];if(x.t==='f')setKx(st,us,'n',x.n-1);else{if(!(x.r&1)){if(x.e)setKx(st,us,'e',0);setKx(st,us,'r',x.r+1);if(x.r===3)setKx(st,us,'n',0)}}}
   else if(f==='o'){kill(m.to)}
   else if(f==='p'){}
   else{
@@ -1553,7 +1555,7 @@ function makeK0(st,m){
   /* a barbarian's kill of an unguarded piece: it moves again (if it can), the turn stays; its rage grows */
   u.chain=st.chain;u.rage=st.rage;
   if(st.trio&&us==='w'){const x=kof(st,us,'v');if(x){ /* what its Void pieces kill counts at once, in either move of the turn */
-    if(x.l===1&&x.r&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1,x);
+    if(x.l===1&&x.r&1&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1,x);
     if(!x.n&&u.vdc&&u.caps.length)setKx(st,us,'n',2,x)}}
   for(const c of['w','b']){const t=st.tired[c];if(t>=0&&(b[t]!==(c==='w'?'Y':'y'))){tg(st,TK(c,t));st.tired[c]=-1}} /* a worn-out barbarian taken or moved away */
   const yKill=f==='c'&&typ(m.piece)==='y'&&!st.nu[m.to],oc=st.chain,orage=st.rage;let next=-1;
@@ -1597,9 +1599,9 @@ function makeK0(st,m){
     if(x.t==='h'&&x.r&&f!=='D'&&f!=='A')setKx(st,us,'r',x.r-1);
     if(x.t==='c'&&x.r&&u.cmd===-1)setKx(st,us,'r',x.r-1);
     if(x.t==='v'&&x.l!==2){if(m.sw){setKx(st,us,'d',x.d?0:1);setKx(st,us,'h',1)}else if(x.h)setKx(st,us,'h',0)}
-    if(x.t==='v'&&x.l===1&&x.e&&!x.r&&f!=='z'){setKx(st,us,'e',x.e-1);if(!x.e){const q=voidNear(st,us,kingSq(st,us),y=>markable(st,y));if(q>=0&&voidCount(st,us)<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);setKx(st,us,'r',1)}}}
+    if(x.t==='v'&&x.l===1&&x.e&&!(x.r&1)&&f!=='z'){setKx(st,us,'e',x.e-1);if(!x.e){const q=voidNear(st,us,kingSq(st,us),y=>markable(st,y));if(q>=0&&voidCount(st,us)<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);setKx(st,us,'r',x.r+1);if(x.r===3)setKx(st,us,'n',0)}}}
     /* sealed: a Void Knight's kills (in the countdown field, once marked) unseal the monarch at two */
-    if(x.t==='v'&&x.l===1&&x.r&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1);
+    if(x.t==='v'&&x.l===1&&x.r&1&&typ(m.piece)==='v'&&u.caps.length&&x.e<2)setKx(st,us,'e',x.e+1);
     if(x.t==='v'&&!x.n&&u.vdc&&(u.caps.length||u.bump))setKx(st,us,'n',2);
     if(x.t==='v'&&x.l===2&&x.e===3)setKx(st,us,'e',2);}
   phaseOf(st,us,u);phaseOf(st,them,u);
@@ -1621,7 +1623,7 @@ function tickSlot(st,u,x,fs){
     if(x.c&&no('u'))set('c',x.c-1);
     if(x.l!==2){if(!no('w')){set('d',x.d?0:1);set('h',1)}else if(x.h)set('h',0)}
     else if(x.e===3)set('e',2);
-    if(x.l===1&&x.e&&!x.r){set('e',x.e-1);if(!x.e){const q=voidNear(st,'w',x.q,y=>markable(st,y));if(q>=0&&voidCount(st,'w')<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);set('r',1)}}}
+    if(x.l===1&&x.e&&!(x.r&1)){set('e',x.e-1);if(!x.e){const q=voidNear(st,'w',x.q,y=>markable(st,y));if(q>=0&&voidCount(st,'w')<2){tg(st,VDK(q));st.vd[q]=1;u.te.push([q,0]);if(x.r)set('n',0);set('r',x.r+1)}}}
   }
 }
 function unmakeK(st,m,u){
@@ -1915,7 +1917,7 @@ function slotWorth(st,x){
   if(x.t==='s')return KWORTH.s+35*x.n;
   if(x.t==='j'){let t=KWORTH.j+25*(3-Math.min(3,x.r));for(const y of st.jl.w)t+=Math.round(PV[y]*.5);return t}
   if(x.t==='v'){if(x.l===3)return 320;let t=x.l===1?440:1050,nk=0;const H=st.v.H;
-    for(const s of st.pl.w)if(st.vd[s]){const ad=H-1-((s/st.v.W)|0);if(st.board[s]==='V'){nk++;t+=x.l===1?200+60*Math.min(2,x.r?x.e:0):100}else if(x.l===1)t+=30+ad*ad*4}
+    for(const s of st.pl.w)if(st.vd[s]){const ad=H-1-((s/st.v.W)|0);if(st.board[s]==='V'){nk++;t+=x.l===1?200+60*Math.min(2,x.r&1?x.e:0):100}else if(x.l===1)t+=30+ad*ad*4}
     if(x.l===2&&nk===1)t+=150;return t}
   return KWORTH[x.t]||320;
 }
@@ -1982,7 +1984,7 @@ function evaluate(st){
   if(LF)for(const c of['w','b']){const x=st.kx[c],sg=c==='w'?1:-1;let t=0;
     if(x.t==='f'&&x.l===1){t=VOID_LIFE+12*x.r+15*x.n;for(const s of st.pl[c])if(st.vd[s])t+=25}
     else if(x.t==='v'&&x.l<3){const VK=c==='w'?'V':'v';let nk=0;t=x.l===1?150:900;
-      for(const s of st.pl[c])if(st.vd[s]){const r=(s/W)|0,ad=c==='w'?H-1-r:r;if(b[s]===VK){nk++;t+=x.l===1?300+60*Math.min(2,x.r?x.e:0):150}else t+=x.l===1?(st.vd[s]===2?40:60+ad*ad*9):25}
+      for(const s of st.pl[c])if(st.vd[s]){const r=(s/W)|0,ad=c==='w'?H-1-r:r;if(b[s]===VK){nk++;t+=x.l===1?300+60*Math.min(2,x.r&1?x.e:0):150}else t+=x.l===1?(st.vd[s]===2?40:60+ad*ad*9):25}
       if(x.l===2&&nk===1)t+=250;} /* the last Void Knight holds phase 2 up: guard it unless the trade is worth it */
     else if(x.t==='l')t=(x.h?0:140)+(x.d?0:230)+(x.n?0:25)+(x.c?0:15)+(x.r?0:10);
     else if(x.t==='s')t=35*x.n;
