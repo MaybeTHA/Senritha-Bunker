@@ -41,6 +41,7 @@ const SHAPES={
   ü:{body:PED+'<path d="M14.3 14.5v5c0 3.6 16.4 3.6 16.4 0v-5z"/><ellipse cx="22.5" cy="14.5" rx="8.2" ry="2.9"/><path d="M20.9 14.8V8h3.2v6.8z"/><path d="M22.9 7.3L9 2.8L8.2 5.3L22.1 9.9z"/><circle cx="8.6" cy="4" r="2.5"/><path d="M22.9 9.9L36.8 5.3L36 2.8L22.1 7.3z"/><circle cx="36.4" cy="4" r="2.5"/><path d="M22.1 9.9L36.3 14.2L37.1 11.6L22.9 7.3z"/><circle cx="36.7" cy="12.9" r="2.9"/><path d="M22.1 7.3L7.9 11.6L8.7 14.2L22.9 9.9z"/><circle cx="8.3" cy="12.9" r="2.9"/><circle cx="22.5" cy="8.2" r="3.3"/>'+COL,line:'<circle cx="22.5" cy="8.2" r="1.1"/><path d="M16 18.3c2 1.7 11 1.7 13 0M15.2 31.5h14.6"/>'},
   ë:{body:PED+'<path d="M15 14.6L12.6 7.9l4.3 2.9 1.5-4.5 2.5 4.2 1.6-3 1.6 3 2.5-4.2 1.500 4.5 4.3-2.900L30 14.600z"/><path d="M15.8 14.600h13.400l-2.900 6.700h-7.600z"/><path d="M22.5.6l1.200 4.300 2.700.9-2.700.9-1.200 4.500-1.200-4.500-2.700-.9 2.700-.9z"/>'+COL,line:'<path d="M15.200 31.500h14.600"/>'},
   ö:{body:PED+COL+'<path d="M9.3 12.6v5.4a13.2 4.6 0 0 0 26.4 0v-5.4z"/><ellipse cx="22.5" cy="12.6" rx="13.2" ry="4.6"/><path d="M9.3 5.6v5.4a13.2 4.4 0 0 0 26.4 0v-5.4z"/><ellipse cx="22.5" cy="5.6" rx="13.2" ry="4.4"/>',line:'<path d="M10.8 16.4v3.2M14.4 17.8v3.2M19.3 18.7v3.2M25.7 18.7v3.2M30.6 17.8v3.2M34.2 16.4v3.2M10.8 9.3v3.2M14.4 10.7v3.2M19.3 11.5v3.2M25.7 11.5v3.2M30.6 10.7v3.2M34.2 9.3v3.2" stroke-width="1.1"/><path d="M9.3 11a13.2 4.4 0 0 0 26.4 0"/><path d="M17 6.7l-1.3-3.2 3.5 1.5L22.5 2.6l3.3 2.4 3.5-1.5L28 6.7z" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.2 31.5h14.6"/>'},
+  þ:{body:'<path d="M19.2 9.6l2.300 1.500 1-2.700 2.200 2.700 2.600-1.300a5.600 5.600 0 0 1-1.300 8.300l3.600 1.500-1.100 3.200-3 .4c.3 3.200 2.700 6.300 6.700 9.300H13.800c3.600-3 5.300-6.100 5.200-9.300l-3.500-1 .9-3.200 2.900-1.100a5.600 5.600 0 0 1-.1-8.300z"/><path d="M12.300 32.500l4 .9 3-.9 3.500 1 3.200-1 6.700.1a1.500 1.500 0 0 1 1.500 1.500v3.400h-23.300V34a1.500 1.500 0 0 1 1.400-1.500z"/>',line:'<path d="M20 18.200l5.600.3M20.200 23.300l3 2-1.600 2.600 2.400 3.300M13.200 37.400c-.4-2 .9-2.600 1.800-1.200M29.600 37.400c.2-1.900 1.500-2.300 2-.6"/>'},
   u:{body:'<path d="M22.5 8.5a5 5 0 0 0-3.4 8.7 7 7 0 0 0-3.1 6.3h3.6c0 3.3-2.2 6-6.1 9H31c-3.9-3-6.1-5.7-6.1-9h3.6a7 7 0 0 0-3.1-6.3 5 5 0 0 0-3.4-8.7z"/><path d="M12.5 32.5h20a1.5 1.5 0 0 1 1.5 1.5v3h-23v-3a1.5 1.5 0 0 1 1.5-1.5z"/>',line:'<path d="M21 11.5l2 2.5-1.5 2M24 24l-2 3 1.5 2.5"/><circle cx="20.8" cy="12.2" r=".6" class="eye"/><circle cx="24.3" cy="12.2" r=".6" class="eye"/>'},
 };
 /* the OG skin: the first models, drawn as people (and a slime with a face) */
@@ -68,20 +69,24 @@ const SKINS={
   og:{name:'OG',price:0,free:true,w:{fill:'#FBF8F1',line:'#2A2622'},b:{fill:'#2A2622',line:'#D9CFBF'}},
 };
 const ZOMBIE={w:{fill:'#CFE3BC',line:'#2F4A26'},b:{fill:'#3E5A33',line:'#CFE3BC'}};
+/* the horde's armour: an iron cap and collar, gone after the first hit */
+const PLATE='<g fill="#A9B3BD" stroke="#23282E" stroke-width="1.4" stroke-linejoin="round"><path d="M16.300 14.800c0-4.700 2.700-7.600 6.200-7.600s6.200 2.900 6.200 7.600z"/><path d="M15 20.300l1.200-2.900h12.600l1.200 2.900-1.800 2.600H16.800z"/></g><path d="M22.5 7.300v7.300M18.300 11.800c.4-1.500 1.200-2.500 2.200-3M17.800 20.200h9.400" fill="none" stroke="#5C6772" stroke-width="1.200" stroke-linecap="round"/>';
 const svgCache={};
 /* a castle wall (siege): a block of stone with a crenellated top that fills its square; its crack shows once it has been hit (.crk) */
 const WALL_SVG=`<svg viewBox="0 0 45 45" aria-hidden="true"><path d="M3 42V8h9v5h6V8h9v5h6V8h9v34z" fill="#8E8779" stroke="#2A2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 9h7v5h8V9h7v5h8V9h7v4H4z" fill="#ABA495"/><path d="M4 41h37v-5H4z" fill="#6F695E"/><path d="M3 20h39M3 28h39M3 35.500h39M15 20v8M30 20v8M9 28v7.5M23 28v7.5M36 28v7.5M16 35.500V42M31 35.500V42" stroke="#4A453D" stroke-width="1.3" fill="none"/><g class="ck"><path d="M25 8l-4 9 5 5-7 7 4 5-5 8 7-7-3-6 7-7-5-5 3-9z" fill="#1E1A16"/><path d="M20 23l-9 4M22 29l10 4M23 17l8-2" stroke="#1E1A16" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>`;
 /* the sinking island: a wave for its bar and rules, and the cracks of a square that goes under next */
 const WAVE_SVG='<svg viewBox="0 0 45 45" aria-hidden="true"><rect x="3" y="3" width="39" height="39" rx="6" fill="#2C7A9C"/><path d="M3 18c5 0 5-5 10-5s5 5 10 5 5-5 10-5 4 4 9 5M3 28c5 0 5-5 10-5s5 5 10 5 5-5 10-5 4 4 9 5M3 38c5 0 5-5 10-5s5 5 10 5 5-5 10-5 4 4 9 5" fill="none" stroke="#D5F0F7" stroke-width="2.6"/></svg>';
+/* the ground opening where a zombie comes out next */
+const GRAVE_SVG='<svg viewBox="0 0 40 40" aria-hidden="true"><path class="h" d="M9 24l4-6 5 1 4-4 6 3 4 6-3 6-6-1-5 3-6-2z"/><path class="c" d="M9 24l-6 2M13 18l-3-8M22 15l2-9M28 18l8-5M32 24l5 3M23 29l3 8M12 30l-4 6"/></svg>';
 const RIM_SVG='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M0 11l8 3 5-4 6 9 9-2 4 7 8 1M19 19l-3 9-7 4-2 8M28 17l3-8-3-9M16 28l7 5 2 7"/></svg>';
 const THRONE_SVG='<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#E3B341" stroke="#6B4A12" stroke-width="1.5" stroke-linejoin="round"><path d="M13 27V9l4.5 4L22.5 6l5 7L32 9v18z"/><path d="M8.5 22.500h5V28h18v-5.500h5V40h-5v-4h-18v4h-5z"/></g><path d="M17 17h11v9H17z" fill="#A8281E" stroke="#6B4A12" stroke-width="1"/><path d="M14.5 30h16v4h-16z" fill="#A8281E"/></svg>';
 function rawSVG(p,skin){
   if(p==='{')return WALL_SVG;
-  const t=C.typ(p),k=p+(t==='u'?'':skin||'classic');
+  const t=C.typ(p),zb=t==='u'||t==='þ',k=p+(zb?'':skin||'classic');
   if(t==='v')return vknightSVG(C.isW(p));
   if(t==='ë')return eqSVG(C.isW(p),skin);
   if(svgCache[k])return svgCache[k];
-  const w=C.isW(p),s=skin==='og'&&OG[t]||SHAPES[t],pal=t==='u'?ZOMBIE[w?'w':'b']:(SKINS[skin]||SKINS.classic)[w?'w':'b'];
+  const w=C.isW(p),s=skin==='og'&&OG[t]||SHAPES[t],pal=zb?ZOMBIE[w?'w':'b']:(SKINS[skin]||SKINS.classic)[w?'w':'b'];
   const fill=pal.fill,stroke='#2A2622',line=pal.line;
   return svgCache[k]=`<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round">${s.body}</g><g fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round">${s.line.replace(/class="eye"/g,`fill="${line}" stroke="none"`)}</g></svg>`;
 }
@@ -150,6 +155,17 @@ function crownSVG(w,ph){
     +gem(6.5,13,.9,g)+gem(38.5,11,.8,g)+gem(34.5,6.5,.6,g);
   return svgCache[k]=h+'</svg>';
 }
+/* the Ruler's crown, the prize for all three phases of Mastery: Void Monarch's own, before a wheel of rays and runes that never touches it */
+function rulerSVG(w,ph){
+  const k='ru'+(w?'w':'b')+ph;if(svgCache[k])return svgCache[k];
+  const c=ph===3?'#8E8A96':w?'#664BD2':'#A98BFF',e=ph===3?'#B7B4BE':w?'#C9B8FF':'#F0E8FF',at=(r,a)=>`${(22.5+r*Math.sin(a)).toFixed(2)} ${(21-r*Math.cos(a)).toFixed(2)}`,T=Math.PI*2;
+  let h=`<g fill="none" stroke="${c}" stroke-linejoin="round"><circle cx="22.5" cy="21" r="17.2" stroke-width="1.7"/><circle cx="22.5" cy="21" r="14.6" stroke-width=".7"/>`;
+  for(let i=0;i<12;i++){const a=i*T/12;h+=`<path d="M${at(14.6,a)}L${at(17.2,a)}" stroke-width="1"/>`}
+  h+='</g>';
+  for(let i=0;i<12;i++){const a=i*T/12+T/24,l=i%2?20.4:21.6;h+=`<path d="M${at(l,a)}L${at(18.2,a+.1)}L${at(17.4,a)}L${at(18.2,a-.1)}z" fill="${e}" stroke="${c}" stroke-width=".6" stroke-linejoin="round"/>`}
+  return svgCache[k]=crownSVG(w,ph).replace('</defs>',`</defs><g opacity="${ph===1?.55:.95}">${h}</g>`).split(`cr${w?'w':'b'}${ph}a`).join(k+'a');
+}
+const regal=()=>!!(window.Mastery&&Mastery.regal('v'));
 /* the Prince: a king with a small coronet */
 function princeSVG(w){
   const k='pr'+(w?'w':'b');if(svgCache[k])return svgCache[k];
@@ -321,17 +337,20 @@ const LUM_SWORD='<path class="sb" d="M0 0L-4.2-13-2.8-18.8-4.8-21-2.8-24V-44L-3.
 /* the state of a king's upgrade. In the three-kings mode the white kings differ, so the square tells which one it is; without a square it is the one the last move took */
 const monOf=(p,q)=>C.typ(p)==='k'&&G.v&&G.v.kd&&G.st&&G.st.kx?G.st.trio&&C.isW(p)?q>=0&&G.st.trio.find(x=>x.q===q)||G.lostK||G.st.kx.w:G.st.kx[C.isW(p)?'w':'b']:null;
 const KING_SVG={p:princeSVG,l:luminositySVG,o:foresightSVG,c:commanderSVG,h:bannerSVG,m:wallKingSVG,e:lawSVG,s:cardSVG,n:pincerSVG,j:jailerSVG,f:sealerSVG,v:crownSVG},KING_OG={c:commanderOG,h:bannerOG,f:sealerOG};
-const kingSVG=(t,w,l,skin)=>(skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
+const kingSVG=(t,w,l,skin)=>(skin==='rul'&&t==='v'?rulerSVG:skin==='og'&&KING_OG[t]||KING_SVG[t])(w,l);
+const kingSkin=t=>t==='v'?regal()?'rul':'':K.skin['K'+t]; /* what our own king wears */
 /* an upgraded king's skin is kept under K and its letter (Kc): only the OG one, for the three that have it */
-const pieceSVG=(p,q)=>{if(q>=0&&G.v&&G.v.kd&&G.st&&G.st.board[q]===p&&C.awk(G.st,q))return awkSVG(p);const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?K.skin['K'+x.t]:''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
-const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,K.skin['K'+t]):sk('K');
+const armSVG=p=>rawSVG(p).replace('</svg>',PLATE+'</svg>');
+const pieceSVG=(p,q)=>{if(C.typ(p)==='þ')return q>=0&&G.st&&G.st.board[q]===p&&G.st.fl&&G.st.fl[q]&1?armSVG(p):rawSVG(p);if(q>=0&&G.v&&G.v.kd&&G.st&&G.st.board[q]===p&&C.awk(G.st,q))return awkSVG(p);const x=monOf(p,q),w=C.isW(p);return x&&KING_SVG[x.t]?kingSVG(x.t,w,x.l,G.skinSides&&G.skinSides.includes(w?'w':'b')?kingSkin(x.t):''):C.typ(p)==='e'&&G.v&&G.v.kd&&G.st?mimicSVG(w,G.st.nu&&G.st.nu[q]?'p':G.st.mi[w?'w':'b'],skinOf(p)):rawSVG(p,skinOf(p))};
+const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,kingSkin(t)):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
   classic:{name:'คลาสสิก',hint:'กระดาน 8x8 กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น'},
   siege:{name:'ชิงบัลลังก์',hint:'กระดาน 8x10 ขาวบุก 39 แต้ม ดำป้องกัน 21 แต้มกับกำแพง 8 ก้อน ฝ่ายบุกต้องส่งหมากขึ้นบัลลังก์ (d9 e9) แล้วรอดการตอบโต้ 1 ตา หรือรุกจน ฝ่ายป้องกันชนะเมื่อต้านครบ '+C.VARIANTS.siege.siege.N+' ตา ไม่มีเสมอ'},
-  isle:{name:'เกาะจม',hint:'กระดาน 8x8 หมากมาตรฐาน น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4 รุกจนชนะ ถ้าครบ '+C.TIDE_END+' ครั้งเดิน นับแต้มหมากที่เหลือ'},
+  isle:{name:'เกาะจม',hint:'กระดาน 8x8 น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4 รุกจนชนะ ถ้าครบ '+C.TIDE_END+' ครั้งเดิน นับแต้มหมากที่เหลือ'},
   trio:{name:'สามราชา',hint:'กระดาน 10x14 ขาว 18 ตัว มีราชาพิเศษ 3 ตัวและเดินตาละ 2 ครั้ง ดำ 37 ตัว ทัพสองเท่าแต่เดินตาละ 1 ครั้ง ไม่มีรุก คิงโดนกินได้ ฝ่ายที่คิงตายหมดแพ้ทันที'},
+  horde:{name:'ซอมบี้',hint:'กระดาน 12x12 ทัพของเราอยู่ตรงกลาง ซอมบี้มาจากทุกทิศ เราเดิน 1 ครั้ง แล้วทั้งฝูงเดินพร้อมกันตัวละ 1 ช่อง รอดครบจำนวนตาคือชนะ คิงโดนกินคือแพ้'},
   war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
 };
 const LEVELS=[
@@ -346,21 +365,27 @@ const LEVELS=[
   {name:'เซียน',hint:'คิดราว 3 วินาทีต่อตา',classic:{depth:30,timeMs:3000},
     war:{depth:30,timeMs:8000},warHint:'คิดราว 8 วินาทีต่อตา เต็มกำลัง'},
 ];
-for(const l of LEVELS)l.siege=l.isle=l.trio=l.classic;
+for(const l of LEVELS)l.siege=l.isle=l.trio=l.horde=l.classic;
+/* the zombie mode: its three levels, how many turns to live through, and the gold for doing so */
+const HLV=[{name:'ง่าย',hint:'ฝูงเล็ก ไม่มีเกราะ'},{name:'กลาง',hint:'ฝูงใหญ่ขึ้น คลื่นใหญ่มีซอมบี้ใส่เกราะ ต้องตี 2 ครั้ง'},{name:'ยาก',hint:'มีเกราะ และติดเชื้อ: หมากเราที่โดนกินลุกขึ้นมาเป็นซอมบี้'}],HTURN=[15,25,40];
+const HPAY=[[20,35,55],[45,80,140],[80,150,250]],hordePay=(lv,n)=>HPAY[lv-1][Math.max(0,HTURN.indexOf(n))];
+/* which of the two armies of the kingdom a mode takes: the big board has one of its own */
+const armyVar=v=>v==='war'?'war':'classic';
 const SPEEDS=[{id:'slow',name:'ช้า',ms:1600},{id:'normal',name:'ปกติ',ms:650},{id:'fast',name:'เร็ว',ms:120}];
 const store={del(k){try{localStorage.removeItem(k)}catch(e){}},get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={trioPick:'rand',trioK:'',variant:'classic',army:'std',botArmy:'fair',mode:'bot',side:'w',level:1,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
+const DEF={hordeLv:1,hordeN:15,trioPick:'rand',trioK:'',variant:'classic',army:'std',botArmy:'fair',mode:'bot',side:'w',level:1,levelW:3,levelB:3,tc:'0',autoFlip:true,speed:'normal',cam:true,voice:true,sfx:true};
 let settings=Object.assign({},DEF,store.get('chess.settings',{}));
 if(!VARIANTS[settings.variant])settings.variant='classic';
 if(!['bot','2p','bvb'].includes(settings.mode))settings.mode='bot';
 const saveSettings=()=>store.set('chess.settings',settings);
 if(!['std','k','pick'].includes(settings.army))settings.army='std';
-if(!['same','fair','rand'].includes(settings.botArmy))settings.botArmy='fair';
+if(!['same','std','fair','rand'].includes(settings.botArmy))settings.botArmy='fair';
 if(!settings.fair1){settings.fair1=1;if(settings.botArmy==='same')settings.botArmy='fair'} /* 'same' was the default before the fair army came: moved over once */
 if(settings.army==='pick')settings.variant='classic';
 /* the kings that may be fielded three at a time: every one but the plain king and FATE SEALER, bought or not */
 const TRIO_POOL='pvmhcolesnj',trioOK=s=>typeof s==='string'&&s.length===3&&new Set(s).size===3&&[...s].every(t=>TRIO_POOL.includes(t));
 const trioRand=()=>{const L=[...TRIO_POOL],o=[];while(o.length<3)o.push(L.splice(Math.floor(Math.random()*L.length),1)[0]);return o.join('')};
+if(![1,2,3].includes(settings.hordeLv))settings.hordeLv=1;if(!HTURN.includes(settings.hordeN))settings.hordeN=15;
 if(!['rand','pick'].includes(settings.trioPick))settings.trioPick='rand';
 settings.trioK=[...new Set(String(settings.trioK||''))].filter(t=>TRIO_POOL.includes(t)).slice(0,3).join('');
 const myName=(()=>{const n=(store.get('ws.prefs',{})||{}).name;return n&&String(n).trim()?String(n).trim().slice(0,24):'คุณ'})();
@@ -456,7 +481,7 @@ const KINGS={
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
     flaw:'ปลดล็อคได้ด้วยโค้ดลับเท่านั้น บอทใช้ไม่ได้ (บอทที่ใช้ทัพเดียวกับเราได้ Void Monarch แทน) ชีวิตที่สองเป็นคิงปกติที่เดินได้แค่รูป + ทีละช่อง เข้าป้อมไม่ได้'},
 };
-const TYPE_NAME={æ:'เครื่องเหวี่ยง',ï:'สายล่อฟ้า',ü:'ประตูหมุน',ë:' Equinox ','{':'กำแพง',ç:'โซ่วิญญาณ',ø:'หมากฮอส',ö:'ฮอส',h:'ปืนใหญ่',x:'กงล้อไฟ',f:'ทั่งฟ้า',o:'ดาวเสาร์',g:'แม่เหล็ก',d:'ถังดินปืน',e:'ตัวเลียนแบบ',t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:' Void Knight '};
+const TYPE_NAME={þ:'ซอมบี้',æ:'เครื่องเหวี่ยง',ï:'สายล่อฟ้า',ü:'ประตูหมุน',ë:' Equinox ','{':'กำแพง',ç:'โซ่วิญญาณ',ø:'หมากฮอส',ö:'ฮอส',h:'ปืนใหญ่',x:'กงล้อไฟ',f:'ทั่งฟ้า',o:'ดาวเสาร์',g:'แม่เหล็ก',d:'ถังดินปืน',e:'ตัวเลียนแบบ',t:'นักวางกับดัก',m:'สไลม์',j:'สไลม์จิ๋ว',p:'เบี้ย',n:'ม้า',b:'บิชอป',r:'เรือ',q:'ควีน',k:'คิง',a:'นักธนู',c:'เนโครแมนเซอร์',z:'พลหอก',s:'ซัมมอนเนอร์',u:'ทหารคืนชีพ',w:'นักรบ',y:'บาบาเลี่ยน',l:'พาลาดิน',i:'แอสซาซิน',v:' Void Knight '};
 /* Mastery: what each Awakened piece is called and the one power it gains (the rules stand in engine.js) */
 const AWAKE={p:['Pawn','เดินและกินได้ทั้ง 3 ช่องข้างหน้า'],n:['Knight','เดินและกิน 1 ช่องรอบตัวได้ด้วย'],b:['Bishop','เดินและกินแนวตรง 1 ช่องได้ด้วย'],r:['Rook','เดินและกินแนวทแยง 1 ช่องได้ด้วย'],
   a:['Archer','ยิงซ้ำช่องที่เคยยิงแล้วได้'],z:['Spearman','แทงศัตรูที่ห่าง 2 ช่องได้ ถ้าช่องตรงกลางว่าง'],c:['Necromancer','ปลุกศพได้ไกล 3 ช่อง'],s:['Summoner','เดินไปกินได้ทุกตัว ไม่จำกัดแต้ม'],w:['Warrior','เดินและกินด้านข้าง 1 ช่องได้ด้วย'],
@@ -503,18 +528,18 @@ const placed=(v,t)=>[...K.army[v]+K.front[v]].filter(ch=>ch===t.toUpperCase()).l
 /* the back rank as it takes the field: some kings give up a rook (or the queen) for a pawn */
 const fielded=v=>{const k=K.king[v],lost=C.lostAt(C.VARIANTS['k'+v],k);return[...K.army[v]].map((ch,i)=>ch===STD_BACK[v][i]&&(i===lost||ch==='Q'&&k==='v')?'P':ch).join('')};
 const lineup=v=>/[^P]/.test(K.front[v])?K.front[v]+fielded(v):fielded(v); /* what a preview shows: the front rank only when it holds a hired unit */
-const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand&&G.botRand!=='fair'?' | ทัพบอทสุ่ม':'');
+const armyTag=()=>VARIANTS[G.variant].name+(G.pick?' | Pick Lock':G.army?' | ทัพของฉัน':'')+(G.botRand==='std'?' vs ปกติ':G.botRand==='rand'?' | ทัพบอทสุ่ม':'');
 /* what an army cost to hire: its soldiers and its king */
 const kingCost=t=>t==='k'?0:t==='f'?KINGS.v.price:KINGS[t].price; /* FATE SEALER has no price: a bot meets it with Void Monarch's */
 const armyCost=a=>[...a.back+a.front].reduce((n,ch)=>n+(UNITS[ch.toLowerCase()]?UNITS[ch.toLowerCase()].price:0),0)+kingCost(a.king);
 /* a bot's random army, never the same as the person's (not). Free: a few hired units (any kind, within their caps) in place of back-rank pieces, maybe
    warriors, draughtsmen and a lightning rod up front. With a cap (the fair one) it is worth no more than cap, and about as much; it gives up its
    weakest pieces first */
-function randArmy(v,not,cap=Infinity){
+function randArmy(v,not,cap=Infinity,noKing=false){
   const base=STD_BACK[v],kinds=Object.keys(UNITS).filter(t=>!UNITS[t].front),slots=[...base].map((ch,i)=>ch==='K'?-1:i).filter(i=>i>=0),fair=cap<Infinity;
   const want=v==='war'?[3,6]:[2,4],R=n=>Math.floor(Math.random()*n);let best=null;
   for(let tries=0;tries<(fair?60:20);tries++){
-    const kc=t=>kingCost(t)+(t==='v'&&not.king==='v'?M_COST[mLv()]:0),ks=[...'kpvmhcolesnj'].filter(t=>kc(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kc(king);
+    const kc=t=>kingCost(t)+(t==='v'&&not.king==='v'?M_COST[mLv()]:0),ks=noKing?['k']:[...'kpvmhcolesnj'].filter(t=>kc(t)<=cap),king=ks[R(ks.length)],a=[...base],f=[...STD_FRONT[v]],n={};let left=cap-kc(king);
     const ok=T=>T.filter(t=>(n[t]||0)<UNITS[t].cap&&UNITS[t].price<=left),put=(A,i,t)=>{n[t]=(n[t]||0)+1;left-=UNITS[t].price;A[i]=t.toUpperCase()};
     if(fair){
       const lost=C.lostAt(C.VARIANTS['k'+v],king),worth=i=>i===lost||base[i]==='Q'&&king==='v'?0:C.PV[base[i].toLowerCase()],free=slots.map(i=>[worth(i)+Math.random(),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),ff=f.map((_,i)=>i);
@@ -534,12 +559,13 @@ function randArmy(v,not,cap=Infinity){
   }
   return best?best.out:{back:base,front:STD_FRONT[v],king:'k'};
 }
-/* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept */
+/* the fair army must not only cost as much, it must also start about level: the engine's own judgement of the first position decides which draw is kept.
+   build(mine, theirs) gives that first position; a mode whose sides differ is held to where it starts with standard armies (base) */
 const EVEN=200;
-function fairArmy(v,mine,cost){
-  const V=C.VARIANTS['k'+v],ms=mine.king==='v'?mLv():0;let best=null,off=Infinity;
+function fairArmy(v,mine,cost,V,build,noKing=false){
+  const S={back:STD_BACK[v],front:STD_FRONT[v],king:'k'},ev=(a,b)=>C.evaluate(C.fromFEN(build(a,b),V)),base=V.siege||V.trio?ev(S,S):0;let best=null,off=Infinity;
   for(let i=0;i<40;i++){
-    const a=randArmy(v,mine,cost),e=Math.abs(C.evaluate(C.fromFEN(C.startFrom(V,mine.back,mine.front,a.back,a.front,{w:mine.king,b:a.king,mw:ms,mb:ms}),V)));
+    const a=randArmy(v,mine,cost,noKing),e=Math.abs(ev(mine,a)-base);
     if(e<off){best=a;off=e}if(e<=EVEN)break;
   }
   return best;
@@ -565,6 +591,24 @@ const tideLeft=()=>isle().n<4?C.TIDE-G.st.pn%C.TIDE:C.TIDE_END-G.st.pn;
 const RINGS=['แถวตั้ง a และ h','แถวนอน 1 และ 8','แถวตั้ง b และ g','แถวนอน 2 และ 7'];
 /* three kings (white) against a double army (black) */
 const trio=()=>G.v&&G.v.trio||null;
+/* the horde: White alone against zombies; a turn of theirs is one move of them all (flag ~) */
+const horde=()=>G.v&&G.v.horde||null;
+const hordeLeft=()=>Math.max(0,G.st.hz.n-G.st.full+1); /* turns still to live through */
+const hordeWave=()=>{const z=G.st.hz,E=C.HZ[z.lv].every,n=Math.ceil(G.st.full/E)*E;return n<z.n?n-G.st.full:-1}; /* turns until a big wave, -1 when none is left */
+/* what a turn of the horde did: moves and lunges [from, to], pieces gone [square, piece], squares where one came up, those that rose from the bitten, a blast.
+   who: the board before, as id -> [square, piece] */
+const whoIs=st=>{const m=new Map();st.board.forEach((p,q)=>{if(p)m.set((C.isW(p)?'w':'b')+st.id[q],[q,p])});return m};
+function hordeNews(was,u){
+  const st=G.st,now=whoIs(st),n={mv:[],lg:[],gone:[],rise:[],inf:[],boom:false,ate:[]},infAt=new Set(u.ops.filter(o=>o[0]===1).map(o=>o[2]));
+  for(const[k,[q,p]]of was){const x=now.get(k);if(!x)n.gone.push([q,p]);else if(x[0]!==q)n.mv.push([q,x[0]])}
+  for(const[k,[q]]of now)if(!was.has(k))(infAt.has(q)?n.inf:n.rise).push(q);
+  for(const[o,m,x]of u.ops){if(o||m.flag==='p')continue;
+    if(x.boom)n.boom=true;if(x.bump)n.gone.push([x.bump.sq,'I']);
+    if(m.captured&&now.has('b'+st.id[m.from])&&st.board[m.from]==='þ'&&!n.mv.some(y=>y[1]===m.from))n.lg.push([m.from,m.to])}
+  n.ate=n.gone.filter(x=>C.isW(x[1])).map(x=>C.typ(x[1]));
+  if(G.over&&G.over.reason==='bitten')n.king=st.kw,n.bite=st.pl.b.filter(q=>st.board[q]==='þ'&&!st.fz[q]&&cheb(q,st.kw)===1);
+  return n;
+}
 const trioRole=c=>c==='w'?'สามราชา':'กองทัพใหญ่';
 const TRIO_ASK=20; /* turns between two offers to end and count */
 const offThai=n=>/^[A-Za-z]/.test(n)?` ${n} `:n; /* a name in Latin letters stands off the Thai around it */
@@ -584,24 +628,30 @@ function newGame(o=settings){
   Tut.drop();
   cancelBot();
   if(o.army==='pick'&&!o.start&&o.mode!=='team'){openPick(o);return} /* Pick Lock: the draft comes first */
+  if(o.variant==='horde')o={...o,mode:'bot',side:'w',level:o.hordeLv}; /* one player, always White */
   G.mode=o.mode;G.tc=parseTC(o.tc);
   G.human=o.mode==='bot'?(o.side==='r'?(Math.random()<.5?'w':'b'):o.side):o.mode==='team'?myColor():'w';
-  const sg=['siege','isle','trio'].includes(o.variant)&&o.army!=='pick'; /* the siege has armies of its own, the island takes the standard ones */
-  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k'&&!sg;G.pick=o.army==='pick'&&!!o.start;
-  const bots=o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[];
-  const mine=G.army?{back:K.army[G.variant],front:K.front[G.variant],king:K.king[G.variant]}:{back:STD_BACK[G.variant]||'',front:STD_FRONT[G.variant]||'',king:'k'},mst=mine.king==='v'?mLv():0,cost=G.army?armyCost(mine)+M_COST[mst]:0;
-  /* the bot's army: 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
-  G.botRand=!G.pick&&!sg&&bots.length>0&&(o.botArmy==='rand'?'rand':o.botArmy==='fair'&&cost>0&&'fair');if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
-  G.v=C.VARIANTS[(G.army||G.pick||G.botRand?'k':'')+G.variant];
+  const sg=['siege','isle','trio'].includes(o.variant)&&o.army!=='pick',hz=o.variant==='horde'&&o.army!=='pick',tr=o.variant==='trio'&&sg;
+  G.variant=o.army==='pick'?'classic':o.variant;G.army=o.army==='k';G.pick=o.army==='pick'&&!!o.start;
+  const aV=armyVar(G.variant),bots=hz?[]:o.mode==='bot'?[G.human==='w'?'b':'w']:o.mode==='bvb'?['w','b']:[],std={back:STD_BACK[aV],front:STD_FRONT[aV],king:'k'};
+  /* three kings: the army's own king stays home */
+  const mine=G.army?{back:K.army[aV],front:K.front[aV],king:tr?'k':K.king[aV]}:std,mst=mine.king==='v'?mLv():0,cost=G.army?armyCost(mine)+M_COST[mst]:0;
+  /* the bot's army: 'std' is the standard one, 'fair' is random and costs no more than ours (a standard army meets a standard one), 'rand' is any */
+  G.botRand=!G.pick&&bots.length>0&&(o.botArmy==='rand'?'rand':cost>0&&['std','fair'].includes(o.botArmy)&&o.botArmy);if(G.botRand==='rand'&&G.mode==='bvb')G.army=false; /* both bots bring their own */
+  G.v=C.VARIANTS[(!hz&&o.variant!=='siege'&&!tr&&(G.army||G.pick||G.botRand)?'k':'')+G.variant];
   G.kings='';G.lure=null;G.grd=null;G.lostK=null;G.askAt=0;G.asking=false;G.lead=0;G.undos=0;G.paid=0;G.replies={};
   G.mid=Mastery.gid(); /* names the game, so that its quests are credited once */
+  if(tr)G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();
   if(G.pick)G.start=o.start;
-  else if(G.v.trio){G.kings=o.trioPick==='pick'&&trioOK(o.trioK)?o.trioK:trioRand();G.start=C.trioStart([...G.kings],o.mode==='bot'&&G.human==='b'?0:mLv())}
-  else if(sg||!G.v.kd)G.start=G.v.start;
+  else if(hz)G.start=C.hordeStart(mine.back,mine.front,{king:mine.king,ms:mst,lv:o.hordeLv,n:o.hordeN,seed:1+Math.floor(Math.random()*999999)});
+  else if(!G.v.kd)G.start=G.v.start;
   else{ /* each side brings its own army: the kingdom's, the standard one, or a bot's random one */
+    const cap=t=>UNITS[t]?UNITS[t].cap:9,ms={w:mst,b:mst}; /* a bot with the same king has the same Mastery */
+    const set=(w,b)=>G.v.trio?C.trioStart([...G.kings],o.mode==='bot'&&G.human==='b'?0:mLv(),w,b,cap):G.v.siege?C.siegeStart(w,b,ms):C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king,mw:mst,mb:mst});
+    const meB=G.mode==='bot'&&G.human==='b'&&(G.v.siege||G.v.trio); /* these modes differ by side */
     /* FATE SEALER is for people only: a bot that copies the army gets Void Monarch instead */
-    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(G.variant,mine):G.botRand&&(c==='b'||bots.length===1)?fairArmy(G.variant,mine,cost):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
-    G.start=C.startFrom(G.v,w.back,w.front,b.back,b.front,{w:w.king,b:b.king,mw:mst,mb:mst}); /* a bot with the same king has the same Mastery */
+    const arm=c=>!bots.includes(c)?mine:G.botRand==='rand'?randArmy(aV,mine,Infinity,tr):G.botRand&&(c==='b'||bots.length===1)?G.botRand==='std'?std:fairArmy(aV,mine,cost,G.v,(m,x)=>meB?set(x,m):set(m,x),tr):mine.king==='f'?{...mine,king:'v'}:mine,w=arm('w'),b=arm('b');
+    G.start=set(w,b);
   }
   if(cost>0&&G.mode!=='bvb')store.set('chess.fielded',true);
   G.levels=G.mode==='bvb'?{w:o.levelW,b:o.levelB}:{w:o.level,b:o.level};
@@ -616,7 +666,7 @@ function newGame(o=settings){
   G.busyUntil=0;G.evalW=0;G.mateW=0;if(G.v.kd&&(G.st.ms.w.lv||G.st.ms.b.lv))Mastery.fonts();mountBoard();
   render();saveGame();
   if(G.mode==='bvb')Caster.intro();
-  else if(sg&&!store.get(rulesKey(),false)&&document.body.dataset.view==='game')modeRules();
+  else if((sg||hz)&&!store.get(rulesKey(),false)&&document.body.dataset.view==='game')modeRules();
   maybeBot();
 }
 
@@ -685,7 +735,8 @@ const popDown=(st,c)=>{const x=C.kof(st,c,'v'),M=st.ms[c];return!!x&&x.l===1&&M.
 const fresh=(st,q)=>!!st.board[q]&&st.ms[C.isW(st.board[q])?'w':'b'].s===q+1;
 const inArmy=(st,q)=>st.vd[q]!==3&&!st.life[q]&&!st.nu[q]&&(C.AWP+C.AWH).includes(C.typ(st.board[q]));
 function mstNews(was,u,m,mover){
-  if(!was||!u)return null;const st=G.st,over=['w','b'].find(c=>was[c].a&&!st.ms[c].a)||'';
+  if(!was||!u)return null;if(u.ops){const L=u.ops.filter(o=>!o[0]).map(o=>o[2]);u={awkn:0,rv:L.flatMap(x=>x.rv),frz:(L.find(x=>x.frz>=0)||{frz:-1}).frz}} /* a turn of the horde: all its moves together */
+  const st=G.st,over=['w','b'].find(c=>was[c].a&&!st.ms[c].a)||'';
   const n={woke:u.awkn&&st.vd[m.to]===3?m.to:-1,shed:u.rv.filter(r=>r[3]===3&&st.board[r[0]]).map(r=>[r[0],r[1]]),held:u.frz,army:m.flag==='K'?mover:'',over,gone:over?st.pl[over].filter(q=>inArmy(st,q)):[],rdy:['w','b'].find(c=>!was['r'+c]&&C.armyReady(st,c))||'',pop:['w','b'].find(c=>!was['p'+c]&&popDown(st,c))||''};
   n.fx=n.woke>=0||n.shed.length>0||!!n.army||!!over;return n.fx||n.held>=0||n.rdy||n.pop?n:null;
 }
@@ -720,7 +771,7 @@ function play(m,animate=true,score=null){
   if(G.v.kd&&flowOn(G.st.turn)){if(isBot(G.st.turn))botFlowSpend(G.st.turn,performance.now()-(G.botStart||performance.now()));else if(!(trio()&&G.st.turn==='w'&&!G.st.sb&&G.st.full>1))stopFlow(G.st.turn,true)} /* of two moves a turn, Flow Mode lasts through both */
   G.ghost=null;
   const cut=G.v.kd&&C.sprung(G.st,m);if(cut)m=cut; /* a trap on the way stops the piece there */
-  const san=C.san(G.st,m,G.legal),ammo=m.flag==='l'?G.st.board[m.via]:'';
+  const hw=m.flag==='~'?whoIs(G.st):null,san=C.san(G.st,m,G.legal),ammo=m.flag==='l'?G.st.board[m.via]:'';
   const mover=G.st.turn,prev=G.hist.length?G.hist[G.hist.length-1].move:null,foeHid=G.v.kd?G.st.hid[mover==='w'?'b':'w']:null;
   tickClock();
   if(G.over)return;
@@ -740,11 +791,12 @@ function play(m,animate=true,score=null){
   G.keys.push(C.key(G.st));
   G.sel=-1;clearSkill();G.legal=C.legalMoves(G.st);
   if(streak&&!isBot(mover))G.sel=G.st.ext>=0?G.st.ext:G.st.chain;
-  checkEnd();
+  checkEnd();const hn=hw&&hordeNews(hw,u);if(hn)G.hist[G.hist.length-1].san=hn.ate.length?`กิน ${hn.ate.map(t=>TYPE_NAME[t].trim()).join(' ')}`:'เข้ามา';
   if(G.mode==='2p'&&settings.autoFlip&&!G.over)G.flipped=G.st.turn==='b';
   const ev=describe(m,mover,san,prev,score,{drag,free,crown:u&&u.crown,pinch:u&&u.pinch,jail:u&&u.jail,zap:u&&u.zap,eq,ammo,lure,mn,sac:u&&u.sac});
   const kx1=kx0&&kxCopy(G.st),ph=phaseChanges(kx0,kx1);
   const plan=animate||cut||drop?Show.plan(m,ev,ph,G.trap,sp,G.boom):null;
+  if(plan&&hn){plan.hn=hn;if(plan.dur){plan.dur=400;plan.total=Math.max(plan.total,hn.king>=0?1500:hn.rise.length||hn.inf.length?950:480)}}
   if(plan){plan.ammo=ammo;plan.lure=lure;if(lure&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+LURE_MS);plan.zap=u&&u.zap;plan.woke=eq&&eq.find(e=>e.woke)||null;if(plan.woke&&plan.dur)plan.total=Math.max(plan.total,wakeAt(plan)+WAKE_MS);plan.drop=drop;plan.sunk=G.sunk;if(plan.dur&&(G.sunk||G.over&&G.over.reason==='drown'))plan.total=Math.max(plan.total,plan.delay+plan.dur+SINK_MS);plan.land=G.land;if(G.land)plan.total=Math.max(plan.total,plan.delay+plan.dur*.86+LAND_AT+(G.boom?BOOM_AT+300:0)+750);plan.pinch=u&&u.pinch;plan.jail=u&&u.jail;if(plan.pinch&&plan.dur)plan.total=Math.max(plan.total,pinAt(plan)+640);if(plan.jail&&plan.dur)plan.total=Math.max(plan.total,plan.delay+plan.dur+JAIL_MS);plan.drag=drag;plan.free=free;plan.crown=u&&u.crown;if(drag&&plan.dur)plan.total=Math.max(plan.total,dragAt(plan)+950);plan.dec=u&&u.dec?u.dec.filter(d=>d[2]):[];plan.bump=G.bump;plan.sac=u&&u.sac?[u.sac[0],u.sac[1]]:null;plan.spb=u&&u.spb||[];plan.morph=morphs(mi0,G.st);mstPlan(plan,mn,u)}
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
   for(const[c,,l]of ph){
@@ -754,6 +806,7 @@ function play(m,animate=true,score=null){
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb'&&!(G.land&&G.land.sq===G.bump))toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
   fx.pinch=u&&u.pinch;fx.jail=u&&u.jail;fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.land=G.land;fx.zap=u&&u.zap;fx.lure=lure;fx.woke=!!(eq&&eq.some(e=>e.woke));fx.mn=mn;
+  fx.hn=hn;
   if(G.mode!=='bvb'){
     const T=G.trap;
     if(G.lostK)toast(`เสีย ${kingName(G.lostK.t)} แล้ว! สกิลหายไปด้วย${trioLost().length<3?` เหลือราชาอีก ${3-trioLost().length} ตัว`:' ราชาหมดแล้ว'}${trioLost().length===2?' ถ้าเสียอีกตัวแพ้ทันที':''}`);
@@ -787,6 +840,8 @@ function play(m,animate=true,score=null){
       else if(wet&&own)toast(`คิง${G.mode==='bot'?'ของคุณ':G.st.turn==='w'?'ขาว':'ดำ'}ยืนบนช่องร้าว! ต้องหนีน้ำในตานี้`);
       else if(left===4)toast(isle().n<4?'อีก 4 ครั้งเดินน้ำจะขึ้น ย้ายหมากออกจากช่องร้าว':'อีก 4 ครั้งเดินจะนับแต้มหมาก');
     }
+    else if(hn){if(hn.boom)toast('ตูม! ถังดินปืนระเบิดกลางฝูงซอมบี้');else if(!G.over){const w=hordeWave(),W=G.st.hz.n>G.st.full-1&&(G.st.full-1)%C.HZ[G.st.hz.lv].every===0;
+      if(hn.ate.length)toast(`โดนกิน ${hn.ate.map(t=>TYPE_NAME[t].trim()).join(' ')}${hn.inf.length?' แล้วลุกขึ้นมาเป็นซอมบี้!':''}`);else if(W&&G.st.full>1)toast('คลื่นใหญ่มาแล้ว!');else if(w===1)toast('คลื่นใหญ่กำลังมาใน 1 ตา');else if(hordeLeft()===1)toast('ตาสุดท้าย! รอดตานี้คือชนะ')}}
     else if(siege()&&!G.over){
       const q=C.sqName(G.v,m.to),left=siegeLeft(),wx=m.captured==='{';
       if(onThrone()>=0&&mover==='w')toast(G.mode==='bot'?(G.human==='w'?'ขึ้นบัลลังก์แล้ว! ถ้ารอดตานี้ คุณชนะ':'ผู้บุกรุกขึ้นบัลลังก์แล้ว! ต้องกินให้ได้ในตานี้'):'ฝ่ายบุกขึ้นบัลลังก์แล้ว! ฝ่ายป้องกันเหลือตาเดียว');
@@ -839,6 +894,7 @@ function checkEnd(){
     const e=C.isleEnd(st);if(e)finish(e.winner,e.reason);
     return;
   }
+  if(horde()){const e=C.hordeEnd(st);if(e)finish(e.winner,e.reason);else if(!G.legal.length)finish('b',C.inCheck(st)?'bitten':'nomove');return} /* dawn, or the king has nowhere left to go */
   if(siege()){ /* no draws here */
     if(!G.legal.length)return finish(st.turn==='w'?'b':'w',C.inCheck(st)?'mate':'nomove');
     const e=C.siegeEnd(st);if(e)return finish(e.winner,e.reason);
@@ -856,7 +912,7 @@ function checkEnd(){
 }
 /* three kings: from turn 80, and every 20 turns after a no, the players may end the game: the side that has kept the larger share of its army wins.
    Two bots: the people watching have 20 seconds to let it run on */
-const shareTxt=()=>`ขาวเหลือทัพ ${C.trioPct(G.st,'w')}% ดำเหลือทัพ ${C.trioPct(G.st,'b')}%`;
+const shareTxt=()=>`ขาวเหลือทัพ ${C.trioPct(G.st,'w',G.start)}% ดำเหลือทัพ ${C.trioPct(G.st,'b',G.start)}%`;
 function askShare(wait){
   const T=trio(),st=G.st;if(!T||st.turn!=='w'||st.sb||G.over)return false;
   const at=G.askAt||T.N;if(st.full<=at)return false;
@@ -868,7 +924,7 @@ function askShare(wait){
     if(G.mode==='bvb'){const t=()=>{$('#askText').textContent=`${base()} (จบเองใน ${n} วินาที)`};iv=setInterval(()=>{if(--n<=0){clearInterval(iv);$('#dlgAsk').close('yes')}else t()},1000)}
     const yes=await ask(`ครบ ${st.full-1} ตาแล้ว จบเกมเลยไหม?`,base()+(iv?` (จบเองใน ${n} วินาที)`:''),'จบและนับ %','เล่นต่อ');
     clearInterval(iv);if(!mine())return;G.asking=false;G.lastTick=performance.now();
-    if(yes){const w=C.trioPct(st,'w'),b=C.trioPct(st,'b');finish(w>b?'w':b>w?'b':null,'share');render();if(G.mode==='bvb')Caster.end();setTimeout(showEnd,250)}
+    if(yes){const w=C.trioPct(st,'w',G.start),b=C.trioPct(st,'b',G.start);finish(w>b?'w':b>w?'b':null,'share');render();if(G.mode==='bvb')Caster.end();setTimeout(showEnd,250)}
     else{render();maybeBot()}
   };
   setTimeout(open,wait+350);return true;
@@ -943,7 +999,8 @@ function trial(m){
     const lv=LEVELS[Math.min(4,Math.max(3,G.levels[foe]||3))-1][G.variant];
     const r=C.think(C.toFEN(gs,c),Object.assign({variant:G.v.id},lv,{timeMs:Math.min(600,lv.timeMs||600)}));
     const rm=r&&r.move&&C.legalMoves(gs).find(x=>C.uid(x)===C.uid(r.move));
-    if(rm){g.note=C.san(gs,rm,C.legalMoves(gs));g.rep=[rm.from,rm.to];C.make(gs,rm)}
+    if(rm&&rm.flag==='~'){const w=whoIs(gs);C.make(gs,rm);const n=[...whoIs(gs)],lost=[...w].filter(([k])=>k[0]==='w'&&!n.some(x=>x[0]===k));g.rep=n.filter(([k,[q]])=>k[0]==='b'&&(!w.has(k)||w.get(k)[0]!==q)).map(x=>x[1][0]);g.note=lost.length?'กิน '+lost.map(x=>TYPE_NAME[C.typ(x[1][1])].trim()).join(' '):'ไม่ได้กินตัวไหน'}
+    else if(rm){g.note=C.san(gs,rm,C.legalMoves(gs));g.rep=[rm.from,rm.to];C.make(gs,rm)}
   }else if(gs.turn!==c)g.note='อีกฝ่ายไม่มีท่าเดิน';
   else if(gs.sb)g.half=true;
   G.ghost=g;G.sel=-1;clearSkill();if(G.mode==='tut')Tut.did('try');render();
@@ -984,7 +1041,7 @@ function tickClock(){
   const c=G.st.turn;G.clocks[c]=Math.max(0,G.clocks[c]-dt*(flowOn(c)?.5:1)); /* Flow Mode: the main clock runs at half speed */
   if(G.clocks[c]<=0){
     const opp=c==='w'?'b':'w';
-    finish(siege()||isle()||trio()||C.canMate(G.st,opp)?opp:null,'timeout');
+    finish(siege()||isle()||trio()||horde()||C.canMate(G.st,opp)?opp:null,'timeout');
     if(G.mode==='bvb')Caster.end();
     render();setTimeout(showEnd,250);
   }
@@ -1007,7 +1064,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224h');
+    worker=new Worker('engine.js?v=20261224i');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1061,6 +1118,7 @@ function maybeBot(){
   if(G.over||G.paused||G.away||G.asking||!isBotTurn()||G.thinking||(G.mode==='team'&&!Net.host))return;
   const id=++seq;G.thinking=id;G.botStart=performance.now();
   renderPanels();
+  if(horde()){const d={id,move:{uid:C.uid(G.legal[0])}};setTimeout(()=>onBotMove(d),30);return}
   const old=G.replies&&G.replies[replyKey()];if(old){setTimeout(()=>onBotMove({...old,id}),30);return}
   const msg=botMsg(id),w=getWorker();
   if(w)w.postMessage(msg);else setTimeout(()=>runBotSync(id,msg),30);
@@ -1087,7 +1145,7 @@ function onBotMove(d){
     let m=dm&&G.legal.find(x=>C.uid(x)===dm.uid);
     /* the bot may summon two pieces at once: those moves are built rather than listed */
     if(!m&&dm&&dm.flag==='m'&&dm.sum)m=C.summonMove(G.st,dm.from,dm.sum[2]>=0?[[dm.sum[0],dm.sum[1]],[dm.sum[2],dm.sum[3]]]:[[dm.sum[0],dm.sum[1]]]);
-    if(m){const k=replyKey();if(k)(G.replies=G.replies||{})[k]={move:dm,score:d.score};play(m,true,typeof d.score==='number'?d.score:null)}else render();
+    if(m){const k=horde()?'':replyKey();if(k)(G.replies=G.replies||{})[k]={move:dm,score:d.score};play(m,true,typeof d.score==='number'?d.score:null)}else render();
   };
   go();
 }
@@ -1125,6 +1183,7 @@ function renderBoard0(plan){
   const st=G.st,v=G.v,W=v.W,b=st.board,last=G.hist.length?G.hist[G.hist.length-1].move:null;
   const chk=C.inCheck(st)?(st.turn==='w'?st.kw:st.kb):-1;
   const done=st.sb&&!G.over?st.sb.q:-1; /* three kings: the piece that has made White's first move rests */
+  const came=last&&last.flag==='~'?1:0,nx=v.horde&&!G.over?new Map(C.hordeNext(st)):null;
   const targets=boardMarks(),vwarn=voidWarn(),zl=last&&last.flag==='Y'?new Set([last.via]):last&&last.flag==='Z'?new Set(C.beam(v,last)):null;
   const mine=canAct()?st.turn:null;
   const vth=v.kd&&['w','b'].some(c=>C.kof(st,c,'v')||C.kof(st,c,'f'))?voidThreats(st):null;
@@ -1137,7 +1196,7 @@ function renderBoard0(plan){
     const sr=(sq/W)|0,sf=sq%W;
     let cls='sq',co='';
     if((sr+sf)&1)cls+=' d';
-    if(last&&(sq===last.from||sq===last.to)&&(last.flag==='T'?sq===last.from||seeTr(C.isW(last.piece)?'w':'b'):seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
+    if(last&&!came&&(sq===last.from||sq===last.to)&&(last.flag==='T'?sq===last.from||seeTr(C.isW(last.piece)?'w':'b'):seeHid(C.isW(last.piece)?'w':'b')||(last.flag==='i'?sq===last.from:last.flag!=='v')))cls+=' last';
     if(zl&&zl.has(sq))cls+=' last';
     if(last&&last.flag==='l'&&sq===last.via||wheel&&wheel.has(sq)&&p)cls+=' last';
     if(sq===G.sel)cls+=' sel';if(sq===G.peek)cls+=' peek';
@@ -1146,6 +1205,7 @@ function renderBoard0(plan){
     if(targets.has(sq))cls+=' '+targets.get(sq);
     if(p&&mine&&(C.isW(p)===(mine==='w'))&&teamMine(sq)&&p!=='{')cls+=' own';
     if(sea){const a=sea.at[sq];if(a<=sea.n)cls+=' wet';else if(a===sea.n+1){cls+=' rim';co+=`<i class="rimc k${(sr*3+sf*5)%4}">${RIM_SVG}</i>`}}
+    if(nx&&nx.has(sq)){cls+=' grv';co+=`<i class="grvm${nx.get(sq)?' arm':''}" title="ซอมบี้จะโผล่ตรงนี้ หลังฝูงเดิน">${GRAVE_SVG}</i>`}
     if(p==='{')cls+=' cwall'+(st.fl[sq]?'':' crk');
     if(G.mode==='team'&&T.me!=='S'&&p&&T.own[sq]===SIDE_N[T.me])cls+=' half';
     if(f===0)co+=`<span class="co r">${v.H-sr}</span>`;
@@ -1156,7 +1216,7 @@ function renderBoard0(plan){
     const num=G.mode2==='summon'?G.sum.findIndex(x=>x[1]===sq):G.mode2==='lW'?G.sum.indexOf(sq):-1;
     let hid='',extra='';
     if(v.siege&&v.siege.T.includes(sq)){cls+=' thr'+(p&&C.isW(p)?' hot':'');extra+=`<i class="thrn" title="บัลลังก์: หมากฝ่ายบุกอยู่ที่นี่จนถึงตาหน้าของตัวเอง ฝ่ายบุกชนะ">${THRONE_SVG}</i>`}
-    const wl=v.kd&&st.wl?st.wl[sq]:0;
+    const wl=v.kd&&st.wl?st.wl[sq]&15:0;
     if(wl){cls+=' walled';extra+=`<div class="wall${wl&8?' bw':''}" title="กำแพง หายไปใน ${wl&7} ตาของเจ้าของ"><b>${wl&7}</b></div>`}
     if(v.kd&&st.pz)for(const c of['w','b'])if(st.pz[c]>=0&&cheb(st.pz[c],sq)<=1){cls+=' prz '+(c==='w'?'pzw':'pzb')+(p&&C.isW(p)!==(c==='w')?' held':'');extra+=`<i class="prism" title="Prism: ${c==='w'?'ฝ่ายดำ':'ฝ่ายขาว'}เข้าหรือผ่านไม่ได้ 1 ตา ตัวที่อยู่ข้างในขยับไม่ได้">${CRYSTAL}</i>`}
     if(v.kd)for(const c of['w','b'])if(st.sky[c]&&st.sky[c].sq===sq){cls+=' skym';extra+=`<i class="skyt s${c}${p&&C.isW(p)!==(c==='w')?' hot':''}" title="ทั่งฟ้าของฝ่าย${c==='w'?'ขาว':'ดำ'}จะตกตรงนี้ หลังฝ่าย${c==='w'?'ขาว':'ดำ'}เดินตาถัดไป">${skyMark(c)}</i>`}
@@ -1183,7 +1243,7 @@ function renderBoard0(plan){
       else if(x.t==='v')extra+=`<b class="kt vm ph${x.l}" title="Void Monarch ${PHASE[x.l]}">${['','I','II','III'][x.l]}</b>`+popMark(st,C.isW(p)?'w':'b',x)}
     /* a Void piece, Void Knight or unroyal monarch under attack gets a purple edge */
     if(p&&v.kd&&vth&&vth[C.isW(p)?'w':'b'].has(sq)){cls+=' vthreat';extra+='<i class="vthr" title="Void ถูกขู่ อาจถูกกิน"></i>'}
-    if(p&&p!=='{'&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
+    if(p&&p!=='{'&&p!=='þ'&&v.kd&&st.fl&&st.fl[sq]){const fv=st.fl[sq];if(fv&1)extra+='<i class="wflag fd" title="ธงรับ: ถูกกินครั้งแรกไม่ตาย"></i>';if(fv&2)extra+='<i class="wflag fa" title="ธงรุก: กินแล้วเดินต่อได้อีก 1 ครั้ง"></i>'}
     if(links.length&&links.some(x=>x.b===sq))extra+=`<i class="bnd" title="ถูกโซ่วิญญาณผูก: ถ้าโซ่ตาย ตัวนี้ตายด้วย เดินห่างเกิน 4 ช่องโซ่ขาด">${BOND}</i>`;
     if(p&&v.kd&&st.ext===sq)cls+=' extmv';
     if(p&&v.kd&&C.typ(p)==='k'&&monOf(p,sq).t==='o'&&(flowOn(C.isW(p)?'w':'b')||G.flowSeen[C.isW(p)?'w':'b']))cls+=' flowk';
@@ -1375,12 +1435,12 @@ function around(sq){const v=G.v,W=v.W,c=sq%W,r=(sq/W)|0,o=[];for(let dr=-1;dr<=1
 const startCount={};
 function startPieces(){ /* piece counts per colour at the start of this variant */
   if(startCount[G.start])return startCount[G.start];
-  const s=C.fromFEN(G.start,G.v),z=()=>Object.fromEntries([...'pnbrqaczsuwylivtmjgdefohxçøæïüë{'].map(t=>[t,0])),out={w:z(),b:z()};
+  const s=C.fromFEN(G.start,G.v),z=()=>Object.fromEntries([...'pnbrqaczsuwylivtmjgdefohxçøæïüëþ{'].map(t=>[t,0])),out={w:z(),b:z()};
   for(const p of s.board)if(p&&C.typ(p)!=='k')out[C.isW(p)?'w':'b'][C.typ(p)]++;
   return startCount[G.start]=out;
 }
 function captured(color){ /* pieces of `color` taken by the other side */
-  const start=startPieces()[color],left=Object.fromEntries([...'pnbrqaczsuwylivtmjgdefohxçøæïüë{'].map(t=>[t,0]));
+  const start=startPieces()[color],left=Object.fromEntries([...'pnbrqaczsuwylivtmjgdefohxçøæïüëþ{'].map(t=>[t,0]));
   G.st.board.forEach((p,q)=>{if(p&&C.isW(p)===(color==='w')&&C.typ(p)!=='k')left[C.typ(p)==='v'?C.OGT[G.st.og[q]]||'p':C.typ(p)==='ö'?'ø':C.typ(p)]++}); /* a Void Knight and a crowned draughtsman count as what they were */
   if(G.v.kd&&G.st.hid[color])left.i++;
   if(G.v.kd&&G.st.sky[color])left.f++;
@@ -1388,10 +1448,11 @@ function captured(color){ /* pieces of `color` taken by the other side */
   for(const t of['{','p','w','n','b','y','t','m','d','r','l','g','f','o','h','x','ç','ø','ï','æ','ü','ë','q','a','c','z','s','i','e']){const n=Math.max(0,start[t]-left[t]);if(n)out.push([t,n])}
   return out;
 }
-const VAL={æ:4,ï:3,ü:4,ë:7,p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,ç:3,ø:3,ö:5,'{':1};
+const VAL={þ:2,æ:4,ï:3,ü:4,ë:7,p:1,n:3,b:3,r:5,q:9,k:0,a:2,c:5,z:3,s:5,u:1,w:3,y:3,l:4,i:5,v:6,t:3,m:3,j:1,g:4,d:3,e:5,f:4,o:4,h:4,x:4,ç:3,ø:3,ö:5,'{':1};
 function material(c){let s=G.v.kd?(G.st.hid[c]?VAL.i:0)+(G.st.sky[c]?VAL.f:0):0;for(const p of G.st.board)if(p&&C.isW(p)===(c==='w')&&C.typ(p)!=='k')s+=VAL[C.typ(p)];return s}
 const lvName=c=>`<small>${LEVELS[G.levels[c]-1].name}</small>`;
 function playerName(c){
+  if(horde()&&c==='b')return`ฝูงซอมบี้ <small>${HLV[G.st.hz.lv-1].name}</small>`;
   if(G.mode==='team'){
     if(c!==T.team)return esc(T.names.S||'เดี่ยว')+(T.me==='S'?' <small>(คุณ)</small>':'');
     const ct=G.st.turn===T.team&&!G.over?teamCtrl():'',nm=x=>`<span class="tm${ct===x?' now':''}">${esc(T.names[x]||'?')}${T.me===x?' (คุณ)':''}</span>`;
@@ -1400,18 +1461,18 @@ function playerName(c){
   if(G.mode==='2p')return colorName(c);
   const role=siege()||trio()?` <small class="role ${c}">${siege()?roleName(c):trioRole(c)}</small>`:'';
   if(G.mode==='bvb')return`บอท${c==='w'?'ขาว':'ดำ'} ${lvName(c)}${role}`;
-  return(c===G.human?myName:`บอท ${lvName(c)}`)+role;
+  return(c===G.human?myName+(G.v.kd&&!G.v.trio&&G.st.kx[c].t==='v'&&regal()?` <small class="ttl" lang="en">${Mastery.title}</small>`:''):`บอท ${lvName(c)}`)+role;
 }
 function renderPlayers(){
   const top=G.flipped?'w':'b',bot=G.flipped?'b':'w';
   for(const[el,c]of[[$('#pTop'),top],[$('#pBot'),bot]]){
-    const opp=c==='w'?'b':'w',caps=captured(opp),adv=siege()||trio()?0:material(c)-material(opp); /* a siege starts uneven: no lead to show */
+    const opp=c==='w'?'b':'w',caps=horde()&&opp==='b'?G.st.hz.k?[['þ',G.st.hz.k]]:[]:captured(opp),adv=siege()||trio()||horde()?0:material(c)-material(opp); /* a siege starts uneven: no lead to show */
     const lostK=trio()?opp==='w'?trioLost():Array(Math.max(0,2-G.st.board.filter(p=>p==='k').length)).fill('k'):[];
     const cap=t=>{const p=opp==='w'?t.toUpperCase():t;return t==='e'?rawSVG(p,skinOf(p)):pieceSVG(p)},capHTML=caps.map(([t,n])=>`<span class="grp">${n>3?cap(t)+`<em>${n}</em>`:Array(n).fill(cap(t)).join('')}</span>`).join('')+lostK.map(t=>`<span class="grp" title="${kingName(t)}">${KING_SVG[t]?kingSVG(t,opp==='w',1,''):rawSVG(opp==='w'?'K':'k','classic')}</span>`).join('');
-    const think=G.thinking&&G.st.turn===c?'<span class="thinking">กำลังคิด<i></i><i></i><i></i></span>':'';
-    el.innerHTML=`<div class="avatar ${c}">${trio()?rawSVG(c==='w'?'K':'k',skinOf(c==='w'?'K':'k')):pieceSVG(c==='w'?'K':'k')}</div>
+    const think=G.thinking&&G.st.turn===c&&!horde()?'<span class="thinking">กำลังคิด<i></i><i></i><i></i></span>':'';
+    el.innerHTML=`<div class="avatar ${c}">${horde()&&c==='b'?rawSVG('þ'):trio()?rawSVG(c==='w'?'K':'k',skinOf(c==='w'?'K':'k')):pieceSVG(c==='w'?'K':'k')}</div>
       <div class="pinfo"><div class="pname">${playerName(c)}${think}</div><div class="caps">${capHTML}${adv>0?`<b>+${adv}</b>`:''}${G.v.kd&&G.st.tr[c].length?`<span class="trn" title="กับดักที่วางอยู่บนกระดาน">${TRAP}กับดัก ${G.st.tr[c].length}</span>`:''}${G.v.kd&&G.st.jl&&G.st.jl[c]?`<span class="jlb" title="เชลยในคุก">${CAGE}${[...G.st.jl[c]].map(t=>pieceSVG(opp==='w'?t.toUpperCase():t)).join('')}</span>`:''}</div></div>
-      ${G.tc?`<div class="clock" data-c="${c}"></div>`:''}`;
+      ${G.tc&&!(horde()&&c==='b')?`<div class="clock" data-c="${c}"></div>`:''}`;
   }
   renderClocks();
 }
@@ -1424,10 +1485,12 @@ function renderClocks(){
   }
 }
 const REASON={mate:'รุกจน',stalemate:'อับ: ฝ่ายที่ต้องเดินไม่มีตาเดิน แต่ไม่ได้ถูกรุก',insufficient:'หมากเหลือไม่พอจะรุกจน',fifty:'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย',repetition:'ตำแหน่งเดิมซ้ำ 3 ครั้ง',timeout:'หมดเวลา',resign:'ยอมแพ้',agreed:'ตกลงเสมอกัน',
+  bitten:'คิงโดนซอมบี้กิน',
   wiped:'กินหมากอีกฝ่ายหมดทั้งกระดาน',kings:'ราชาอีกฝ่ายตายหมดแล้ว',
   drown:'คิงหนีน้ำไม่ทัน',throne:'ฝ่ายบุกยึดบัลลังก์ได้',held:'ฝ่ายป้องกันต้านได้ครบเวลา',nomove:'ฝ่ายที่ต้องเดินไม่มีตาเดิน โหมดนี้นับเป็นแพ้',perp:'รุกวนจนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้'};
 function resultTitle(){
   const o=G.over;if(o.reason==='left')return'เกมจบ';if(!o.winner)return'เสมอ';
+  if(horde())return o.winner==='w'?'รอดแล้ว!':'ไม่รอด';
   if(G.mode==='bot')return o.winner===G.human?'คุณชนะ!':'บอทชนะ';
   if(G.mode==='bvb')return siege()?`บอท${roleName(o.winner)}ชนะ`:`บอท${o.winner==='w'?'ขาว':'ดำ'}ชนะ`;
   if(G.mode==='team')return o.winner===myColor()?(T.me==='S'?'คุณชนะ!':'ทีมคุณชนะ!'):(T.me==='S'?'คุณแพ้':'ทีมคุณแพ้');
@@ -1435,9 +1498,10 @@ function resultTitle(){
 }
 function resultReason(){
   const o=G.over;
-  if(o.reason==='timeout')return o.winner?`${colorName(o.winner==='w'?'b':'w')}หมดเวลา`:'หมดเวลา แต่อีกฝ่ายมีหมากไม่พอจะรุกจน จึงเสมอ';
-  if(o.reason==='resign')return G.mode==='team'?`${esc(o.by||colorName(o.winner==='w'?'b':'w'))} ยอมแพ้`:`${colorName(o.winner==='w'?'b':'w')}ยอมแพ้`;
+  if(o.reason==='timeout'&&!horde())return o.winner?`${colorName(o.winner==='w'?'b':'w')}หมดเวลา`:'หมดเวลา แต่อีกฝ่ายมีหมากไม่พอจะรุกจน จึงเสมอ';
+  if(o.reason==='resign'&&!horde())return G.mode==='team'?`${esc(o.by||colorName(o.winner==='w'?'b':'w'))} ยอมแพ้`:`${colorName(o.winner==='w'?'b':'w')}ยอมแพ้`;
   if(o.reason==='left')return'เจ้าของห้องออกจากห้อง เกมจึงจบ';
+  if(horde()){const z=G.st.hz,k=`ล้มซอมบี้ไป ${z.k} ตัว`;return o.reason==='dawn'?`ฟ้าสางแล้ว รอดครบ ${z.n} ตา ${k}`:`${o.reason==='bitten'?'คิงโดนซอมบี้กิน':o.reason==='nomove'?'ไม่มีตาเดินแล้ว':REASON[o.reason]||'หมดเวลา'} ในตาที่ ${Math.min(G.st.full,z.n)} จาก ${z.n} ${k}`}
   if(o.reason==='points')return`ครบ ${C.TIDE_END} ครั้งเดิน นับแต้มหมาก ขาว ${C.points(G.st,'w')} ดำ ${C.points(G.st,'b')}`;
   if(o.reason==='share')return`ตกลงจบเกมหลังครบ ${G.st.full-1} ตา ${shareTxt()}`;
   return REASON[o.reason];
@@ -1448,7 +1512,7 @@ function renderStatus(){
   const t=G.st.turn,chk=C.inCheck(G.st);
   let who;
   if(G.mode==='bvb')who=G.paused?'หยุดชั่วคราว':`บอท${t==='w'?'ขาว':'ดำ'}กำลังคิด`;
-  else if(G.mode==='bot')who=t===G.human?'ตาของคุณ':'บอทกำลังคิด';
+  else if(G.mode==='bot')who=t===G.human?'ตาของคุณ':horde()?'ฝูงซอมบี้กำลังเดิน':'บอทกำลังคิด';
   else if(G.mode==='team'){const c=teamCtrl();who=c===T.me?'ตาของคุณ':`ตาของ ${esc(T.names[c]||'?')}`}
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
@@ -1460,7 +1524,8 @@ function renderStatus(){
 }
 /* the siege: how long the castle must still hold, and what the side at the bottom of the board is after */
 function renderSiege(){
-  const el=$('#siegeBar'),S=siege();el.hidden=!S&&!isle()&&!trio()||G.mode==='tut';if(el.hidden)return;
+  const el=$('#siegeBar'),S=siege();el.hidden=!S&&!isle()&&!trio()&&!horde()||G.mode==='tut';if(el.hidden)return;
+  if(horde())return renderHorde(el);
   if(trio())return renderTrio(el);
   if(isle())return renderTide(el);
   const left=siegeLeft(),q=onThrone(),me=G.mode==='bot'?G.human:'';
@@ -1471,9 +1536,16 @@ function renderSiege(){
 /* three kings: the turn, how much of each army is left, and the button that gives up the second move */
 function renderTrio(el){
   const st=G.st,N=trio().N,T=Math.min(st.full,G.over?st.full:1e9),at=(G.askAt||N);
-  const row=c=>{const p=C.trioPct(st,c);return`<div class="tr-row"><span><i class="dot ${c}"></i>${side(c)} ${st.pl[c].length} ตัว</span><span class="sg-track ${c}"><i style="width:${p}%"></i></span><b>${p}%</b></div>`};
+  const row=c=>{const p=C.trioPct(st,c,G.start);return`<div class="tr-row"><span><i class="dot ${c}"></i>${side(c)} ${st.pl[c].length} ตัว</span><span class="sg-track ${c}"><i style="width:${p}%"></i></span><b>${p}%</b></div>`};
   el.className='siege-bar trio';
   el.innerHTML=`<div class="sg-head"><span>ตาที่</span><b>${T}</b><span>${T>N?'':`จาก ${N}`}</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div>${row('w')}${row('b')}${G.over?'':`<p>${G.asking?'รอคำตอบว่าจะจบเกมไหม':`ครบ ${at} ตาจะถามว่าจะจบแล้วนับ % ไหม`}</p>`}`;
+}
+/* the horde: turns to dawn, how many are on the board, and the next big wave */
+function renderHorde(el){
+  const st=G.st,z=st.hz,left=hordeLeft(),w=hordeWave(),on=st.pl.b.length,chk=!G.over&&C.inCheck(st);
+  const goal=G.over?'':chk?'คิงโดนล้อม! ต้องหนีหรือกินตัวที่ติดคิงในตานี้':w===0?'ตานี้คลื่นใหญ่จะโผล่ ดูช่องดินแตกที่ขอบ':w>0?`คลื่นใหญ่ในอีก ${w} ตา ดินแตกคือช่องที่ซอมบี้จะโผล่`:'ไม่มีคลื่นใหญ่แล้ว ประคองให้ถึงเช้า';
+  el.className='siege-bar hz'+(chk?' hot':'');
+  el.innerHTML=`<div class="sg-head"><i class="sg-ic">${rawSVG('þ')}</i><span>รอดอีก</span><b>${left}</b><span>ตา</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div><div class="sg-track"><i style="width:${(100*(z.n-left)/z.n).toFixed(1)}%"></i></div><p>${goal?goal+'<br>':''}ซอมบี้บนกระดาน ${on} | ล้มแล้ว ${z.k}</p>`;
 }
 function renderTide(el){
   const I=isle(),left=Math.max(0,tideLeft()),me=G.mode==='bot'?G.human:'',t=G.st.turn,last=I.n===4,wet=!G.over&&C.awash(G.st,t),span=C.TIDE;
@@ -1484,16 +1556,25 @@ function renderTide(el){
   el.innerHTML=`<div class="sg-head"><i class="sg-ic">${WAVE_SVG}</i><span>${last?'นับแต้มในอีก':'น้ำขึ้นในอีก'}</span><b>${left}</b><span>ครั้งเดิน</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div><div class="sg-track"><i style="width:${(100*(span-left)/span).toFixed(1)}%"></i></div>${goal?`<p>${goal}</p>`:''}`;
 }
 /* the rules of a mode with rules of its own: shown before the first game of it, and from the button in its bar */
-const rulesKey=()=>trio()?'chess.trioSeen':isle()?'chess.isleSeen':'chess.siegeSeen';
-const modeRules=()=>trio()?trioRules():isle()?isleRules():siegeRules();
+const rulesKey=()=>horde()?'chess.hordeSeen':trio()?'chess.trioSeen':isle()?'chess.isleSeen':'chess.siegeSeen';
+const modeRules=()=>horde()?hordeRules():trio()?trioRules():isle()?isleRules():siegeRules();
 function openRules(title,html){const d=$('#dlgSiege');$('#siegeTitle').textContent=title;$('#siegeText').innerHTML=html;d.dataset.key=rulesKey();if(!d.open)d.showModal()}
 function trioRules(){
   const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,kg=t=>`<i>${kingSVG(t,true,1,'')}</i>`,N=trio().N;
   openRules('สามราชา',`<li><span class="k3">${[...G.kings].map(kg).join('')}</span><p><b>ขาว 18 ตัว</b> มีราชาพิเศษ 3 ตัว: ${[...G.kings].map(kingName).join(', ')}</p></li>
     <li><span>${ic('Q')}${ic('N')}</span><p><b>ขาวเดินตาละ 2 ครั้ง</b> ต้องเป็นหมากคนละตัว ใช้สกิลราชาได้ตาละ 1 ครั้ง หยุดหลังครั้งแรกก็ได้ ตาแรกของเกมเดินได้ครั้งเดียว</p></li>
-    <li><span>${ic('q')}${ic('r')}</span><p><b>ดำ 37 ตัว</b> ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21 เดินตาละ 1 ครั้ง</p></li>
+    <li><span>${ic('q')}${ic('r')}</span><p><b>ดำ 37 ตัว</b> ${G.army||G.botRand?'ทัพสองเท่า':'ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21'} เดินตาละ 1 ครั้ง</p></li>
     <li><span>${ic('k')}</span><p><b>ไม่มีรุก</b> คิงทุกตัวโดนกินได้เหมือนหมากทั่วไป แต่ถ้าราชาหมดคือแพ้ทันที ราชาที่ตายใช้สกิลไม่ได้อีก กำแพงและธงที่วางไว้แล้วยังอยู่ เชลยในคุกหายไป</p></li>
     <li><span>${ic('p')}</span><p><b>จบเกม</b> ขาวเสียราชาครบ 3 ตัวแพ้ ดำเสียคิงครบ 2 ตัวแพ้ ครบ ${N} ตาจะถามว่าจะจบไหม ถ้าจบ ใครเหลือทัพเป็น % มากกว่าชนะ ไม่มีเสมอจากตำแหน่งซ้ำ ไม่มีกินผ่าน เดินไม่ได้คือข้ามตา</p></li>`);
+}
+function hordeRules(){
+  const z=G.st.hz,ic=p=>`<i>${rawSVG(p,'classic')}</i>`,E=C.HZ[z.lv].every;
+  openRules('ซอมบี้',`<li><span>${ic('K')}</span><p><b>เป้าหมาย</b> เอาคิงให้รอดครบ ${z.n} ตา คิงโดนกินคือแพ้ กินซอมบี้ให้หมดไม่ได้ มันมาเรื่อยๆ</p></li>
+    <li><span>${ic('þ')}</span><p><b>ซอมบี้</b> เดินและกิน 1 ช่องรอบตัว เราเดิน 1 ครั้ง แล้วซอมบี้ทุกตัวเดินพร้อมกัน ตัวละ 1 ช่อง เข้าหาหมากที่ใกล้ที่สุด ถ้ากินได้จะกินตัวที่แพงที่สุด</p></li>
+    <li><span><i class="grvd">${GRAVE_SVG}</i></span><p><b>ดินแตก</b> คือช่องที่ซอมบี้จะโผล่หลังฝูงเดิน ถ้ามีหมากยืนทับหรืออยู่ติดกัน มันย้ายไปโผล่ช่องอื่น ทุก ${E} ตามีคลื่นใหญ่ และใหญ่ขึ้นเรื่อยๆ</p></li>
+    <li><span><i>${armSVG('þ')}</i></span><p><b>ใส่เกราะ</b> (ระดับกลางและยาก) ตีครั้งแรกแค่เกราะหลุด ตัวที่ตีเด้งกลับ</p></li>
+    <li><span>${ic('N')}${ic('þ')}</span><p><b>ติดเชื้อ</b> (ระดับยากเท่านั้น) หมากเราที่โดนกินลุกขึ้นมาเป็นซอมบี้ตรงนั้น</p></li>
+    <li><span>${ic('P')}</span><p><b>อื่น ๆ</b> เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ไม่มีตาเดินคือแพ้ ราชา Void เรียก Void Army ได้เมื่อล้มซอมบี้ครบ 8 ตัว เควส Mastery ไม่นับในโหมดนี้</p></li>`);
 }
 function isleRules(){
   const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,rim=`<i class="rimd">${RIM_SVG}</i>`;
@@ -1531,7 +1612,7 @@ function moreSkill(){
   if(long)t.insertAdjacentHTML('afterend',`<button class="sk-more" data-sk="more" aria-expanded="${!!G.skOpen}">${G.skOpen?'ย่อ':'อ่านต่อ'}</button>`);
 }
 /* tapping a special piece of the other side: its card, to read only */
-const PEEK={j:'สไลม์จิ๋ว: เดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า เจอกันอีกตัวแล้วรวมร่างเป็นสไลม์',u:'ทหารคืนชีพ: เดินแบบเบี้ย อยู่ได้ไม่กี่ตา',v:'Void Knight: หมากของราชาสาย Void ตายครั้งแรกจะกลับเป็นตัวเดิม'};
+const PEEK={þ:'ซอมบี้: เดินและกิน 1 ช่องรอบตัว ทั้งฝูงเดินพร้อมกันหลังตาของเรา ชอบกินตัวที่แพงที่สุด',j:'สไลม์จิ๋ว: เดินหน้าหรือไปข้างๆ 1 ช่อง กินทแยงหน้า เจอกันอีกตัวแล้วรวมร่างเป็นสไลม์',u:'ทหารคืนชีพ: เดินแบบเบี้ย อยู่ได้ไม่กี่ตา',v:'Void Knight: หมากของราชาสาย Void ตายครั้งแรกจะกลับเป็นตัวเดิม'};
 function peekable(q){const p=q>=0&&G.v&&G.v.kd&&pcAt(q);if(!p||p==='{')return false;const t=C.typ(p),st=G.st;
   return t==='k'?monOf(p,q).t!=='k':!'pnbrq'.includes(t)||!!(st.board[q]&&(st.fl[q]||st.nu[q]||st.fz[q]||st.vd[q]||C.shielded(G.v,st.board,q)))}
 function setPeek(q){const was=G.peek;setSel(-1);if(q!==was&&G.mode!=='tut'&&!G.ghost&&peekable(q))G.peek=q;render()}
@@ -1539,7 +1620,7 @@ function peekHTML(el){
   const q=G.peek,st=G.st,p=pcAt(q),t=C.typ(p),kg=t==='k'?monOf(p,q):null,u=kg?KINGS[kg.t]:UNITS[t==='ö'?'ø':t],b=[];
   if(fresh(st,q))b.push('<b>เพิ่งตื่น</b> ตานี้กินไม่ได้ ตาหน้ากินได้');
   else if(C.shielded(G.v,st.board,q))b.push('<b>พาลาดินคุ้มกันอยู่</b> ตัวนี้กินไม่ได้ ต้องกินพาลาดินก่อน');
-  if(st.fl[q]&1)b.push('<b>ธงรับ</b>: กินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ');if(st.fl[q]&2)b.push('<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง');
+  if(t==='þ'&&st.fl[q]&1)b.push('<b>ใส่เกราะ</b>: ตีครั้งแรกแค่เกราะหลุด ตัวที่ตีเด้งกลับ');else if(st.fl[q]&1)b.push('<b>ธงรับ</b>: กินครั้งแรกไม่ตาย ตัวที่กินเด้งกลับ');if(st.fl[q]&2)b.push('<b>ธงรุก</b>: กินแล้วเดินต่อได้อีก 1 ครั้ง');
   if(st.fu[q])b.push('<b>จุดชนวนแล้ว!</b> จะระเบิด 3x3 หลังเราเดินตานี้ หมากเราที่ติดถังหนีได้แค่ 1 ช่อง');
   if(st.nu[q])b.push('<b>ถูกล้างพลัง</b> ใช้สกิลไม่ได้แล้ว');if(st.fz[q])b.push(`<b>เดินไม่ได้อีก ${st.fz[q]} ตา</b>`);if(st.vd[q]&&st.vd[q]!==3&&t!=='v')b.push('<b>ติด Void</b>');
   if(st.board[q]&&C.awk(st,q))b.unshift(awkSay(st,q));if(PEEK[t])b.push(PEEK[t]);else if(u)b.push('<b>เดิน:</b> '+u.move,'<b>สกิล:</b> '+u.skill);
@@ -1940,7 +2021,7 @@ const MATE_SCORE=100000;
 const speed=()=>SPEEDS.find(s=>s.id===settings.speed)||SPEEDS[1];
 function describe(m,mover,san,prev,score,ev0){
   const opp=mover==='w'?'b':'w',S=side(mover),O=side(opp),t=C.typ(m.piece),pc=trio()&&m.piece==='K'&&G.st.board[m.to]==='K'?kingName(monOf('K',m.to).t):TH[t]+S,ply=G.hist.length;
-  const check=/[+#]$/.test(san),mate=!!(G.over&&G.over.reason==='mate');
+  const check=m.flag==='~'?C.inCheck(G.st):/[+#]$/.test(san),mate=!!(G.over&&G.over.reason==='mate');
   const capT=m.captured?C.typ(m.captured):null,capV=(capT?VAL[capT]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0)+(m.cap2?VAL[C.typ(m.cap2)]:0)+(trio()&&capT==='k'?5:0);
   const recapture=!!(capT&&prev&&prev.captured&&prev.to===m.to);
   const prevW=G.evalW;let swing=0,mateIn=0;
@@ -2150,8 +2231,8 @@ const Caster={lastPly:-9,lastSum:0,flags:{},
     else if(siege())t=`ศึกชิงบัลลังก์เริ่มแล้ว! บอทขาวระดับ${w}ยกทัพใหญ่มาตีปราสาทของบอทดำระดับ${b} ถ้าต้านครบ ${siege().N} ตา ปราสาทรอด!`;
     else if(G.pick)t+=' วันนี้สองบอทแบนและเลือกทัพกันเองแบบ Pick Lock ดูซิว่าใครจัดทัพได้คมกว่า!';
     else if(G.botRand==='fair')t+=' วันนี้ทัพจาก My Kingdom เจอกับทัพสุ่มที่ราคาไม่เกินกัน!';
-    else if(G.botRand)t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
-    else if(G.army&&/[^RNBQKP]/.test(K.army[G.variant]+K.front[G.variant]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
+    else if(G.botRand==='rand')t+=' วันนี้บอททั้งสองสุ่มจัดทัพมาเอง ทหารจ้างเพียบ!';
+    else if(G.army&&/[^RNBQKP]/.test(K.army[armyVar(G.variant)]+K.front[armyVar(G.variant)]))t+=' วันนี้ทหารจ้างจาก My Kingdom ลงสนามด้วย!';
     this.say([{t,p:2}]);
   },
   end(){
@@ -2205,6 +2286,18 @@ const Show={timers:[],lastZoom:-99,
     const banner=bvb&&ev.prio>=2&&settings.speed!=='fast';
     return{m,ev,dur,delay,hold,zoom,banner,ph,trap,sp,boom,total:Math.max(boom?delay+dur*.86+BOOM_AT+950:0,trap?delay+dur*.86+(trap.dead?900:650):0,sp.length?delay+dur*.86+480:0,delay+dur+hold+(zoom?560:0)+(ev.mate?900:0),phaseTime(ph,delay+dur*.86),delay+skillTail(m.flag,dur))};
   },
+  /* the horde's turn: every zombie steps at once, the bitten vanish, then the new ones climb out */
+  swarm(p){
+    const n=p.hn,d=p.dur,sp=q=>.75+((q*37)%11)/40;
+    for(const[a,b]of n.mv)this.slide(a,b,d*sp(b),0,false);
+    for(const[a,b]of n.lg)this.lunge(a,b,d,0);
+    for(const[q,x]of n.gone){this.vanish(q,x,d*.7,VAL[C.typ(x)]>=3||C.typ(x)==='i');this.ring(q,d*.74,'cap')}
+    for(const q of n.inf){this.rise(q,d*1.1);this.ring(q,d*1.1,'grave')}
+    n.rise.forEach((q,i)=>{this.climb(q,d*.8+i*40);this.ring(q,d*.8+i*40,'grave')});
+    if(n.boom)this.later(()=>this.shake(),d*.8);
+    if(n.king>=0){for(const q of n.bite)this.lunge(q,n.king,420,d+260);this.later(()=>this.shake(),d+450);this.ring(n.king,d+450,'cap');this.topple(d+470)}
+  },
+  climb(q,at){const el=pieceEl(q);if(el)el.animate([{transform:'translateY(70%) rotate(-12deg)',clipPath:'inset(-20% -20% 78% -20%)'},{transform:'translateY(34%) rotate(9deg)',clipPath:'inset(-20% -20% 38% -20%)',offset:.5},{transform:'none',clipPath:'inset(-20% -20% -20% -20%)'}],{duration:480,delay:at,easing:'ease-out',fill:'backwards'})},
   run(p){
     const{m,ev,dur,delay}=p;this.caged=p.jail&&dur?p.jail.map(x=>x.sq):[];if(p.ln0)p.free=unbound(p.ln0);
     if(p.zoom){this.zoomTo(m.from,m.to);this.later(()=>this.zoomOut(),delay+dur+p.hold)}
@@ -2216,6 +2309,7 @@ const Show={timers:[],lastZoom:-99,
     for(const d of p.dec||[])this.vanish(d[0],d[2][1],delay+dur+150,false);
     if(p.bump>=0&&!(p.land&&p.land.sq===p.bump)){const a=m.piece===m.piece.toUpperCase()?'i':'I';this.vanish(p.bump,a,delay+dur*.85,true);this.ring(p.bump,delay+dur*.86,'cap')}
     const fall=LAND_AT+(p.boom?BOOM_AT+300:0);
+    if(p.hn){this.swarm(p);if(p.mn)this.void(p);return}
     if(p.trap)this.snap(p.trap,m,dur,delay+(p.land&&p.trap.sq===p.land.sq?fall+90:0));
     if(p.land)this.fall(p,delay+dur*.86+fall);
     for(let i=0;i<(p.sp||[]).length;i+=2){const q=p.sp[i],pk=p.pinch&&p.pinch.find(x=>C.typ(x.piece)==='m'&&cheb(x.sq,q)<=1);if(pk){this.spawn(pk.sq,q,pinAt(p)+230+i*35);continue}const o=[m.to,m.capSq,m.via].find(x=>x>=0&&cheb(x,q)===1);if(!i&&o>=0)this.ring(o,delay+dur*.84,'slime');this.spawn(o>=0?o:q,q,delay+dur*.86+i*35)}
@@ -2563,7 +2657,7 @@ const Show={timers:[],lastZoom:-99,
     const layer=()=>{const e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',`0 0 ${W} ${H}`);box.appendChild(e);return e};
     const add=(p,t,o,cls)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(cls)e.setAttribute('class',cls);p.appendChild(e);return e};
     const go=(e,k,dur,t,ez)=>e.animate(k,{duration:dur,delay:t,easing:ez||'ease-out',fill:'both'});
-    const crown=ph=>{const e=document.createElement('div');e.className='phk';e.style.cssText=`left:${(x-.5)/W*100}%;top:${(y-.5)/H*100}%;width:${100/W}%;height:${100/H}%`;e.innerHTML=crownSVG(w,ph);box.appendChild(e);return e};
+    const crown=ph=>{const e=document.createElement('div');e.className='phk';e.style.cssText=`left:${(x-.5)/W*100}%;top:${(y-.5)/H*100}%;width:${100/W}%;height:${100/H}%`;e.innerHTML=(regal()&&(G.skinSides||[]).includes(w?'w':'b')?rulerSVG:crownSVG)(w,ph);box.appendChild(e);return e};
     /* the real king waits underneath, its new crown already on */
     const real=[pieceEl(sq),sqEl(sq)&&sqEl(sq).querySelector('.kt')],hide=t=>{for(const e of real)if(e)e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'})};
     if(l===2){
@@ -3005,7 +3099,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224h`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224i`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3034,6 +3128,16 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     this.env(t,g,gain,dur,attack);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.03);
   },
   move(ms){if(!this.ensure())return;const v=.9+Math.random()*.2;this.knock(this.at(ms),{freq:1500*v,body:190*v})},
+  /* the horde: a few dull steps out of time with each other, bites, and the ground opening */
+  shamble(n,d){
+    if(!this.ensure())return;
+    for(let i=0;i<Math.min(5,n.mv.length);i++)this.knock(this.at(d*(.25+i*.13)),{freq:420+(i*83)%170,q:1.1,dur:.05,gain:.3,body:92+(i*17)%30,bodyGain:.4,bodyDur:.1});
+    n.ate.slice(0,3).forEach((t,i)=>this.capture(d*.72+i*90,VAL[t]));
+    if(n.boom)this.boom(d*.8);
+    if(n.rise.length||n.inf.length){const t=this.at(d*.85+60);for(let i=0;i<3;i++)this.knock(t+i*.07,{freq:300-i*50,q:.8,dur:.09,gain:.34,body:70,bodyGain:.4,bodyDur:.14})}
+    if(n.rise.length>2||n.inf.length)this.eerie(d*.85+80);
+    if(n.king>=0)this.capture(d+450,9);
+  },
   capture(ms,val){
     if(!this.ensure())return;const t=this.at(ms);
     this.knock(t,{freq:2400,q:.9,dur:.07,gain:1,body:150,bodyGain:.75,bodyDur:.11});
@@ -3207,6 +3311,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
     if(!settings.sfx)return;
     const when=k=>plan&&plan.dur?plan.delay+plan.dur*k:0,land=when(.86); /* sound lands with the piece */
     const f=m.flag,val=(m.captured?VAL[C.typ(m.captured)]:0)+(m.cap1?VAL[C.typ(m.cap1)]:0);
+    if(fx.hn){this.shamble(fx.hn,plan&&plan.dur?plan.dur:0);if(ev.check&&!G.over)this.check(land+160);return}
     if(f==='a')this.chime(land);
     else if(f==='K')this.armyS(plan&&plan.dur?plan.delay:0,plan&&plan.dur||1400);
     else if(f==='T')this.lay(land-160);
@@ -3414,20 +3519,20 @@ function showEnd(){
   if(document.body.dataset.view!=='game'){G.endPending=true;return}
   const o=G.over,d=$('#dlgEnd');
   $('#endTitle').textContent=resultTitle();$('#endReason').textContent=resultReason();
-  {const k=o.winner==='b'?'k':'K';$('#endIcon').innerHTML=trio()?rawSVG(k,skinOf(k)):pieceSVG(k)}
+  {const k=o.winner==='b'?'k':'K';$('#endIcon').innerHTML=horde()&&o.winner==='b'?rawSVG('þ'):trio()?rawSVG(k,skinOf(k)):pieceSVG(k)}
   if(!o.sfx){o.sfx=true;Sfx.end(!o.winner?'draw':G.mode==='bot'&&o.winner!==G.human?'lose':'win')}
   $('#dlgEnd button[value="again"]').hidden=G.mode==='team'&&!Net.host;
-  const{g,note,fst=[]}=award(),lv=G.mode==='bot'?G.levels[G.human]:0,won=lv&&o.winner===G.human,to=!lv||!o.winner?0:won?lv<LEVELS.length?lv+1:0:lv>1?lv-1:0,goal=G.mode==='bvb'||G.mode==='team'?null:nextBuy();
+  const{g,note,fst=[]}=award(),LV=horde()?HLV:LEVELS,lv=G.mode==='bot'?G.levels[G.human]:0,won=lv&&o.winner===G.human,to=!lv||!o.winner?0:won?lv<LV.length?lv+1:0:lv>1?lv-1:0,goal=G.mode==='bvb'||G.mode==='team'?null:nextBuy();
   $('#endGold').hidden=!g;if(g)$('#endGold').innerHTML=`${COIN}ได้ <b>+${g}</b> เหรียญทอง`;
   $('#endFirst').hidden=!fst.length;if(fst.length)$('#endFirst').innerHTML=`${COIN}โบนัสชนะครั้งแรก <b>+${fst.length*FIRST}</b> ${fst.map(id=>(id[0]==='K'?KINGS:UNITS)[id[1]].name).join(', ')}`;
   $('#endNote').hidden=!note;$('#endNote').textContent=note;
-  $('#endLevel').hidden=!to;if(to){$('#endLevel').value='level'+to;$('#endLevel').textContent=`ลองบอทระดับ ${to} ${LEVELS[to-1].name}`}
+  $('#endLevel').hidden=!to;if(to){$('#endLevel').value='level'+to;$('#endLevel').textContent=horde()?`ลองระดับ${HLV[to-1].name}`:`ลองบอทระดับ ${to} ${LEVELS[to-1].name}`}
   $('#endShop').hidden=!goal;$('#endGoal').hidden=!goal;
   if(goal)$('#endGoal').innerHTML=`${COIN}มี ${K.gold.toLocaleString('th-TH')} ${goal.left?`อีก ${goal.left.toLocaleString('th-TH')} จะจ้าง${offThai(goal.name)}ได้`:`จ้าง${offThai(goal.name)}ได้แล้ว`}`;
   d.returnValue='';if(!d.open)d.showModal();
   Mastery.told(d);
 }
-$('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='shop'){ktab='hire';showView('kingdom');return}if(/^level\d$/.test(r)){settings.level=+r[5];saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
+$('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='shop'){ktab='hire';showView('kingdom');return}if(/^level\d$/.test(r)){settings[horde()?'hordeLv':'level']=+r[5];saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
 /* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board. {g, note}: note says why it is less or none.
    Quick wins and games of two on one device pay a few times a day, giving up early pays nothing, and each move taken back lowers the prize */
 const DAY_MAX={quick:3,two:3},QUICK=10,GIVE_UP=40;
@@ -3437,7 +3542,7 @@ const bigPay=v=>v==='war'||v==='trio'?1.5:1,WIN=[45,65,85,130,200],winGold=(lv,v
 /* the first win with each character of our own army pays FIRST once: a hired piece must have moved (or used its power) in that game, a king only has to lead it.
    FATE SEALER comes from a code and does not count */
 function firstWins(){
-  if(!G.army||!['classic','war'].includes(G.variant))return[];
+  if(!G.army||!['classic','war','siege','isle'].includes(G.variant))return[];
   const c=G.human,kt=G.st.kx&&G.st.kx[c]?G.st.kx[c].t:'k',S=new Set(),A=G.start.split(' ')[0];
   if(KINGS[kt]&&!KINGS[kt].code)S.add('K'+kt);
   for(const h of G.hist)if(h.mover===c&&C.isW(h.move.piece)===(c==='w')){const t=C.typ(h.move.piece),u=t==='ö'?'ø':t==='j'?'m':t;if(UNITS[u]&&A.includes(c==='w'?u.toUpperCase():u))S.add('U'+u)}
@@ -3455,8 +3560,9 @@ function award(){
   else if(G.mode==='2p'&&!dayTake('two'))note=`วันนี้ได้เหรียญจากโหมด 2 คนครบ ${DAY_MAX.two} เกมแล้ว`;
   else if(won&&n<QUICK&&!dayTake('quick'))note=`วันนี้ได้เหรียญจากการชนะเร็วครบ ${DAY_MAX.quick} เกมแล้ว ลองระดับที่ยากขึ้นดู`;
   else{
-    g=won?winGold(lv,G.variant):Math.round((bot?o.winner?8:10+lv*5:15)*bigPay(G.variant));
-    if(bot&&G.undos&&(won||!o.winner)){const full=g;g=Math.max(10,full-G.undos*5);note=`เต็ม ${full} ย้อนตา ${G.undos} ครั้ง ลดไป ${full-g}`}
+    const z=horde()&&G.st.hz;
+    g=z?won?hordePay(z.lv,z.n):Math.round(hordePay(z.lv,z.n)*.4*Math.min(1,(G.st.full-1)/z.n)):won?winGold(lv,G.variant):Math.round((bot?o.winner?8:10+lv*5:15)*bigPay(G.variant));
+    if(bot&&G.undos&&(won||!o.winner)){const full=g;g=Math.min(full,Math.max(10,full-G.undos*5));note=`เต็ม ${full} ย้อนตา ${G.undos} ครั้ง ลดไป ${full-g}`}
     if(G.paid){g=Math.max(0,g-G.paid);note=g?`หักส่วนที่รับไปแล้ว ${G.paid}`:'เกมนี้รับเหรียญไปแล้ว'}
     if(g){G.paid=(G.paid|0)+g;K.gold+=g;saveK()}
   }
@@ -3471,25 +3577,27 @@ for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
 function syncForm(){
   for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
-  const sg=draft.variant==='siege',tr=draft.variant==='trio',own=sg||tr||draft.variant==='isle';
+  const hz=draft.variant==='horde',aV=armyVar(draft.variant),sg=draft.variant==='siege',tr=draft.variant==='trio';
+  $('#fieldHorde').hidden=!hz;$('#fieldMode').hidden=hz;if(hz){for(const el of $$('#formNew [data-show]'))el.hidden=true;const l=HLV[draft.hordeLv-1];$('#hordeHint').textContent=`${l.hint} | รอดได้ ${hordePay(draft.hordeLv,draft.hordeN)} เหรียญ`}
   $('#fieldTrio').hidden=!tr;$('#newStart').disabled=tr&&draft.trioPick==='pick'&&!trioOK(draft.trioK);if(tr)syncTrio();
-  if(draft.army==='pick'||own)$('#fieldBotArmy').hidden=true;
-  $('#fieldArmy').hidden=own;
+  if(draft.army==='pick')$('#fieldBotArmy').hidden=true;
   for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:tr?{w:'ขาว 3 ราชา',b:'ดำ กองทัพ'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
-  const fairAt=draft.army==='k'?armyCost({back:K.army[draft.variant]||'',front:K.front[draft.variant]||'',king:K.king[draft.variant]||'k'}):0,vs=draft.mode==='bvb';
+  const fairAt=draft.army==='k'?armyCost({back:K.army[aV],front:K.front[aV],king:tr?'k':K.king[aV]||'k'}):0,vs=draft.mode==='bvb';
   $('#botArmyHint').textContent=draft.botArmy==='same'?vs?'บอททั้งสองใช้ทัพที่เลือกไว้ข้างบน':'บอทใช้ทัพเดียวกับคุณ'
+    :draft.botArmy==='std'?vs?'บอทขาวใช้ทัพที่เลือกไว้ข้างบน บอทดำใช้หมากชุดปกติ':'บอทใช้หมากชุดปกติ ไม่มีทหารจ้าง ไม่ว่าคุณจัดทัพแบบไหน'
     :draft.botArmy==='fair'?!fairAt?'ทัพมาตรฐานเจอทัพมาตรฐาน':`${vs?'บอทขาวใช้ทัพของคุณ บอทดำ':'บอท'}สุ่มทัพที่ราคาไม่เกินทัพของคุณ (${fairAt.toLocaleString('th-TH')} เหรียญ) และเริ่มเกมสูสีกัน`:vs?'บอทแต่ละฝ่ายสุ่มจัดทัพของตัวเองจากทหารทุกแบบ':'บอทสุ่มจัดทัพเองจากทหารทุกแบบ ไม่ซ้ำกับทัพของคุณ';
   $('#levelHint').textContent=`${LEVELS[draft.level-1][draft.variant==='war'?'warHint':'hint']} | ชนะได้ ${winGold(draft.level,draft.variant)} เหรียญ`;
   $('#variantHint').textContent=VARIANTS[draft.variant].hint;
   $('#optAutoFlip').checked=!!draft.autoFlip;
-  if(own)return;
-  const myK=draft.army==='k'?K.king[draft.variant]||'k':'k';
-  const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?lineup(draft.variant):STD_BACK[draft.variant];
+  const myK=draft.army==='k'&&!tr?K.king[aV]||'k':'k',asB=draft.mode==='2p'||draft.mode==='bot'&&draft.side!=='w';
+  const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?tr?(/[^P]/.test(K.front[aV])?K.front[aV]:'')+K.army[aV]:lineup(aV):STD_BACK[aV];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]||ch==='K'&&myK!=='k'?' class="hired"':''}>${ch==='K'?kingIcon(myK):rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
-  $('#armyPreview').style.setProperty('--n',STD_BACK[draft.variant].length);
+  $('#armyPreview').style.setProperty('--n',STD_BACK[aV].length);
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
   $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ใช้ทหารจ้างได้ทุกแบบ ไม่ต้องจ้างก่อน'
     :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length||myK!=='k'?`ทัพของคุณ${myK!=='k'?` นำโดย ${kingName(myK)}`:''}${hired.length?` มีทหารจ้าง ${hired.length} ตัว`:''}`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
+  if(draft.army==='k'&&tr)$('#armyHint').textContent+=' | คิงของทัพไม่ได้ลง'+(asB?' | ฝ่ายดำได้แต่ละตัว 2 ตัว (แบบที่จ้างได้ตัวเดียว ตัวที่สองเป็นหมากปกติ)':'');
+  if(draft.army==='k'&&sg&&asB)$('#armyHint').textContent+=' | ฝ่ายป้องกันมีที่น้อย ลงได้เฉพาะแถวหลังช่อง a b c e g h และแถวหน้าช่อง d e';
 }
 /* three kings: pick them one by one, or leave it to chance */
 function syncTrio(){
@@ -3504,7 +3612,7 @@ $('#formNew').addEventListener('click',e=>{
     if(draft.trioK.includes(t))draft.trioK=draft.trioK.replace(t,'');else if(draft.trioK.length<3)draft.trioK+=t;else toast('เลือกครบ 3 ตัวแล้ว แตะตัวที่เลือกเพื่อเอาออกก่อน');
     syncForm();const f=$(`#trioKings [data-k="${t}"]`);if(f)f.focus({preventScroll:true});return}
   const b=e.target.closest('.seg button');if(!b)return;
-  const k=b.parentElement.dataset.name;draft[k]=/^level/.test(k)?+b.dataset.v:b.dataset.v;
+  const k=b.parentElement.dataset.name;draft[k]=/^(level|horde)/.test(k)?+b.dataset.v:b.dataset.v;
   if(k==='army'&&draft.army==='pick')draft.variant='classic'; /* Pick Lock is played on the normal board */
   if(k==='variant'&&draft.variant!=='classic'&&draft.army==='pick')draft.army='std';
   syncForm();
@@ -4116,6 +4224,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:46,date:'24 ธ.ค. 2026',title:'โหมดใหม่: ซอมบี้',go:'horde',notes:[
+    'ซอมบี้: พาทัพของคุณเอาคิงให้รอด 15, 25 หรือ 40 ตา ซอมบี้โผล่จากทุกทิศและเดินพร้อมกันทั้งฝูง ทุก 6 ตามีคลื่นใหญ่ มี 3 ระดับ ระดับยาก หมากที่โดนกินติดเชื้อลุกมาเป็นซอมบี้',
+    'ชิงบัลลังก์ เกาะจม และสามราชา ใช้ทัพของฉันได้แล้ว',
+    'ทัพบอทมีตัวเลือกใหม่ ชุดปกติ: บอทใช้หมากมาตรฐาน ส่วนเราใช้ทัพที่จัดเอง',
+    'Awakening ของ Void Monarch: เควสเฟส I สั้นลง (เลือก Void 6 ครั้ง) มีฉากสั้นตอนจบเฟส I และ II ดูซ้ำได้ และจบเฟส III ได้มงกุฎใหม่กับฉายาของราชา']},
   {v:45,date:'24 ธ.ค. 2026',title:'คำเตือน Void แม่นขึ้น',notes:[
     'แก้คลื่นม่วงขึ้นเตือนทุกช่องตอนเจอ Equinox: เดิมนับการถูกสลับที่เป็นการถูกกิน ตอนนี้เตือนเฉพาะช่องที่ตายหรือเสียร่าง Void จริง (Flow Mode ด้วย)']},
   {v:44,date:'24 ธ.ค. 2026',title:'Awakening แรงขึ้น',notes:[
@@ -4386,13 +4499,13 @@ function renderLobby(){
   $('#tutLeft').hidden=!left;$('#tutLeft').innerHTML=`${COIN}${left.toLocaleString('th-TH')}`;$('#tutLeft').title='เหรียญที่เหลือให้เก็บในด่านฝึกสอน';
   renderGuide(left);
   $('#btnResume').hidden=!live;
-  if(live)$('#resumeText').textContent=`${armyTag()} | ${MODE_NAME[G.mode]} | ตาที่ ${trio()?G.st.full:Math.ceil(G.hist.length/2)}`;
+  if(live)$('#resumeText').textContent=`${armyTag()} | ${horde()?HLV[G.st.hz.lv-1].name:MODE_NAME[G.mode]} | ตาที่ ${trio()||horde()?G.st.full:Math.ceil(G.hist.length/2)}`;
 }
 $('#news').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
   const go=PATCHES[+b.dataset.n].go;if(!go)return;
   if(go==='online'){openRoom();return}
-  if(go==='siege'||go==='isle'||go==='trio'){openNew();draft.variant=go;if(draft.army==='pick')draft.army='std';syncForm();return}
+  if(go==='siege'||go==='isle'||go==='trio'||go==='horde'){openNew();draft.variant=go;if(draft.army==='pick')draft.army='std';syncForm();return}
   if(go==='pick'){openNew();draft.army='pick';draft.variant='classic';syncForm();return}
   const[v,tab]=go.split(':');if(tab)ktab=tab;showView(v);
 });
@@ -4851,7 +4964,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!se
 applyTheme();
 /* Mastery (mastery.js): the game, our side, the bot against us (0: a person), the sounds unless they are off, and pictures of the pieces */
 Mastery.init({G,toast,me:()=>G.mode==='team'?myColor():G.human,foe:()=>G.mode!=='team'?G.levels[G.human]:(T.me==='S'?['L','R']:['S']).every(s=>T.bots[s])?TEAM_CFG.level:0,
-  sfx:()=>Sfx.ensure()&&Sfx,pc:(t,l)=>t==='king'?kingSVG('v',true,l||2,''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
+  sfx:()=>Sfx.ensure()&&Sfx,look:()=>{render();if(document.body.dataset.view==='kingdom')renderKingdom()},pc:(t,l,r)=>t==='king'?kingSVG('v',true,l||2,r&&regal()?'rul':''):l?awkSVG(t.toUpperCase()):rawSVG(t.toUpperCase(),'classic')});
 Mastery.forms=[...'pnbr',...C.AWH].filter(t=>t!=='ö').map(t=>({t,name:`Awakened Void ${AWAKE[t][0]}`,text:AWAKE[t][1]}));
 loadGame();showView({'#kingdom':'kingdom','#tut':'tut','#play':liveGame()?'game':'lobby'}[location.hash]||'lobby'); /* a refresh stays on its page */
 })();

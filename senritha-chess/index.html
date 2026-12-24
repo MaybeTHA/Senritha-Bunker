@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261224h">
-<link rel="stylesheet" href="mastery.css?v=20261224h">
+<link rel="stylesheet" href="style.css?v=20261224i">
+<link rel="stylesheet" href="mastery.css?v=20261224i">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -142,8 +142,24 @@
         <button type="button" data-v="siege">ชิงบัลลังก์</button>
         <button type="button" data-v="isle">เกาะจม</button>
         <button type="button" data-v="trio">สามราชา</button>
+        <button type="button" data-v="horde">ซอมบี้</button>
       </div>
       <small class="hint" id="variantHint"></small>
+    </div>
+
+    <div class="field" id="fieldHorde" hidden><span class="lbl">ความยาก</span>
+      <div class="seg" data-name="hordeLv">
+        <button type="button" data-v="1">ง่าย</button>
+        <button type="button" data-v="2">กลาง</button>
+        <button type="button" data-v="3">ยาก</button>
+      </div>
+      <span class="lbl">ต้องรอดกี่ตา</span>
+      <div class="seg" data-name="hordeN">
+        <button type="button" data-v="15">15 ตา</button>
+        <button type="button" data-v="25">25 ตา</button>
+        <button type="button" data-v="40">40 ตา</button>
+      </div>
+      <small class="hint" id="hordeHint" aria-live="polite"></small>
     </div>
 
     <div class="field" id="fieldTrio" hidden><span class="lbl">ราชาของฝ่ายขาว</span>
@@ -165,7 +181,7 @@
       <small class="hint" id="armyHint"></small>
     </div>
 
-    <div class="field"><span class="lbl">ผู้เล่น</span>
+    <div class="field" id="fieldMode"><span class="lbl">ผู้เล่น</span>
       <div class="seg" data-name="mode">
         <button type="button" data-v="bot">คน vs บอท</button>
         <button type="button" data-v="2p">2 คน</button>
@@ -176,6 +192,7 @@
     <div class="field" data-show="bot bvb" id="fieldBotArmy"><span class="lbl">ทัพบอท</span>
       <div class="seg" data-name="botArmy">
         <button type="button" data-v="same">เหมือนเรา</button>
+        <button type="button" data-v="std">ชุดปกติ</button>
         <button type="button" data-v="fair">สุ่มแฟร์</button>
         <button type="button" data-v="rand">สุ่มปกติ</button>
       </div>
@@ -323,9 +340,9 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261224h"></script>
-<script src="heroes.js?v=20261224h"></script>
-<script src="mastery.js?v=20261224h"></script>
-<script src="app.js?v=20261224h"></script>
+<script src="engine.js?v=20261224i"></script>
+<script src="heroes.js?v=20261224i"></script>
+<script src="mastery.js?v=20261224i"></script>
+<script src="app.js?v=20261224i"></script>
 </body>
 </html>
