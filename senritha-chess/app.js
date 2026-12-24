@@ -4099,11 +4099,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
   {v:42,date:'24 ธ.ค. 2026',title:'Awakening: Void Monarch',notes:[
-    'ระบบใหม่ Awakening (Mastery) เริ่มที่ Void Monarch: เปิดหน้าราชาใน My Kingdom แล้วกดการ์ด Awakening ดูเควสได้ มี 3 เฟส ทำได้ตอนใช้ Void Monarch เจอบอทระดับ 2 ขึ้นไปหรือเจอคนจริง',
+    'ระบบใหม่ Awakening (Mastery) เริ่มที่ Void Monarch: เปิดหน้าราชาใน My Kingdom แล้วกดการ์ด Awakening ดูเควสได้ มี 3 เฟส ทำได้ตอนใช้ Void Monarch เจอบอทระดับ 2 ขึ้นไป',
     'เฟส I The Forgotten: หมาก Void ที่เป็นเบี้ย ม้า บิชอป และเรือ ถึงแถว 6 แล้วตื่นเป็น Awakened ในร่างของตัวเองแทน Void Knight ท่าเดินเดิมอยู่ครบ ได้พลังเพิ่ม และตายครั้งแรกกลับเป็นร่างเดิม',
     'เฟส II Sharpened Hatred: ทหารจ้าง 19 แบบตื่นได้ด้วย แต่ละตัวได้พลังไม่เหมือนกัน และมี Void พร้อมกันได้ 3 ตัว',
     'เฟส III Kneel: ปลดล็อก Void Army หมากเราตื่นทุกตัว 3 ตา ใช้ได้เกมละครั้ง ตอนราชาอยู่เฟส 2 และเลข Population ข้างราชาลดถึงเป้า (ศัตรูตายไป 6 จาก 16 ตัว)',
-    'ปิด Mastery ได้ที่หน้าเควส เกมออนไลน์ยังใช้ทัพมาตรฐานเหมือนเดิม']},
+    'ปิด Mastery ได้ที่หน้าเควส เกมออนไลน์ใช้ทัพมาตรฐาน จึงยังไม่มี Mastery และยังไม่นับเควส']},
   {v:41,date:'24 ธ.ค. 2026',title:'Void Monarch ได้โอกาสที่สอง',notes:[
     'Void Monarch: Void ตายหมดในเฟส 1 ครั้งแรก ยังไม่หมดพลัง เลือก Void ใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง)',
     'ถ้าไม่เลือกใน 3 ตา ได้ตัวที่ใกล้ราชาที่สุด ถ้าตายหมดอีกครั้ง หมดพลังเหมือนเดิม']},
