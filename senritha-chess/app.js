@@ -442,8 +442,8 @@ const KINGS={
     skill:'ศัตรูที่แต้มไม่เกิน 3 ถูกหมากของเราตัวไหนเดินไปกินก็ได้จะเข้าคุก คุกขังได้ 2 ตัว ใช้ 1 ตาปล่อยเชลย 1 ตัวลงช่องว่างติดราชา มาเป็นหมากของเรา ปล่อยได้ 3 ครั้งต่อเกม',
     flaw:'ไม่มีเรือฝั่งซ้าย: ช่องนั้นเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) เข้าป้อมไม่ได้ ปล่อยใช้ทั้งตา ปล่อยแล้วรุกคิงทันทีไม่ได้ ปล่อยตอนโดนรุกไม่ได้ และจับสไลม์หรือหมากคืนชีพไม่ได้'},
   v:{name:'Void Monarch',price:400,move:'เฟส 1 ถูกผนึก และเฟส 3 หมดพลัง: เดิน 1 ช่องแบบ + หรือแบบ x ตามท่าที่ตั้งไว้ สลับท่าได้ฟรีตอนเดิน แต่ห้ามสลับสองตาติดกัน เฟส 2 พลังกลับมา: เดินและกินแบบควีน ไกลสุด 5 ช่อง',
-    skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
-    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดหรือ Void Knight หมด เข้าเฟส 3 หมดพลังทันที (ยกเว้นเพิ่งปลดผนึก: พลังอยู่จนเราเดินอีก 1 ตา) เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
+    skill:'เลือกลูกน้อง (ยกเว้นควีน แอสซาซิน หมากคืนชีพ) ตรงไหนก็ได้ให้เป็น Void ใช้ 1 ตา มีได้ 2 ตัว ต้องเลือกตัวแรกภายใน 3 ตา ไม่งั้นได้ตัวที่ใกล้ที่สุด Void ตายแล้วต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้ แต่ถ้า Void ตายหมดในเฟส 1 ครั้งแรก เลือกใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง) Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight (2 ชีวิต) Void Knight ฆ่าได้ 2 ตัวเมื่อไรปลดผนึกเข้าเฟส 2: ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน เรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
+    flaw:'เฟส 1 ถูกรุกได้และรุกจนแล้วแพ้ Void ตายหมดครั้งที่สอง หรือ Void Knight หมดในเฟส 2 เข้าเฟส 3 หมดพลังทันที (ยกเว้นเพิ่งปลดผนึก: พลังอยู่จนเราเดินอีก 1 ตา) เข้าป้อมไม่ได้ ไม่มีควีน: ช่องควีนเป็นเบี้ย (วางทหารจ้างแทนได้ในทัพของฉัน) และเลื่อนขั้นเป็นควีนไม่ได้ หมากที่เลื่อนขั้นติด Void เอง (ถ้ายังมี Void ไม่ถึง 2) แต่เป็น Void Knight ไม่ได้'},
   f:{name:'Monarch of Void: FATE SEALER',price:0,code:true,move:'ชีวิตแรก: เดินและกินแบบควีน ไกลสุด 5 ช่อง กินได้ไม่จำกัด ชีวิตที่สอง: เดินตรง 1 ช่อง (รูป +)',
     skill:'ร่างต้นฉบับก่อนเนิร์ฟ: ชีวิตแรกไม่ถูกรุก ใครกินมัน (รวมการกินด้วยสกิล) ตายตามไปด้วย แล้วมันเข้าชีวิตที่สอง คิงกินมันไม่ได้ ใช้ 1 ตาทำให้หมากข้างตัว (ยกเว้นควีน) เป็น Void ได้ 2 ตัวต่อเกม Void ตายเมื่อไรเดินได้ไกลขึ้น 1 ช่อง Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) กลายเป็น Void Knight และเรียก Void Knight มาข้างตัวได้ (คูลดาวน์ 3 ตา)',
     lore:VOID_LORE,hist:'บันทึกประวัติศาสตร์: ร่างต้นฉบับ ก่อนเนิร์ฟครั้งใหญ่ที่สุดในเกม ชนะบอทคิงปกติ 38 จาก 40 เกม',
@@ -695,7 +695,8 @@ function play(m,animate=true,score=null){
   const fx={forge:!!kx0&&C.typ(m.piece)!=='v'&&'Vv'.includes(G.st.board[m.to]||'-')&&m.flag!=='u'};
   for(const[c,,l]of ph){
     fx[l===2?'unseal':'spent']=true;if(G.mode!=='bvb')toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: ${l===2?'ปลดผนึก! พลังกลับมาแล้ว':'หมดพลัง เหลือร่างอ่อน'}`)}
-  if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!kx0[mover].r&&kx1[mover].t==='v'&&kx1[mover].r&&m.flag!=='z')fx.bind=true;
+  if(kx0&&G.mode!=='bvb')for(const c of['w','b'])if(kx0[c].t==='v'&&kx1[c].t==='v'&&kx0[c].r===1&&kx1[c].r===2)toast(`Void Monarch ฝ่าย${c==='w'?'ขาว':'ดำ'}: Void ตายหมด เลือกใหม่ได้ 1 ตัวภายใน 3 ตา`);
+  if(kx0&&kx0[mover].t==='v'&&kx0[mover].e===1&&!(kx0[mover].r&1)&&kx1[mover].t==='v'&&kx1[mover].r&1&&m.flag!=='z')fx.bind=true;
   if(fx.bind&&G.mode!=='bvb')toast('ครบ 3 ตา: เลือกลูกน้องที่ใกล้ที่สุดเป็น Void ให้แล้ว');
   if(G.bump>=0&&G.mode!=='bvb'&&!(G.land&&G.land.sq===G.bump))toast(mover===G.human||G.mode==='2p'?'เดินทับแอสซาซินที่ซ่อนอยู่! กำจัดได้แล้ว':'แอสซาซินที่ซ่อนอยู่ถูกเดินทับตาย');
   fx.pinch=u&&u.pinch;fx.jail=u&&u.jail;fx.drag=drag;fx.free=free.length;fx.crown=u&&u.crown;fx.sunk=G.sunk;fx.trap=G.trap;fx.sp=sp.length>0;fx.boom=G.boom;fx.land=G.land;fx.zap=u&&u.zap;fx.lure=lure;fx.woke=!!(eq&&eq.some(e=>e.woke));
@@ -950,7 +951,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224b');
+    worker=new Worker('engine.js?v=20261224c');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1651,8 +1652,8 @@ function skillHTML(){
       const callB=(x.t==='f'||x.l===2)?`<button class="btn" data-sk="call"${G.legal.some(m=>m.flag==='u')?'':' disabled'}>เรียก Void Knight${x.c?` (อีก ${x.c} ตา)`:''}</button>`:'';
       const voidB=G.legal.some(m=>m.flag==='z')||(x.t==='v'&&x.l<3)||(x.t==='f'&&x.l===1)?`<button class="btn primary" data-sk="void"${mv('z')?'':' disabled'}>ทำให้เป็น Void</button>`:'';
       if(x.t==='f')body=x.l===2?'FATE SEALER ชีวิตที่สอง: คิงปกติที่เดินได้แค่รูป + ทีละช่อง ถูกรุกจนแล้วแพ้':`FATE SEALER ชีวิตแรก: เดินและกินแบบควีนไกล <b>${5+x.r}</b> ช่อง กินได้ไม่จำกัด ไม่ถูกรุก ใครกินมันตายตาม ทำ Void ได้อีก <b>${x.n}</b> ตัว`;
-      else if(x.l===1)body='Void Monarch <b>เฟส 1 ถูกผนึก</b>: '+stanceTxt(x)+' ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ 2 ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight แล้วให้ Void Knight ฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r?x.e:0,2)+'/2)'
-        +(x.e&&!x.r?` <b>ต้องเลือกภายใน ${x.e} ตา</b> ไม่งั้นได้ตัวที่ใกล้ที่สุด`:'')+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
+      else if(x.l===1)body=(x.e&&!(x.r&1)?`<b>${x.r?'Void ตายหมด! เลือกใหม่ได้ 1 ตัว ':'ต้องเลือก'}ภายใน ${x.e} ตา</b> ไม่งั้นได้ตัวที่ใกล้ที่สุด `:'')+'Void Monarch <b>เฟส 1 ถูกผนึก</b>: '+stanceTxt(x)+' ถูกรุกได้ เลือกลูกน้องตรงไหนก็ได้เป็น Void (มีได้ 2 ตัว) พา Void เข้า 3 แถวหลังของศัตรู (ตั้งแต่แถว 6) เพื่อเป็น Void Knight แล้วให้ Void Knight ฆ่าได้ 2 ตัวเพื่อปลดผนึก (ฆ่าแล้ว '+Math.min(x.r&1?x.e:0,2)+'/2)'
+        +(x.r===3?' <b>ถ้า Void ตายหมดอีก จะหมดพลัง</b>':'')+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
       else if(x.l===2)body='Void Monarch <b>เฟส 2 พลังกลับมา</b>: เดินและกินแบบควีนไกล 5 ช่อง ไม่ถูกรุก ใครกินมันถูกตรึง 2 ตา และ Void Knight ที่ใกล้ที่สุดตายแทน Void Knight หมดเมื่อไรเข้าเฟส 3'+(!x.n?' <b>Void ตายแล้ว ต้องให้ Void ฆ่าได้ก่อนจึงเลือกใหม่ได้</b>':'');
       else body='Void Monarch <b>เฟส 3 หมดพลัง</b>: '+stanceTxt(x)+' ไม่มีพลัง Void ถูกรุกจนแล้วแพ้';
       btns=(x.t==='v'&&x.l===3)||(x.t==='f'&&x.l===2)?'':voidB+callB;
@@ -2852,7 +2853,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3938,6 +3939,9 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:41,date:'24 ธ.ค. 2026',title:'Void Monarch ได้โอกาสที่สอง',notes:[
+    'Void Monarch: Void ตายหมดในเฟส 1 ครั้งแรก ยังไม่หมดพลัง เลือก Void ใหม่ได้ 1 ตัวภายใน 3 ตา (เกมละครั้ง)',
+    'ถ้าไม่เลือกใน 3 ตา ได้ตัวที่ใกล้ราชาที่สุด ถ้าตายหมดอีกครั้ง หมดพลังเหมือนเดิม']},
   {v:40,date:'24 ธ.ค. 2026',title:'Equinox ล้างพลังกันเองไม่ได้',notes:[
     'Null Equilibrium ใช้กับ Equinox ของอีกฝั่งไม่ได้แล้ว ใช้กับหมากตัวอื่นได้เหมือนเดิม']},
   {v:39,date:'24 ธ.ค. 2026',title:'ปรับหมาก 7 ตัว เงินรางวัลใหม่ และแตะดูสกิลศัตรูได้',notes:[
