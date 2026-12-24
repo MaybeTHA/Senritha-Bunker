@@ -1007,7 +1007,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224g');
+    worker=new Worker('engine.js?v=20261224h');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1241,15 +1241,16 @@ const LUM={lW:'W',lP:'P',lL:'L',lR:'R',lN:'N'};
 function between(a,b){const W=G.v.W,dr=((b/W)|0)-((a/W)|0),dc=b%W-a%W,n=Math.max(Math.abs(dr),Math.abs(dc)),d=Math.sign(dr)*W+Math.sign(dc),o=[];for(let i=1;i<n;i++)o.push(a+d*i);return o}
 const PHASE=['','เฟส 1 ถูกผนึก','เฟส 2 พลังกลับมา','เฟส 3 หมดพลัง'];
 /* which of these squares could `them` take with its next move, by any move or skill: the position as `them` sees it
-   (its own vanished assassin hidden from the other side), with `them` to move */
+   (its own vanished assassin hidden from the other side), with `them` to move. Taken means gone, or knocked out of its Void form:
+   one that is only put elsewhere (Equinox, a magnet, a turnstile) lives */
 function threatened(st,them,sqs){
   const out=new Set();
   const f=C.toFEN(st,them).split(' ');if(f[1]!==them){f[1]=them;f[3]='-'}
   let s;try{s=C.fromFEN(f.join(' '),st.v)}catch(e){return out}
   const b=s.board,want=sqs.filter(q=>b[q]);if(!want.length)return out;
-  const was=want.map(q=>b[q]+':'+s.id[q]);
+  const was=want.map(q=>[C.isW(b[q])?'w':'b',s.id[q],b[q],s.vd[q]]);
   for(const m of C.legalMoves(s)){
-    const u=C.make(s,m);want.forEach((q,i)=>{if(b[q]+':'+s.id[q]!==was[i])out.add(q)});C.unmake(s,m,u);
+    const u=C.make(s,m);want.forEach((q,i)=>{const[c,id,p,vd]=was[i],at=C.whereIs(s,c,id);if(at<0||b[at]!==p||vd===3&&s.vd[at]===1)out.add(q)});C.unmake(s,m,u);
     if(out.size===want.length)break;
   }
   return out;
@@ -3004,7 +3005,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224g`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224h`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -4115,6 +4116,8 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:45,date:'24 ธ.ค. 2026',title:'คำเตือน Void แม่นขึ้น',notes:[
+    'แก้คลื่นม่วงขึ้นเตือนทุกช่องตอนเจอ Equinox: เดิมนับการถูกสลับที่เป็นการถูกกิน ตอนนี้เตือนเฉพาะช่องที่ตายหรือเสียร่าง Void จริง (Flow Mode ด้วย)']},
   {v:44,date:'24 ธ.ค. 2026',title:'Awakening แรงขึ้น',notes:[
     'เรียก Void Army ไม่เสียตาแล้ว: เรียกแล้วเดินต่อได้ทันที กองทัพยังอยู่ครบ 3 ตาเดินของเรา (กินคิงในตาที่เรียกไม่ได้ ถือเป็นการรุก)',
     'หมากที่เพิ่งตื่นเป็น Awakened กินไม่ได้ 1 ตา (มีโล่สีม่วงบอก) แต่ยังโดนระเบิด The Zero และสกิลที่ไม่ใช่การกินได้เหมือนเดิม']},
