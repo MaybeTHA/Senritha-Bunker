@@ -1064,7 +1064,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224h');
+    worker=new Worker('engine.js?v=20261224i');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -3099,7 +3099,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224h`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261224i`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -4224,6 +4224,11 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:46,date:'24 ธ.ค. 2026',title:'โหมดใหม่: ซอมบี้',go:'horde',notes:[
+    'ซอมบี้: พาทัพของคุณเอาคิงให้รอด 15, 25 หรือ 40 ตา ซอมบี้โผล่จากทุกทิศและเดินพร้อมกันทั้งฝูง ทุก 6 ตามีคลื่นใหญ่ มี 3 ระดับ ระดับยาก หมากที่โดนกินติดเชื้อลุกมาเป็นซอมบี้',
+    'ชิงบัลลังก์ เกาะจม และสามราชา ใช้ทัพของฉันได้แล้ว',
+    'ทัพบอทมีตัวเลือกใหม่ ชุดปกติ: บอทใช้หมากมาตรฐาน ส่วนเราใช้ทัพที่จัดเอง',
+    'Awakening ของ Void Monarch: เควสเฟส I สั้นลง (เลือก Void 6 ครั้ง) มีฉากสั้นตอนจบเฟส I และ II ดูซ้ำได้ และจบเฟส III ได้มงกุฎใหม่กับฉายาของราชา']},
   {v:45,date:'24 ธ.ค. 2026',title:'คำเตือน Void แม่นขึ้น',notes:[
     'แก้คลื่นม่วงขึ้นเตือนทุกช่องตอนเจอ Equinox: เดิมนับการถูกสลับที่เป็นการถูกกิน ตอนนี้เตือนเฉพาะช่องที่ตายหรือเสียร่าง Void จริง (Flow Mode ด้วย)']},
   {v:44,date:'24 ธ.ค. 2026',title:'Awakening แรงขึ้น',notes:[
