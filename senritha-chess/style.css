@@ -354,7 +354,7 @@ body[data-variant="war"] .pc svg{filter:drop-shadow(0 1px .5px rgba(30,20,10,.3)
 .sk-ic svg{width:38px;height:38px}
 .sk-txt{flex:1;min-width:150px;display:flex;flex-direction:column;font-size:13px;line-height:1.45;color:var(--fg-2)}
 .sk-txt>b{font-size:14.5px;color:var(--fg)}
-.sk-btns{display:flex;gap:6px;margin-left:auto}
+.sk-btns{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;margin-left:auto}
 .sk-btns .btn{height:36px;font-size:13.5px}
 .sq.range{box-shadow:inset 0 0 0 999px rgba(196,62,40,.13)}
 .sq.partner{box-shadow:inset 0 0 0 calc(var(--bs)*.05/var(--w)) rgba(222,166,36,.95)}
@@ -1131,13 +1131,13 @@ html[data-theme="dark"] .sg-rules i{background:#E9DDC6;border-radius:6px}
   .skill-card .sk-txt{min-width:0;flex:1 1 0;max-height:80px;overflow-y:auto;overscroll-behavior:contain}
   .skill-card .sk-txt.cut{overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
   .skill-card .sk-txt.open{max-height:42vh}
-  body[data-view=game] .toast{inset:calc(10px + env(safe-area-inset-top,0px)) auto auto 50%;transform:translate(-50%,-20px)}
+  body[data-view=game] .toast{inset:var(--tt,10px) auto auto 50%;transform:translate(-50%,-20px)}
   body[data-view=game] .toast.show{transform:translate(-50%,0)}
   .skill-card .sk-btns{flex-wrap:wrap;width:100%;margin-left:0}
   .skill-card .sk-btns .btn{flex:1 1 auto;height:auto;min-height:44px;padding:6px 10px}
   .skill-card .sk-btns:empty{display:none}
   .layout:has(.skill-card:not([hidden])){padding-bottom:calc(var(--skh,170px) + 14px)}
-  body:has(.skill-card:not([hidden])) .toast{inset:calc(10px + env(safe-area-inset-top,0px)) auto auto 50%;transform:translate(-50%,-20px)}
+  body:has(.skill-card:not([hidden])) .toast{inset:var(--tt,10px) auto auto 50%;transform:translate(-50%,-20px)}
   body:has(.skill-card:not([hidden])) .toast.show{transform:translate(-50%,0)}
   .flow-bar{order:-1;margin-top:0}
 }
@@ -1216,8 +1216,8 @@ html[data-theme="dark"] .pk-cell.swap{background:#B08A3C}
 .sq.awk .awc .g{animation:awc 2.6s ease-in-out infinite}
 @keyframes awc{50%{stroke:#D8D0FF;stroke-width:1.7}}
 .sq.vd3 .vdm{border-radius:2px;transform:rotate(45deg);background:#5137c9;box-shadow:0 0 0 1.5px #E9E4FF,0 0 5px #664bd2}
-.sq .pop{position:absolute;left:3%;top:3%;z-index:6;min-width:32%;height:30%;padding:0 4%;border-radius:4px;display:grid;place-items:center;pointer-events:none;
-  font:700 max(9px,calc(var(--bs)*.15/var(--w)))/1 var(--mono);background:#130830;color:#B9B0EE;box-shadow:0 0 0 1.5px #664bd2}
+.sq .pop{position:absolute;left:-4%;top:3%;z-index:6;min-width:32%;height:30%;padding:0 2px;white-space:nowrap;border-radius:4px;display:grid;place-items:center;pointer-events:none;
+  font-size:max(9px,calc(var(--bs)*.15/var(--w)));font-weight:700;line-height:1;background:#130830;color:#B9B0EE;box-shadow:0 0 0 1.5px #664bd2}
 .sq .pop.ok{color:#fff}
 .sq .pop.rdy,.sq .pop.run{background:#5137c9;color:#fff;box-shadow:0 0 0 1.5px #D8D0FF,0 0 8px #664bd2;animation:poprdy 1.3s ease-in-out infinite}
 @keyframes poprdy{50%{box-shadow:0 0 0 1.5px #fff,0 0 14px 2px #8b81d0}}

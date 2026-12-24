@@ -74,7 +74,7 @@ function gameId(G){
 }
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
-let news=null; /* what the game that has just ended finished: {k, quests, up} */
+let news=null; /* what the game that has just ended gave: {k, quests finished, up, rows [text, now, goal, gained] of the phase} */
 function end(){
   news=null;
   try{
@@ -84,7 +84,7 @@ function end(){
     d.forEach((n,i)=>{s.q[i]+=n;if(n&&s.q[i]===Q[i].n)quests.push(Q[i].t)});
     const up=Q.every((q,i)=>s.q[i]>=q.n);
     s.done.push({id,lv:s.lv,d,up});if(up){s.lv++;s.q=s.lv<3?PH[k][s.lv].q.map(()=>0):[]}
-    put(k,s);if(quests.length||up)news={k,quests,up:up?s.lv:0};
+    put(k,s);news={k,quests,up:up?s.lv:0,rows:up?[]:Q.map((q,i)=>[q.t,s.q[i],q.n,d[i]])};
   }catch(e){console.error('Mastery',e)} /* a fault here must not spoil the end of a game */
 }
 /* moves of a finished game were taken back: so is what it gave, until it ends again. A phase it finished stays, and then the game gives no more */
@@ -99,11 +99,11 @@ function back(){
     }
   }catch(e){console.error('Mastery',e)}
 }
-/* the end window: a line for what was finished, and the scene once when the last phase is */
+/* the end window: how far each quest of the phase now is, or that the phase is done, and the scene once when the last phase is */
 function told(d){
   $$('.ms-note',d).forEach(x=>x.remove());if(!news)return;
-  const{k,quests,up}=news,p=document.createElement('div'),P=up&&PH[k][up-1];news=null;p.className='ms-note';p.setAttribute('role','status');
-  p.innerHTML=`<p>${up?`<b>Mastery เฟส ${ROM[up-1]} สำเร็จ: <span lang="en">${P.name}</span></b>${P.gain}`:`<b>เควส Mastery สำเร็จ</b>${quests.join('<br>')}`}</p><button type="button" class="btn sm" data-mastery="${k}">ดู Mastery</button>`;
+  const{k,quests,up,rows}=news,p=document.createElement('div'),P=up&&PH[k][up-1];news=null;p.className='ms-note';p.setAttribute('role','status');
+  p.innerHTML=`<p>${up?`<b>Mastery เฟส ${ROM[up-1]} สำเร็จ: <span lang="en">${P.name}</span></b>${P.gain}`:`<b>${quests.length?'เควส Mastery สำเร็จ':'เควส Awakening'}</b>${rows.map(([t,n,g,d])=>`<span class="ms-row${d?' up':''}"><span>${t}</span><b>${n}/${g}${d?` <i>+${d}</i>`:''}</b></span>`).join('')}`}</p><button type="button" class="btn sm" data-mastery="${k}">ดู Mastery</button>`;
   d.querySelector('.dlg-actions').before(p);
   if(up===3)firstHail(k);
 }
