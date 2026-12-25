@@ -346,12 +346,12 @@ const kingIcon=t=>KING_SVG[t]?kingSVG(t,true,1,kingSkin(t)):sk('K');
 
 /* ---------- Settings ---------- */
 const VARIANTS={
-  classic:{name:'คลาสสิก',hint:'กระดาน 8x8 กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น'},
-  siege:{name:'ชิงบัลลังก์',hint:'กระดาน 8x10 ขาวบุก 39 แต้ม ดำป้องกัน 21 แต้มกับกำแพง 8 ก้อน ฝ่ายบุกต้องส่งหมากขึ้นบัลลังก์ (d9 e9) แล้วรอดการตอบโต้ 1 ตา หรือรุกจน ฝ่ายป้องกันชนะเมื่อต้านครบ '+C.VARIANTS.siege.siege.N+' ตา ไม่มีเสมอ'},
-  isle:{name:'เกาะจม',hint:'กระดาน 8x8 น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4 รุกจนชนะ ถ้าครบ '+C.TIDE_END+' ครั้งเดิน นับแต้มหมากที่เหลือ'},
-  trio:{name:'สามราชา',hint:'กระดาน 10x14 ขาว 18 ตัว มีราชาพิเศษ 3 ตัวและเดินตาละ 2 ครั้ง ดำ 37 ตัว ทัพสองเท่าแต่เดินตาละ 1 ครั้ง ไม่มีรุก คิงโดนกินได้ ฝ่ายที่คิงตายหมดแพ้ทันที'},
-  horde:{name:'ซอมบี้',hint:'กระดาน 12x12 ทัพของเราอยู่ตรงกลาง ซอมบี้มาจากทุกทิศ เราเดิน 1 ครั้ง แล้วทั้งฝูงเดินพร้อมกันตัวละ 1 ช่อง รอดครบจำนวนตาคือชนะ คิงโดนกินคือแพ้'},
-  war:{name:'Totally War',hint:'กระดาน 16x16 หมากฝั่งละสองเท่า (คิงยังมีตัวเดียว) เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
+  classic:{name:'คลาสสิก',hint:'กติกาหมากรุกสากลครบ ทั้งเข้าป้อม กินผ่าน และเลื่อนขั้น'},
+  siege:{name:'ชิงบัลลังก์',hint:'ฝ่ายบุกส่งหมากขึ้นบัลลังก์แล้วรอด 1 ตา ฝ่ายป้องกันต้านให้ครบ '+C.VARIANTS.siege.siege.N+' ตา'},
+  isle:{name:'เกาะจม',hint:'น้ำขึ้นทุก '+C.TIDE+' ครั้งเดิน ขอบกระดานจมไปพร้อมหมากที่ยืนอยู่ จนเหลือ 4x4'},
+  trio:{name:'สามราชา',hint:'ขาว 18 ตัวมีราชาพิเศษ 3 ตัว เดินตาละ 2 ครั้ง ดำ 37 ตัว เดินตาละ 1 ครั้ง'},
+  horde:{name:'ซอมบี้',hint:'ทัพของเราอยู่กลางกระดาน ซอมบี้มาจากทุกทิศ เอาคิงให้รอดจนครบตา'},
+  war:{name:'Totally War',hint:'หมากฝั่งละสองเท่า เบี้ยเดินแรกได้ 1 ถึง 3 ช่อง ไม่มีเข้าป้อม'},
 };
 const LEVELS=[
   {name:'มือใหม่',hint:'เดินมั่วบ่อยมาก เหมาะกับคนเพิ่งหัดเล่น',classic:{depth:1,noise:420,blunder:.45,timeMs:600},
@@ -1064,7 +1064,7 @@ function getWorker(){
   if(!workerOK)return null;
   if(worker)return worker;
   try{
-    worker=new Worker('engine.js?v=20261224i');
+    worker=new Worker('engine.js?v=20261225a');
     worker.onmessage=e=>onBotMove(e.data);
     worker.onerror=()=>{workerOK=false;worker=null;if(G.thinking)runBotSync(G.thinking)};
   }catch(e){workerOK=false;worker=null}
@@ -1163,7 +1163,7 @@ function togglePause(){
 /* ---------- Rendering ---------- */
 let boardEl=$('#board'); /* a skill clip borrows it while it draws (see onStage) */
 const disp=sq=>G.flipped?G.v.N-1-sq:sq; /* display index: row-major from top-left */
-function render(plan){renderBoard(plan);renderPanels();if(G.mode==='tut'){Tut.paint();fitSkill()}}
+function render(plan){renderBoard(plan);kbMark();renderPanels();if(G.mode==='tut'){Tut.paint();fitSkill()}}
 function renderPanels(){renderPlayers();renderStatus();renderSiege();renderSkill();renderFlow();renderMoves();renderButtons();renderEval()}
 function renderBoard(plan){
   const fl=!!(G.v.kd&&!G.over&&!isBot(G.st.turn)&&flowOn(G.st.turn)); /* a bot's Flow shows on its king only: the page must not flash dark on every other turn */boardEl.classList.toggle('flowing',fl);document.documentElement.classList.toggle('flowdark',fl);
@@ -1490,10 +1490,10 @@ const REASON={mate:'รุกจน',stalemate:'อับ: ฝ่ายที่
   drown:'คิงหนีน้ำไม่ทัน',throne:'ฝ่ายบุกยึดบัลลังก์ได้',held:'ฝ่ายป้องกันต้านได้ครบเวลา',nomove:'ฝ่ายที่ต้องเดินไม่มีตาเดิน โหมดนี้นับเป็นแพ้',perp:'รุกวนจนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้'};
 function resultTitle(){
   const o=G.over;if(o.reason==='left')return'เกมจบ';if(!o.winner)return'เสมอ';
-  if(horde())return o.winner==='w'?'รอดแล้ว!':'ไม่รอด';
-  if(G.mode==='bot')return o.winner===G.human?'คุณชนะ!':'บอทชนะ';
+  if(horde())return o.winner==='w'?'รอดแล้ว':'ไม่รอด';
+  if(G.mode==='bot')return o.winner===G.human?'คุณชนะ':'บอทชนะ';
   if(G.mode==='bvb')return siege()?`บอท${roleName(o.winner)}ชนะ`:`บอท${o.winner==='w'?'ขาว':'ดำ'}ชนะ`;
-  if(G.mode==='team')return o.winner===myColor()?(T.me==='S'?'คุณชนะ!':'ทีมคุณชนะ!'):(T.me==='S'?'คุณแพ้':'ทีมคุณแพ้');
+  if(G.mode==='team')return o.winner===myColor()?(T.me==='S'?'คุณชนะ':'ทีมคุณชนะ'):(T.me==='S'?'คุณแพ้':'ทีมคุณแพ้');
   return`${colorName(o.winner)}ชนะ`;
 }
 function resultReason(){
@@ -1517,10 +1517,15 @@ function renderStatus(){
   else who=`ตา${colorName(t)}`;
   if(chk)el.classList.add('check');
   const vw=voidWarn().length;if(vw&&!chk)el.classList.add('check');
-  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?(C.exposed(G.st,t)||!C.awash(G.st,t)?': ถูกรุก!':': คิงต้องหนีน้ำ!'):''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}!`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}!`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก! เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&(flowOn(G.st.turn)||G.flowSeen[G.st.turn])?': Flow Mode':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ! เดินหมากตัวแรก':': สั่งการ! เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}${skyTxt()}${lawTxt()}${trio()&&t==='w'&&G.st.cmd===-1&&G.st.ext<0?G.st.sb?': เดินได้อีก 1 ครั้ง':G.st.full===1?': ตาแรกเดินได้ 1 ครั้ง':': เดินได้ 2 ครั้ง':''}${onThrone()>=0&&t==='b'?`: ผู้บุกรุกอยู่บนบัลลังก์ที่ ${C.sqName(G.v,onThrone())}!`:''}`;
+  el.innerHTML=`<i class="dot ${t}"></i>${who}${chk?(C.exposed(G.st,t)||!C.awash(G.st,t)?': ถูกรุก':': คิงต้องหนีน้ำ'):''}${vw?`: Void ถูกเล็ง${vw>1?' '+vw+' ตัว':''}`:''}${G.v.kd&&G.st.chain>=0?`: บาบาเลี่ยนคลั่ง ระดับ ${G.st.rage}`:''}${G.v.kd&&G.st.ext>=0?': ธงรุก เดินต่อได้อีก 1 ครั้ง':''}${G.v.kd&&(flowOn(G.st.turn)||G.flowSeen[G.st.turn])?': Flow Mode':''}${G.v.kd&&G.st.cmd!==-1?(G.st.cmd===-2?': สั่งการ เดินหมากตัวแรก':': สั่งการ เดินหมากตัวที่สอง (ห้ามกิน ห้ามรุก)'):''}${skyTxt()}${lawTxt()}${trio()&&t==='w'&&G.st.cmd===-1&&G.st.ext<0?G.st.sb?': เดินได้อีก 1 ครั้ง':G.st.full===1?': ตาแรกเดินได้ 1 ครั้ง':': เดินได้ 2 ครั้ง':''}${onThrone()>=0&&t==='b'?`: ผู้บุกรุกอยู่บนบัลลังก์ที่ ${C.sqName(G.v,onThrone())}`:''}${G.mode==='tut'?'':goalChip()}`;
   if(onThrone()>=0&&t==='b')el.classList.add('check');
   if(G.mode==='bvb')el.insertAdjacentHTML('beforeend',`<button class="btn sm pass" type="button" data-sg="pause">${G.paused?`${PLAY_ICON}เล่นต่อ`:`${PAUSE_ICON}หยุด`}</button>`);
   if(trio()&&canAct()&&G.st.sb&&G.st.cmd===-1&&G.st.ext<0&&G.legal.some(m=>m.flag==='p'&&m.from===G.st.sb.q))el.insertAdjacentHTML('beforeend','<button class="btn sm pass" type="button" data-sg="pass" title="ไม่เดินครั้งที่ 2">จบตา</button>');
+}
+/* on phones the count of the mode sits in the status line too: its own bar may lie below the screen */
+function goalChip(){
+  const t=horde()?`รอดอีก ${hordeLeft()} ตา`:trio()?`ตาที่ ${G.st.full}/${trio().N}`:isle()?`${isle().n===4?'นับแต้มใน':'น้ำขึ้นใน'} ${Math.max(0,tideLeft())}`:siege()?`เหลือ ${siegeLeft()} ตา`:'';
+  return t?`<span class="st-goal">${t}</span>`:'';
 }
 /* the siege: how long the castle must still hold, and what the side at the bottom of the board is after */
 function renderSiege(){
@@ -1543,7 +1548,7 @@ function renderTrio(el){
 /* the horde: turns to dawn, how many are on the board, and the next big wave */
 function renderHorde(el){
   const st=G.st,z=st.hz,left=hordeLeft(),w=hordeWave(),on=st.pl.b.length,chk=!G.over&&C.inCheck(st);
-  const goal=G.over?'':chk?'คิงโดนล้อม! ต้องหนีหรือกินตัวที่ติดคิงในตานี้':w===0?'ตานี้คลื่นใหญ่จะโผล่ ดูช่องดินแตกที่ขอบ':w>0?`คลื่นใหญ่ในอีก ${w} ตา ดินแตกคือช่องที่ซอมบี้จะโผล่`:'ไม่มีคลื่นใหญ่แล้ว ประคองให้ถึงเช้า';
+  const goal=G.over?'':chk?'คิงโดนล้อม ต้องหนีหรือกินตัวที่ติดคิงในตานี้':w===0?'ตานี้คลื่นใหญ่จะโผล่ ดูช่องดินแตกที่ขอบ':w>0?`คลื่นใหญ่ในอีก ${w} ตา ดินแตกคือช่องที่ซอมบี้จะโผล่`:'ไม่มีคลื่นใหญ่แล้ว ประคองให้ถึงเช้า';
   el.className='siege-bar hz'+(chk?' hot':'');
   el.innerHTML=`<div class="sg-head"><i class="sg-ic">${rawSVG('þ')}</i><span>รอดอีก</span><b>${left}</b><span>ตา</span><button class="btn sm" type="button" data-sg="rules">กติกา</button></div><div class="sg-track"><i style="width:${(100*(z.n-left)/z.n).toFixed(1)}%"></i></div><p>${goal?goal+'<br>':''}ซอมบี้บนกระดาน ${on} | ล้มแล้ว ${z.k}</p>`;
 }
@@ -1558,39 +1563,47 @@ function renderTide(el){
 /* the rules of a mode with rules of its own: shown before the first game of it, and from the button in its bar */
 const rulesKey=()=>horde()?'chess.hordeSeen':trio()?'chess.trioSeen':isle()?'chess.isleSeen':'chess.siegeSeen';
 const modeRules=()=>horde()?hordeRules():trio()?trioRules():isle()?isleRules():siegeRules();
-function openRules(title,html){const d=$('#dlgSiege');$('#siegeTitle').textContent=title;$('#siegeText').innerHTML=html;d.dataset.key=rulesKey();if(!d.open)d.showModal()}
+function openRules(title,html,rest){const d=$('#dlgSiege');$('#siegeTitle').textContent=title;$('#siegeText').innerHTML=html;$('#siegeRest').innerHTML=rest;$('#siegeMore').open=false;d.dataset.key=rulesKey();if(!d.open)d.showModal()}
+const ruleLi=(ic,t,x)=>`<li><span>${ic}</span><p><b>${t}</b> ${x}</p></li>`;
 function trioRules(){
   const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,kg=t=>`<i>${kingSVG(t,true,1,'')}</i>`,N=trio().N;
-  openRules('สามราชา',`<li><span class="k3">${[...G.kings].map(kg).join('')}</span><p><b>ขาว 18 ตัว</b> มีราชาพิเศษ 3 ตัว: ${[...G.kings].map(kingName).join(', ')}</p></li>
-    <li><span>${ic('Q')}${ic('N')}</span><p><b>ขาวเดินตาละ 2 ครั้ง</b> ต้องเป็นหมากคนละตัว ใช้สกิลราชาได้ตาละ 1 ครั้ง หยุดหลังครั้งแรกก็ได้ ตาแรกของเกมเดินได้ครั้งเดียว</p></li>
-    <li><span>${ic('q')}${ic('r')}</span><p><b>ดำ 37 ตัว</b> ${G.army||G.botRand?'ทัพสองเท่า':'ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21'} เดินตาละ 1 ครั้ง</p></li>
-    <li><span>${ic('k')}</span><p><b>ไม่มีรุก</b> คิงทุกตัวโดนกินได้เหมือนหมากทั่วไป แต่ถ้าราชาหมดคือแพ้ทันที ราชาที่ตายใช้สกิลไม่ได้อีก กำแพงและธงที่วางไว้แล้วยังอยู่ เชลยในคุกหายไป</p></li>
-    <li><span>${ic('p')}</span><p><b>จบเกม</b> ขาวเสียราชาครบ 3 ตัวแพ้ ดำเสียคิงครบ 2 ตัวแพ้ ครบ ${N} ตาจะถามว่าจะจบไหม ถ้าจบ ใครเหลือทัพเป็น % มากกว่าชนะ ไม่มีเสมอจากตำแหน่งซ้ำ ไม่มีกินผ่าน เดินไม่ได้คือข้ามตา</p></li>`);
+  openRules('สามราชา',ruleLi(ic('k'),'ชนะ','เมื่อกินราชาของอีกฝ่ายหมด (ขาวมี 3 ดำมี 2) ไม่มีรุก คิงโดนกินได้เหมือนหมากทั่วไป')
+    +ruleLi(ic('Q')+ic('N'),'ขาวเดินตาละ 2 ครั้ง','ต้องเป็นหมากคนละตัว ดำเดินตาละ 1 ครั้ง')
+    +`<li><span class="k3">${[...G.kings].map(kg).join('')}</span><p><b>ราชาของขาว</b> ${[...G.kings].map(kingName).join(', ')} ใช้สกิลได้ตาละ 1 ครั้ง</p></li>`,
+    ruleLi(ic('q')+ic('r'),'สองทัพ',`ขาว 18 ตัว ดำ 37 ตัว ${G.army||G.botRand?'คือทัพสองเท่า':'(ควีน 2 เรือ 4 ม้า 4 บิชอป 4 คิง 2 เบี้ย 21)'}`)
+    +ruleLi(ic('N'),'การเดิน','ตาแรกของเกมขาวเดินได้ครั้งเดียว หยุดหลังครั้งแรกก็ได้ เดินไม่ได้คือข้ามตา ไม่มีกินผ่าน')
+    +ruleLi(ic('k'),'ราชาที่ตาย','ใช้สกิลไม่ได้อีก กำแพงและธงที่วางไว้แล้วยังอยู่ เชลยในคุกหายไป')
+    +ruleLi(ic('p'),`ครบ ${N} ตา`,'จะถามว่าจะจบไหม ถ้าจบ ใครเหลือทัพเป็น % มากกว่าชนะ ไม่มีเสมอจากตำแหน่งซ้ำ'));
 }
 function hordeRules(){
   const z=G.st.hz,ic=p=>`<i>${rawSVG(p,'classic')}</i>`,E=C.HZ[z.lv].every;
-  openRules('ซอมบี้',`<li><span>${ic('K')}</span><p><b>เป้าหมาย</b> เอาคิงให้รอดครบ ${z.n} ตา คิงโดนกินคือแพ้ กินซอมบี้ให้หมดไม่ได้ มันมาเรื่อยๆ</p></li>
-    <li><span>${ic('þ')}</span><p><b>ซอมบี้</b> เดินและกิน 1 ช่องรอบตัว เราเดิน 1 ครั้ง แล้วซอมบี้ทุกตัวเดินพร้อมกัน ตัวละ 1 ช่อง เข้าหาหมากที่ใกล้ที่สุด ถ้ากินได้จะกินตัวที่แพงที่สุด</p></li>
-    <li><span><i class="grvd">${GRAVE_SVG}</i></span><p><b>ดินแตก</b> คือช่องที่ซอมบี้จะโผล่หลังฝูงเดิน ถ้ามีหมากยืนทับหรืออยู่ติดกัน มันย้ายไปโผล่ช่องอื่น ทุก ${E} ตามีคลื่นใหญ่ และใหญ่ขึ้นเรื่อยๆ</p></li>
-    <li><span><i>${armSVG('þ')}</i></span><p><b>ใส่เกราะ</b> (ระดับกลางและยาก) ตีครั้งแรกแค่เกราะหลุด ตัวที่ตีเด้งกลับ</p></li>
-    <li><span>${ic('N')}${ic('þ')}</span><p><b>ติดเชื้อ</b> (ระดับยากเท่านั้น) หมากเราที่โดนกินลุกขึ้นมาเป็นซอมบี้ตรงนั้น</p></li>
-    <li><span>${ic('P')}</span><p><b>อื่น ๆ</b> เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ไม่มีตาเดินคือแพ้ ราชา Void เรียก Void Army ได้เมื่อล้มซอมบี้ครบ 8 ตัว เควส Mastery ไม่นับในโหมดนี้</p></li>`);
+  openRules('ซอมบี้',ruleLi(ic('K'),'ชนะ',`เมื่อคิงรอดครบ ${z.n} ตา คิงโดนกินคือแพ้`)
+    +ruleLi(ic('þ'),'ซอมบี้','เดินและกิน 1 ช่องรอบตัว เราเดิน 1 ครั้ง แล้วทั้งฝูงเดินพร้อมกัน')
+    +ruleLi(`<i class="grvd">${GRAVE_SVG}</i>`,'ดินแตก',`คือช่องที่ซอมบี้จะโผล่ ทุก ${E} ตามีคลื่นใหญ่`),
+    ruleLi(ic('þ'),'เป้าหมายของฝูง','เข้าหาหมากที่ใกล้ที่สุด ถ้ากินได้จะกินตัวที่แพงที่สุด กินซอมบี้ให้หมดไม่ได้ มันมาเรื่อยๆ')
+    +ruleLi(`<i class="grvd">${GRAVE_SVG}</i>`,'กันช่องดินแตก','ถ้ามีหมากยืนทับหรืออยู่ติดกัน มันย้ายไปโผล่ช่องอื่น')
+    +ruleLi(`<i>${armSVG('þ')}</i>`,'ใส่เกราะ','(ระดับกลางและยาก) ตีครั้งแรกแค่เกราะหลุด ตัวที่ตีเด้งกลับ')
+    +ruleLi(ic('N')+ic('þ'),'ติดเชื้อ','(ระดับยากเท่านั้น) หมากเราที่โดนกินลุกขึ้นมาเป็นซอมบี้ตรงนั้น')
+    +ruleLi(ic('P'),'อื่น ๆ','เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ไม่มีตาเดินคือแพ้')
+    +(K.kings.some(t=>t==='v'||t==='f')?ruleLi(`<i>${kingSVG('v',true,1,'')}</i>`,'ราชา Void','เรียก Void Army ได้เมื่อล้มซอมบี้ครบ 8 ตัว เควส Mastery ไม่นับในโหมดนี้'):''));
 }
 function isleRules(){
-  const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,rim=`<i class="rimd">${RIM_SVG}</i>`;
-  openRules('เกาะจม',`<li><span><i>${WAVE_SVG}</i></span><p><b>น้ำขึ้น</b> ทุก ${C.TIDE} ครั้งเดิน (นับสองฝ่ายรวมกัน) ตามลำดับ: a h, 1 8, b g, 2 7 จนเหลือ 4x4 หมากที่ยืนอยู่จมหายไป</p></li>
-    <li><span>${rim}</span><p><b>ช่องร้าว</b> คือช่องที่จะจมรอบหน้า ช่องน้ำยืนและเดินผ่านไม่ได้ แต่ม้ากระโดดข้ามได้</p></li>
-    <li><span>${ic('K')}</span><p><b>คิง</b> ในตาสุดท้ายของคุณก่อนน้ำขึ้น คิงบนช่องร้าวนับว่าถูกรุก ต้องหนีออกมา หนีไม่ได้แพ้</p></li>
-    <li><span>${ic('P')}</span><p><b>เบี้ย</b> เลื่อนขั้นเมื่อเดินถึงแถวสุดท้ายที่ยังไม่จม ตัวที่ยืนแถวนั้นอยู่ก่อนน้ำขึ้นจะเดินต่อไม่ได้</p></li>
-    <li><span>${ic('q')}</span><p><b>จบเกม</b> รุกจน หรืออีกฝ่ายไม่มีตาเดิน ชนะทันที ครบ ${C.TIDE_END} ครั้งเดิน นับแต้มหมากที่เหลือ มากกว่าชนะ เท่ากันเสมอ</p></li>`);
+  const ic=p=>`<i>${rawSVG(p,'classic')}</i>`,rim=`<i class="rimd">${RIM_SVG}</i>`,sea=`<i>${WAVE_SVG}</i>`;
+  openRules('เกาะจม',ruleLi(ic('q'),'ชนะ',`เมื่อรุกจน หรือมีแต้มหมากมากกว่าตอนครบ ${C.TIDE_END} ครั้งเดิน`)
+    +ruleLi(sea,'น้ำขึ้น',`ทุก ${C.TIDE} ครั้งเดิน (นับสองฝ่ายรวมกัน) ขอบกระดานจม หมากที่ยืนอยู่หายไป`)
+    +ruleLi(rim,'ช่องร้าว','คือช่องที่จะจมรอบหน้า พาคิงออกมาให้ทัน ไม่งั้นแพ้'),
+    ruleLi(sea,'ลำดับที่จม','a h, 1 8, b g, 2 7 จนเหลือ 4x4 ช่องน้ำยืนและเดินผ่านไม่ได้ แต่ม้ากระโดดข้ามได้')
+    +ruleLi(ic('K'),'คิง','ในตาสุดท้ายของคุณก่อนน้ำขึ้น คิงบนช่องร้าวนับว่าถูกรุก หนีไม่ได้แพ้')
+    +ruleLi(ic('P'),'เบี้ย','เลื่อนขั้นเมื่อเดินถึงแถวสุดท้ายที่ยังไม่จม ตัวที่ยืนแถวนั้นอยู่ก่อนน้ำขึ้นจะเดินต่อไม่ได้')
+    +ruleLi(ic('q'),'จบเกม','อีกฝ่ายไม่มีตาเดินก็ชนะทันที นับแต้มแล้วเท่ากันเสมอ'));
 }
 function siegeRules(){
-  const w=c=>`<i class="cw${c?' crk':''}">${WALL_SVG}</i>`,ic=p=>`<i>${rawSVG(p,'classic')}</i>`,N=C.VARIANTS.siege.siege.N;
-  openRules('ศึกชิงบัลลังก์',`<li><span>${ic('Q')}</span><p><b>ฝ่ายบุก (ขาว เดินก่อน)</b> ชนะเมื่อหมากตัวใดก็ได้ขึ้นบัลลังก์ที่ d9 หรือ e9 แล้วยังอยู่จนถึงตาหน้าของตัวเอง หรือรุกจนคิงดำ</p></li>
-    <li><span>${ic('k')}</span><p><b>ฝ่ายป้องกัน (ดำ)</b> ชนะเมื่อต้านครบ ${N} ตา หรือรุกจนคิงขาว</p></li>
-    <li><span>${w(0)}${w(1)}</span><p><b>กำแพง</b> ต้องตี 2 ครั้ง ครั้งแรกร้าว ตัวที่ตีอยู่ที่เดิม ครั้งที่สองพังและเข้าไปยืนแทน กำแพงบังทั้งสองฝ่าย ม้าข้ามได้</p></li>
-    <li><span><i>${THRONE_SVG}</i></span><p><b>บัลลังก์</b> หมากฝ่ายป้องกันขึ้นได้ตอนกินผู้บุกรุกเท่านั้น ยกเว้นคิงที่ขึ้นได้เสมอ</p></li>
-    <li><span>${ic('p')}</span><p><b>อื่น ๆ</b> เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ใครไม่มีตาเดินแพ้ รุกวนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้</p></li>`);
+  const w=c=>`<i class="cw${c?' crk':''}">${WALL_SVG}</i>`,ic=p=>`<i>${rawSVG(p,'classic')}</i>`,N=C.VARIANTS.siege.siege.N,me=G.mode==='bot'?G.human:'';
+  const atk=ruleLi(ic('Q')+`<i>${THRONE_SVG}</i>`,`${me==='w'?'คุณบุก':'ฝ่ายบุก'} (ขาว)`,'ชนะเมื่อหมากขึ้นบัลลังก์ d9 หรือ e9 แล้วรอด 1 ตา หรือรุกจน'),def=ruleLi(ic('k'),`${me==='b'?'คุณป้องกัน':'ฝ่ายป้องกัน'} (ดำ)`,`ชนะเมื่อต้านครบ ${N} ตา หรือรุกจน`);
+  openRules('ศึกชิงบัลลังก์',(me==='b'?def+atk:atk+def)+ruleLi(w(0)+w(1),'กำแพง','ต้องตี 2 ครั้งถึงพัง ม้าข้ามได้'),
+    ruleLi(w(1),'ตีกำแพง','ครั้งแรกร้าว ตัวที่ตีอยู่ที่เดิม ครั้งที่สองพังและเข้าไปยืนแทน กำแพงบังทั้งสองฝ่าย')
+    +ruleLi(`<i>${THRONE_SVG}</i>`,'บัลลังก์','หมากฝ่ายป้องกันขึ้นได้ตอนกินผู้บุกรุกเท่านั้น ยกเว้นคิงที่ขึ้นได้เสมอ')
+    +ruleLi(ic('p'),'อื่น ๆ','เบี้ยเดินทีละ 1 ช่อง ไม่มีเข้าป้อม ไม่มีเสมอ ใครไม่มีตาเดินแพ้ รุกวนตำแหน่งเดิมครบ 3 ครั้ง ฝ่ายที่รุกแพ้'));
 }
 $('#dlgSiege').addEventListener('close',()=>store.set($('#dlgSiege').dataset.key,true));
 $('#siegeBar').addEventListener('click',e=>{if(e.target.closest('[data-sg="rules"]'))modeRules()});
@@ -1628,8 +1641,10 @@ function peekHTML(el){
 }
 /* phones: the card is fixed to the bottom, so the page moves up when it would cover the board (or a lesson's text), as far as the board's top edge;
    a board too tall for that keeps the chosen piece in sight */
+const onSide=()=>matchMedia('(orientation:landscape) and (max-height:520px),(orientation:landscape) and (max-width:900px)').matches;
 function fitSkill(){
-  const el=$('#skillCard');if(el.hidden||!matchMedia('(max-width:900px)').matches||document.body.dataset.view!=='game')return;
+  const el=$('#skillCard');if(!el.hidden&&onSide()){$('.side').scrollTop=0;return}
+  if(el.hidden||!matchMedia('(max-width:900px)').matches||document.body.dataset.view!=='game')return;
   const h=el.offsetHeight,lim=innerHeight-h-6,bd=wrapEl.getBoundingClientRect(),low=(G.mode==='tut'?$('#tutCard'):wrapEl).getBoundingClientRect().bottom;
   document.documentElement.style.setProperty('--skh',h+'px');
   let by=low-lim;if(by<=0)return;
@@ -2007,7 +2022,7 @@ function renderButtons(){
   $('#btnResign').disabled=!!G.over||!!G.asking;
   $('#btnDraw').disabled=!!G.over||!G.hist.length;
   /* lay out whatever is visible: two columns on wide screens (odd one spans), one row on phones */
-  const vis=Object.keys(show).filter(k=>show[k]),acts=$('.actions'),narrow=innerWidth<=900;
+  const vis=Object.keys(show).filter(k=>show[k]),acts=$('.actions'),narrow=innerWidth<=900||onSide();
   acts.style.gridTemplateColumns=narrow?`repeat(${vis.length},minmax(0,1fr))`:'1fr 1fr';
   vis.forEach((id,i)=>{$('#'+id).style.gridColumn=!narrow&&vis.length%2&&i===vis.length-1?'1/-1':''});
 }
@@ -3099,7 +3114,7 @@ const Sfx={ctx:null,out:null,noise:null,buf:{},
   load(set){
     for(const n in SMP[set]){
       if(n in this.buf)continue;this.buf[n]=null;
-      fetch(`sfx/${n}.mp3?v=20261224i`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
+      fetch(`sfx/${n}.mp3?v=20261225a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>this.ctx.decodeAudioData(a)).then(b=>{this.buf[n]=b}).catch(()=>{});
     }
   },
   /* plays a file so that its hit lands at ms; a lead-in that no longer fits is skipped. False if there is no file to play */
@@ -3481,6 +3496,31 @@ function endDrag(e,cancel){
 boardEl.addEventListener('pointerup',e=>endDrag(e,false));
 boardEl.addEventListener('pointercancel',e=>endDrag(e,true));
 
+/* ---------- The board by keyboard: arrows move a frame over the squares, Enter or space does what a tap does, Esc lets go ---------- */
+let kbSq=-1;
+const kbName=q=>{const p=pcAt(q),e=boardEl.querySelector(`.sq[data-sq="${q}"]`),t=p&&C.typ(p);return`${C.sqName(G.v,q)} ${!p?'ว่าง':p==='{'?'กำแพง':(offThai((t==='k'?kingName((monOf(p,q)||{t:'k'}).t):TYPE_NAME[t]).trim())+side(C.isW(p)?'w':'b')).trim()}${G.sel===q?' เลือกอยู่':e&&e.classList.contains('tgt')?p?' กินได้':' เดินได้':''}`};
+function kbMark(){for(const e of boardEl.querySelectorAll('.sq.kbd'))e.classList.remove('kbd');if(kbSq<0||boardEl.id!=='board')return;const e=boardEl.querySelector(`.sq[data-sq="${kbSq}"]`);if(e)e.classList.add('kbd')}
+function pressSq(sq){
+  if(!canAct())return;
+  if(G.ghost){toast('กำลังดูกระดานจำลอง: กด "ลองใหม่" หรือ "เดินท่านี้จริง"');return}
+  if(G.mode2){skillTap(sq);return}
+  if(G.sel>=0&&sq!==G.sel&&(!ownPiece(sq)||G.legal.some(m=>m.from===G.sel&&m.to===sq&&m.flag==='M'))){if(!tryMove(G.sel,sq,false))setPeek(sq);return}
+  if(!ownPiece(sq)){if(G.sel>=0||G.peek>=0||peekable(sq))setPeek(sq);return}
+  setSel(G.sel===sq?-1:sq);render();
+}
+boardEl.addEventListener('keydown',e=>{
+  const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],v=G.v;if(!v||!G.st||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(D){e.preventDefault();
+    if(kbSq<0||kbSq>=v.N)kbSq=G.sel>=0?G.sel:G.st[(G.flipped?'b':'w')==='w'?'kw':'kb'];
+    else{const d=disp(kbSq),x=d%v.W+D[0],y=((d/v.W)|0)+D[1];if(x>=0&&x<v.W&&y>=0&&y<v.H)kbSq=disp(y*v.W+x)}
+    if(kbSq<0)kbSq=disp(v.N-1)}
+  else if((e.key==='Enter'||e.key===' ')&&kbSq>=0){e.preventDefault();pressSq(kbSq)}
+  else if(e.key==='Escape'&&(G.sel>=0||G.peek>=0)){e.preventDefault();setSel(-1);render()}
+  else return;
+  kbMark();if(kbSq>=0&&!G.ghost)$('#kbSay').textContent=kbName(kbSq);
+});
+boardEl.addEventListener('blur',()=>{kbSq=-1;kbMark()});
+
 /* ---------- Promotion ---------- */
 let promoArmed=false; /* a new press has begun since the choice opened: the tap that opened it also ends in a click, on whatever lies there by then */
 function askPromotion(ms){
@@ -3532,7 +3572,7 @@ function showEnd(){
   d.returnValue='';if(!d.open)d.showModal();
   Mastery.told(d);
 }
-$('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='shop'){ktab='hire';showView('kingdom');return}if(/^level\d$/.test(r)){settings[horde()?'hordeLv':'level']=+r[5];saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
+$('#dlgEnd').addEventListener('close',()=>{const r=$('#dlgEnd').returnValue;if(r==='shop'){ktab='hire';showView('kingdom');return}if(r==='home'){showView('lobby');return}if(r==='modes'){openNew();return}if(/^level\d$/.test(r)){settings[horde()?'hordeLv':'level']=+r[5];saveSettings()}else if(r!=='again')return;if(G.mode==='team')Net.start();else newGame()});
 /* gold for a finished game with a person in it: more for beating stronger bots, a bit more on the big board. {g, note}: note says why it is less or none.
    Quick wins and games of two on one device pay a few times a day, giving up early pays nothing, and each move taken back lowers the prize */
 const DAY_MAX={quick:3,two:3},QUICK=10,GIVE_UP=40;
@@ -3574,13 +3614,25 @@ function award(){
 let draft={};
 const levelButtons=LEVELS.map((l,i)=>`<button type="button" data-v="${i+1}"><b>${i+1}</b>${l.name}</button>`).join('');
 for(const seg of $$('.seg.levels'))seg.innerHTML=levelButtons;
+{const I={classic:rawSVG('N','classic'),war:rawSVG('Q','classic'),siege:THRONE_SVG,isle:WAVE_SVG,trio:kingSVG('c',true,1,''),horde:rawSVG('þ')};for(const b of $$('.modes button'))b.firstChild.innerHTML=I[b.dataset.v]}
+$('#newMore').open=store.get('chess.newMore',false);
+$('#newMore').addEventListener('toggle',e=>store.set('chess.newMore',e.target.open));
+/* what the folded settings are now, in one line */
+function moreNow(){
+  const L=[],pick=k=>{const b=$(`#formNew [data-name="${k}"] .on`);return b?b.textContent.trim():''};
+  if(!$('#fieldSide').hidden&&$('#fieldSide').parentElement.id==='sideIn')L.push(draft.side==='r'?'สุ่มฝ่าย':'เล่น'+pick('side'));
+  if(!$('#fieldBotArmy').hidden)L.push('บอท '+pick('botArmy'));
+  L.push(draft.tc==='0'?'ไม่จำกัดเวลา':'เวลา '+draft.tc);
+  $('#moreNow').textContent=L.join(' | ');
+}
 function syncForm(){
-  for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children)b.classList.toggle('on',String(draft[k])===b.dataset.v)}
+  for(const seg of $$('#formNew .seg')){const k=seg.dataset.name;for(const b of seg.children){const on=String(draft[k])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
   for(const el of $$('#formNew [data-show]'))el.hidden=!el.dataset.show.split(' ').includes(draft.mode);
   const hz=draft.variant==='horde',aV=armyVar(draft.variant),sg=draft.variant==='siege',tr=draft.variant==='trio';
   $('#fieldHorde').hidden=!hz;$('#fieldMode').hidden=hz;if(hz){for(const el of $$('#formNew [data-show]'))el.hidden=true;const l=HLV[draft.hordeLv-1];$('#hordeHint').textContent=`${l.hint} | รอดได้ ${hordePay(draft.hordeLv,draft.hordeN)} เหรียญ`}
   $('#fieldTrio').hidden=!tr;$('#newStart').disabled=tr&&draft.trioPick==='pick'&&!trioOK(draft.trioK);if(tr)syncTrio();
   if(draft.army==='pick')$('#fieldBotArmy').hidden=true;
+  {const e=$('#fieldSide'),to=$(sg||tr?'#sideOut':'#sideIn');if(e.parentElement!==to)to.append(e)} /* the sides differ here: a choice for everyone, not a detail */
   for(const el of $$('#formNew [data-role]'))el.textContent=sg?{w:'บุก',b:'ป้องกัน'}[el.dataset.role]:tr?{w:'ขาว 3 ราชา',b:'ดำ กองทัพ'}[el.dataset.role]:{w:'ขาว',b:'ดำ'}[el.dataset.role];
   const fairAt=draft.army==='k'?armyCost({back:K.army[aV],front:K.front[aV],king:tr?'k':K.king[aV]||'k'}):0,vs=draft.mode==='bvb';
   $('#botArmyHint').textContent=draft.botArmy==='same'?vs?'บอททั้งสองใช้ทัพที่เลือกไว้ข้างบน':'บอทใช้ทัพเดียวกับคุณ'
@@ -3592,12 +3644,13 @@ function syncForm(){
   const myK=draft.army==='k'&&!tr?K.king[aV]||'k':'k',asB=draft.mode==='2p'||draft.mode==='bot'&&draft.side!=='w';
   const back=draft.army==='pick'?'R__QK__R':draft.army==='k'?tr?(/[^P]/.test(K.front[aV])?K.front[aV]:'')+K.army[aV]:lineup(aV):STD_BACK[aV];
   $('#armyPreview').innerHTML=[...back].map(ch=>ch==='_'?'<i class="free"></i>':`<i${UNITS[ch.toLowerCase()]||ch==='K'&&myK!=='k'?' class="hired"':''}>${ch==='K'?kingIcon(myK):rawSVG(ch,K.skin[ch.toLowerCase()])}</i>`).join('');
-  $('#armyPreview').style.setProperty('--n',STD_BACK[aV].length);
+  $('#armyPreview').style.setProperty('--n',STD_BACK[aV].length);$('#armyPreview').hidden=$('#armyHint').hidden=draft.army==='std';
   const hired=[...back].filter(ch=>UNITS[ch.toLowerCase()]);
   $('#armyHint').textContent=draft.army==='pick'?'กระดาน 8 x 8 คิง ควีน เรือล็อกไว้ ดำแบนก่อน ฝ่ายละ 2 แบบ แล้วผลัดกันเลือกฝ่ายละ 6 ตัว: แถวหลัง 4 ช่อง และแทนเบี้ยแถวหน้าตรงไหนก็ได้ 2 ตัว แบบที่ฝ่ายหนึ่งเลือกแล้วอีกฝ่ายเลือกไม่ได้ ใช้ทหารจ้างได้ทุกแบบ ไม่ต้องจ้างก่อน'
     :draft.army!=='k'?'หมากชุดมาตรฐาน':hired.length||myK!=='k'?`ทัพของคุณ${myK!=='k'?` นำโดย ${kingName(myK)}`:''}${hired.length?` มีทหารจ้าง ${hired.length} ตัว`:''}`:'ยังไม่ได้วางทหารจ้างในทัพนี้ จ้างและจัดทัพได้ที่ My Kingdom';
   if(draft.army==='k'&&tr)$('#armyHint').textContent+=' | คิงของทัพไม่ได้ลง'+(asB?' | ฝ่ายดำได้แต่ละตัว 2 ตัว (แบบที่จ้างได้ตัวเดียว ตัวที่สองเป็นหมากปกติ)':'');
   if(draft.army==='k'&&sg&&asB)$('#armyHint').textContent+=' | ฝ่ายป้องกันมีที่น้อย ลงได้เฉพาะแถวหลังช่อง a b c e g h และแถวหน้าช่อง d e';
+  moreNow();
 }
 /* three kings: pick them one by one, or leave it to chance */
 function syncTrio(){
@@ -4224,6 +4277,14 @@ function renderGold(){for(const el of $$('[data-gold]')){el.innerHTML=`${COIN}<b
 /* ---------- Lobby ---------- */
 /* patch notes, newest first; v is the update number counted from the first release */
 const PATCHES=[
+  {v:47,date:'25 ธ.ค. 2026',title:'หน้าจอใหม่ เล่นแนวนอนได้',notes:[
+    'ถือมือถือแนวนอนเล่นได้แล้ว: กระดานเต็มความสูงจอ ปุ่ม สกิล และเวลาอยู่ด้านขวา',
+    'หน้าเกมใหม่สั้นลง: โหมดเป็นการ์ดมีรูป ส่วนฝ่าย ทัพบอท และเวลาย้ายไปอยู่ใน "ตั้งค่าเพิ่ม"',
+    'ร้านจ้างทหารเป็นรายการแถวเดียว แยกทหาร ราชา และที่ซื้อได้ตอนนี้ แท็บกองทัพโชว์เฉพาะตัวที่มี',
+    'หน้ากติกาบอก 3 ข้อสำคัญก่อน ที่เหลือกดอ่านต่อได้ บนมือถือมีตัวนับเป้าหมายของโหมดในแถบบอกตา',
+    'จุดบอกช่องเดิน ตัวหนังสือ และหมากดำในธีมมืดเห็นชัดขึ้น ปุ่มใหญ่ขึ้น กดง่ายขึ้น',
+    'เล่นด้วยคีย์บอร์ดได้: ลูกศรเลื่อนช่อง Enter เลือกหรือเดิน Esc ยกเลิก',
+    'จบเกมแล้วเลือกโหมดอื่นหรือกลับหน้าแรกได้เลย และเปลี่ยนชื่อทัพบอท "สุ่มแฟร์" เป็น "สุ่มสูสี" "สุ่มปกติ" เป็น "สุ่มอิสระ"']},
   {v:46,date:'24 ธ.ค. 2026',title:'โหมดใหม่: ซอมบี้',go:'horde',notes:[
     'ซอมบี้: พาทัพของคุณเอาคิงให้รอด 15, 25 หรือ 40 ตา ซอมบี้โผล่จากทุกทิศและเดินพร้อมกันทั้งฝูง ทุก 6 ตามีคลื่นใหญ่ มี 3 ระดับ ระดับยาก หมากที่โดนกินติดเชื้อลุกมาเป็นซอมบี้',
     'ชิงบัลลังก์ เกาะจม และสามราชา ใช้ทัพของฉันได้แล้ว',
@@ -4471,7 +4532,7 @@ const liveGame=()=>!!G.st&&!G.over&&G.hist.length>0;
 if(store.get('chess.guide',null)===null)store.set('chess.guide',store.get('chess.kingdom',null)||store.get('chess.settings',null)?'off':'on');
 function renderGuide(left){
   const el=$('#guide');if(store.get('chess.guide','off')!=='on'){el.hidden=true;return}
-  const S=[['tut','เรียนเดินหมาก',`5 บทสั้นๆ จบแล้วได้ ${TUT_GOLD} เหรียญ`,tutDone(BASIC)],
+  const S=[['tut','เรียนเดินหมาก',`5 บทสั้นๆ กับ 1 โจทย์ ได้ ${TUT_GOLD} เหรียญ`,tutDone(BASIC)],
     ['play','เกมแรกกับบอทมือใหม่',`ชนะได้ ${winGold(1,'classic')} เหรียญ เดินพลาดกดย้อนตาได้`,!!store.get('chess.played',false)],
     ['hire','จ้างทหารตัวแรก',`มี ${K.gold.toLocaleString('th-TH')} เหรียญแล้ว${Object.values(UNITS).some(u=>u.price<=K.gold)?' จ้างได้เลย':''}`,Object.values(K.units).some(n=>n>0)||K.kings.length>0],
     ['field','เล่นด้วยทัพของฉัน','วางทหารในแท็บกองทัพ แล้วกด "เล่นด้วยทัพนี้"',!!store.get('chess.fielded',false)]];
@@ -4487,13 +4548,16 @@ $('#guide').addEventListener('click',e=>{
   else firstGame();
 });
 function firstGame(){Object.assign(settings,{variant:'classic',army:'std',botArmy:'fair',mode:'bot',side:'w',level:1,tc:'0'});saveSettings();showView('game');newGame()}
+let newsAll=false;
+$('#newsAll').addEventListener('click',()=>{newsAll=true;renderLobby();const s=$$('#news summary')[3];if(s)s.focus({preventScroll:true})});
 function renderLobby(){
   renderGold();
   if(!$('#heroArt').innerHTML){
     const row=['r','c','k','s','a'].map((t,i)=>`<i style="--i:${i}">${rawSVG(i%2?t:t.toUpperCase(),'classic')}</i>`).join('');
     $('#heroArt').innerHTML=`<div class="tiles"></div><div class="row">${row}</div>`;
   }
-  $('#news').innerHTML=PATCHES.map((p,i)=>`<li><details class="pn"${i?'':' open'}><summary><span class="ntag">อัปเดต ${p.v}</span><b>${p.title}</b><time>${p.date}</time></summary><ul>${p.notes.map(x=>`<li>${x}</li>`).join('')}</ul>${p.go?`<button class="pn-go" data-n="${i}">ไปดู<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:''}</details></li>`).join('');
+  $('#newsAll').hidden=newsAll;$('#newsAll').textContent=`ดูทั้งหมด ${PATCHES.length} อัปเดต`;
+  $('#news').innerHTML=PATCHES.slice(0,newsAll?PATCHES.length:3).map((p,i)=>`<li><details class="pn"${i?'':' open'}><summary><span class="ntag" title="อัปเดต ${p.v}">${p.v}</span><b>${p.title}</b><time>${p.date}</time></summary><ul>${p.notes.map(x=>`<li>${x}</li>`).join('')}</ul>${p.go?`<button class="pn-go" data-n="${i}">ไปดู<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`:''}</details></li>`).join('');
   if(!liveGame()&&!G.endPending&&G.mode!=='tut')loadGame(); /* a game from an earlier visit, or the one set aside for an online game */
   const live=liveGame(),left=tutIds().filter(id=>!tutDone(id)).length*TUT_GOLD;
   $('#tutLeft').hidden=!left;$('#tutLeft').innerHTML=`${COIN}${left.toLocaleString('th-TH')}`;$('#tutLeft').title='เหรียญที่เหลือให้เก็บในด่านฝึกสอน';
@@ -4576,41 +4640,43 @@ function armyHTML(){
     const front=kslot>=FRONT,i=front?kslot-FRONT:kslot,cur=front?fr[i]:a[i];
     const opts=front?['P',...FRONT_U.map(t=>t.toUpperCase())]:[base[i],...Object.keys(UNITS).filter(t=>!UNITS[t].front).map(t=>t.toUpperCase())];
     if(!front)opts.sort((x,y)=>(x===base[i]?0:K.units[x.toLowerCase()]?1:2)-(y===base[i]?0:K.units[y.toLowerCase()]?1:2));
-    pick=`<div class="picker"><div class="pk-head">ช่อง ${C.FILES[i]+(front?'2':'1')}: เลือกหมากที่จะยืนตรงนี้</div><div class="pk-list">${opts.map(ch=>{
+    const some=opts.filter(ch=>!UNITS[ch.toLowerCase()]||K.units[ch.toLowerCase()]>0||ch===cur);
+    pick=`<div class="picker"><div class="pk-head">ช่อง ${C.FILES[i]+(front?'2':'1')}: เลือกหมากที่จะยืนตรงนี้</div><div class="pk-list">${some.map(ch=>{
       const t=ch.toLowerCase(),hired=!!UNITS[t],free=hired?K.units[t]-placed(v,t):1,dis=hired&&cur!==ch&&free<=0;
       const note=!hired?'หมากเดิม':!K.units[t]?'ยังไม่ได้จ้าง':`ว่าง ${Math.max(0,free)}`;
       return`<button class="pk${cur===ch?' on':''}" data-pick="${ch}"${dis?' disabled':''}>${sk(ch)}<span>${TYPE_NAME[t]}</span><small>${note}</small></button>`;
-    }).join('')}</div></div>`;
+    }).join('')}<button class="pk add" data-go="u">${PLUS}<span>จ้างทหาร</span><small>ในร้าน</small></button></div></div>`;
   }
-  const stock=Object.keys(UNITS).map(t=>`<span>${sk(t.toUpperCase())}${UNITS[t].name}<b>${placed(v,t)}/${K.units[t]}</b></span>`).join('');
-  return`<div class="kp-head"><div><h3>จัดทัพ</h3><p class="hint">แตะช่องเพื่อเปลี่ยนหมาก แถวหลังวางทหารที่จ้างแทนหมากเดิมได้ คิงอยู่ที่เดิม แถวหน้าวางนักรบ หมากฮอส หรือสายล่อฟ้าแทนเบี้ยได้</p></div>
+  const have=Object.keys(UNITS).filter(t=>K.units[t]>0),stock=have.map(t=>`<span>${sk(t.toUpperCase())}${UNITS[t].name}<b>${placed(v,t)}/${K.units[t]}</b></span>`).join('');
+  const own=['k',...Object.keys(KINGS).filter(t=>K.kings.includes(t))],kn=own.map(t=>`<button class="pk${(K.king[v]||'k')===t?' on':''}" data-king="${t}">${kingIcon(t)}<span>${t==='k'?'คิง':KINGS[t].name}</span><small>${(K.king[v]||'k')===t?'ใช้อยู่':'เลือก'}</small></button>`).join('');
+  return`<div class="kp-head"><div><h3>จัดทัพ</h3><p class="hint">แตะช่องเพื่อเปลี่ยนหมาก แถวหน้าวางได้เฉพาะนักรบ หมากฮอส และสายล่อฟ้า</p></div>
     <div class="seg" data-kvar><button type="button" data-v="classic" class="${v==='classic'?'on':''}">คลาสสิก</button><button type="button" data-v="war" class="${v==='war'?'on':''}">Totally War</button></div></div>
     <div class="slots" style="--n:${a.length}">${slots}</div>${pick}
+    <div class="ksec"><h4>ราชา</h4><div class="kingsel">${kn}${Object.entries(KINGS).some(([t,u])=>!u.code&&!K.kings.includes(t))?`<button class="pk add" data-go="k">${PLUS}<span>ดูราชาอื่น</span><small>ในร้าน</small></button>`:''}</div>${Mastery.card('K'+(K.king[v]||'k'))}</div>
     <div class="fieldgo"><span>ทัพนี้ราคา ${COIN}<b>${armyCost({back:K.army[v],front:K.front[v],king:K.king[v]||'k'}).toLocaleString('th-TH')}</b></span><button class="btn primary" data-act="field">เล่นด้วยทัพนี้</button></div>
-    <div class="stock"><span class="lbl">วางแล้ว / ที่มี</span>${stock}</div>
-    <div class="kingsel"><span class="lbl">ราชา</span>${[['k','คิง'],...Object.entries(KINGS).filter(([t,x])=>!x.code||K.kings.includes(t)).map(([t,x])=>[t,x.name])].map(([t,n])=>{
-      const own=t==='k'||K.kings.includes(t);
-      return`<button class="pk${K.king[v]===t?' on':''}" data-king="${t}"${own?'':' disabled'}>${kingIcon(t)}<span>${n}</span><small>${own?(K.king[v]===t?'ใช้อยู่':'เลือก'):KINGS[t].code?'ใส่โค้ดลับ':'ยังไม่ได้ซื้อ'}</small></button>`;
-    }).join('')}</div>
-    <div class="kp-foot"><small class="hint">ใช้ทัพนี้ (รวมราชา) ได้เมื่อเลือก "ทัพของฉัน" ตอนเริ่มเกม</small><button class="btn" data-act="reset">คืนค่ามาตรฐาน</button></div>`;
+    <div class="ksec"><h4>ทหารในมือ</h4>${stock?`<p class="hint">วางแล้ว / ที่มี</p><div class="stock">${stock}</div>`:'<p class="hint">ยังไม่ได้จ้างทหาร จ้างแล้วจะมาอยู่ตรงนี้ พร้อมวางในช่องด้านบน</p>'}<button class="btn" data-go="u">${stock?'จ้างเพิ่ม':'ไปจ้างทหาร'}</button></div>
+    <div class="kp-foot"><small class="hint">ทัพนี้ลงสนามเมื่อเลือก "ทัพของฉัน" ตอนเริ่มเกม</small><button class="btn" data-act="reset">คืนค่ามาตรฐาน</button></div>`;
 }
-/* shop cards stay short; the character page (openHero) explains the piece and plays its skill clips */
-function buyBtn(id){
-  const t=id[1];
-  if(id[0]==='U'){const u=UNITS[t],full=K.units[t]>=u.cap;return`<button class="btn${full?'':' primary'}" data-hire="${t}"${full||K.gold<u.price?' disabled':''}>${full?'ครบจำนวนแล้ว':`${COIN}จ้าง ${u.price}`}</button>`}
+const PLUS='<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+/* shop rows stay short: the row opens the character page (openHero), the price is a button of its own. brief: the price alone */
+function buyBtn(id,brief){
+  const t=id[1],P=(p,word)=>`${COIN}${brief?'':word+' '}${p}</button>`;
+  if(id[0]==='U'){const u=UNITS[t],full=K.units[t]>=u.cap;return`<button class="btn${full||brief?'':' primary'}" data-hire="${t}"${brief?` aria-label="จ้าง${offThai(u.name)} ${u.price} เหรียญ"`:''}${full||K.gold<u.price?' disabled':''}>${full?`${brief?'ครบแล้ว':'ครบจำนวนแล้ว'}</button>`:P(u.price,'จ้าง')}`}
   const u=KINGS[t],own=K.kings.includes(t);
-  return u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own?'':' primary'}" data-kbuy="${t}"${own||K.gold<u.price?' disabled':''}>${own?'มีแล้ว':`${COIN}ซื้อ ${u.price}`}</button>`;
+  return u.code?`<button class="btn" disabled>${own?'มีแล้ว':'ใส่โค้ดเพื่อปลดล็อค'}</button>`:`<button class="btn${own||brief?'':' primary'}" data-kbuy="${t}"${brief?` aria-label="ซื้อ${offThai(u.name)} ${u.price} เหรียญ"`:''}${own||K.gold<u.price?' disabled':''}>${own?'มีแล้ว</button>':P(u.price,'ซื้อ')}`;
 }
-function heroCard(id,name,icon,sub,cls){
-  const h=HEROES[id];
-  return`<article class="unit${cls||''}"><div class="u-top"><div class="u-ic">${icon}</div><div><h4>${name}</h4><small>${sub}</small></div></div>
-    <p class="u-tag">${h.tag}</p><div class="u-btns"><button class="btn" data-hero="${id}" aria-label="ดูสกิล ${name}">ดูสกิล</button>${buyBtn(id)}</div></article>`;
+function heroCard(id){
+  const king=id[0]==='K',t=id[1],u=king?KINGS[t]:UNITS[t],n=king?'':`<em>${K.units[t]}/${u.cap}</em>`;
+  return`<article class="unit${u.code?' secret':''}"><button class="u-open" data-hero="${id}" aria-label="ดูสกิล ${u.name}"><span class="u-ic">${king?kingIcon(t):sk(t.toUpperCase())}</span><span class="u-tx"><b>${u.name}${n}</b><small>${HEROES[id].tag}</small>${Mastery.card(id)?'<small class="u-aw">มี Awakening ให้ปลดล็อก</small>':''}</span></button>${buyBtn(id,true)}</article>`;
 }
+let kfil='u';
+const canBuy=id=>{const u=(id[0]==='K'?KINGS:UNITS)[id[1]];return!u.code&&K.gold>=u.price&&(id[0]==='K'?!K.kings.includes(id[1]):K.units[id[1]]<u.cap)};
 function hireHTML(){
-  return`<div class="kp-head"><div><h3>จ้างทหาร</h3><p class="hint">จ่ายด้วยเหรียญทองจากการเล่น กด "ดูสกิล" เพื่อดูวิธีเดินและคลิปตัวอย่าง</p></div></div>
-  <div class="units">${Object.entries(UNITS).map(([t,u])=>heroCard('U'+t,u.name,sk(t.toUpperCase()),`มีแล้ว ${K.units[t]} จาก ${u.cap}`)).join('')}</div>
-  <h4 class="sub-h">อัปเกรดคิง</h4><p class="hint">ซื้อครั้งเดียว แล้วเลือกราชาในแท็บกองทัพ ใช้เมื่อเริ่มเกมด้วย "ทัพของฉัน"</p>
-  <div class="units">${Object.entries(KINGS).filter(([t,u])=>!u.code||K.kings.includes(t)).map(([t,u])=>heroCard('K'+t,u.name,kingIcon(t),K.kings.includes(t)?'มีแล้ว':u.code?'ปลดล็อคด้วยโค้ดลับ':'อัปเกรดคิง',u.code?' secret':'')).join('')}</div>`;
+  const U=Object.keys(UNITS).map(t=>'U'+t),Q=Object.entries(KINGS).filter(([t,u])=>!u.code||K.kings.includes(t)).map(([t])=>'K'+t),B=[...U,...Q].filter(canBuy),L={u:U,k:Q,b:B}[kfil];
+  const say={u:'วางในกองทัพแทนหมากเดิม จ้างแต่ละแบบได้จำนวนจำกัด',k:'ซื้อครั้งเดียว แล้วเลือกใช้ในแท็บกองทัพ',b:B.length?`มี ${K.gold.toLocaleString('th-TH')} เหรียญ ซื้อได้ ${B.length} อย่าง`:'เหรียญยังไม่พอซื้ออะไร เล่นจบเกมหรือผ่านด่านฝึกสอนเพื่อเก็บเหรียญ'}[kfil];
+  return`<div class="kp-head"><div><h3>จ้างทหาร</h3><p class="hint">${say} แตะแถวเพื่อดูวิธีเดินและสกิล</p></div>
+    <div class="seg" data-kfil>${[['u',`ทหาร ${U.length}`],['k',`ราชา ${Q.length}`],['b',`ซื้อได้ ${B.length}`]].map(([k,n])=>`<button type="button" data-fil="${k}" class="${kfil===k?'on':''}" aria-pressed="${kfil===k}">${n}</button>`).join('')}</div></div>
+  <div class="units">${L.map(heroCard).join('')}</div>`;
 }
 
 /* ---------- Character page: value, moves, strengths, and skill clips played on a small board by the real engine ---------- */
@@ -4893,7 +4959,7 @@ const Tut={
     }
     el.className='tut-card '+cls;
     el.innerHTML=`<div class="tu-dots" aria-hidden="true">${this.parts.map((q,i)=>`<i class="${i<this.part||w==='win'?'ok':i===this.part?'now':''}"></i>`).join('')}</div>
-      <p class="tu-n">${P.puz?P.n:`${this.id===BASIC?'บท':'สกิล'}ที่ ${this.part+1} จาก ${n-1}: ${P.n}`}</p><p class="tu-say">${say}</p><p class="tu-do">${todo}</p>${btns?`<div class="tu-btns">${btns}</div>`:''}`;
+      <p class="tu-n">ขั้นที่ ${this.part+1} จาก ${n}: ${P.n}</p><p class="tu-say">${say}</p><p class="tu-do">${todo}</p>${btns?`<div class="tu-btns">${btns}</div>`:''}`;
   },
 };
 $('#tutCard').addEventListener('click',e=>{
@@ -4930,7 +4996,10 @@ $('#ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if
 $('#kpanel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const d=b.dataset;
+  if(d.mastery)return; /* mastery.js opens it */
   if(b.parentElement.hasAttribute('data-kvar')){kvar=d.v;kslot=-1}
+  else if(d.fil)kfil=d.fil;
+  else if(d.go){ktab='hire';kfil=d.go;kslot=-1;renderKingdom();$('#ktabs').scrollIntoView({block:'start'});return}
   else if(d.slot!=null){kslot=kslot===+d.slot?-1:+d.slot}
   else if(d.pick){
     if(kslot>=FRONT){const f=[...K.front[kvar]];f[kslot-FRONT]=d.pick;const next=f.join('');if(frontOK(kvar,next,K.units)){K.front[kvar]=next;saveK();Sfx.move(0);if(UNITS[d.pick.toLowerCase()])fieldArmy()}}

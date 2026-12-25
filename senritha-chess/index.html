@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261224i">
-<link rel="stylesheet" href="mastery.css?v=20261224i">
+<link rel="stylesheet" href="style.css?v=20261225a">
+<link rel="stylesheet" href="mastery.css?v=20261225a">
 </head>
 <body data-view="lobby">
 <!-- Lobby: Play, My Kingdom, patch notes -->
@@ -44,6 +44,7 @@
     <section class="news" aria-labelledby="newsTitle">
       <h2 id="newsTitle">Patch Notes</h2>
       <ul id="news"></ul>
+      <button class="btn" id="newsAll" type="button" hidden></button>
     </section>
   </main>
 </div>
@@ -82,7 +83,7 @@
     <button class="ib" id="btnHome" aria-label="กลับล็อบบี้" title="กลับล็อบบี้"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="brand"><b>หมากรุก</b><span class="tag" id="modeTag">คลาสสิก</span></div>
     <button class="ib" id="btnSfx"></button>
-    <button class="btn primary" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เกมใหม่</button>
+    <button class="btn primary" id="btnNew" aria-label="เกมใหม่" title="เกมใหม่"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>เกมใหม่</span></button>
   </header>
 
   <main class="layout">
@@ -90,10 +91,11 @@
       <div class="player" id="pTop"></div>
       <div class="board-wrap" id="boardWrap">
         <div class="cam" id="cam">
-          <div class="board" id="board" role="grid" aria-label="กระดานหมากรุก"></div>
+          <div class="board" id="board" role="application" tabindex="0" aria-label="กระดานหมากรุก ปุ่มลูกศรเลื่อนช่อง Enter เลือกหรือเดิน Esc ยกเลิก"></div>
           <div class="fx" id="fx"></div>
         </div>
         <div class="banner" id="banner" aria-hidden="true"></div>
+        <p class="sr" id="kbSay" aria-live="assertive"></p>
         <div class="promo" id="promo" hidden></div>
         <button class="btn sm zoom-out" id="zoomOut" type="button" hidden>ดูทั้งกระดาน</button>
       </div>
@@ -136,15 +138,15 @@
   <form method="dialog" class="dlg-body" id="formNew">
     <h2 id="newTitle">เกมใหม่</h2>
     <div class="field"><span class="lbl">โหมด</span>
-      <div class="seg wrap" data-name="variant">
-        <button type="button" data-v="classic">คลาสสิก</button>
-        <button type="button" data-v="war">Totally War</button>
-        <button type="button" data-v="siege">ชิงบัลลังก์</button>
-        <button type="button" data-v="isle">เกาะจม</button>
-        <button type="button" data-v="trio">สามราชา</button>
-        <button type="button" data-v="horde">ซอมบี้</button>
+      <div class="seg modes" data-name="variant">
+        <button type="button" data-v="classic"><i></i><b>คลาสสิก</b><small>8x8 กติกาสากล</small></button>
+        <button type="button" data-v="war"><i></i><b>Totally War</b><small>สนาม 16x16</small></button>
+        <button type="button" data-v="siege"><i></i><b>ชิงบัลลังก์</b><small>บุกยึดปราสาท</small></button>
+        <button type="button" data-v="isle"><i></i><b>เกาะจม</b><small>ขอบสนามจม</small></button>
+        <button type="button" data-v="trio"><i></i><b>สามราชา</b><small>3 ราชาสู้ทัพใหญ่</small></button>
+        <button type="button" data-v="horde"><i></i><b>ซอมบี้</b><small>เอาคิงให้รอด</small></button>
       </div>
-      <small class="hint" id="variantHint"></small>
+      <small class="hint" id="variantHint" aria-live="polite"></small>
     </div>
 
     <div class="field" id="fieldHorde" hidden><span class="lbl">ความยาก</span>
@@ -171,16 +173,6 @@
       <small class="hint" id="trioHint" aria-live="polite"></small>
     </div>
 
-    <div class="field" id="fieldArmy"><span class="lbl">กองทัพ</span>
-      <div class="seg" data-name="army">
-        <button type="button" data-v="std">มาตรฐาน</button>
-        <button type="button" data-v="k">ทัพของฉัน</button>
-        <button type="button" data-v="pick">Pick Lock</button>
-      </div>
-      <div class="lineup" id="armyPreview"></div>
-      <small class="hint" id="armyHint"></small>
-    </div>
-
     <div class="field" id="fieldMode"><span class="lbl">ผู้เล่น</span>
       <div class="seg" data-name="mode">
         <button type="button" data-v="bot">คน vs บอท</button>
@@ -189,23 +181,7 @@
       </div>
     </div>
 
-    <div class="field" data-show="bot bvb" id="fieldBotArmy"><span class="lbl">ทัพบอท</span>
-      <div class="seg" data-name="botArmy">
-        <button type="button" data-v="same">เหมือนเรา</button>
-        <button type="button" data-v="std">ชุดปกติ</button>
-        <button type="button" data-v="fair">สุ่มแฟร์</button>
-        <button type="button" data-v="rand">สุ่มปกติ</button>
-      </div>
-      <small class="hint" id="botArmyHint"></small>
-    </div>
-
-    <div class="field" data-show="bot"><span class="lbl">คุณเล่นฝ่าย</span>
-      <div class="seg" data-name="side">
-        <button type="button" data-v="w"><i class="dot w"></i><span data-role="w">ขาว</span></button>
-        <button type="button" data-v="r">สุ่ม</button>
-        <button type="button" data-v="b"><i class="dot b"></i><span data-role="b">ดำ</span></button>
-      </div>
-    </div>
+    <div class="slot-out" id="sideOut"></div>
 
     <div class="field" data-show="bot"><span class="lbl">ระดับบอท</span>
       <div class="seg levels" data-name="level"></div>
@@ -219,18 +195,51 @@
       <div class="seg levels" data-name="levelB"></div>
     </div>
 
-    <div class="field"><span class="lbl">เวลา</span>
-      <div class="seg wrap" data-name="tc">
-        <button type="button" data-v="0">ไม่จำกัด</button>
-        <button type="button" data-v="3+2">3+2</button>
-        <button type="button" data-v="5+0">5+0</button>
-        <button type="button" data-v="10+0">10+0</button>
-        <button type="button" data-v="15+10">15+10</button>
+    <div class="field" id="fieldArmy"><span class="lbl">กองทัพ</span>
+      <div class="seg" data-name="army">
+        <button type="button" data-v="std">มาตรฐาน</button>
+        <button type="button" data-v="k">ทัพของฉัน</button>
+        <button type="button" data-v="pick">Pick Lock</button>
       </div>
-      <small class="hint">นาทีต่อฝ่าย + วินาทีที่ได้เพิ่มทุกครั้งที่เดิน</small>
+      <div class="lineup" id="armyPreview"></div>
+      <small class="hint" id="armyHint"></small>
     </div>
 
-    <label class="switch" data-show="2p"><input type="checkbox" id="optAutoFlip"><span></span>หมุนกระดานให้ฝ่ายที่กำลังเดิน</label>
+    <details class="more" id="newMore">
+      <summary><b>ตั้งค่าเพิ่ม</b><small id="moreNow"></small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="more-in">
+      <div class="slot-out" id="sideIn">
+      <div class="field" data-show="bot" id="fieldSide"><span class="lbl">คุณเล่นฝ่าย</span>
+        <div class="seg" data-name="side">
+          <button type="button" data-v="w"><i class="dot w"></i><span data-role="w">ขาว</span></button>
+          <button type="button" data-v="r">สุ่ม</button>
+          <button type="button" data-v="b"><i class="dot b"></i><span data-role="b">ดำ</span></button>
+        </div>
+      </div>
+      </div>
+      <div class="field" data-show="bot bvb" id="fieldBotArmy"><span class="lbl">ทัพบอท</span>
+        <div class="seg" data-name="botArmy">
+          <button type="button" data-v="same">เหมือนเรา</button>
+          <button type="button" data-v="std">ชุดปกติ</button>
+          <button type="button" data-v="fair">สุ่มสูสี</button>
+          <button type="button" data-v="rand">สุ่มอิสระ</button>
+        </div>
+        <small class="hint" id="botArmyHint"></small>
+      </div>
+      <div class="field"><span class="lbl">เวลา</span>
+        <div class="seg tc" data-name="tc">
+          <button type="button" data-v="0">ไม่จำกัด</button>
+          <button type="button" data-v="3+2">3+2</button>
+          <button type="button" data-v="5+0">5+0</button>
+          <button type="button" data-v="10+0">10+0</button>
+          <button type="button" data-v="15+10">15+10</button>
+        </div>
+        <small class="hint">นาทีต่อฝ่าย + วินาทีที่ได้เพิ่มทุกครั้งที่เดิน</small>
+      </div>
+
+      <label class="switch" data-show="2p"><input type="checkbox" id="optAutoFlip"><span></span>หมุนกระดานให้ฝ่ายที่กำลังเดิน</label>
+      </div>
+    </details>
 
     <p class="hint" id="newWarn" hidden>มีเกมค้างอยู่ เริ่มเกมใหม่แล้วเกมเดิมจะหายไป</p>
     <div class="dlg-actions">
@@ -270,11 +279,12 @@
     <p class="hint" id="endNote" hidden></p>
     <p class="hint goal" id="endGoal" hidden></p>
     <div class="dlg-actions">
-      <button class="btn" value="shop" type="submit" id="endShop" hidden>ไปร้าน</button>
-      <button class="btn" value="level1" type="submit" id="endLevel" hidden></button>
-      <i class="brk"></i>
-      <button class="btn" value="view" type="submit">ดูกระดาน</button>
       <button class="btn primary" value="again" type="submit">เล่นอีกครั้ง</button>
+      <button class="btn" value="level1" type="submit" id="endLevel" hidden></button>
+      <button class="btn" value="modes" type="submit">เลือกโหมดอื่น</button>
+      <button class="btn" value="shop" type="submit" id="endShop" hidden>ไปร้าน</button>
+      <button class="btn" value="view" type="submit">ดูกระดาน</button>
+      <button class="btn" value="home" type="submit">หน้าแรก</button>
     </div>
   </form>
 </dialog>
@@ -294,6 +304,7 @@
   <form method="dialog" class="dlg-body">
     <h2 id="siegeTitle">ศึกชิงบัลลังก์</h2>
     <ul class="sg-rules" id="siegeText"></ul>
+    <details class="more" id="siegeMore"><summary><b>กติกาทั้งหมด</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="sg-rules" id="siegeRest"></ul></details>
     <div class="dlg-actions"><button class="btn primary" value="ok" type="submit">เข้าใจแล้ว</button></div>
   </form>
 </dialog>
@@ -340,9 +351,9 @@
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="engine.js?v=20261224i"></script>
-<script src="heroes.js?v=20261224i"></script>
-<script src="mastery.js?v=20261224i"></script>
-<script src="app.js?v=20261224i"></script>
+<script src="engine.js?v=20261225a"></script>
+<script src="heroes.js?v=20261225a"></script>
+<script src="mastery.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>
